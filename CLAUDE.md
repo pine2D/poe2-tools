@@ -50,8 +50,8 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
 ## v4 设计与工具边界（2026-10-23）
 
 - v4 设计已由用户确认；共享颜色、通用按钮、方形开关、真实弹窗、阅读侧栏、翻译设置、站点管理与 CoE 自有浮层已随扩展 0.11.0 发布；网站首页、构筑工作区与扩展介绍页已随网站 0.10.0 部署。根 `PRODUCT.md` 维护产品事实，`DESIGN.md` 维护已确认目标并单列现有生产基线，`docs/ui-copy.md` 维护文案规则；旧视觉规范保留在 `docs/design-system-pre-v4.md`，不再作为新设计依据。
-- 设计主工作目录为 `docs/superpowers/design/poe2-tools-v4/`，已原地导入 OpenDesign；它与代理直接编辑的是同一份文件，不是备份。该目录与根 `HANDOFF.md` 只在本地保留，不入库；不自动删除，也不另起活动副本。
-- OpenDesign 负责原型与预览；impeccable 用于按已确认规范检查和精修。两者的文件优先级、技能安装层级与同步规则见 `docs/design-skills.md`。不并发修改同一设计，不因工具的通用偏好推翻已确认方向，不自动重建已删除的 impeccable 侧车。
+- 设计主工作目录为 `docs/superpowers/design/poe2-tools-v4/`（原 OpenDesign 已于 2026-11-28 退役卸载，本地原型文件完整保留在此目录）。该目录与根 `HANDOFF.md` 只在本地保留，不入库；不自动删除，也不另起活动副本。
+- 原型直接在此目录编辑并用静态 HTTP 服务预览；全新版式发散可按需配合 Stitch + `DESIGN.md`，impeccable 用于按已确认规范检查和精修。文件优先级、技能安装层级与同步规则见 `docs/design-skills.md`。不并发修改同一设计，不因工具的通用偏好推翻已确认方向，不自动重建已删除的 impeccable 侧车。
 - 原型 token 只作目标参考，生产令牌仍统一在 `packages/ui-theme`；不直接把原型 `:root` 样式注入产品或 CoE。原型测试与真实产品验收分别记录。
 - v4 生产迁移已随 PR #2 合入 main 并发布（扩展 0.11.0、网站 0.10.0）；开发分支 `feat/v4-ui-migration` 已删除，后续在主工作区进行。
 
@@ -88,7 +88,7 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
   Build Planner 一节）。
 - `docs/data-sources.md`：数据源登记表（来源 / 覆盖 / 许可 / 风险等级 / 开关）。新增任何
   数据源前必须先在此登记。
-- `docs/superpowers/`：research、specs、plans、OpenDesign 原型与截图；本地保留，不入库（见 `.gitignore`）。正式产品、设计与文案规则分别放在根 `PRODUCT.md`、`DESIGN.md` 和 `docs/ui-copy.md`。
+- `docs/superpowers/`：research、specs、plans、设计原型与截图；本地保留，不入库（见 `.gitignore`）。正式产品、设计与文案规则分别放在根 `PRODUCT.md`、`DESIGN.md` 和 `docs/ui-copy.md`。
 
 ## 不可破坏的约束
 
