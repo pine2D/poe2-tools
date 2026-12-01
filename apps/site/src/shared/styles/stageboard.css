@@ -109,15 +109,11 @@
   background: color-mix(in srgb, var(--metal-line) 18%, var(--frame-bg));
   box-shadow: 0 var(--sp-1) var(--sp-3) rgb(0 0 0 / 0.5);
   opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    visibility 0s linear var(--dur-fast);
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 .stageboard__ghost[data-show="true"] .stageboard__ghost-bar {
   opacity: 1;
-  visibility: visible;
-  transition: opacity var(--dur-fast) var(--ease-out);
 }
 .stageboard__ghost-corner {
   flex: none;
@@ -368,9 +364,6 @@
   /* 横向让出焦点框外偏量；纵向让出吸顶的阶段名条 */
   scroll-margin-inline: var(--sp-2);
   scroll-margin-block: var(--sp-7) var(--sp-2);
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
 }
 .stageboard__cell:hover {
   border-color: var(--line-2);
@@ -525,10 +518,17 @@
 }
 .stageboard__detail-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
   margin-block-end: var(--sp-3);
+}
+.stageboard__detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
 }
 .stageboard__detail-head h3 {
   margin: 0;

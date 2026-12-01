@@ -2,12 +2,23 @@
 import type { PreviewName } from '@poe2-tools/build-core'
 import { cx } from '../../../../shared/components/Motif'
 import type { FieldWithRows } from '../../preview/fields'
+import type { InactiveSupportRef } from '../paperdoll/slices'
 import type { Change } from '../stages'
 
-/** 当前展开的格子：装备格按槽位原始序号定位，技能格按技能序号定位 */
+/** 当前展开的格子：装备格按槽位原始序号定位，技能格按技能序号与当前等级段有效辅助定位，构筑说明按说明项定位 */
 export type Focus =
   | { id: string; rowKey: string; fileId: string; title: string; kind: 'slot'; rawIndex: number }
-  | { id: string; rowKey: string; fileId: string; title: string; kind: 'skill'; index: number }
+  | {
+      id: string
+      rowKey: string
+      fileId: string
+      title: string
+      kind: 'skill'
+      index: number
+      supportIndices?: readonly number[] | undefined
+      inactiveSupports?: readonly InactiveSupportRef[] | undefined
+    }
+  | { id: string; rowKey: string; fileId: string; title: string; kind: 'description' }
 
 /** fileId → (字段路径 → 字段) */
 export type FieldMaps = ReadonlyMap<string, ReadonlyMap<string, FieldWithRows>>

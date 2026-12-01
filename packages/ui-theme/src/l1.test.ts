@@ -30,7 +30,7 @@ const COE_BACKGROUNDS = [
   '#101010',
   '#2d2d2d',
 ]
-const PANEL = '#11161d'
+const PANEL = '#111319'
 const L1_ONLY = [
   '--ext-ink',
   '--l1-panel',
@@ -73,7 +73,7 @@ describe('L1 禁用项（spec §4.2）', () => {
     expect(current?.declarations.get('box-shadow')).toBe('inset 0 -2px 0 var(--bronze)')
     expect(contrastRatio(token('--bronze'), token('--tab-start'))).toBeGreaterThanOrEqual(3)
   })
-  it('渐变只用于当前候选或步骤，不加载网站字体栈或外部资源', () => {
+  it('渐变只用于当前候选、当前步骤或绯红主操作，不加载网站字体栈或外部资源', () => {
     for (const rule of rules.filter((r) =>
       [...r.declarations.values()].some((v) => /gradient\(/.test(v)),
     ))
@@ -82,7 +82,21 @@ describe('L1 禁用项（spec §4.2）', () => {
           '::slotted(button[aria-selected="true"])',
           '::slotted(button:focus-visible)',
           '.steps [aria-current="step"]',
+          'button[data-primary]',
+          'button[data-primary]:hover:not(:disabled)',
         ]).toContain(selector)
+    const primary = rules.find((r) => r.selectors.includes('button[data-primary]'))
+    const primaryHover = rules.find((r) =>
+      r.selectors.includes('button[data-primary]:hover:not(:disabled)'),
+    )
+    const disabled = rules.find((r) => r.selectors.includes('button:disabled'))
+    expect(primary?.declarations.get('background-image')).toBe(
+      'linear-gradient(180deg, var(--crimson-top), var(--crimson-bot))',
+    )
+    expect(primaryHover?.declarations.get('background-image')).toBe(
+      'linear-gradient(180deg, var(--crimson-hover-top), var(--crimson-hover-bot))',
+    )
+    expect(disabled?.declarations.get('background-image')).toBe('none')
     expect(l1).not.toMatch(/--pt-serif|--pt-cinzel/)
     expect(l1).not.toMatch(/url\(/i)
   })
@@ -235,10 +249,11 @@ describe('对比度（spec §6.9、§4.3）', () => {
       ':host([data-poe2-l10n="search"])',
     ])
       expect(at(selector)?.declarations.get('border-radius'), selector).toBe('0')
-    expect(token('--l1-primary-bg')).toBe('#0f304d')
+    expect(token('--l1-primary-bg')).toBe('#8f221b')
     expect(
       contrastRatio(token('--l1-primary-edge'), token('--l1-primary-bg')),
     ).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(token('--l1-primary-edge'), token('--steel-hi'))).toBeGreaterThanOrEqual(3)
   })
   it('--ext-ink 对 CoE 全部实测底色 ≥4.5:1', () => {
     for (const bg of COE_BACKGROUNDS)

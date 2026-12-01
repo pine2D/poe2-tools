@@ -9,10 +9,19 @@ export interface BoardFactsProps {
   series: Series
   locale: Locale
   totalMisses: number
+  view?: 'paperdoll' | 'table'
+  intervalCount?: number
   onDownload?: (() => void) | undefined
 }
 
-export function BoardFacts({ series, locale, totalMisses, onDownload }: BoardFactsProps) {
+export function BoardFacts({
+  series,
+  locale,
+  totalMisses,
+  view = 'table',
+  intervalCount = 0,
+  onDownload,
+}: BoardFactsProps) {
   const { stages } = series
   const single = stages.length === 1 ? stages[0] : undefined
   const ascendancy = stages[0]?.file.preview.ascendancy ?? null
@@ -30,7 +39,16 @@ export function BoardFacts({ series, locale, totalMisses, onDownload }: BoardFac
           </li>
         )}
         <li>
-          <b className="pt-num">{stages.length}</b> 个阶段
+          {intervalCount > 1 ? (
+            <>
+              <b className="pt-num">1</b> 份文件 · <b className="pt-num">{intervalCount}</b>{' '}
+              个等级段
+            </>
+          ) : (
+            <>
+              <b className="pt-num">{stages.length}</b> 个阶段
+            </>
+          )}
         </li>
         <li>
           {totalMisses > 0 ? (
@@ -42,7 +60,11 @@ export function BoardFacts({ series, locale, totalMisses, onDownload }: BoardFac
             '暂无待核对项'
           )}
         </li>
-        <li className="stageboard__hint">点格子看中英词缀；“逐项核对”可定位每一处待核对</li>
+        <li className="stageboard__hint">
+          {view === 'paperdoll'
+            ? '点槽位看中英词缀与换装对照；“逐项核对”可逐行定位待核对'
+            : '点格子看中英词缀；“逐项核对”可定位每一处待核对'}
+        </li>
       </ul>
       {onDownload && (
         <PtForgeButton

@@ -1,66 +1,49 @@
-// v4 首页：入口与真实术语示例分区展示，翻面由用户主动触发。
-import { useState } from 'react'
+// 《锻铁展台》首页（DESIGN §6.1）：
+// 首屏精收标语 + 黑曜装备检视与预兆透视台（全页 Ctrl+V 自动分流装备与 .build）；
+// 下方为真实词典驱动的 CoE 双语中文搜索体验带与构筑汉化入口区（/craft/ 已退出主导航）。
+import { type ReactElement, useEffect, useState } from 'react'
+import { CoeSearchBand } from '../../features/item-altar/CoeSearchBand'
+import { ItemAltar } from '../../features/item-altar/ItemAltar'
 import { Icon } from '../../shared/components/Icon'
-import {
-  L1DemoBy,
-  L1DemoCaption,
-  L1DemoHelp,
-  L1DemoOption,
-  L1DemoSearch,
-} from '../../shared/components/L1Demo'
+import { L1DemoCaption } from '../../shared/components/L1Demo'
 import { SiteFooter } from '../../shared/components/SiteFooter'
 import { SiteHeader } from '../../shared/components/SiteHeader'
-import { L1_DEMO_CANDIDATES, L1_DEMO_CAPTION } from '../../shared/l1Demo'
+import { createDictLoader, type FetchJson, type LoadedDict } from '../../shared/dict/loadDict'
 
-// 候选示意的数据与扩展介绍页共用（shared/l1Demo.ts）；第一项是选中项，放进框腰作为放大行
-const [SELECTED, ...REST] = L1_DEMO_CANDIDATES
-
-// 示例物品：名称与词缀逐字取自正式国服词典（items.json、stats.json），类别名取自 CoE 界面译名（HomePage.test 核对）。
-// 两条词缀按游戏规则是魔法稀有度；词典没有核实过的国服词缀名，名称只写基底名（简化示意）
-const ITEM = {
-  'zh-CN': {
-    name: '蓝玉戒指',
-    cls: '戒指',
-    mods: ['+60 生命上限', '火焰抗性 +30%'],
-  },
-  en: {
-    name: 'Sapphire Ring',
-    cls: 'Rings',
-    mods: ['+60 to maximum Life', '+30% to Fire Resistance'],
-  },
-} as const
-
-function ItemTip({ lang, front }: { lang: 'zh-CN' | 'en'; front: boolean }) {
-  const item = ITEM[lang]
-  return (
-    <div
-      className={`home-tip ${front ? 'home-tip--front' : 'home-tip--back'}`}
-      lang={lang}
-      data-rarity="magic"
-      aria-hidden={front ? undefined : true}
-    >
-      <div className="home-tip__head">
-        <strong
-          className={
-            lang === 'en' ? 'pt-nameplate__en home-tip__name' : 'pt-subhead home-tip__name'
-          }
-        >
-          {item.name}
-        </strong>
-        <span className="home-tip__cls">{item.cls}</span>
-      </div>
-      <span className="home-tip__sep" aria-hidden="true" />
-      <span className="home-tip__body">
-        {item.mods.map((mod) => (
-          <span key={mod}>{mod}</span>
-        ))}
-      </span>
-    </div>
-  )
+export interface HomePageProps {
+  /** 测试注入；生产用全局 fetch 读取本站 /dict/zh-CN/ 静态词典 */
+  fetchImpl?: FetchJson
+  /** 测试注入导航回调；默认通过 window.location.assign 跳转 */
+  onNavigateBuild?: (href: string) => void
 }
 
-export function HomePage() {
-  const [english, setEnglish] = useState(false)
+type HomeDictState =
+  | { status: 'loading' }
+  | { status: 'ready'; dict: LoadedDict }
+  | { status: 'error' }
+
+const BASE = import.meta.env.BASE_URL
+
+export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): ReactElement {
+  const [loader] = useState(() => createDictLoader(BASE, fetchImpl))
+  const [dictState, setDictState] = useState<HomeDictState>({ status: 'loading' })
+  const [reloadKey, setReloadKey] = useState(0)
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey 用于重试加载本站词典
+  useEffect(() => {
+    let cancelled = false
+    setDictState({ status: 'loading' })
+    loader('zh-CN').then((result) => {
+      if (cancelled) return
+      setDictState(result.ok ? { status: 'ready', dict: result.dict } : { status: 'error' })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [loader, reloadKey])
+
+  const bundle = dictState.status === 'ready' ? dictState.dict.bundle : null
+
   return (
     <div className="pt-backdrop portal">
       <a className="skip-link" href="#main">
@@ -69,56 +52,75 @@ export function HomePage() {
       <SiteHeader active="home" />
       <main id="main" tabIndex={-1} className="portal-main home-main">
         <section className="home-hero" aria-labelledby="home-title">
-          <div className="home-hero__copy">
-            <p className="home-eyebrow">PoE2 · 构筑与做装</p>
-            <h1 id="home-title" className="pt-hero-title">
-              少查译名，
-              <br />
-              多研究构筑。
-            </h1>
-            <p className="home-lead">
-              用本服术语阅读英文构筑和做装工具，也可以在工坊演练制作、比较装备。
-            </p>
-            <div className="home-actions">
-              <a className="pt-btn" href="/build/">
-                打开构筑汉化
-                <Icon name="arrow-right" />
-              </a>
-              <a className="pt-btn" href="/extension/">
-                安装中文助手
-                <Icon name="arrow-right" />
-              </a>
-              <a className="pt-btn" href="/craft/">
-                打开装备工坊
-                <Icon name="arrow-right" />
-              </a>
+          <div className="home-hero__bar">
+            <div className="home-hero__copy">
+              <p className="home-eyebrow">PoE2 · 锻铁展台</p>
+              <h1 id="home-title" className="pt-hero-title">
+                少查译名，多研究构筑。
+              </h1>
+              <p className="home-lead">
+                在任意处按 Ctrl+V 粘贴游戏内装备文本（Ctrl+Alt+C）或官方 .build
+                构筑，直接核对中英词缀、预兆确定性规则，或一键带进 Craft of Exile。
+              </p>
             </div>
-            <p className="home-hero__note">构筑文件在本机处理 · 扩展整段翻译需自备 Key</p>
+            <div className="home-hero__side">
+              <div className="home-actions">
+                <a className="pt-btn pt-btn--primary" href="/build/">
+                  打开构筑汉化
+                  <Icon name="arrow-right" />
+                </a>
+                <a className="pt-btn" href="/extension/">
+                  安装中文助手
+                  <Icon name="arrow-right" />
+                </a>
+              </div>
+              <p className="home-hero__note">装备与构筑文件全在本机处理 · 扩展整段翻译需自备 Key</p>
+            </div>
           </div>
-          {/* 物品提示框（DESIGN“物品提示框”）：英文原文与中文预览两张叠放，只在用户点击后翻面；
-              后面那张只露出名称栏，aria-hidden。整块可点由按钮的 ::after 铺满 .home-item__stack 实现 */}
-          <figure className="home-item" aria-labelledby="hero-demo-caption">
-            <div className="home-item__stack" data-front={english ? 'en' : 'zh'}>
-              <ItemTip lang="zh-CN" front={!english} />
-              <ItemTip lang="en" front={english} />
-              <button
-                className="home-item__flip"
-                type="button"
-                onClick={() => setEnglish((v) => !v)}
-              >
-                {english ? '翻面 · 查看中文' : '翻面 · 查看英文原文'}
-              </button>
-            </div>
-            <figcaption id="hero-demo-caption">装备文本示意 · 自造样本</figcaption>
-          </figure>
+          <ItemAltar
+            bundle={bundle}
+            dictStatus={dictState.status}
+            onRetryDict={() => setReloadKey((n) => n + 1)}
+            onNavigateBuild={onNavigateBuild}
+          />
         </section>
+
+        <section className="entry entry--coe" aria-labelledby="entry-coe">
+          <header className="entry__head">
+            <h2 id="entry-coe" className="pt-subhead pt-subhead--lg">
+              我在 <span className="nw">Craft of Exile</span> 做装
+            </h2>
+            <p>
+              在 CoE 英文界面上直接看国服术语，用中文搜基底和词缀；
+              <span className="nw">部分装备的国服文本可转成英文导入。</span>
+            </p>
+          </header>
+          <div className="entry__act">
+            <a className="pt-btn" href="/extension/" aria-describedby="facts-coe">
+              安装中文助手 <Icon name="arrow-right" />
+            </a>
+            <p className="entry__facts" id="facts-coe">
+              <span className="nw">Chrome 扩展</span>
+              {' · '}
+              <span className="nw">CoE Beta 的 PoE2 英文界面</span>
+              {' · '}
+              <span className="nw">国服简体</span>
+              {' · '}
+              <span className="nw">本站下载</span>
+            </p>
+          </div>
+          <div className="strip__side strip__side--coe">
+            <CoeSearchBand bundle={bundle} />
+          </div>
+        </section>
+
         <section className="entry entry--build" aria-labelledby="entry-build">
           <header className="entry__head">
             <h2 id="entry-build" className="pt-subhead pt-subhead--lg">
               <span className="hero-clause">我拿到了一份英文</span>{' '}
               <span className="pt-ext">.build</span>
             </h2>
-            <p>导入攻略文件，先看处理结果并下载中文版； 按需核对装备、词缀和技能，或比较阶段。</p>
+            <p>导入攻略文件，先看处理结果并下载中文版；按需核对装备、词缀和技能，或比较阶段。</p>
           </header>
           <div className="entry__act">
             <a className="pt-btn" href="/build/" aria-describedby="facts-build">
@@ -261,60 +263,6 @@ export function HomePage() {
             <p className="l1demo__foot">未收录词条保留英文原文并标出。</p>
           </figure>
         </section>
-        <section className="entry entry--coe" aria-labelledby="entry-coe">
-          <header className="entry__head">
-            <h2 id="entry-coe" className="pt-subhead pt-subhead--lg">
-              我在 <span className="nw">Craft of Exile</span> 做装
-            </h2>
-            <p>
-              在 CoE 英文界面上直接看国服术语，用中文搜基底和词缀；
-              <span className="nw">部分装备的国服文本可转成英文导入。</span>
-            </p>
-          </header>
-          <div className="entry__act">
-            <a className="pt-btn" href="/extension/" aria-describedby="facts-coe">
-              安装中文助手 <Icon name="arrow-right" />
-            </a>
-            <p className="entry__facts" id="facts-coe">
-              <span className="nw">Chrome 扩展</span>
-              {' · '}
-              <span className="nw">CoE Beta 的 PoE2 英文界面</span>
-              {' · '}
-              <span className="nw">国服简体</span>
-              {' · '}
-              <span className="nw">本站下载</span>
-            </p>
-          </div>
-          <figure className="strip__side strip__side--coe" aria-labelledby="demo-coe-cap">
-            <L1DemoCaption id="demo-coe-cap">{L1_DEMO_CAPTION}</L1DemoCaption>
-            <div className="strip__above">
-              <L1DemoSearch />
-              <div className="l1demo__box l1demo__box--top">
-                <L1DemoHelp />
-              </div>
-            </div>
-            <div className="l1demo__box l1demo__box--mid">
-              <L1DemoOption zh={SELECTED[0]} en={SELECTED[1]} selected className="demo__spot" />
-            </div>
-            <div className="strip__below">
-              <div className="l1demo__box l1demo__box--bottom">
-                {REST.map(([zh, en]) => (
-                  <L1DemoOption key={en} zh={zh} en={en} />
-                ))}
-                <L1DemoBy />
-              </div>
-            </div>
-            <div className="coe-after l1demo__foot">
-              <span>选中后</span>
-              <span className="l1demo__field l1demo__field--sm">
-                <Icon name="search" size={14} />
-                <span lang="en">{SELECTED[1]}</span>
-              </span>
-              <span>原站照常用英文搜索</span>
-            </div>
-          </figure>
-        </section>
-        <p className="home-common">国服简体与台服繁体词典分别整理。</p>
       </main>
       <SiteFooter />
     </div>

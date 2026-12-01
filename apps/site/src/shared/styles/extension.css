@@ -106,7 +106,7 @@
   line-height: 1.4;
 }
 .ext-download__meta {
-  color: var(--ink-2);
+  color: inherit;
   font-size: var(--fs-small);
 }
 .ext-facts {

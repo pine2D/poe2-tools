@@ -34,21 +34,24 @@ describe('SiteHeader（spec §5.2、§6.1）', () => {
     ['home', null],
     ['build', '/build/'],
     ['extension', '/extension/'],
-  ] as const)('active=%s 时只有对应导航带 aria-current', (active, current) => {
-    render(<SiteHeader active={active} />)
-    const nav = screen.getByRole('navigation', { name: '工具导航' })
-    const links = within(nav).getAllByRole('link')
-    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['构筑汉化', '/build/'],
-      ['中文助手', '/extension/'],
-      ['装备工坊', '/craft/'],
-    ])
-    expect(
-      links
-        .filter((link) => link.getAttribute('aria-current') === 'page')
-        .map((link) => link.getAttribute('href')),
-    ).toEqual(current === null ? [] : [current])
-  })
+    ['craft', null],
+  ] as const)(
+    'active=%s 时只有对应主导航带 aria-current，主导航不含已归档的 /craft/',
+    (active, current) => {
+      render(<SiteHeader active={active} />)
+      const nav = screen.getByRole('navigation', { name: '工具导航' })
+      const links = within(nav).getAllByRole('link')
+      expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+        ['构筑汉化', '/build/'],
+        ['中文助手', '/extension/'],
+      ])
+      expect(
+        links
+          .filter((link) => link.getAttribute('aria-current') === 'page')
+          .map((link) => link.getAttribute('href')),
+      ).toEqual(current === null ? [] : [current])
+    },
+  )
 
   it('没有主题选择；页面控件在 .pt-header__end 里、GitHub 链接之前', () => {
     render(
@@ -76,5 +79,22 @@ describe('SiteHeader（spec §5.2、§6.1）', () => {
       .map((rule) => rule.declarations.get('z-index'))
       .filter((value) => value !== undefined)
     expect(values.at(-1)).toBe('auto')
+  })
+
+  it('网站专属材质层将锻铁板底纹接入 .pt-header，强制色彩下退回纯色', () => {
+    const here = dirname(fsPathFromMetaUrl(import.meta.url))
+    const rules = parseRules(readFileSync(resolve(here, '../styles/forge-surfaces.css'), 'utf8'))
+    const header = rules.find(
+      (rule) => rule.selectors.includes('.pt-header') && rule.atRules.length === 0,
+    )
+    expect(header?.declarations.get('background-image')).toContain(
+      'url("/textures/forged-iron.jpg")',
+    )
+    const forced = rules.find(
+      (rule) =>
+        rule.selectors.includes('.pt-header') &&
+        rule.atRules.some((at) => /forced-colors:\s*active/.test(at)),
+    )
+    expect(forced?.declarations.get('background-image')).toBe('none')
   })
 })

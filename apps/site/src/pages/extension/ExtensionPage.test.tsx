@@ -4,10 +4,11 @@ import { dirname, resolve } from 'node:path'
 import { FULL_DISCLAIMER } from '@poe2-tools/ui-theme/compliance'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { parseRules } from '../../../../../packages/ui-theme/src/testing/css'
+import { parseRules, rootTokens } from '../../../../../packages/ui-theme/src/testing/css'
 // @ts-expect-error 构建脚本直接由 Node 执行，不进入浏览器包。
 import { EXTENSION_PAGE_FORBIDDEN } from '../../../scripts/check-site.mjs'
 import { L1_DEMO_LABEL } from '../../shared/l1Demo'
+import { contrastRatio } from '../../shared/testing/contrast'
 import { fsPathFromMetaUrl } from '../../shared/testing/fsPath'
 import { ExtensionPage } from './ExtensionPage'
 import { downloadHref, EXTENSION_RELEASE, formatSize } from './release'
@@ -625,5 +626,21 @@ describe('extension.css（二期样稿，令牌化）', () => {
     const selected = decls('.ext-demo .l1demo__opt--selected')
     expect(selected.get('font-size')).toBe('var(--fs-lead)')
     expect(selected.get('margin-block')).toBe('var(--sp-1)')
+  })
+
+  it('下载按钮的版本与大小文字继承主按钮字色，常态与悬停全部绯红色标均 ≥4.5:1', () => {
+    expect(decls('.ext-download__meta').get('color')).toBe('inherit')
+    const tokens = rootTokens(
+      readFileSync(resolve(here, '../../../../../packages/ui-theme/src/tokens.css'), 'utf8'),
+    ).tokens
+    const fg = tokens.get('--label') ?? ''
+    for (const stop of [
+      '--crimson-top',
+      '--crimson-bot',
+      '--crimson-hover-top',
+      '--crimson-hover-bot',
+    ]) {
+      expect(contrastRatio(fg, tokens.get(stop) ?? ''), stop).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })

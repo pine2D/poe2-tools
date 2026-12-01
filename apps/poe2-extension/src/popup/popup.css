@@ -46,8 +46,10 @@ body:hover {
   gap: var(--sp-2);
   min-height: 48px;
   padding: var(--sp-3) var(--sp-4);
-  background: var(--bg-2);
-  border-bottom: 1px solid var(--metal-line);
+  background-color: var(--bg-2);
+  background-image: linear-gradient(180deg, var(--raised), var(--bg-2));
+  border-top: 2px solid var(--bronze);
+  border-bottom: 1px solid var(--bronze-lo);
 }
 .titlebar__logo {
   --ptm-w: 20px;
@@ -85,8 +87,12 @@ main > section {
   row-gap: var(--sp-1);
   align-items: start;
   padding: var(--sp-3);
-  background: var(--surface);
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, var(--surface), var(--bg));
   border: 1px solid var(--line-2);
+}
+.page[data-scope="coe"] {
+  border-top: 2px solid var(--bronze-lo);
 }
 .page__icon {
   grid-area: 1 / 1;
@@ -313,6 +319,10 @@ footer .pt-disclaimer {
   background: var(--selection-bg);
 }
 @media (forced-colors: active) {
+  .titlebar,
+  .page {
+    background-image: none;
+  }
   .titlebar,
   .page,
   footer,

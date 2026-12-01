@@ -60,6 +60,8 @@ describe('A 单页交付', () => {
     fireEvent.click(screen.getByText('导出选项'))
     fireEvent.click(screen.getByLabelText('导出时保留英文原行'))
     fireEvent.click(screen.getByRole('button', { name: /^阶段比较 / }))
+    expect(document.querySelector('.paperdoll')).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
     expect(document.querySelector('.stageboard__table')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '逐项核对 1–30 级' }))
     expect((screen.getByLabelText('下载范围') as HTMLSelectElement).value).toBe('all')

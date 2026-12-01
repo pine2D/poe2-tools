@@ -19,8 +19,8 @@
 - **产物与开关**：分片、`fonts.css`、`coverage.json` 与每个家族一份的许可文件都在 `packages/ui-theme/fonts/`（生成、入库；该目录为 SIL OFL 1.1，项目的 MIT 许可不覆盖它）。许可文件随网站发布为 `/fonts/<Family>-OFL.txt`。删除 `fonts/` 并去掉页面入口对 `@poe2-tools/ui-theme/fonts.css` 的引入，即回到系统字体。
 - **开发依赖**：`subset-font@2.9.0`（BSD-3-Clause），只在构建期切分字体，不进入网站或扩展产物。传递依赖：fontverter 2.0.0（BSD-3-Clause）、harfbuzzjs 1.6.x（MIT；精确版本以 pnpm-lock.yaml 为准）、wawoff2 2.0.1（MIT）、woff2sfnt-sfnt2woff 1.0.0（MIT）、pako 1.0.11（MIT AND Zlib）、argparse 2.0.1（Python-2.0）、p-limit 3.1.0 与 yocto-queue 0.1.0（MIT），都是纯 JS/wasm，没有原生二进制和安装脚本。
 - **《通用规范汉字表》一级字表**：`packages/ui-theme/scripts/tongyong-level1.txt`，3500 行、每行一字，按字表序号排列，用于常用字分片（改版规格 §7.3）。字表由国务院 2013 年以《国务院关于公布〈通用规范汉字表〉的通知》（国发〔2013〕23号）公布，按《著作权法》第五条，国家机关具有行政性质的文件不适用该法。文本取自 Unicode 汉字数据库 [Unihan 16.0.0](https://www.unicode.org/Public/16.0.0/ucd/Unihan.zip)（Unicode License v3；Unihan.zip 的 SHA-256 为 `b8f000df69de7828d21326a2ffea462b04bc7560022989f7cc704f10521ef3e0`）`Unihan_OtherMappings.txt` 的 `kTGH` 字段：取值为 `2013:1` 至 `2013:3500` 的字，按序号排列。字体脚本只读取入库的这份文件，不联网获取它。
-- **自有素材**：母题「符文菱结」（`packages/ui-theme/src/motif.ts` 生成的 `src/generated/motif.css`、`favicon.svg`、`logo.svg`、`knot-full.svg`，以及站点副本 `apps/site/public/favicon.svg`）和颗粒（`src/noise.ts`）都是自绘，没有第三方来源。
-- **素材白名单**（由 `packages/ui-theme/scripts/compliance.mjs` 判定）：仓库和构建产物里的全部 png、jpg、webp、gif、svg、woff、woff2、ttf、otf 都必须属于以下三类之一，否则测试或构建失败：① 字体分片，登记目录 `packages/ui-theme/fonts/`，逐片 SHA-256 由脚本同时生成的 `fonts/coverage.json` 承载；② 母题生成物，即 `packages/ui-theme/src/generated/*.svg` 与 `apps/site/public/favicon.svg`，与源的一致性由 `motif.test.ts` 逐字节保证；③ 其余手工或一次性生成的文件，按路径和 SHA-256 逐个登记在下面的“素材白名单（第 3 类）”表里；扩展的 4 个图标（二期起由 `apps/poe2-extension/scripts/generate-icons.mjs` 用本机无头 Chrome 渲染母题 gem 符号生成，自有 MIT，无第三方来源；只在扩展包内，扩展 zip 随网站 `/downloads/` 发布，图标不以单独文件进入网站产物）。woff、ttf、otf 不属于任何一类，出现即失败。
+- **自有素材**：品牌标识「1A · 悬星白金芯」（32px 站点 `favicon.svg` 与 `apps/site/public/favicon.svg`、页内 `--pt-motif-gem-ring` 与 CoE Shadow DOM 平涂刻面、16px 像素矩阵与 32/128 矢量源均定义在 `packages/ui-theme/src/motif.ts`）、保留的琥珀装饰母题「符文菱结」（`src/generated/motif.css` 中的臂/角饰/菱结、`logo.svg`、`knot-full.svg`）以及颗粒（`src/noise.ts`）均为自绘，没有第三方来源。
+- **素材白名单**（由 `packages/ui-theme/scripts/compliance.mjs` 判定）：仓库和构建产物里的全部 png、jpg、webp、gif、svg、woff、woff2、ttf、otf 都必须属于以下三类之一，否则测试或构建失败：① 字体分片，登记目录 `packages/ui-theme/fonts/`，逐片 SHA-256 由脚本同时生成的 `fonts/coverage.json` 承载；② 母题与站点图标生成物，即 `packages/ui-theme/src/generated/*.svg` 与 `apps/site/public/favicon.svg`，与源的一致性由 `motif.test.ts` 逐字节保证；③ 其余手工或一次性生成的文件，按路径和 SHA-256 逐个登记在下面的“素材白名单（第 3 类）”表里，现包含两组自有 MIT 原创素材（无 Grinding Gear Games、腾讯或 Craft of Exile 第三方版权内容）：一是扩展的 4 个图标（`1A · 悬星白金芯`：16×16 由 `apps/poe2-extension/scripts/generate-icons.mjs` 按 `packages/ui-theme/src/motif.ts` 像素矩阵直出无损 RGBA PNG，32/48/128 用本机无头 Chrome 渲染 `motif.ts` 对应自绘矢量生成，并与 `apps/poe2-extension/scripts/icon-sources.json` 绑定源哈希；只在扩展包内，扩展 zip 随网站 `/downloads/` 发布，图标不以单独文件进入网站产物）；二是网站《锻铁展台》专属的 8 张暗黑玄武岩／锻铁底纹与 240×240 锤纹金属 9-slice 边框素材（`apps/site/public/textures/` 下 3 张 JPG 背景纹理与 5 张 PNG 金属浮雕框，仅服务网站，严禁进入扩展包，由扩展打包白名单强制隔离）。woff、ttf、otf 不属于任何一类，出现即失败。
 
 终审（M3，2026-10-01）：本节已按 spec §7.4 与 M1–M3 的最终实现逐项核对：字体源与 SHA-256、一级字表、开发期依赖许可、自有素材、白名单三类与明确不使用的素材。
 
@@ -47,10 +47,18 @@
 
 | 路径 | SHA-256 |
 |---|---|
-| `apps/poe2-extension/public/icons/icon-16.png` | `53ccac3109bddbe5f6812c4f939833a686f72f94b4f08bc5578d853e87d9d83e` |
-| `apps/poe2-extension/public/icons/icon-32.png` | `ed48696fca209f8eb9b2ed6acea170aa48df60376a445967608bc518c1b475fa` |
-| `apps/poe2-extension/public/icons/icon-48.png` | `e9e10f7e48b1b7e4617b58ce77c6288060ef030f91f54c4aec2031d828869ae4` |
-| `apps/poe2-extension/public/icons/icon-128.png` | `d397f4240fa3b9976a251b12ffe0e2d06f5d87fde00d50095d8fa959b6881f15` |
+| `apps/poe2-extension/public/icons/icon-16.png` | `efbaa591d6b34928a1d8c50edf2be4a7260542ffba3d75ecd1e45245b0bfc9cc` |
+| `apps/poe2-extension/public/icons/icon-32.png` | `c27961200ff388b68e721c57ef0800c792c3f4c64eb18c6b83df1aa505abd98c` |
+| `apps/poe2-extension/public/icons/icon-48.png` | `238c782ccb239ee44beef772d7839cdacb678fd0061318c9aff1917ba040294b` |
+| `apps/poe2-extension/public/icons/icon-128.png` | `e4ea8e559e61eb1da2b52826bd8c2612db74df5718f2b7ff87b580a971fe3d87` |
+| `apps/site/public/textures/basalt-stone.jpg` | `b22c83eb57a8cacac282e26418c48a6623d05b1ab9638ccb5a602087f873f13d` |
+| `apps/site/public/textures/forged-iron.jpg` | `5736fee04b4dfb968dbc2ec96fd7dd0af983d6105f894e4eab0ed73ac323d3b9` |
+| `apps/site/public/textures/paperdoll-altar.jpg` | `bf131e663f9a5685a7016de5e5774153304519577b3a1b27a367e472a4d856e5` |
+| `apps/site/public/textures/forged-iron-frame.png` | `bf7b860132000ebdccfb55751bb7db69197269d0adc75c435247a215ad1433e9` |
+| `apps/site/public/textures/rarity-magic-frame.png` | `509965e086dda95c3bed05133b43928a92dd24ca0be07c04be7f2327a029633d` |
+| `apps/site/public/textures/rarity-rare-frame.png` | `98f2139290c8bebad12a75ddb526b52edd6e7dda5b3aef66918e927a8737420c` |
+| `apps/site/public/textures/rarity-unique-frame.png` | `c211df53d81c559c6ee4ba51d3a396fb7c01c219c86a2695259300e5e0e24ec1` |
+| `apps/site/public/textures/weathered-iron-frame.png` | `d20316a62306ad545e504fb2e1422ad6837b3cad40a685c50c0e3ec3e7d14d0c` |
 
 # 2026-09-18 副手雕像与格挡核对（实施前登记）
 

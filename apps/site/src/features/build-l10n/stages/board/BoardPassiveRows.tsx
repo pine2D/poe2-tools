@@ -12,14 +12,22 @@ export function BoardPassiveRows({ stages, locale }: { stages: readonly Stage[];
       <tr className="stageboard__row">
         <th scope="row">构成</th>
         {stages.map((stage) => {
-          const summary = passiveSummary(stage.file.preview.passives)
+          const summary = passiveSummary(stage.file.preview.passives, stage.file.input.passives)
           const rest = summary.length - PASSIVE_TOP
           return (
             <td key={stage.file.id}>
               <ul className="stageboard__passives">
-                {summary.slice(0, PASSIVE_TOP).map(({ name, count }) => (
-                  <li key={displayName(name)}>
-                    <span lang={name.text === null ? 'en' : locale}>{displayName(name)}</span>
+                {summary.slice(0, PASSIVE_TOP).map(({ name, weaponSet, count }) => (
+                  <li key={`${displayName(name)}@ws:${weaponSet}`}>
+                    <span>
+                      <span lang={name.text === null ? 'en' : locale}>{displayName(name)}</span>
+                      {weaponSet > 0 && (
+                        <span className="paperdoll__ws-tag" lang="zh-CN">
+                          {' '}
+                          武器组 {weaponSet}
+                        </span>
+                      )}
+                    </span>
                     <span className="pt-num">×{count}</span>
                   </li>
                 ))}

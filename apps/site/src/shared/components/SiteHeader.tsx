@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { Motif } from './Motif'
 
 export interface SiteHeaderProps {
-  active: 'home' | 'build' | 'extension'
+  active: 'home' | 'build' | 'extension' | 'craft'
   /** 页面专属控件（构筑页：简繁分段与“设置”），排在 GitHub 链接之前 */
   children?: ReactNode
 }
@@ -25,7 +25,6 @@ export function SiteHeader({ active, children }: SiteHeaderProps): ReactElement 
           <a href="/extension/" aria-current={active === 'extension' ? 'page' : undefined}>
             中文助手
           </a>
-          <a href="/craft/">装备工坊</a>
         </nav>
         <div className="pt-header__end">
           {children}

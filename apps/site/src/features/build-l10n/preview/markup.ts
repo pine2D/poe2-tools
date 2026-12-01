@@ -94,9 +94,9 @@ export function markupClass(tags: readonly string[]): string {
 }
 
 const RGB = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i
-// 承载对照行与译文提示框的底里最亮的一档（= --raised #1e2124）。--well、--surface 都不比它亮，
+// 承载对照行与译文提示框的底里最亮的一档（= --raised #1e222c）。--well、--surface 都不比它亮，
 // 按它算出的颜色在这些底上只会更易读；名称牌底比它亮，所以名称牌名称不用标记色（spec §6.4.3）。
-const TIP_BG_DARK = [0x1e, 0x21, 0x24] as const
+const TIP_BG_DARK = [0x1e, 0x22, 0x2c] as const
 
 function channel(value: number): number {
   const c = value / 255
@@ -123,7 +123,7 @@ function hex(rgb: readonly number[]): string {
 // 保色相、只动明度与饱和度，最多 40 档（到头就是纯白，必定达标）。
 function approach(rgb: readonly number[], bg: readonly number[]): string {
   let out = [...rgb]
-  for (let step = 0; step < 40 && contrast(out, bg) < 4.5; step += 1) {
+  for (let step = 0; step < 40 && contrast(out.map(Math.round), bg) < 4.5; step += 1) {
     out = out.map((value) => value + (255 - value) * 0.06)
   }
   return hex(out)

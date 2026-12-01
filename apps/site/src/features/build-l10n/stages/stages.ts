@@ -8,7 +8,7 @@ import {
 } from '@poe2-tools/build-core'
 import { additionalTextAt, type FieldWithRows, slotLabel } from '../preview/fields'
 import type { MissEntry } from '../preview/locate'
-import { spanText } from '../preview/markup'
+import { spanText, splitMarkupLines } from '../preview/markup'
 import { isMissedRow } from '../preview/rows'
 import type { TranslatedFile } from '../translate/runTranslation'
 
@@ -55,6 +55,8 @@ export interface SkillCell {
   identity: string
   /** 判定“换”用：主技能宝石键 */
   base: string
+  /** 仅比较辅助组合与辅助备注；false 且 change=modded 说明只改了主技能备注 */
+  supportsChanged?: boolean
   change: Change | null
 }
 
@@ -67,6 +69,7 @@ export interface SkillRow {
 export interface PassiveCount {
   name: PreviewName
   count: number
+  weaponSet: 0 | 1 | 2
 }
 
 export interface CellName {
@@ -268,77 +271,241 @@ function withChanges<C extends { identity: string; base: string; change: Change 
   )
 }
 
+/** 规范解析 level_interval：整数 n → [n, n]；合法 [min, max] (0 <= min <= max) → [min, max]；其余视为不限等级（null）。 */
+export function parseLevelInterval(list: unknown, index: number): readonly [number, number] | null {
+  if (!Array.isArray(list)) return null
+  const entry: unknown = list[index]
+  if (entry === null || typeof entry !== 'object') return null
+  const raw = (entry as { level_interval?: unknown }).level_interval
+  if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0) return [raw, raw]
+  if (Array.isArray(raw) && raw.length >= 2) {
+    const [from, to] = raw
+    if (
+      typeof from === 'number' &&
+      typeof to === 'number' &&
+      Number.isInteger(from) &&
+      Number.isInteger(to) &&
+      from >= 0 &&
+      to >= from
+    ) {
+      return [from, to]
+    }
+  }
+  return null
+}
+
+export function parseWeaponSet(list: unknown, index: number): 0 | 1 | 2 {
+  if (!Array.isArray(list)) return 0
+  const entry: unknown = list[index]
+  if (entry === null || typeof entry !== 'object') return 0
+  const ws = (entry as { weapon_set?: unknown }).weapon_set
+  return ws === 1 || ws === 2 ? ws : 0
+}
+
+/** 剥离行内 <tag>{...} 颜色/粗体标记，只留纯文本，避免换色被误判成换基底 */
+export function stripMarkupLine(line: string): string {
+  const spans = splitMarkupLines(line)[0]
+  return spans === undefined ? line.trim() : spanText(spans).trim()
+}
+
+function supportsListAt(skills: unknown, index: number): unknown {
+  if (!Array.isArray(skills)) return undefined
+  const entry: unknown = skills[index]
+  if (entry === null || typeof entry !== 'object') return undefined
+  return (entry as { support_skills?: unknown }).support_skills
+}
+
 export function gearRows(stages: readonly Stage[]): GearRow[] {
-  const rows = new Map<string, GearRow>()
+  const rows = new Map<string, GearRow & { dupIndex: number }>()
   stages.forEach((stage, column) => {
+    // 同格有多条（含不限级 + 有区间）时，与配装盘保持一致：有效区间优先于不限级，起点高者优先，窄区间优先，同级按 rawIndex
+    const byBase = new Map<string, PreviewSlot[]>()
     for (const slot of stage.file.preview.slots) {
-      const key = slotKey(slot)
-      let row = rows.get(key)
-      if (row === undefined) {
-        row = {
-          key,
-          label: slotLabel(slot),
-          inventoryId: slot.inventoryId,
-          slotX: slot.slotX,
-          cells: stages.map(() => null),
+      const baseKey = slotKey(slot)
+      const list = byBase.get(baseKey) ?? []
+      list.push(slot)
+      byBase.set(baseKey, list)
+    }
+    for (const [baseKey, group] of byBase) {
+      const ordered = [...group].sort((a, b) => {
+        const aIv = parseLevelInterval(stage.file.input.inventory_slots, a.rawIndex)
+        const bIv = parseLevelInterval(stage.file.input.inventory_slots, b.rawIndex)
+        const aMin = aIv === null ? -1 : aIv[0]
+        const bMin = bIv === null ? -1 : bIv[0]
+        if (bMin !== aMin) return bMin - aMin
+        const aMax = aIv === null ? Number.MAX_SAFE_INTEGER : aIv[1]
+        const bMax = bIv === null ? Number.MAX_SAFE_INTEGER : bIv[1]
+        if (aMax !== bMax) return aMax - bMax
+        return a.rawIndex - b.rawIndex
+      })
+      ordered.forEach((slot, nth) => {
+        const key = nth === 0 ? baseKey : `${baseKey}#dup${nth + 1}`
+        let row = rows.get(key)
+        if (row === undefined) {
+          const baseLabel = slotLabel(slot)
+          row = {
+            key,
+            label: nth === 0 ? baseLabel : `${baseLabel}（附加 ${nth + 1}）`,
+            inventoryId: slot.inventoryId,
+            slotX: slot.slotX,
+            dupIndex: nth,
+            cells: stages.map(() => null),
+          }
+          rows.set(key, row)
         }
-        rows.set(key, row)
-      }
-      // 同一文件里同一格重复出现时只取第一件
-      if (row.cells[column] !== null && row.cells[column] !== undefined) continue
-      const original = additionalTextAt(stage.file.input.inventory_slots, slot.rawIndex)
-      row.cells[column] = {
-        slot,
-        identity: `${slot.uniqueName ?? ''}\u0000${original ?? ''}`,
-        base: `${slot.uniqueName ?? ''}\u0000${(original ?? '').split('\n')[0]}`,
-        change: null,
-      }
+        const original = additionalTextAt(stage.file.input.inventory_slots, slot.rawIndex)
+        const firstLine = stripMarkupLine((original ?? '').split('\n')[0] ?? '')
+        row.cells[column] = {
+          slot,
+          identity: `${slot.uniqueName ?? ''}\u0000${original ?? ''}`,
+          base: `${slot.uniqueName ?? ''}\u0000${firstLine}`,
+          change: null,
+        }
+      })
     }
   })
   return [...rows.values()]
     .sort(
       (a, b) =>
         rank(a.inventoryId) - rank(b.inventoryId) ||
-        (a.inventoryId === b.inventoryId ? a.slotX - b.slotX : 0),
+        (a.inventoryId === b.inventoryId ? a.slotX - b.slotX || a.dupIndex - b.dupIndex : 0),
     )
-    .map((row) => ({ ...row, cells: withChanges(row.cells) }))
+    .map(({ dupIndex: _dup, ...row }) => ({ ...row, cells: withChanges(row.cells) }))
 }
 
 export function skillRows(stages: readonly Stage[]): SkillRow[] {
-  const rows = new Map<string, SkillRow>()
+  interface InternalCell extends SkillCell {
+    suppIds: string
+    suppSig: string
+  }
+  interface InternalRow {
+    key: string
+    gem: string
+    name: PreviewName
+    cells: (InternalCell | null)[]
+  }
+  const rows: InternalRow[] = []
+  const rowsByGem = new Map<string, InternalRow[]>()
+
   stages.forEach((stage, column) => {
-    const seen = new Map<string, number>()
+    const byGem = new Map<string, InternalCell[]>()
     stage.file.preview.skills.forEach((skill, index) => {
       const gem = gemKey(skill.id)
-      const nth = seen.get(gem) ?? 0
-      seen.set(gem, nth + 1)
-      const key = `${gem}#${nth}`
-      let row = rows.get(key)
-      if (row === undefined) {
-        row = { key, name: skill, cells: stages.map(() => null) }
-        rows.set(key, row)
-      }
-      row.cells[column] = {
+      const ownNote = (additionalTextAt(stage.file.input.skills, index) ?? '').trim()
+      const rawSupports = supportsListAt(stage.file.input.skills, index)
+      const suppIds = skill.supports.map((support) => gemKey(support.id)).join(',')
+      const suppSig = skill.supports
+        .map((support, j) => {
+          const sNote = (additionalTextAt(rawSupports, j) ?? '').trim()
+          return sNote === '' ? gemKey(support.id) : `${gemKey(support.id)}:${sNote}`
+        })
+        .join(',')
+      const cell: InternalCell = {
         skill,
         index,
         base: gem,
-        identity: skill.supports.map((support) => gemKey(support.id)).join(','),
+        suppIds,
+        suppSig,
+        identity: ownNote === '' ? suppSig : `${suppSig}\u0000${ownNote}`,
         change: null,
       }
+      const list = byGem.get(gem) ?? []
+      list.push(cell)
+      byGem.set(gem, list)
     })
+
+    // 同一主技能有多组时：优先按完全一致（identity）、其次按辅助 ID 组合（suppIds）对齐上一阶段行，
+    // 避免两整组连法在 JSON 里互换顺序被误报成两行“辅助有变化”
+    for (const [gem, incoming] of byGem) {
+      const existing = rowsByGem.get(gem) ?? []
+      const usedRows = new Set<InternalRow>()
+      const assigned = new Map<number, InternalRow>()
+
+      const lastCellOf = (row: InternalRow): InternalCell | null => {
+        for (let c = column - 1; c >= 0; c -= 1) {
+          const prev = row.cells[c]
+          if (prev !== null && prev !== undefined) return prev
+        }
+        return null
+      }
+
+      // 第一轮：精确 identity 对齐
+      incoming.forEach((cell, idx) => {
+        const match = existing.find(
+          (row) => !usedRows.has(row) && lastCellOf(row)?.identity === cell.identity,
+        )
+        if (match !== undefined) {
+          usedRows.add(match)
+          assigned.set(idx, match)
+        }
+      })
+      // 第二轮：按辅助 ID 组合对齐（保持同连法备注变动落在原行）
+      incoming.forEach((cell, idx) => {
+        if (assigned.has(idx)) return
+        const match = existing.find(
+          (row) => !usedRows.has(row) && lastCellOf(row)?.suppIds === cell.suppIds,
+        )
+        if (match !== undefined) {
+          usedRows.add(match)
+          assigned.set(idx, match)
+        }
+      })
+      // 第三轮：余下按顺序填入空行或新建行
+      incoming.forEach((cell, idx) => {
+        let target = assigned.get(idx)
+        if (target === undefined) {
+          target = existing.find((row) => !usedRows.has(row))
+          if (target === undefined) {
+            target = {
+              key: `${gem}#${existing.length}`,
+              gem,
+              name: cell.skill,
+              cells: stages.map(() => null),
+            }
+            existing.push(target)
+            rowsByGem.set(gem, existing)
+            rows.push(target)
+          }
+          usedRows.add(target)
+        }
+        target.cells[column] = cell
+      })
+    }
   })
-  return [...rows.values()].map((row) => ({ ...row, cells: withChanges(row.cells) }))
+
+  return rows.map(({ gem: _gem, cells, ...row }) => ({
+    ...row,
+    cells: cells.map((cell, column) => {
+      if (cell === null) return null
+      const prev = column > 0 ? cells[column - 1] : null
+      const change = changeOf(prev, cell, column)
+      const supportsChanged =
+        change === 'modded' && prev !== null && prev !== undefined
+          ? prev.suppSig !== cell.suppSig
+          : undefined
+      const { suppIds: _ids, suppSig: _sig, ...publicCell } = cell
+      return {
+        ...publicCell,
+        ...(supportsChanged !== undefined ? { supportsChanged } : {}),
+        change,
+      }
+    }),
+  }))
 }
 
-export function passiveSummary(passives: readonly PreviewName[]): PassiveCount[] {
+export function passiveSummary(
+  passives: readonly PreviewName[],
+  rawPassives?: unknown,
+): PassiveCount[] {
   const counts = new Map<string, PassiveCount>()
-  for (const name of passives) {
-    const key = name.text ?? name.en ?? name.id
+  passives.forEach((name, index) => {
+    const weaponSet = parseWeaponSet(rawPassives, index)
+    const key = `${name.text ?? name.en ?? name.id}@ws:${weaponSet}`
     const hit = counts.get(key)
-    if (hit === undefined) counts.set(key, { name, count: 1 })
+    if (hit === undefined) counts.set(key, { name, count: 1, weaponSet })
     else hit.count += 1
-  }
-  return [...counts.values()].sort((a, b) => b.count - a.count)
+  })
+  return [...counts.values()].sort((a, b) => b.count - a.count || a.weaponSet - b.weaponSet)
 }
 
 export function slotCellName(slot: PreviewSlot, entry: FieldWithRows | undefined): CellName {

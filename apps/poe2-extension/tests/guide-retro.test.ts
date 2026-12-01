@@ -234,7 +234,7 @@ describe('B2-12 禁用主操作写明原因', () => {
     expect(begin.textContent).toBe('先重新读取')
     withCss(() => {
       const style = getComputedStyle(begin)
-      expect(style.backgroundColor).toBe('#1e2124')
+      expect(style.backgroundColor).toBe('#1e222c')
       expect(style.opacity).toBe('1')
     })
   })
@@ -265,13 +265,13 @@ describe('B2-09／B2-17 异常列表', () => {
     withCss(() => {
       const color = (id: string) =>
         getComputedStyle(node(`.guide-exception[data-target="${id}"] strong`)).color
-      expect(color('c')).toBe('#f3806f')
-      expect(color('b')).toBe('#ef90b8')
+      expect(color('c')).toBe('#f47e6e')
+      expect(color('b')).toBe('#f28fb9')
       expect(color('a')).not.toBe(color('c'))
       expect(color('a')).not.toBe(color('b'))
       // 原文旁模式只挂载当前段，切到仅侧栏查看全部段落的核对提示
       node<HTMLButtonElement>('.reading-mode [data-mode="sidebar"]').click()
-      expect(getComputedStyle(node('[data-id="b"] .issues summary')).color).toBe('#ef90b8')
+      expect(getComputedStyle(node('[data-id="b"] .issues summary')).color).toBe('#f28fb9')
     })
   })
   it('仅侧栏模式不在每段和异常列表重复“请在侧栏阅读”', () => {
@@ -337,9 +337,9 @@ describe('P3 精修', () => {
     withCss(() => {
       const pressed = node<HTMLButtonElement>('.reading-mode [data-mode="inline"]')
       // happy-dom 不解析含变量的渐变与阴影，用选中态独有的标签色核对级联
-      expect(getComputedStyle(pressed).color).toBe('#fff8e1')
+      expect(getComputedStyle(pressed).color).toBe('#fff6e0')
       pressed.classList.add('test-hover')
-      expect(getComputedStyle(pressed).color).toBe('#fff8e1')
+      expect(getComputedStyle(pressed).color).toBe('#fff6e0')
       expect(getComputedStyle(node('.guide-directory-link')).fontWeight).toBe('400')
       expect(getComputedStyle(node('.guide-exception')).fontWeight).toBe('400')
     }, true)

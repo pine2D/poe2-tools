@@ -5,11 +5,13 @@ import {
   ARM_L_EXTRA,
   ARMS,
   CORE_FACETS,
-  EXT_CYAN,
   FAVICON,
   GEM_DIAMOND_PATH,
   GEM_HALF_DIAGONAL,
   gemFacets,
+  ORB_1A_32_SVG_BODY,
+  ORB_1A_128_SVG_BODY,
+  ORB_1A_FACETS,
   SITE_AMBER,
   SYMBOLS,
 } from './motif.ts'
@@ -123,7 +125,7 @@ export function renderMotifCss(): string {
     '--pt-motif-corner-tr': cornerUrl(true, false),
     '--pt-motif-corner-bl': cornerUrl(false, true),
     '--pt-motif-corner-br': cornerUrl(true, true),
-    '--pt-motif-gem-ring': cssUrl(svg(SYMBOLS.gem.viewBox, baseBody('gem'))),
+    '--pt-motif-gem-ring': cssUrl(svg(SYMBOLS.gem.viewBox, paths(ORB_1A_FACETS))),
     '--pt-motif-gem-mask': cssUrl(mask),
     '--pt-grain': `url("${GRAIN_DATA_URI}")`,
   }
@@ -141,12 +143,16 @@ export function renderMotifCss(): string {
   ].join('\n')
 }
 
-/** 不带末尾换行；根元素 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 32 32">，首个子元素是 <title>（Biome 的 a11y 规则要求） */
+/** 1A · 悬星白金芯矢量图标（32px 锐利版 / 128px 浮雕版，几何均取自 motif.ts）；不带末尾换行 */
+export function renderBrandOrbSvg(variant: 32 | 128 = 128, title?: string): string {
+  const head = title ? `<title>${title}</title>` : ''
+  if (variant === 32) return svg(FAVICON.viewBox, `${head}${ORB_1A_32_SVG_BODY}`)
+  return svg('0 0 128 128', `${head}${ORB_1A_128_SVG_BODY}`)
+}
+
+/** 不带末尾换行；根元素 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">，首个子元素是 <title>（Biome 的 a11y 规则要求） */
 export function renderFaviconSvg(): string {
-  const { viewBox, background, radius } = FAVICON
-  const [minX = 0, minY = 0, width = 0, height = 0] = viewBox.split(' ').map(Number)
-  const plate = `<rect x="${minX}" y="${minY}" width="${width}" height="${height}" rx="${radius}" fill="${background}"/>`
-  return svg(viewBox, `<title>PoE2 Tools</title>${plate}${baseBody('logo')}${amberGem()}`)
+  return renderBrandOrbSvg(32, 'PoE2 Tools')
 }
 
 /** 不带末尾换行；宝石为站点琥珀 */
@@ -158,9 +164,9 @@ export function renderLogoSvg(): string {
   )
 }
 
-/** 不带末尾换行；gem 符号（核心菱环）+ 扩展青宝石。扩展图标（generate-icons.mjs）用它渲染，不写入 generated/ */
+/** 不带末尾换行；1A · 悬星白金芯平涂刻面版（viewBox -12.5 -12.5 25 25），与 CoE Shadow DOM 归属标识同源 */
 export function renderExtGemSvg(): string {
-  return svg(SYMBOLS.gem.viewBox, baseBody('gem') + paths(gemFacets(EXT_CYAN)))
+  return svg(SYMBOLS.gem.viewBox, paths(ORB_1A_FACETS))
 }
 
 /** 不带末尾换行；全形（叶瓣、刻痕、铆钉、颗粒），只用于 DESIGN.md 档案图 */

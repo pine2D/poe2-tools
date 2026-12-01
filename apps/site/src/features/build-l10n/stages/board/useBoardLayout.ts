@@ -11,7 +11,7 @@ export interface BoardLayout {
   widths: number[]
 }
 
-export function useBoardLayout(stages: readonly Stage[]): BoardLayout {
+export function useBoardLayout(stages: readonly Stage[], active = true): BoardLayout {
   const ghost = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLElement>(null)
@@ -19,8 +19,9 @@ export function useBoardLayout(stages: readonly Stage[]): BoardLayout {
   const [overflow, setOverflow] = useState(false)
   const [widths, setWidths] = useState<number[]>([])
   // 量列宽给吸顶阶段名条，按横向滚动位置写入左右缘阴影、滚动提示与阶段名条位移
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 换构筑或增减阶段时表格重排，需要立即重新量列宽（ResizeObserver 只在表格尺寸变化时触发）
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 换构筑、增减阶段或切换总览表时表格重排，需要立即重新量列宽（ResizeObserver 只在表格尺寸变化时触发）
   useLayoutEffect(() => {
+    if (!active) return
     const sc = scroller.current
     const vp = viewport.current
     const tb = table.current
@@ -57,9 +58,15 @@ export function useBoardLayout(stages: readonly Stage[]): BoardLayout {
     }
     // 浏览器对“部分可见”的焦点目标不滚动；按 scroll-padding / scroll-margin 滚到完整可见（WCAG 2.4.11）
     const onFocus = (event: FocusEvent) => {
-      ;(event.target as Element)
-        .closest('.stageboard__cell, .pt-btn')
-        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      const reduced =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ;(event.target as Element).closest('.stageboard__cell, .pt-btn')?.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest',
+        behavior: reduced ? 'instant' : 'auto',
+      })
     }
     // 表格与滚动容器都要观察：容器变宽而表格因 min-width 不变时，溢出状态也要更新
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
@@ -81,6 +88,6 @@ export function useBoardLayout(stages: readonly Stage[]): BoardLayout {
       sc.removeEventListener('focusin', onFocus)
       window.removeEventListener('scroll', update)
     }
-  }, [stages])
+  }, [stages, active])
   return { ghost, viewport, scroller, table, overflow, widths }
 }

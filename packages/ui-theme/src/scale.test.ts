@@ -21,7 +21,8 @@ const FONT = {
   '--fs-display-l': '3.375rem',
 }
 const FLUID = {
-  '--fs-hero': 'clamp(2.75rem, 6.4vw, 5.25rem)',
+  '--fs-hero': 'clamp(1.85rem, 3.4vw, 2.95rem)',
+  '--fs-hero-sm': '1.65rem',
   '--fs-hero-extension': 'clamp(2.375rem, 5.2vw, 4.125rem)',
   '--fs-section': 'clamp(1.875rem, 3.4vw, 2.625rem)',
 }

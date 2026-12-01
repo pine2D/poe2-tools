@@ -9,8 +9,8 @@ export interface CssRule {
 
 const NESTING_AT_RULE = /^@(media|container|supports|layer)\b/
 
-// 按分隔符切开，跳过括号与引号内部（:is(a, b)、url("…;…") 不会被切断）
-function splitTopLevel(text: string, separator: string): string[] {
+// 按分隔符切开，跳过括号与引号内部（:is(a, b)、url("…;…")、cubic-bezier(0.2, 0, 0.2, 1) 不会被切断）
+export function splitTopLevel(text: string, separator: string): string[] {
   const parts: string[] = []
   let depth = 0
   let quote: string | null = null

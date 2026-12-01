@@ -12,6 +12,7 @@ import { adoptL1, createGem } from './l1'
 
 const chinese = /\p{Script=Han}/u
 const hanChars = /\p{Script=Han}/gu
+const enWordToken = /[+-]?\d+(?:\.\d+)?%?|[A-Za-z][A-Za-z0-9'-]*/g
 // 候选类别只取词条自身的数据域与来源前缀（B3-09）；搜索不会出现的域不给类别，不按名称猜物品类别
 const KINDS: Partial<Record<Term['domain'], string>> = { base: '基底', stat: '词缀', item: '物品' }
 export function candidateKind(term: Term): string | null {
@@ -32,6 +33,83 @@ function highlight(name: string, query: string): { text: string; hit: boolean }[
     else pieces.push({ text: char, hit })
   }
   return pieces
+}
+/** 2–3 个候选横排平铺时，切分英文名并标记非全部候选共有的差异词，拼回仍与原英文逐字一致。 */
+export function highlightEnDiff(enNames: readonly string[]): { text: string; diff: boolean }[][] {
+  if (enNames.length < 2) return enNames.map((text) => [{ text, diff: false }])
+  const tokenize = (text: string) => {
+    const parts: { text: string; word: boolean }[] = []
+    let cursor = 0
+    for (const match of text.matchAll(enWordToken)) {
+      const start = match.index ?? 0
+      if (start > cursor) parts.push({ text: text.slice(cursor, start), word: false })
+      parts.push({ text: match[0], word: true })
+      cursor = start + match[0].length
+    }
+    if (cursor < text.length) parts.push({ text: text.slice(cursor), word: false })
+    return parts
+  }
+  const tokenized = enNames.map(tokenize)
+  const wordSets = tokenized.map(
+    (parts) => new Set(parts.filter((p) => p.word).map((p) => p.text.toLowerCase())),
+  )
+  const common = new Set<string>()
+  for (const word of wordSets[0] ?? []) {
+    if (wordSets.every((set) => set.has(word))) common.add(word)
+  }
+  const merge = (raw: { text: string; diff: boolean }[]) => {
+    const merged: { text: string; diff: boolean }[] = []
+    for (const piece of raw) {
+      if (!piece.text) continue
+      const last = merged.at(-1)
+      if (last && !last.diff && !piece.diff) last.text += piece.text
+      else merged.push({ ...piece })
+    }
+    return merged.length ? merged : [{ text: '', diff: false }]
+  }
+  let result = tokenized.map((parts) =>
+    merge(parts.map((p) => ({ text: p.text, diff: p.word && !common.has(p.text.toLowerCase()) }))),
+  )
+  // 若词集完全相同（如词序不同或仅差标点/符号，例如 Weight vs Weight %），退回比较非空白符号集与位置
+  if (!result.some((pieces) => pieces.some((p) => p.diff))) {
+    const splitNonSpace = (text: string) =>
+      text
+        .split(/(\s+)/)
+        .filter((s) => s.length > 0)
+        .map((s) => ({ text: s, space: /^\s+$/.test(s) }))
+    const chunks = enNames.map(splitNonSpace)
+    const tokenSets = chunks.map(
+      (parts) => new Set(parts.filter((p) => !p.space).map((p) => p.text.toLowerCase())),
+    )
+    const commonTokens = new Set<string>()
+    for (const tok of tokenSets[0] ?? []) {
+      if (tokenSets.every((set) => set.has(tok))) commonTokens.add(tok)
+    }
+    result = chunks.map((parts) =>
+      merge(
+        parts.map((p) => ({
+          text: p.text,
+          diff: !p.space && !commonTokens.has(p.text.toLowerCase()),
+        })),
+      ),
+    )
+    if (!result.some((pieces) => pieces.some((p) => p.diff))) {
+      result = chunks.map((parts, idx) =>
+        merge(
+          parts.map((p, pos) => ({
+            text: p.text,
+            diff:
+              !p.space &&
+              chunks.some(
+                (other, j) =>
+                  j !== idx && (other[pos]?.text.toLowerCase() ?? '') !== p.text.toLowerCase(),
+              ),
+          })),
+        ),
+      )
+    }
+  }
+  return result
 }
 export function attachSearch(doc: Document, lexicon: Lexicon): () => void {
   const composing = new WeakSet<HTMLInputElement>()
@@ -54,11 +132,14 @@ export function attachSearch(doc: Document, lexicon: Lexicon): () => void {
     host.dataset.poe2L10n = 'search'
     const root = host.attachShadow({ mode: 'open' })
     adoptL1(root)
+    const body = doc.createElement('div')
+    body.className = 'candidates'
+    body.append(doc.createElement('slot'))
     const by = doc.createElement('div')
     by.className = 'by'
     by.setAttribute('aria-hidden', 'true')
     by.append(createGem(doc, 12), doc.createTextNode(SHORT_PROVENANCE))
-    root.append(doc.createElement('slot'), by)
+    root.append(body, by)
     return host
   }
   // 固定浮层进入顶层（top layer）：原站结果卡片是 z-index 999 的 flex 项，各页搜索框祖先的层叠上下文也不可控（B3-01）。
@@ -110,8 +191,10 @@ export function attachSearch(doc: Document, lexicon: Lexicon): () => void {
       parked = input
       return
     }
-    // 至少 360px（视口允许时）：类别占右列后，长词缀不至于每行只剩几个字（B3-09）
-    const width = Math.min(Math.max(rect.width, 360), view.innerWidth - 16)
+    // 至少 360px（视口允许时）：类别占右列后，长词缀不至于每行只剩几个字（B3-09）；
+    // 3 候选横排平铺时放宽到 460px，保证三列按钮各有充足阅读宽度（2 候选保持 360px 契约）
+    const minWidth = panel.dataset.layout === 'flat' && panel.dataset.count === '3' ? 460 : 360
+    const width = Math.min(Math.max(rect.width, minWidth), view.innerWidth - 16)
     panel.style.width = `${Math.max(0, width)}px`
     panel.style.left = `${Math.max(8, Math.min(rect.left, view.innerWidth - width - 8))}px`
     const below = view.innerHeight - rect.bottom - 8
@@ -224,14 +307,23 @@ export function attachSearch(doc: Document, lexicon: Lexicon): () => void {
     const exact = new Set(
       candidates.filter((candidate) => candidate.exact).map((candidate) => candidate.term.en),
     )
-    for (const term of unique.values()) {
+    const uniqueTerms = [...unique.values()]
+    const isFlat = uniqueTerms.length >= 2 && uniqueTerms.length <= 3
+    if (isFlat) {
+      panel.dataset.layout = 'flat'
+      panel.dataset.count = String(uniqueTerms.length)
+    }
+    const enDiffPieces = isFlat ? highlightEnDiff(uniqueTerms.map((term) => term.en)) : null
+    for (const [termIndex, term] of uniqueTerms.entries()) {
       const button = doc.createElement('button')
       button.type = 'button'
+      if (isFlat) button.dataset.flat = ''
       button.setAttribute('aria-label', `${term.zh}，${term.en}`)
       // 按钮与中英文仍留在 document 内；标签的 slot 用共享样式隔离原站 * 规则，
       // 不移动按钮本身，条件输入的 aria-activedescendant 仍能直接引用它。
       const label = doc.createElement('span')
       label.dataset.candidate = ''
+      if (isFlat) label.dataset.flat = ''
       const labels = label.attachShadow({ mode: 'open' })
       adoptL1(labels)
       // 中文名按与输入相同的字切段，命中段带 data-hit 加重；名称由 aria-label 整体给出，读屏不拆读（B3-09）
@@ -248,18 +340,27 @@ export function attachSearch(doc: Document, lexicon: Lexicon): () => void {
       zhSlot.name = 'candidate-zh'
       zh.append(zhSlot)
       labels.append(zh)
-      const en = doc.createElement('span')
-      en.slot = 'candidate-en'
-      en.textContent = term.en
+      // 英文名在 2–3 候选平铺时按差异词切段高亮，单候选或长列表保持单段显示
+      const enPieces = enDiffPieces?.[termIndex] ?? [{ text: term.en, diff: false }]
+      for (const { text, diff } of enPieces) {
+        const en = doc.createElement('span')
+        en.slot = 'candidate-en'
+        en.textContent = text
+        if (diff) en.dataset.diff = ''
+        label.append(en)
+      }
+      const enWrap = doc.createElement('span')
+      enWrap.className = 'candidate-en'
       const enSlot = doc.createElement('slot')
       enSlot.name = 'candidate-en'
-      label.append(en)
-      labels.append(enSlot)
+      enWrap.append(enSlot)
+      labels.append(enWrap)
       // 类别作按钮的描述：节点在按钮内的 light DOM，aria-describedby 能在 document 里解析
       const kindText = candidateKind(term)
       if (kindText) {
         const kind = doc.createElement('span')
         kind.slot = 'candidate-kind'
+        if (isFlat) kind.dataset.flat = ''
         kind.id = `poe2-l10n-search-kind-${++sequence}`
         kind.textContent = kindText
         const kindSlot = doc.createElement('slot')
@@ -349,7 +450,11 @@ export function attachSearch(doc: Document, lexicon: Lexicon): () => void {
       choice?.click()
       return
     }
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    const isFlatNav =
+      panel.dataset.layout === 'flat' &&
+      event.target !== active &&
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && !isFlatNav) return
     const buttons = [...panel.querySelectorAll('button')]
     if (!buttons.length) return
     event.preventDefault()
@@ -358,12 +463,13 @@ export function attachSearch(doc: Document, lexicon: Lexicon): () => void {
     const index = buttons.indexOf(
       keepFocus ? (selected as HTMLButtonElement) : (doc.activeElement as HTMLButtonElement),
     )
+    const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight'
     const next =
       index < 0
-        ? event.key === 'ArrowDown'
+        ? forward
           ? 0
           : buttons.length - 1
-        : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length
+        : (index + (forward ? 1 : -1) + buttons.length) % buttons.length
     if (keepFocus) {
       selected?.setAttribute('aria-selected', 'false')
       selected = buttons[next] ?? null

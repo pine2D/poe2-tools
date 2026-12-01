@@ -276,8 +276,8 @@ it('B2-11 站点页画布与内容外框采用各自的冷暗层级', async () =
   document.head.append(style)
   try {
     const { view } = setup()
-    expect(getComputedStyle(document.body).backgroundColor).toBe('#0e1115')
-    expect(getComputedStyle(view.root).backgroundColor).toBe('#11161d')
+    expect(getComputedStyle(document.body).backgroundColor).toBe('#0a0b0f')
+    expect(getComputedStyle(view.root).backgroundColor).toBe('#111319')
   } finally {
     style.remove()
   }

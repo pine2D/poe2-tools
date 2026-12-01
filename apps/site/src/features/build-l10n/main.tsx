@@ -12,12 +12,14 @@ import '../../shared/styles/sidebar.css'
 import '../../shared/styles/empty.css'
 import '../../shared/styles/overview.css'
 import '../../shared/styles/stageboard.css'
+import '../../shared/styles/paperdoll.css'
 import '../../shared/styles/cards.css'
 import '../../shared/styles/table.css'
 import '../../shared/styles/responsive.css'
 import '../../shared/styles/a11y.css'
 
 import '../../shared/styles/site.css'
+import '../../shared/styles/forge-surfaces.css'
 
 const root = document.getElementById('root')
 if (root === null) throw new Error('缺少 #root 容器')

@@ -10,6 +10,12 @@ import { disclosure, icon, labelIcon } from '../ui/icons'
 import { annotate } from './annotate'
 import type { ReadScope } from './controller'
 import { el } from './dom'
+import {
+  classifyDoubtLayout,
+  hasNumericDoubt,
+  highlightDoubtTokens,
+  termKindLabel,
+} from './doubt-highlight'
 import { type ChapterPicker, chapterPicker, scopeChapters } from './scope-view'
 import { blockLayout } from './structure-view'
 import { TERM_STYLE, translatedText } from './translated-text'
@@ -252,6 +258,9 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
     value: '0',
     'aria-label': '翻译进度',
   })
+  const doubtJump = btn('待核对 0 段 ↓', () => jumpNextDoubt())
+  doubtJump.classList.add('guide-doubt-jump')
+  doubtJump.hidden = true
   // 侧栏译文出现着色术语后才显示；颜色只区分术语类别，不表示译文准确。
   const termLegend = el(
     doc,
@@ -266,7 +275,7 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
     { class: 'guide-header' },
     el(doc, 'div', { class: 'guide-taskbar' }, begin, stop, reload, settings),
     summary,
-    el(doc, 'div', { class: 'guide-progress-row' }, progress, progressMeter),
+    el(doc, 'div', { class: 'guide-progress-row' }, progress, doubtJump, progressMeter),
     termLegend,
   )
   const documentHeader = el(doc, 'div', { class: 'guide-document-header' }, title, site)
@@ -411,14 +420,20 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
 
   interface ReadingItem {
     node: HTMLElement
+    src: HTMLElement
     dst: HTMLElement
+    doubtMargin: HTMLElement
     status: HTMLElement
     issues: HTMLElement
     retry: HTMLButtonElement
+    copy: HTMLButtonElement
+    copyStatus: HTMLElement
     page: HTMLElement
     stageId: string | undefined
     block: PreparedBlock
     warning: boolean
+    hasSrcMarks: boolean
+    copySeq: number
     tools: HTMLElement
     toolsButton: HTMLButtonElement
     setToolsOpen(open: boolean): void
@@ -482,11 +497,300 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
   let sourceUrl: string | null = null
   let currentId: string | null = null
   let activeStage: string | null = null
+  let lastDoubtId: string | null = null
+  const pulseTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>()
+  // 离线零 Key 迷你术语卡：全局同屏最多展开一张，紧贴触发词并限制在当前视口内，点击译名可靠复制，绝不发网络请求或暴露文件名。
+  const INTERACTIVE_OUTSIDE =
+    'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"], [role="button"]'
+  let activeTermCard: {
+    card: HTMLElement
+    trigger: HTMLElement
+    blockId: string
+    isSource: boolean
+    reposition: () => void
+    cleanup: () => void
+  } | null = null
+  let termCopySeq = 0
+  const closeTermCard = (restoreFocus = false) => {
+    termCopySeq++
+    if (!activeTermCard) return
+    const { card, trigger, cleanup } = activeTermCard
+    activeTermCard = null
+    cleanup()
+    card.remove()
+    trigger.setAttribute('aria-expanded', 'false')
+    if (restoreFocus && trigger.isConnected) trigger.focus({ preventScroll: true })
+  }
+  const openTermCard = (trigger: HTMLElement) => {
+    if (activeTermCard?.trigger === trigger) {
+      closeTermCard(true)
+      return
+    }
+    const isSourceTerm = trigger.classList.contains('term')
+    const zh = isSourceTerm
+      ? (trigger.dataset.zh?.trim() ?? '')
+      : (trigger.textContent?.trim() ?? '')
+    const en =
+      trigger.dataset.en?.trim() || (isSourceTerm ? (trigger.textContent?.trim() ?? '') : '')
+    if (!zh || !en) return
+    const blockNode = trigger.closest<HTMLElement>('.block')
+    const blockId = blockNode?.dataset.id ?? ''
+    if (!blockNode || !blockId) return
+    closeTermCard(false)
+    const kind = trigger.dataset.kind ?? ''
+    const candidatesText = isSourceTerm ? (trigger.dataset.candidates?.trim() ?? '') : ''
+    const statusHint =
+      isSourceTerm && trigger.dataset.status === 'candidates'
+        ? candidatesText
+          ? `候选：${candidatesText}（请结合语境判断）`
+          : '多个译名候选，请结合语境判断'
+        : isSourceTerm && trigger.dataset.status === 'hint'
+          ? '可能为术语，请结合语境判断'
+          : ''
+    const closeBtn = el(
+      doc,
+      'button',
+      {
+        class: 'pt-btn pt-btn--quiet term-card__close',
+        type: 'button',
+        'aria-label': '关闭术语卡',
+      },
+      '关闭',
+    )
+    labelIcon(closeBtn, 'close', '关闭术语卡')
+    closeBtn.addEventListener('click', () => closeTermCard(true))
+    const copyStatus = el(doc, 'p', { class: 'term-card__status', role: 'status' })
+    const manualCopy = el(
+      doc,
+      'p',
+      { class: 'term-card__manual', hidden: true },
+      '手动选中译名：',
+      el(doc, 'code', { class: 'term-card__selectable' }, zh),
+    )
+    const copyBtn = el(
+      doc,
+      'button',
+      {
+        class: 'pt-btn pt-btn--quiet term-card__copy',
+        type: 'button',
+        title: '单击复制译名',
+        'aria-label': `复制译名 ${zh}`,
+      },
+      el(doc, 'span', { class: 'term-card__zh' }, zh),
+      el(doc, 'span', { class: 'term-card__copy-tag' }, '复制'),
+    )
+    const card = el(
+      doc,
+      'section',
+      {
+        class: 'term-card',
+        role: 'dialog',
+        tabindex: '-1',
+        'aria-label': '术语对照卡',
+        'data-kind': kind || 'term',
+      },
+      el(
+        doc,
+        'div',
+        { class: 'term-card__head' },
+        el(doc, 'span', { class: 'term-card__kind' }, termKindLabel(kind)),
+        closeBtn,
+      ),
+      copyBtn,
+      el(doc, 'p', { class: 'term-card__en', lang: 'en' }, en),
+      copyStatus,
+      manualCopy,
+      el(
+        doc,
+        'p',
+        { class: 'term-card__foot' },
+        statusHint ? `离线词典对照 · ${statusHint}` : '离线词典对照 · 单击译名复制',
+      ),
+    )
+    copyBtn.addEventListener('click', () => {
+      const seq = ++termCopySeq
+      // 发起新一次复制时立即清除旧的“已复制”提示，绝不在等待或失败时沿用旧结果
+      delete card.dataset.copied
+      delete copyStatus.dataset.tone
+      copyStatus.textContent = ''
+      manualCopy.hidden = true
+      const clipboard = doc.defaultView?.navigator?.clipboard ?? globalThis.navigator?.clipboard
+      void Promise.resolve()
+        .then(() => {
+          if (!clipboard?.writeText) throw Error('clipboard unavailable')
+          return clipboard.writeText(zh)
+        })
+        .then(
+          () => {
+            if (seq !== termCopySeq || !card.isConnected) return
+            card.dataset.copied = 'true'
+            manualCopy.hidden = true
+            copyStatus.dataset.tone = 'ok'
+            copyStatus.textContent = `已复制「${zh}」`
+            reposition()
+          },
+          () => {
+            if (seq !== termCopySeq || !card.isConnected) return
+            delete card.dataset.copied
+            copyStatus.dataset.tone = 'error'
+            copyStatus.textContent = '复制失败，请手动选中下方译名复制。'
+            manualCopy.hidden = false
+            reposition()
+          },
+        )
+    })
+    card.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      event.preventDefault()
+      event.stopPropagation()
+      closeTermCard(true)
+    })
+    const reposition = () => {
+      if (!card.isConnected || !trigger.isConnected) return
+      const win = doc.defaultView
+      const vh = win?.innerHeight || 680
+      const headerBottom = Math.max(0, header.getBoundingClientRect().bottom)
+      const maxH = Math.max(120, Math.round(vh - headerBottom - 16))
+      card.style.maxHeight = `${maxH}px`
+      const tr = trigger.getBoundingClientRect()
+      const cardH = Math.min(card.getBoundingClientRect().height || 180, maxH)
+      const belowTop = tr.bottom + 8
+      const aboveTop = tr.top - cardH - 8
+      const preferred =
+        belowTop + cardH <= vh - 8 ? belowTop : aboveTop >= headerBottom + 8 ? aboveTop : belowTop
+      const clamped = Math.max(headerBottom + 8, Math.min(preferred, vh - cardH - 8))
+      card.style.top = `${Math.round(clamped)}px`
+    }
+    let pointerInsideCard = false
+    const markInsideCard = () => {
+      pointerInsideCard = true
+    }
+    const clearInsideCard = () => {
+      pointerInsideCard = false
+    }
+    card.addEventListener('pointerdown', markInsideCard)
+    card.addEventListener('mousedown', markInsideCard)
+    card.addEventListener('focusout', (event) => {
+      if (pointerInsideCard) return
+      if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return
+      if (event.relatedTarget !== null) return
+      if (doc.hasFocus?.() === false) return
+      // 点击外部禁用按钮可能被浏览器吞掉 click/pointerdown 并将焦点落到 BODY，此处兜底关闭卡片并还焦触发词
+      queueMicrotask(() => {
+        if (pointerInsideCard || activeTermCard?.card !== card) return
+        const activeEl = doc.activeElement
+        if (activeEl === null || activeEl === doc.body || activeEl === doc.documentElement) {
+          closeTermCard(true)
+        }
+      })
+    })
+    const onDocKeydown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !activeTermCard || event.defaultPrevented) return
+      event.preventDefault()
+      event.stopPropagation()
+      closeTermCard(true)
+    }
+    const onDocPointerDown = (event: Event) => {
+      if (!activeTermCard) return
+      const target = event.target instanceof Element ? event.target : null
+      if (
+        target &&
+        (activeTermCard.card.contains(target) || activeTermCard.trigger.contains(target))
+      )
+        return
+      if (target?.closest('.dst .poe2-term, .src .term')) return
+      const interactive = Boolean(target?.closest(INTERACTIVE_OUTSIDE))
+      if (interactive) {
+        closeTermCard(false)
+        return
+      }
+      event.preventDefault()
+      closeTermCard(true)
+    }
+    root.append(card)
+    trigger.setAttribute('aria-expanded', 'true')
+    const win = doc.defaultView
+    win?.addEventListener('scroll', reposition, { passive: true })
+    win?.addEventListener('resize', reposition)
+    doc.addEventListener('keydown', onDocKeydown, true)
+    doc.addEventListener('pointerdown', onDocPointerDown, true)
+    doc.addEventListener('pointerup', clearInsideCard, true)
+    doc.addEventListener('pointercancel', clearInsideCard, true)
+    doc.addEventListener('mouseup', clearInsideCard, true)
+    activeTermCard = {
+      card,
+      trigger,
+      blockId,
+      isSource: isSourceTerm,
+      reposition,
+      cleanup: () => {
+        win?.removeEventListener('scroll', reposition)
+        win?.removeEventListener('resize', reposition)
+        doc.removeEventListener('keydown', onDocKeydown, true)
+        doc.removeEventListener('pointerdown', onDocPointerDown, true)
+        doc.removeEventListener('pointerup', clearInsideCard, true)
+        doc.removeEventListener('pointercancel', clearInsideCard, true)
+        doc.removeEventListener('mouseup', clearInsideCard, true)
+      },
+    }
+    reposition()
+    copyBtn.focus({ preventScroll: true })
+  }
+  list.addEventListener('click', (event) => {
+    const target =
+      event.target instanceof HTMLElement
+        ? event.target.closest<HTMLElement>('.dst .poe2-term, .src .term')
+        : null
+    if (!target) return
+    event.stopPropagation()
+    openTermCard(target)
+  })
+  list.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    const target =
+      event.target instanceof HTMLElement
+        ? event.target.closest<HTMLElement>('.dst .poe2-term, .src .term')
+        : null
+    if (!target) return
+    event.preventDefault()
+    event.stopPropagation()
+    openTermCard(target)
+  })
+  root.addEventListener('click', (event) => {
+    if (!activeTermCard) return
+    const target = event.target instanceof Element ? event.target : null
+    if (target && (activeTermCard.card.contains(target) || activeTermCard.trigger.contains(target)))
+      return
+    // 兼容未触发 pointerdown 的合成 click：点到非交互标题、空白区或禁用按钮时归还触发术语焦点
+    const interactive = Boolean(target?.closest(INTERACTIVE_OUTSIDE))
+    closeTermCard(!interactive)
+  })
+  root.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !activeTermCard || event.defaultPrevented) return
+    event.preventDefault()
+    closeTermCard(true)
+  })
   const visibleItems = () =>
     [...items.values()].filter(
       (i) => activeStage === null || !i.stageId || i.stageId === activeStage,
     )
+  const triggerPulse = (node: HTMLElement) => {
+    const prev = pulseTimers.get(node)
+    if (prev !== undefined) clearTimeout(prev)
+    delete node.dataset.pulse
+    const reduced =
+      doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
+    if (reduced) return
+    node.dataset.pulse = 'true'
+    const clear = () => {
+      delete node.dataset.pulse
+      pulseTimers.delete(node)
+    }
+    node.addEventListener('animationend', clear, { once: true })
+    pulseTimers.set(node, setTimeout(clear, 950))
+  }
   function mountBlocks() {
+    closeTermCard(false)
     const visible = visibleItems()
     if (!visible.some((i) => i.block.id === currentId)) currentId = visible[0]?.block.id ?? null
     list.replaceChildren()
@@ -514,19 +818,43 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
     for (const button of directoryItems.querySelectorAll('button'))
       button.setAttribute('aria-current', String(button.dataset.target === currentId))
   }
-  function focusBlock(id: string, locate = true) {
+  function focusBlock(id: string, locate = true, pulse = false) {
     if (!items.has(id)) return
     directoryControl.setOpen(false)
     currentId = id
     mountBlocks()
     const node = items.get(id)?.node
-    if (mode === 'sidebar' && node) {
-      // 工具栏可展开且高度随侧栏宽度变化，跳转时按实际高度避让。
+    if (node) {
+      // 仅侧栏与原文旁对照模式跳转后均滚至段首，按工具栏实际高度避让；减动效下降级为 instant。
       node.style.scrollMarginTop = `${header.getBoundingClientRect().height}px`
-      node.scrollIntoView?.({ block: 'start' })
+      const reduced =
+        doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
+      node.scrollIntoView?.({ block: 'start', behavior: reduced ? 'instant' : 'smooth' })
     }
+    if (pulse && node) triggerPulse(node)
     node?.focus({ preventScroll: true })
     if (locate) h.onLocate(id)
+  }
+  function jumpNextDoubt() {
+    const visibleWarnings = visibleItems().filter(
+      (item) => item.node.dataset.state === 'complete' && item.warning,
+    )
+    const pool =
+      visibleWarnings.length > 0
+        ? visibleWarnings
+        : [...items.values()].filter(
+            (item) => item.node.dataset.state === 'complete' && item.warning,
+          )
+    if (!pool.length) return
+    const currentIndex = pool.findIndex((item) => item.block.id === lastDoubtId)
+    const target = pool[(currentIndex + 1) % pool.length]
+    if (!target) return
+    lastDoubtId = target.block.id
+    if (activeStage !== null && target.stageId && target.stageId !== activeStage) {
+      showStage(target.stageId)
+      h.onStage(target.stageId)
+    }
+    focusBlock(target.block.id, true, true)
   }
   function move(delta: number) {
     const visible = visibleItems()
@@ -557,6 +885,13 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
       : value.selected === 0
         ? '尚未选择正文'
         : `完成 ${value.completed} / ${value.selected} 段${value.failed ? ` · ${value.failed} 段失败` : ''}${value.preserved ? ` · ${value.preserved} 段保留原文` : ''}${warnings ? ` · 待核对 ${warnings} 段` : ''}`
+    doubtJump.hidden = warnings === 0
+    if (warnings > 0) {
+      doubtJump.textContent = `待核对 ${warnings} 段 ↓`
+      doubtJump.setAttribute('aria-label', `定位下一条待核对段落，共 ${warnings} 段`)
+    } else {
+      lastDoubtId = null
+    }
     updateBegin()
   }
   function resetProgress() {
@@ -668,6 +1003,10 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
       }
     },
     showDocument(guide, blocks, stageId, selectedIds = blocks.map((b) => b.id)) {
+      closeTermCard(false)
+      lastDoubtId = null
+      for (const entry of items.values()) entry.copySeq++
+      items.clear()
       resetProgress()
       sourceUrl = guide.source.url
       title.textContent = guide.source.title
@@ -806,22 +1145,37 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
           { class: 'pt-btn pt-btn--quiet copy-block', type: 'button', hidden: true },
           '复制译文',
         )
+        const itemCopyStatus = el(doc, 'span', { class: 'copy-feedback', role: 'status' })
         copy.addEventListener('click', async () => {
-          if (copy.hidden || !dst.textContent?.trim()) return
+          const entry = items.get(b.id)
+          if (!entry || copy.hidden || !dst.textContent?.trim()) return
+          const seq = ++entry.copySeq
+          const text = dst.textContent ?? ''
+          labelIcon(copy, 'copy', '复制译文')
+          itemCopyStatus.textContent = ''
           try {
-            if (!navigator.clipboard) throw Error('clipboard unavailable')
-            await navigator.clipboard.writeText(dst.textContent ?? '')
+            const clipboard =
+              doc.defaultView?.navigator?.clipboard ?? globalThis.navigator?.clipboard
+            if (!clipboard?.writeText) throw Error('clipboard unavailable')
+            await clipboard.writeText(text)
+            if (seq !== entry.copySeq || !copy.isConnected || copy.hidden) return
             labelIcon(copy, 'check', '已复制译文')
             itemCopyStatus.textContent = '已复制译文。'
           } catch {
+            if (seq !== entry.copySeq || !copy.isConnected || copy.hidden) return
+            labelIcon(copy, 'copy', '复制译文')
             itemCopyStatus.textContent = '复制失败，请选中文字复制。'
           }
         })
-        const itemCopyStatus = el(doc, 'span', { class: 'copy-feedback', role: 'status' })
         labelIcon(copy, 'copy', '复制译文')
         labelIcon(retry, 'reload', '重新翻译此段')
         const level = b.processing?.structure?.headingLevel ?? 2
-        const src = el(doc, heading ? 'span' : 'p', { class: 'src', lang: 'en' })
+        const src = el(doc, heading ? 'span' : 'p', {
+          class: 'src',
+          lang: 'en',
+          id: `guide-block-src-${items.size}`,
+        })
+        const doubtMargin = el(doc, 'div', { class: 'doubt-margin', hidden: true })
         const page = el(doc, 'p', { class: 'page-status' })
         const locate = btn('定位原文', () => h.onLocate(b.id))
         locate.classList.add('locate-block')
@@ -858,6 +1212,7 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
                 toolControl.button,
               ]
             : [src, toolControl.button, dst]),
+          doubtMargin,
           notices,
           issues,
           tools,
@@ -872,14 +1227,20 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
         }
         items.set(b.id, {
           node,
+          src,
           dst,
+          doubtMargin,
           status,
           issues,
           retry,
+          copy,
+          copyStatus: itemCopyStatus,
           page,
           stageId: b.stageId,
           block: b,
           warning: false,
+          hasSrcMarks: false,
+          copySeq: 0,
           tools,
           toolsButton: toolControl.button,
           setToolsOpen: toolControl.setOpen,
@@ -897,6 +1258,9 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
       }
     },
     clearDocument() {
+      closeTermCard(false)
+      lastDoubtId = null
+      for (const entry of items.values()) entry.copySeq++
       sourceUrl = null
       title.textContent = ''
       site.textContent = ''
@@ -904,12 +1268,12 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
       chapters.replaceChildren()
       picker = null
       ready = false
-      resetProgress()
       stagesBar.replaceChildren()
       stageButtons.clear()
       stagesBar.hidden = true
       list.replaceChildren()
       items.clear()
+      resetProgress()
       directoryItems.replaceChildren()
       directoryEntries.length = 0
       termLegend.hidden = true
@@ -923,6 +1287,14 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
     setTranslation(blockId, text, origin, issueList) {
       const item = items.get(blockId)
       if (!item) return
+      item.copySeq++
+      labelIcon(item.copy, 'copy', '复制译文')
+      item.copyStatus.textContent = ''
+      const hadCard = activeTermCard?.blockId === blockId ? activeTermCard : null
+      const cardHadFocus = Boolean(hadCard?.card.contains(doc.activeElement))
+      const sourceTermIndex = hadCard?.isSource
+        ? [...item.src.querySelectorAll<HTMLElement>('.term')].indexOf(hadCard.trigger)
+        : -1
       const retryFocused = doc.activeElement === item.retry
       item.dst.replaceChildren(
         translatedText(
@@ -933,13 +1305,75 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
           true,
         ),
       )
+      // 仅侧栏译文中的术语可交互弹出离线迷你术语卡；标明按钮与对话入口不污染共享 translatedText。
+      for (const termEl of item.dst.querySelectorAll<HTMLElement>('.poe2-term')) {
+        termEl.setAttribute('role', 'button')
+        termEl.setAttribute('aria-haspopup', 'dialog')
+        termEl.setAttribute('aria-expanded', 'false')
+      }
+      if (item.hasSrcMarks) {
+        item.src.replaceChildren(
+          annotate(doc, item.block.source, item.block.terms, item.block.abbreviations),
+        )
+        item.hasSrcMarks = false
+      }
+      const doubtLayout = classifyDoubtLayout(
+        item.block.source,
+        issueList,
+        item.block.processing?.breaks,
+      )
+      item.doubtMargin.replaceChildren()
+      if (doubtLayout) {
+        item.node.dataset.doubtLayout = doubtLayout
+        item.hasSrcMarks = highlightDoubtTokens(doc, item.src, issueList)
+        highlightDoubtTokens(doc, item.dst, issueList)
+        const numericSummary = issueList
+          .filter((issue) => hasNumericDoubt([issue]))
+          .map((issue) => issue.detail)
+          .join('；')
+        if (doubtLayout === 'short') {
+          delete item.node.dataset.srcOpen
+          item.doubtMargin.append(
+            el(doc, 'span', { class: 'doubt-badge' }, '数值对照'),
+            el(doc, 'span', { class: 'doubt-note' }, numericSummary),
+          )
+        } else {
+          item.node.dataset.srcOpen = 'false'
+          const toggle = el(
+            doc,
+            'button',
+            {
+              class: 'pt-btn pt-btn--quiet doubt-src-toggle',
+              type: 'button',
+              'aria-expanded': 'false',
+              'aria-controls': item.src.id,
+            },
+            '展开原文对照',
+          )
+          toggle.addEventListener('click', () => {
+            const open = item.node.dataset.srcOpen === 'true'
+            item.node.dataset.srcOpen = String(!open)
+            toggle.setAttribute('aria-expanded', String(!open))
+            toggle.textContent = !open ? '收起原文' : '展开原文对照'
+          })
+          item.doubtMargin.append(
+            el(doc, 'span', { class: 'doubt-badge' }, '旁注核对'),
+            el(doc, 'span', { class: 'doubt-note' }, numericSummary),
+            toggle,
+          )
+        }
+        item.doubtMargin.hidden = false
+      } else {
+        delete item.node.dataset.doubtLayout
+        delete item.node.dataset.srcOpen
+        item.doubtMargin.hidden = true
+      }
       item.status.textContent = `${issueList.length ? '待核对 · ' : ''}${ORIGIN[origin]}`
       item.node.dataset.origin = origin
       item.node.dataset.state = 'complete'
       item.warning = issueList.length > 0
       item.retry.hidden = origin === 'dictionary'
-      const copy = item.node.querySelector<HTMLButtonElement>('.copy-block')
-      if (copy) copy.hidden = false
+      item.copy.hidden = false
       item.issues.replaceChildren()
       item.issues.hidden = issueList.length === 0
       if (issueList.length) {
@@ -950,18 +1384,54 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
       if (item.block.kind === 'heading') refreshDirectory()
       refreshLegend()
       refreshSummary()
+      if (hadCard && activeTermCard === hadCard) {
+        if (
+          hadCard.isSource &&
+          hadCard.trigger.isConnected &&
+          item.node.dataset.srcOpen !== 'false'
+        ) {
+          hadCard.reposition()
+        } else {
+          closeTermCard(false)
+          if (cardHadFocus && item.node.isConnected && !root.hidden) {
+            const rebuiltTerm =
+              hadCard.isSource && item.node.dataset.srcOpen !== 'false' && sourceTermIndex >= 0
+                ? item.src.querySelectorAll<HTMLElement>('.term')[sourceTermIndex]
+                : null
+            ;(rebuiltTerm ?? item.node).focus({ preventScroll: true })
+          }
+        }
+      }
     },
     setBlockState(blockId, state, message) {
       const item = items.get(blockId)
       if (!item) return
+      item.copySeq++
+      labelIcon(item.copy, 'copy', '复制译文')
+      item.copyStatus.textContent = ''
+      const hadCard = activeTermCard?.blockId === blockId ? activeTermCard : null
+      const cardHadFocus = Boolean(hadCard?.card.contains(doc.activeElement))
+      const sourceTermIndex = hadCard?.isSource
+        ? [...item.src.querySelectorAll<HTMLElement>('.term')].indexOf(hadCard.trigger)
+        : -1
       const retryFocused = doc.activeElement === item.retry
       item.node.dataset.state = state
       item.status.textContent = message ?? STATE[state]
       item.retry.hidden = !(state === 'failed' || state === 'missing')
-      if (state === 'failed' || state === 'missing') {
+      if (state === 'idle' || state === 'failed' || state === 'missing') {
         item.dst.textContent = ''
-        const copy = item.node.querySelector<HTMLButtonElement>('.copy-block')
-        if (copy) copy.hidden = true
+        if (item.hasSrcMarks) {
+          item.src.replaceChildren(
+            annotate(doc, item.block.source, item.block.terms, item.block.abbreviations),
+          )
+          item.hasSrcMarks = false
+        }
+        delete item.node.dataset.doubtLayout
+        delete item.node.dataset.srcOpen
+        item.doubtMargin.replaceChildren()
+        item.doubtMargin.hidden = true
+        item.copy.hidden = true
+        item.issues.replaceChildren()
         item.issues.hidden = true
         delete item.node.dataset.origin
         item.warning = false
@@ -972,6 +1442,20 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
       if (item.block.kind === 'heading') refreshDirectory()
       refreshLegend()
       refreshSummary()
+      if (hadCard && activeTermCard === hadCard) {
+        if (hadCard.trigger.isConnected && (hadCard.isSource || state === 'pending')) {
+          hadCard.reposition()
+        } else {
+          closeTermCard(false)
+          if (cardHadFocus && item.node.isConnected && !root.hidden) {
+            const rebuiltTerm =
+              hadCard.isSource && sourceTermIndex >= 0
+                ? item.src.querySelectorAll<HTMLElement>('.term')[sourceTermIndex]
+                : null
+            ;(rebuiltTerm ?? item.node).focus({ preventScroll: true })
+          }
+        }
+      }
     },
     setStageState(stageId, state) {
       const b = stageButtons.get(stageId)

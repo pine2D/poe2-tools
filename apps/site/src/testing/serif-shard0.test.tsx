@@ -7,6 +7,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { miniBundle } from '../../../../packages/build-core/src/testing/miniDict'
 import { App } from '../features/build-l10n/App'
+import { ArchiveCraftPage } from '../pages/craft/ArchiveCraftPage'
 import { ExtensionPage } from '../pages/extension/ExtensionPage'
 import { HomePage } from '../pages/home/HomePage'
 import { fakeDictFetch } from '../shared/testing/fakeDictFetch'
@@ -53,10 +54,13 @@ describe('衬线文字只用 shard0 的字（spec §7.3、§8.5）', () => {
   it('首页、扩展介绍页、构筑空态与构筑导入后', async () => {
     const hits = new Map<string, number>()
     let text = ''
-    render(<HomePage />)
+    render(<HomePage fetchImpl={fakeDictFetch(miniBundle)} />)
     text += collect(hits)
     cleanup()
     render(<ExtensionPage />)
+    text += collect(hits)
+    cleanup()
+    render(<ArchiveCraftPage />)
     text += collect(hits)
     cleanup()
     render(<App fetchImpl={fakeDictFetch(miniBundle)} />)
@@ -68,6 +72,8 @@ describe('衬线文字只用 shard0 的字（spec §7.3、§8.5）', () => {
     await screen.findByRole('heading', { name: '处理结果' })
     text += collect(hits)
     fireEvent.click(screen.getByRole('button', { name: /^阶段比较 / }))
+    text += collect(hits)
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
     text += collect(hits)
 
     expect(text).toContain('装备工坊')

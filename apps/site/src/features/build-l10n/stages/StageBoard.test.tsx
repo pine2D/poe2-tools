@@ -37,6 +37,7 @@ afterEach(() => {
 function show(
   list: readonly Series[] = groupSeries(files),
   handlers = { onSeries: vi.fn(), onDownload: vi.fn(), onReview: vi.fn(), onOrder: vi.fn() },
+  view: 'paperdoll' | 'table' = 'table',
 ) {
   const series = list[0]
   if (series === undefined) throw new Error('no series')
@@ -50,6 +51,9 @@ function show(
       {...handlers}
     />,
   )
+  if (view === 'table') {
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
+  }
   return handlers
 }
 const cell = (name: RegExp) => screen.getByRole('button', { name })

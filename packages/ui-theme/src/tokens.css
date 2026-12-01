@@ -1,82 +1,94 @@
-/* PoE2 v4 设计语言令牌（根 DESIGN.md）：全站唯一的 :root 块，只有深色，没有主题变体。
-   数值由 tokens.test.ts 的对比度门禁固定；改值同步规范。 */
+/* PoE2 锻铁展台（Obsidian Forge）设计语言令牌（根 DESIGN.md）：全站唯一的 :root 块，只有深色，没有主题变体。
+   数值由 tokens.test.ts 的对比度门禁固定；改值同步根 DESIGN.md。 */
 :root {
   color-scheme: dark;
 
-  /* v4 表面；保留生产接口，目标见根 DESIGN.md */
-  --page: #0e1115;
-  --bg: #11161d;
-  --bg-2: #121922;
-  --surface: #171e27;
-  --raised: #1e2124;
-  --raised-2: #262a2e;
-  --frame-bg: #11161d;
-  --well: #080c11;
-  --card: #171e27;
-  --item-bg: #000000;
-  --bar: #0e1115;
-  --miss-bg: rgba(239, 144, 184, 0.07);
+  /* 黑曜石底盘阶梯（深渊 → 页底 → 展台 → 工具面板 → 抬起控件 → 悬停 → 纯黑物品底） */
+  --abyss: #040507;
+  --page: #0a0b0f;
+  --bg: #111319;
+  --bg-2: #141720;
+  --surface: #161921;
+  --raised: #1e222c;
+  --raised-2: #272c38;
+  --frame-bg: #111319;
+  --well: #07080c;
+  --card: #161921;
+  --item-bg: #040406;
+  --bar: #0a0b0f;
+  --miss-bg: rgba(242, 143, 185, 0.08);
 
-  /* 输入／次操作与钢蓝主操作分别核对边界；其余线条用于分隔与装饰。 */
-  --line: #1f2429;
-  --line-2: #2c333b;
-  --control-edge: #7e8fa3;
-  --action-edge: #8fa5bc;
-  --metal-line: #465260;
-  --metal-edge: #2c333b;
-  --metal-bright: #b08850;
+  /* 锻铁与古金线条：交互控件边 --control-edge ≥4.13:1，主操作外边 --action-edge ≥4.00:1；其余线条用于分隔与装饰斜切 */
+  --line: #232732;
+  --line-2: #353c4a;
+  --control-edge: #828ca1;
+  --action-edge: #e4bf6c;
+  --metal-line: #586378;
+  --metal-edge: #353c4a;
+  --metal-bright: #cc9e4f;
 
-  /* 钢蓝内边只作装饰，主操作外边使用 --action-edge。 */
-  --label: #fff8e1;
-  --plaque-bg: #07080a;
-  --plaque-ink: #f5e8b3;
-  --steel: #0f304d;
-  --steel-hi: #164a75;
-  --steel-edge: #4c4c7d;
-  --tab-start: #262a2e;
-  --tab-end: #262a2e;
+  /* 绯红锻金主操作（保留 --steel* 兼容别名指向绯红顶色与暗金内斜切，新增完整绯红渐变色标） */
+  --label: #fff6e0;
+  --plaque-bg: #07080c;
+  --plaque-ink: #fbf0cf;
+  --steel: #8f221b;
+  --steel-hi: #a62b22;
+  --steel-edge: #684d23;
+  --crimson-top: #8f221b;
+  --crimson-bot: #580f0c;
+  --crimson-hover-top: #a62b22;
+  --crimson-hover-bot: #6b1511;
+  --tab-start: #272c38;
+  --tab-end: #272c38;
 
-  /* 文字与青铜边（--bronze 系列不作正文色） */
-  --ink: #f2ead8;
-  --ink-2: #c5c8cf;
-  --ink-3: #b0a797;
-  --bronze-lo: #8a6a3e;
-  --bronze: #b08850;
-  --bronze-hi: #b08850;
-  --gold: #e9cf9f;
-  --title-gold: #fff8e1;
+  /* 文字与古金阶梯（--bronze-lo 仅作边界装饰，不作正文色；全部文字对最亮暗面 #272c38 ≥4.5:1） */
+  --ink: #e7decb;
+  --ink-2: #b8b2a6;
+  --ink-3: #979287;
+  --gold-dim: #684d23;
+  --bronze-lo: #9e7738;
+  --bronze: #cc9e4f;
+  --bronze-hi: #efd085;
+  --gold: #efd085;
+  --gold-bright: #efd085;
+  --gold-pale: #fbf0cf;
+  --title-gold: #f8eed8;
 
-  /* 游戏语义色：独立一组，不从品牌色推导 */
-  --mod: #8f8fff;
-  --mod-hi: #9a9aff;
+  /* 游戏语义色与词缀来源印记：独立一组，不从品牌色推导 */
+  --mod: #9698ff;
+  --mod-hi: #a5a7ff;
   --mod-num-zh: #dcdcff;
-  --prop: #b0a797;
+  --mod-fractured: #ecc472;
+  --mod-crafted: #7cc4ff;
+  --mod-desecrated: #6ce09e;
+  --prop: #b8b2a6;
   --val: #e2e2e2;
-  --unique: #e28a47;
-  /* 普通物品与天赋／升华名称色（DESIGN 游戏色） */
+  --unique: #e48b48;
+  /* 普通物品与天赋／升华名称色 */
   --normal-item: #e8e3d8;
-  --passive: #e3c463;
-  /* 物品稀有度名称色（PoB2 Global.lua colorCodes：MAGIC #8888FF、RARE #FFFF77）；普通与传奇沿用 --normal 系与 --unique */
+  --passive: #e6c667;
+  /* 物品稀有度名称色（普通、魔法、稀有、传奇） */
   --rarity-magic: #8888ff;
-  --rarity-rare: #ffff77;
-  --unique-name: #e28a47;
+  --rarity-rare: #f6e776;
+  --unique-name: #e48b48;
   --unique-name-2: #e7a070;
   --unique-edge: #af6025;
-  --gem: #43c1b5;
+  --gem: #49c9bd;
   --gem-en: #8cc5c1;
 
-  /* 状态与交互 */
-  --ok: #82cf90;
-  --miss: #ef90b8;
-  --danger: #f3806f;
-  /* 危险确认按钮（DESIGN 色彩表“危险确认”）：底／边／字 */
+  /* 状态与交互（预警令牌命名为 --caution，避开 dark-only 禁用的旧令牌名） */
+  --ok: #7cd48e;
+  --caution: #f0b95b;
+  --miss: #f28fb9;
+  --danger: #f47e6e;
+  /* 危险确认按钮：底／边／字 */
   --danger-bg: #5a1d17;
   --danger-edge: #c06052;
   --danger-ink: #ffd9d2;
-  --focus: #b8cfff;
+  --focus: #efd085;
   --focus-ring: 2px solid var(--focus);
-  --selection-bg: #b8cfff;
-  --selection-fg: #0e1115;
+  --selection-bg: #efd085;
+  --selection-fg: #0a0b0f;
 
   /* 游戏标记色：14 个，沿用深色值（渲染 .build 标记语法） */
   --mk-red: #e8695c;
@@ -109,11 +121,8 @@
     system-ui, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
   --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
-  /* 尺寸阶梯（2026-10-03 设计系统提升方案 §3.3）：字号与间距的唯一取值源，网站与扩展弹窗共用。
-     字号写 rem（= 原 px / 16），随浏览器“字体大小”缩放；默认 16px 根字号下与原 px 一致（rem.test.ts 断言）。
-     扩展弹窗在 popup.css 固定根字号 16px，不随浏览器字号变化。间距保持 px。
-     CoE 注入界面不往原站文档写令牌，在 l1.css 的 :host 声明所用子集，字号保持 px（Shadow DOM 里 rem 取原站根字号；
-     与本处按 16px 换算等值，由 l1.test.ts 断言） */
+  /* 尺寸阶梯：字号写 rem（= 原 px / 16），随浏览器“字体大小”缩放；默认 16px 根字号下与原 px 一致（rem.test.ts 断言）。
+     扩展弹窗在 popup.css 固定根字号 16px；CoE l1.css 在 :host 声明等值 px 子集（l1.test.ts 断言）。 */
   --fs-micro: 0.75rem;
   --fs-small: 0.8125rem;
   --fs-body: 0.875rem;
@@ -123,7 +132,8 @@
   --fs-display-s: 1.75rem;
   --fs-display: 2.25rem;
   --fs-display-l: 3.375rem;
-  --fs-hero: clamp(2.75rem, 6.4vw, 5.25rem);
+  --fs-hero: clamp(1.85rem, 3.4vw, 2.95rem);
+  --fs-hero-sm: 1.65rem;
   --fs-hero-extension: clamp(2.375rem, 5.2vw, 4.125rem);
   --fs-section: clamp(1.875rem, 3.4vw, 2.625rem);
 
@@ -136,19 +146,19 @@
   --sp-7: 48px;
   --sp-8: 64px;
 
-  /* 动效（spec §4.6） */
+  /* 动效（仅限纯 GPU transform/opacity 与单向扫光） */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-enter: 180ms;
   --dur-exit: 140ms;
   --dur-fast: 140ms;
 }
 
-/* 归属宝石的另外两组预设：只改刻面，不改语义色 */
+/* 归属刻面预设：扩展采用 1A 悬星白金芯淬火金白调，传奇保持橙金；只改刻面，不改语义色 */
 .pt-attr-ext {
-  --gem-1: #c9f5f0;
-  --gem-2: #2fbdb3;
-  --gem-3: #0b4a46;
-  --gem-4: #1a8780;
+  --gem-1: #fffce8;
+  --gem-2: #efd085;
+  --gem-3: #9c6c22;
+  --gem-4: #cf9d44;
 }
 .pt-attr-unique {
   --gem-1: #ffd8b5;

@@ -58,10 +58,19 @@ export async function checkSite(root, options = {}) {
   for (const page of PAGES) {
     if (!(await exists(resolve(root, page)))) throw new Error(`缺少页面：${page}`)
   }
-  // ② HTML 引用的本地资源
+  // ② HTML 引用的本地资源，并核对全部入口页与 404 均声明了未被注释的有效 favicon
   for (const page of PAGES) {
     const html = await readFile(resolve(root, page), 'utf8')
-    for (const [, path] of html.matchAll(/(?:src|href)="(\/[^"#?]*)[^" ]*"/g)) {
+    const uncommented = html.replace(/<!--[\s\S]*?-->/g, '')
+    const hasIcon = [...uncommented.matchAll(/<link\b([^>]*)>/gi)].some(([, attrs = '']) => {
+      const rel = /\brel\s*=\s*"([^"]+)"/i.exec(attrs)?.[1] ?? ''
+      const href = /\bhref\s*=\s*"([^"]+)"/i.exec(attrs)?.[1] ?? ''
+      return rel.split(/\s+/).includes('icon') && href.trim() !== ''
+    })
+    if (!hasIcon) {
+      throw new Error(`${page} 缺少 favicon 声明`)
+    }
+    for (const [, path] of uncommented.matchAll(/(?:src|href)="(\/[^"#?]*)[^" ]*"/g)) {
       if (path.startsWith('//')) continue
       const resource = path.endsWith('/') ? `${path}index.html` : path
       if (!(await exists(resolve(root, `.${resource}`)))) {

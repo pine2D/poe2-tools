@@ -105,10 +105,10 @@ describe('主题移除（spec §7.2）', () => {
     expect(hits).toEqual([])
   })
 
-  // v4 冷蓝黑页面：theme-color 与 tokens.css 的 --page 同值（旧暖棕 #17130f 已停用）
+  // 锻铁展台黑曜石页面：theme-color 与 tokens.css 的 --page 同值
   it('三个页面入口只声明深色：color-scheme dark，唯一一条 theme-color 取 --page', () => {
     const page = rootTokens(read(`${THEME_SRC}/tokens.css`)).tokens.get('--page')
-    expect(page).toBe('#0e1115')
+    expect(page).toBe('#0a0b0f')
     for (const path of HTML_ENTRIES.slice(0, 3)) {
       const html = read(path)
       expect(html, path).toContain('<meta name="color-scheme" content="dark" />')

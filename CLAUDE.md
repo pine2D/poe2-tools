@@ -2,13 +2,13 @@
 
 ## 项目定位
 
-### 当前优先级（2026-11-27）
+### 当前优先级（2026-12-01）
 
-当前主线为 Chrome 扩展：在 `beta.craftofexile.com` 新版 PoE2 英文界面映射国服简体术语，支持中文搜索与高级装备文本转换；另提供攻略范围预览、原文旁／侧栏对照及主动划词翻译。整段翻译由用户自备 Key（默认 DeepSeek，支持 OpenAI 兼容接口），扩展不内置 Key。
+当前主线为 Chrome 扩展：在 `beta.craftofexile.com` 新版 PoE2 英文界面映射国服简体术语，支持中文搜索与高级装备文本转换；另提供攻略范围预览、离线零 Key 术语对照卡、原文旁／侧栏对照及主动划词翻译。整段翻译由用户自备 Key（默认 DeepSeek，支持 OpenAI 兼容接口），扩展不内置 Key。
 
-当前网站代码版本为 0.13.0，扩展本地候选为 0.12.1。上次已核实公开的网站与扩展均为 0.12.0。扩展通过网站与 GitHub Release 分发开发预览，未上架 Chrome 应用商店。候选支持 CoE 双语名称搜索，并在攻略译文为百分比附加次数时提示核对。实际发行以对应提交 CI、网站下载和 GitHub Release 为准，见 `docs/chrome-extension/release-readiness.md`。整段语义质量仍未通过，离线预案见 `docs/chrome-extension/quality-reassessment-2026-11-14.md`。
+当前分支 `feat/obsidian-forge-redesign` 已完成《锻铁展台》（Obsidian Forge）Phase 1 本地生产候选：网站代码版本为 `0.14.0`，扩展本地候选为 `0.13.0`（尚未推送合并）。当前已公开发行的线上基线仍为网站 `0.13.0` 与扩展 `0.12.1`（2026-11-27 随 `6912536` / `ext-v0.12.1` 部署发布）。扩展通过网站与 GitHub Release 分发开发预览，未上架 Chrome 应用商店。实际发行以合入 `main` 后的对应提交 CI、网站下载和 GitHub Release 为准，见 `docs/chrome-extension/release-readiness.md`。整段语义质量仍未通过，离线预案见 `docs/chrome-extension/quality-reassessment-2026-11-14.md`。
 
-网站 0.13.0 已恢复装备工坊入口和同一起始装备的收藏比较，构筑汉化可按两服各自的词典导出完整括号范围。独立简体中文做装网站／自研完整制作模拟器计划仍然搁置；保留现有实现、回归与历史材料，不自动推进权重、品质、特殊制作或路线研究。此决定不等于原目标完成。
+网站 `0.14.0` 候选将全品类装备检视、确定性通货／预兆规则透视与真实词典 CoE 搜索整合进首页，构筑阶段比较新增 I 键 10 槽配装盘（含副套／药剂／魔符动态扩展槽与全阶段总览表互切），并将 `/craft/` 转为轻量归档引导页（保留既有 `data/craft/catalog.json`、`pnpm craft:check` 与历史回归测试）。独立简体中文做装网站／自研完整制作模拟器计划仍然搁置；不自动推进权重、品质、特殊制作或路线研究，此决定不等于原目标完成。
 
 面向用户的入口为根 `README.md`、`docs/chrome-extension/README.md` 与 `docs/chrome-extension/install.md`；构建、发版和验收索引放在 `docs/development.md`、`docs/chrome-extension/development.md`。不要把新用户 README 写成施工日志。具体已测／未测范围见 `docs/chrome-extension/compatibility.md`，未经实际浏览器验收不得扩大兼容性声明。
 
@@ -24,11 +24,13 @@ poe2-tools 是《流放之路 2》（Path of Exile 2，PoE2）辅助工具集：
 Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结论保留在本地
 `docs/superpowers/research/`，日后作为扩展再立项。
 
-当前状态：`packages/build-core`、`packages/dict-builder` 与 `apps/site`（代码版本 0.13.0）已实现；`data/dict/` 已有 zh-CN / zh-TW 的
+当前状态：`packages/build-core`、`packages/dict-builder` 与 `apps/site`（分支代码版本 0.14.0）已实现；`data/dict/` 已有 zh-CN / zh-TW 的
 词缀、天赋、宝石、物品基底与传奇、升华、职业、槽位词典（宝石与物品名来自 poe2db 列表页，gray）。游戏内加载输出文件的真机验收待做。
 更新本段时只写事实，不把"计划"写成"已完成"。
 
 ## 当前代码与验收
+
+- 分支 `feat/obsidian-forge-redesign`（本地候选网站 `0.14.0` / 扩展 `0.13.0`，尚未推送合并）完成《锻铁展台》M0–M6 全端迁移与分里程碑独立只读复核；`pnpm verify:active` 退出 0（198 文件通过、1 文件既有跳过，2270 项通过、2 项既有跳过，类型/格式/扩展打包发布闸门/构建/词典与制作目录校验全通过）；本地完整 `pnpm verify` 718 文件／6605 项通过、0 断言失败、2 项既有跳过，仅未改动的冻结旧工坊 2 个文件 4 项在宿主高负载下触发既有 5000ms 超时（临时 `--testTimeout=15000` 诊断复核 19/19 断言通过，未改动旧测试配置；完整放行以合并提交远端 CI 为准）。详见 `docs/chrome-extension/release-readiness.md`。
 
 - 网站 0.13.0 的收藏比较按两份完整存档独立核对，使用保存时的步骤评估目标和材料。领域与交互回归已列入 `pnpm test:active`。
 
@@ -50,8 +52,8 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
 ## v4 设计与工具边界（2026-10-23）
 
 - v4 设计已由用户确认；共享颜色、通用按钮、方形开关、真实弹窗、阅读侧栏、翻译设置、站点管理与 CoE 自有浮层已随扩展 0.11.0 发布；网站首页、构筑工作区与扩展介绍页已随网站 0.10.0 部署。根 `PRODUCT.md` 维护产品事实，`DESIGN.md` 维护已确认目标并单列现有生产基线，`docs/ui-copy.md` 维护文案规则；旧视觉规范保留在 `docs/design-system-pre-v4.md`，不再作为新设计依据。
-- 设计主工作目录为 `docs/superpowers/design/poe2-tools-v4/`，已原地导入 OpenDesign；它与代理直接编辑的是同一份文件，不是备份。该目录与根 `HANDOFF.md` 只在本地保留，不入库；不自动删除，也不另起活动副本。
-- OpenDesign 负责原型与预览；impeccable 用于按已确认规范检查和精修。两者的文件优先级、技能安装层级与同步规则见 `docs/design-skills.md`。不并发修改同一设计，不因工具的通用偏好推翻已确认方向，不自动重建已删除的 impeccable 侧车。
+- 设计主工作目录为 `docs/superpowers/design/poe2-tools-v4/`（原 OpenDesign 已于 2026-11-28 退役卸载，本地原型文件完整保留在此目录）。该目录与根 `HANDOFF.md` 只在本地保留，不入库；不自动删除，也不另起活动副本。
+- 原型直接在此目录编辑并用静态 HTTP 服务预览；全新版式发散可按需配合 Stitch + `DESIGN.md`，impeccable 用于按已确认规范检查和精修。文件优先级、技能安装层级与同步规则见 `docs/design-skills.md`。不并发修改同一设计，不因工具的通用偏好推翻已确认方向，不自动重建已删除的 impeccable 侧车。
 - 原型 token 只作目标参考，生产令牌仍统一在 `packages/ui-theme`；不直接把原型 `:root` 样式注入产品或 CoE。原型测试与真实产品验收分别记录。
 - v4 生产迁移已随 PR #2 合入 main 并发布（扩展 0.11.0、网站 0.10.0）；开发分支 `feat/v4-ui-migration` 已删除，后续在主工作区进行。
 
@@ -88,7 +90,7 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
   Build Planner 一节）。
 - `docs/data-sources.md`：数据源登记表（来源 / 覆盖 / 许可 / 风险等级 / 开关）。新增任何
   数据源前必须先在此登记。
-- `docs/superpowers/`：research、specs、plans、OpenDesign 原型与截图；本地保留，不入库（见 `.gitignore`）。正式产品、设计与文案规则分别放在根 `PRODUCT.md`、`DESIGN.md` 和 `docs/ui-copy.md`。
+- `docs/superpowers/`：research、specs、plans、设计原型与截图；本地保留，不入库（见 `.gitignore`）。正式产品、设计与文案规则分别放在根 `PRODUCT.md`、`DESIGN.md` 和 `docs/ui-copy.md`。
 
 ## 不可破坏的约束
 
