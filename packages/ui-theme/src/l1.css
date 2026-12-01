@@ -449,8 +449,22 @@ button:focus-visible,
   border-radius: 0;
   box-shadow: var(--l1-shadow);
 }
+/* 2–3 个候选横排平铺一击按钮（DESIGN.md §6.3）：slot 展平进 .candidates 网格，说明行跨整行，按钮并排等高 */
+:host([data-poe2-l10n="search"][data-layout="flat"]) .candidates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--sp-1);
+  align-items: stretch;
+}
+:host([data-poe2-l10n="search"][data-layout="flat"][data-count="3"]) .candidates {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+:host([data-poe2-l10n="search"][data-layout="flat"]) .candidates > slot {
+  display: contents;
+}
 /* 说明行是 light DOM 节点，原站 `* { font-family; line-height }` 直接命中它：整组 font 一并压回系统无衬线（B3-06） */
 ::slotted(div) {
+  grid-column: 1 / -1 !important;
   margin: 0 0 var(--sp-1) !important;
   color: var(--ink-2) !important;
   font: var(--fs-small) / 1.6 var(--font-zh-cn) !important;
@@ -471,6 +485,14 @@ button:focus-visible,
   text-align: left !important;
   white-space: normal !important;
   cursor: pointer !important;
+}
+::slotted(button[data-flat]) {
+  display: flex !important;
+  align-items: flex-start !important;
+  margin: 0 !important;
+  height: 100% !important;
+  border-color: var(--control-edge) !important;
+  background: var(--raised) !important;
 }
 ::slotted(button[aria-selected="true"]) {
   border-color: var(--l1-edge) !important;
@@ -510,6 +532,12 @@ button:focus-visible,
   align-items: center;
   min-width: 0;
 }
+:host([data-candidate][data-flat]) {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sp-1);
+}
 .candidate-zh {
   display: block;
   grid-column: 1;
@@ -532,17 +560,29 @@ button:focus-visible,
   text-decoration-color: var(--bronze-lo) !important;
   text-underline-offset: 3px !important;
 }
+.candidate-en {
+  display: block;
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
+  font: var(--fs-small) / 1.5 var(--font-zh-cn);
+  color: var(--ink-2);
+}
 ::slotted([slot="candidate-en"]) {
   all: unset !important;
-  display: block !important;
-  grid-column: 1 !important;
-  grid-row: 2 !important;
-  min-width: 0 !important;
-  overflow-wrap: anywhere !important;
-  white-space: normal !important;
-  text-align: left !important;
+  display: inline !important;
   font: var(--fs-small) / 1.5 var(--font-zh-cn) !important;
   color: var(--ink-2) !important;
+}
+::slotted([slot="candidate-en"][data-diff]) {
+  background: var(--well) !important;
+  color: var(--focus) !important;
+  font-weight: 700 !important;
+  padding: 0 var(--sp-1) !important;
+  border-bottom: 1px solid var(--bronze) !important;
 }
 ::slotted([slot="candidate-kind"]) {
   all: unset !important;
@@ -553,6 +593,11 @@ button:focus-visible,
   white-space: nowrap !important;
   font: var(--fs-micro) / 1.5 var(--font-zh-cn) !important;
   color: var(--ink-2) !important;
+}
+::slotted([slot="candidate-kind"][data-flat]) {
+  grid-column: 1 !important;
+  grid-row: 3 !important;
+  justify-self: start !important;
 }
 /* 署名固定在列表底部一行（spec §6.9）：sticky 的约束矩形是滚动容器的内容框（已扣 --sp-2 内边距），
    bottom 取负的 --sp-2 才贴住边框内侧；署名用 padding-bottom --sp-2 + margin-bottom 负 --sp-2 吃掉宿主底部内边距，
@@ -620,6 +665,10 @@ button:focus-visible,
   ::slotted(button:hover) {
     border-color: var(--control-edge) !important;
   }
+  ::slotted(button[data-flat]:hover) {
+    border-color: var(--bronze) !important;
+    background: var(--raised-2) !important;
+  }
 }
 
 @media (max-width: 600px) {
@@ -655,6 +704,13 @@ button:focus-visible,
   }
   .lines li[data-focus] {
     outline-color: Highlight;
+  }
+  ::slotted(button[data-flat]) {
+    border-color: ButtonText !important;
+  }
+  ::slotted([slot="candidate-en"][data-diff]) {
+    outline: 1px solid Highlight !important;
+    border-bottom-color: Highlight !important;
   }
   ::slotted(button[aria-selected="true"]) {
     border-color: Highlight !important;

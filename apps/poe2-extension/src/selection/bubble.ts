@@ -16,41 +16,44 @@ const ORIGIN = {
   dictionary: '词典译文',
   preserved: '原样保留',
 }
-// 气泡与网页各自用色；沿用页面浅/深基调，不向原站写入全局样式或字体。
+// 气泡与网页各自用色；沿用页面浅/深基调，零位图纯 CSS 锻铁浮雕，不向原站写入全局样式或字体。
 const STYLE = `
-:host { all: initial; position: fixed; z-index: 2147483647; display: block; max-width: calc(100vw - 24px); color-scheme: light; --paper: #fffdf7; --ink: #29251e; --muted: #625747; --accent: #73501e; --hover: #eee8db; }
-:host([data-dark]) { color-scheme: dark; --paper: #211e18; --ink: #f0e8d9; --muted: #c2b49b; --accent: #e5bb70; --hover: #353026; }
+:host { all: initial; position: fixed; z-index: 2147483647; display: block; max-width: calc(100vw - 24px); color-scheme: light; --paper-top: #faf6ec; --paper-bot: #f1e9d8; --paper: #f6f0e2; --border: #826128; --ink: #231d15; --muted: #5c4f3d; --accent: #8f221b; --accent-bot: #580f0c; --accent-hover-top: #a62b22; --accent-hover-bot: #6b1511; --accent-edge: #e4bf6c; --accent-outer: #6e4d1b; --accent-ink: #fff6e0; --pressed-ink: #7d1c16; --pressed-border: #6e4d1b; --hover: #e7decb; --focus: #6e4d1b; --ok-ink: #14532d; --ok-bg: #dff4e5; --err-ink: #8c1d18; --err-bg: #fce8e6; }
+:host([data-dark]) { color-scheme: dark; --paper-top: #161921; --paper-bot: #111319; --paper: #13161e; --border: #9e7738; --ink: #e7decb; --muted: #b8b2a6; --accent: #8f221b; --accent-bot: #580f0c; --accent-hover-top: #a62b22; --accent-hover-bot: #6b1511; --accent-edge: #e4bf6c; --accent-outer: transparent; --accent-ink: #fff6e0; --pressed-ink: #efd085; --pressed-border: #cc9e4f; --hover: #272c38; --focus: #efd085; --ok-ink: #7cd48e; --ok-bg: #102418; --err-ink: #f47e6e; --err-bg: #2a1414; }
 * { box-sizing: border-box; }
-.panel { width: max-content; max-width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; overflow-anchor: none; background: var(--paper); color: var(--ink); border-radius: 12px; box-shadow: 0 8px 32px #0003; padding: 8px 16px 12px; font: 15px/1.75 system-ui, sans-serif; overflow-wrap: anywhere; scrollbar-color: var(--muted) var(--paper); scrollbar-width: thin; }
+.panel { width: max-content; max-width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; overflow-anchor: none; background-color: var(--paper); background-image: linear-gradient(180deg, var(--paper-top), var(--paper-bot)); color: var(--ink); border: 1px solid var(--border); border-radius: 2px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(251, 227, 162, 0.14); padding: 8px 16px 12px; font: 15px/1.75 system-ui, sans-serif; overflow-wrap: anywhere; scrollbar-color: var(--muted) var(--paper); scrollbar-width: thin; }
 .panel.expanded { width: 420px; }
-.bubble-head { display: flex; gap: 2px; align-items: center; position: sticky; top: -8px; margin: 0 -8px 8px; padding-block: 4px; background: var(--paper); z-index: 1; }
+.bubble-head { display: flex; gap: 2px; align-items: center; position: sticky; top: -8px; margin: 0 -8px 8px; padding-block: 4px; background: var(--paper-top); border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent); z-index: 1; }
 button[data-action=move] { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; padding-inline: 8px; color: var(--muted); font-size: 13px; font-weight: 500; cursor: grab; touch-action: none; }
 button[data-action=move]:active { cursor: grabbing; }
-button { appearance: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; color: var(--ink); background: transparent; padding: 8px 12px; font: 500 14px/1.5 system-ui, sans-serif; cursor: pointer; min-height: 44px; }
+button { appearance: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 0; color: var(--ink); background: transparent; padding: 8px 12px; font: 500 14px/1.5 system-ui, sans-serif; cursor: pointer; min-height: 44px; }
 button.icon-button { width: 44px; height: 44px; flex: 0 0 44px; padding: 0; color: var(--muted); }
 .ui-icon { flex-shrink: 0; }
-button[aria-pressed=true] { color: var(--accent); background: var(--hover); }
-button[data-action=translate] { background: var(--accent); color: var(--paper); }
+button[aria-pressed=true] { color: var(--pressed-ink); background: var(--hover); border-color: var(--pressed-border); }
+button[data-action=translate] { background-color: var(--accent); background-image: linear-gradient(180deg, var(--accent), var(--accent-bot)); border-color: var(--accent-edge); color: var(--accent-ink); font-weight: 600; box-shadow: 0 0 0 1px var(--accent-outer), inset 0 1px 0 rgba(251, 227, 162, 0.28); }
 button:hover { background: var(--hover); }
-button[data-action=translate]:hover { background: var(--accent); color: var(--paper); filter: brightness(1.12); }
+button[data-action=translate]:hover { background-color: var(--accent-hover-top); background-image: linear-gradient(180deg, var(--accent-hover-top), var(--accent-hover-bot)); color: var(--accent-ink); }
 button:disabled { opacity: .6; cursor: default; }
-button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .actions { display: flex; gap: 8px; align-items: center; }
 .actions:has(button:not([hidden])) { margin-block: 8px; }
 p { margin: 0; white-space: pre-wrap; }
-.output { margin-block: 8px 12px; font-size: 16px; line-height: 1.85; }
+.output { margin-block: 8px 12px; font-size: 16px; line-height: 1.85; user-select: text; }
 .source, .meta { color: var(--muted); font-size: 13px; line-height: 1.7; }
 .source { padding-block: 4px 12px; }
 .meta { margin-block: 8px; }
-summary { min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; list-style: none; color: var(--muted); font-size: 13px; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+.meta[data-tone=ok] { color: var(--ok-ink); background: var(--ok-bg); border-left: 2px solid var(--ok-ink); padding: 4px 8px; font-weight: 500; }
+.meta[data-tone=error] { color: var(--err-ink); background: var(--err-bg); border-left: 2px solid var(--err-ink); padding: 4px 8px; }
+summary { min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; list-style: none; color: var(--muted); font-size: 13px; border-top: 1px solid color-mix(in srgb, var(--border) 45%, transparent); }
 summary::-webkit-details-marker { display: none; }
 details[open] > summary .ui-icon { transform: rotate(180deg); }
 .panel:not(.expanded) { position: relative; padding: 4px 52px 4px 8px; }
-.panel:not(.expanded) .bubble-head { position: absolute; right: 8px; top: 8px; margin: 0; padding: 0; }
+.panel:not(.expanded) .bubble-head { position: absolute; right: 8px; top: 8px; margin: 0; padding: 0; border-bottom: 0; background: transparent; }
 .panel:not(.expanded) button:is([data-action=move],[data-action=pin]) { display: none; }
-::selection { background: var(--accent); color: var(--paper); }
+::selection { background: var(--accent); color: var(--accent-ink); }
 [hidden] { display: none !important; }
-@media (forced-colors: active) { .panel { border: 1px solid CanvasText; } button[aria-pressed=true] { outline: 2px solid Highlight; } }
+@media (prefers-reduced-motion: reduce) { details[open] > summary .ui-icon { transition: none; } }
+@media (forced-colors: active) { .panel { border: 1px solid CanvasText; background-image: none; } button[data-action=translate], button[data-action=translate]:hover { border-color: ButtonText; background-image: none; } button[aria-pressed=true] { outline: 2px solid Highlight; } }
 `
 
 export const MAX_BUBBLES = 6
@@ -63,7 +66,8 @@ interface Bubble {
   entry: boolean
   position(): void
   close(): void
-  notify(message: string): void
+  notify(message: string, tone?: 'ok' | 'error'): void
+  clearNotice(): void
   cleanup(): void
 }
 
@@ -129,10 +133,17 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       pinned: false,
       entry: false,
       cleanup() {},
-      notify(message) {
+      notify(message, tone) {
+        if (tone) notice.dataset.tone = tone
+        else delete notice.dataset.tone
         notice.textContent = message
         notice.hidden = false
         card.position()
+      },
+      clearNotice() {
+        delete notice.dataset.tone
+        notice.textContent = ''
+        notice.hidden = true
       },
       position() {
         const width = Math.min(win.innerWidth, doc.documentElement.clientWidth || win.innerWidth)
@@ -285,6 +296,7 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
     raise(card)
     const { host, panel, position } = card
     let abort: AbortController | null = null
+    let copySeq = 0
     const valid = () =>
       range.startContainer.isConnected &&
       range.endContainer.isConnected &&
@@ -292,6 +304,7 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       win.location.href === href
     const live = () => cards.has(card)
     card.cleanup = () => {
+      copySeq++
       abort?.abort()
     }
     const status = el(doc, 'p', { class: 'meta', role: 'status', hidden: true })
@@ -305,17 +318,24 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
     )
     const issues = el(doc, 'p', { class: 'meta', hidden: true })
     const copy = button('复制译文', 'copy', () => {
+      const seq = ++copySeq
+      const text = output.textContent ?? ''
+      labelIcon(copy, 'copy', '复制译文')
+      card.clearNotice()
       void Promise.resolve()
-        .then(() => win.navigator.clipboard.writeText(output.textContent ?? ''))
+        .then(() => win.navigator.clipboard.writeText(text))
         .then(
           () => {
-            if (live()) {
+            if (live() && seq === copySeq && !copy.hidden) {
               labelIcon(copy, 'check', '已复制译文')
-              card.notify('已复制译文。')
+              card.notify('已复制译文。', 'ok')
             }
           },
           () => {
-            if (live()) card.notify('复制失败，请选中译文手动复制。')
+            if (live() && seq === copySeq && !copy.hidden) {
+              labelIcon(copy, 'copy', '复制译文')
+              card.notify('复制失败，请选中译文手动复制。', 'error')
+            }
           },
         )
     })
@@ -346,6 +366,9 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       }
       card.persistent = true
       card.entry = false
+      card.clearNotice()
+      copySeq++
+      labelIcon(copy, 'copy', '复制译文')
       raise(card)
       abort?.abort()
       const request = new AbortController()

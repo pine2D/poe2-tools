@@ -133,12 +133,23 @@ export function createController(deps: ControllerDeps): Controller {
   let mode: ReadingMode = 'inline'
   let revision = 0
   const done = new Set<string>()
-  // 当前范围的失败状态在暂停时保留；改选范围后按新语境重新检查缓存。
+  // 当前范围的失败状态与已完成译文在暂停/中止单段重试时保留；改选范围后按新语境重新检查缓存。
   const failures = new Map<string, Failure>()
+  const translations = new Map<string, { text: string; origin: Origin; issues: readonly Issue[] }>()
   let active: Run | null = null
   // 排队等当前任务结束的单段重试；停止或重新读取时整体作废
   let queueEpoch = 0
   const queued = new Set<string>()
+  // 文档级代次与单段重试所有权：防止已过期的旧重试 finally 污染后发起的同段重试或新文档状态
+  let docEpoch = 0
+  let retryTicket = 0
+  const retryOwner = new Map<string, number>()
+  const preflightRetries = new Set<string>()
+  const clearRetries = () => {
+    docEpoch++
+    retryOwner.clear()
+    preflightRetries.clear()
+  }
   // 每次 start() 加一；旧文档的任务与回调据此放弃写入
   let generation = 0
   let tokens = { prompt: 0, completion: 0 }
@@ -168,15 +179,25 @@ export function createController(deps: ControllerDeps): Controller {
       promptVersion: PROMPT_VERSION,
     })
 
-  // 未完成的段：之前失败过的回到失败状态，其余回到 idle
+  // 未完成的段：之前失败过的回到失败状态，重译已有译文的恢复原译文与核对状态，其余回到 idle
   const resetBlock = (id: string) => {
     const f = failures.get(id)
-    if (f) view.setBlockState(id, f.state, f.message)
-    else view.setBlockState(id, 'idle')
+    if (f) {
+      view.setBlockState(id, f.state, f.message)
+      return
+    }
+    const prev = translations.get(id)
+    if (prev) {
+      done.add(id)
+      view.setTranslation(id, prev.text, prev.origin, prev.issues)
+      return
+    }
+    view.setBlockState(id, 'idle')
   }
   const markFailed = (run: Run, id: string, state: Failure['state'], message?: string) => {
     run.inflight.delete(id)
     done.delete(id)
+    translations.delete(id)
     failures.set(id, { state, message })
     view.setBlockState(id, state, message)
     const snapshot = guide?.source.snapshotId
@@ -226,6 +247,7 @@ export function createController(deps: ControllerDeps): Controller {
   }
   const invalidate = () => {
     generation++
+    clearRetries()
     dropQueued()
     cancelRun()
     guide = null
@@ -279,6 +301,7 @@ export function createController(deps: ControllerDeps): Controller {
       view.setPageState(id, state)
     }
     if (!live()) return false
+    translations.set(id, { text, origin, issues })
     view.setTranslation(id, text, origin, issues)
     return true
   }
@@ -527,6 +550,8 @@ export function createController(deps: ControllerDeps): Controller {
       if (gen !== generation) return
       done.clear()
       failures.clear()
+      translations.clear()
+      clearRetries()
       blocks = []
       const prepared = await prepareGuideBlocks(raw, createMatcher(dictionary), deps.stats)
       if (gen !== generation) return
@@ -567,6 +592,7 @@ export function createController(deps: ControllerDeps): Controller {
           ? { guide, stage: currentStage, ids: blocks.map((b) => b.id) }
           : null
       const gen = ++generation
+      clearRetries()
       dropQueued()
       cancelRun()
       view.setBusy(true, 'preparing')
@@ -578,6 +604,8 @@ export function createController(deps: ControllerDeps): Controller {
         blocks = []
         done.clear()
         failures.clear()
+        translations.clear()
+        clearRetries()
         view.clearDocument()
         view.setBusy(false)
         view.setBanner('error', message)
@@ -678,6 +706,7 @@ export function createController(deps: ControllerDeps): Controller {
     },
     async restore() {
       generation++
+      clearRetries()
       dropQueued()
       cancelRun()
       guide = null
@@ -693,9 +722,10 @@ export function createController(deps: ControllerDeps): Controller {
       }
     },
     async retryBlock(id) {
-      if (!guide || queued.has(id)) return
+      if (!guide || queued.has(id) || preflightRetries.has(id)) return
       const b = blocks.find((x) => x.id === id && sendable(x))
       if (!b) return
+      const hadPrev = done.has(id) || translations.has(id)
       // 有任务进行中时排队，等它结束再重试，不中止正在翻译的阶段
       if (active) {
         const epoch = queueEpoch
@@ -704,17 +734,41 @@ export function createController(deps: ControllerDeps): Controller {
         while (active && epoch === queueEpoch) await active.ended
         if (epoch !== queueEpoch) return
         queued.delete(id)
-        // 排队期间已被阶段任务译出，不再重复请求
-        if (done.has(id)) return
+        // 排队期间已被阶段任务译出（仅针对排队前尚未完成的段），不再重复请求
+        if (!hadPrev && done.has(id)) return
       }
+      const myDoc = docEpoch
+      const ticket = ++retryTicket
+      retryOwner.set(id, ticket)
+      preflightRetries.add(id)
       done.delete(id)
-      await translate([b], true, undefined)
+      try {
+        await translate([b], true, undefined)
+      } finally {
+        if (retryOwner.get(id) === ticket) {
+          retryOwner.delete(id)
+          preflightRetries.delete(id)
+          if (
+            myDoc === docEpoch &&
+            hadPrev &&
+            !done.has(id) &&
+            !failures.has(id) &&
+            translations.has(id)
+          ) {
+            resetBlock(id)
+            if (guide) progress()
+          }
+        }
+      }
     },
     stop() {
       generation++
       dropQueued()
       cancelRun()
+      for (const id of preflightRetries) if (!done.has(id)) resetBlock(id)
+      preflightRetries.clear()
       view.setBusy(false)
+      if (guide) progress()
     },
   }
 }

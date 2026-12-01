@@ -26,8 +26,17 @@ export function annotate(
           'span',
           {
             class: 'term',
+            role: 'button',
             'data-status': t.status,
+            'data-en': t.en,
+            'data-zh': t.zh,
+            ...(t.status === 'candidates' && t.candidates?.length
+              ? { 'data-candidates': t.candidates.join(' / ') }
+              : {}),
+            ...(t.kind ? { 'data-kind': t.kind } : {}),
             tabindex: '0',
+            'aria-haspopup': 'dialog',
+            'aria-expanded': 'false',
             title: termTitle(t),
             'aria-label': `${text.slice(t.start, t.end)}：${termTitle(t)}`,
           },

@@ -144,7 +144,12 @@ export function createPageSession(doc: Document, loc: PageLocation) {
       const source = checked(key, id)
       if ('state' in source) return source
       clearHighlight()
-      source.container.scrollIntoView?.({ block: 'center', behavior: 'auto' })
+      const reduced =
+        doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
+      source.container.scrollIntoView?.({
+        block: 'center',
+        behavior: reduced ? 'instant' : 'auto',
+      })
       highlight = outline(doc, source.container)
       highlightTimer = setTimeout(clearHighlight, 1800)
       return { state: 'located', message: '已定位原文' }

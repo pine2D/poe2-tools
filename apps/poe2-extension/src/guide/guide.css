@@ -176,7 +176,23 @@ body {
 .guide-progress-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--sp-2);
+}
+.guide .guide-doubt-jump {
+  min-height: 44px;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--miss);
+  background: var(--surface);
+  color: var(--miss);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.guide .guide-doubt-jump:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--label);
+  border-color: var(--miss);
 }
 .guide-progress {
   flex: 1;
@@ -383,12 +399,194 @@ body {
   min-width: 0;
 }
 .block {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
   align-items: start;
   gap: var(--sp-2);
   padding-block: var(--sp-3);
   border-bottom: 1px solid var(--line);
+}
+@keyframes guideDoubtPulse {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.block[data-pulse="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-left: 3px solid var(--miss);
+  background: color-mix(in srgb, var(--miss) 16%, transparent);
+  animation: guideDoubtPulse 850ms ease-out 1 forwards;
+}
+/* 短句数字/次数疑点与长段旁注容器（长段收起 .src 规则排在 .block .src / .dst 之后以保持特异性递增） */
+.doubt-margin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--surface);
+  border-left: 2px solid var(--miss);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.doubt-badge {
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--miss);
+  color: var(--miss);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.doubt-note {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.guide .doubt-src-toggle {
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--control-edge);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: var(--fs-small);
+}
+.doubt-diff {
+  background: color-mix(in srgb, var(--miss) 24%, var(--raised));
+  color: var(--label);
+  padding: 0 var(--sp-1);
+  border-bottom: 1px solid var(--miss);
+}
+/* 离线零 Key 游戏原版迷你术语卡（视口内贴词浮层，零位图纯 CSS 锻铁浮雕；行内术语遵循 WCAG 行内例外保持自然行高，不遮挡相邻行点击区） */
+.dst .poe2-term {
+  cursor: pointer;
+}
+.term-card {
+  position: fixed;
+  z-index: 10;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  max-width: 420px;
+  margin-inline: auto;
+  overflow: auto;
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, var(--surface), var(--bg));
+  border: 1px solid var(--bronze-lo);
+  border-left: 3px solid var(--bronze);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.56);
+}
+.term-card[data-kind="gem"] {
+  border-left-color: var(--gem);
+}
+.term-card[data-kind="unique"] {
+  border-left-color: var(--unique);
+}
+.term-card[data-kind="base"] {
+  border-left-color: var(--normal-item);
+}
+.term-card:is([data-kind="passive"], [data-kind="ascendancy"]) {
+  border-left-color: var(--passive);
+}
+.term-card[data-kind="stat"] {
+  border-left-color: var(--mod);
+}
+.term-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.term-card__kind {
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--line-2);
+  background: var(--raised);
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+}
+.term-card[data-kind="gem"] .term-card__kind {
+  color: var(--gem);
+  border-color: var(--gem);
+}
+.term-card[data-kind="unique"] .term-card__kind {
+  color: var(--unique);
+  border-color: var(--unique);
+}
+.term-card[data-kind="base"] .term-card__kind {
+  color: var(--normal-item);
+  border-color: var(--normal-item);
+}
+.term-card:is([data-kind="passive"], [data-kind="ascendancy"]) .term-card__kind {
+  color: var(--passive);
+  border-color: var(--passive);
+}
+.term-card[data-kind="stat"] .term-card__kind {
+  color: var(--mod);
+  border-color: var(--mod);
+}
+.guide .term-card__copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--control-edge);
+  background: var(--raised);
+  color: var(--label);
+  font-weight: 600;
+}
+.term-card__zh {
+  font-size: var(--fs-lead);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.term-card__copy-tag {
+  flex: none;
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--bronze-lo);
+  color: var(--gold);
+  font-size: var(--fs-micro);
+}
+.term-card__en {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  user-select: text;
+}
+.term-card__status {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.term-card__status:empty {
+  display: none;
+}
+.term-card__status[data-tone="ok"] {
+  color: var(--ok);
+}
+.term-card__status[data-tone="error"] {
+  color: var(--danger);
+}
+.term-card__manual {
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+.term-card__selectable {
+  padding: 0 var(--sp-1);
+  background: var(--well);
+  border: 1px solid var(--line-2);
+  color: var(--label);
+  user-select: all;
+}
+.term-card__foot {
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
 }
 .block > * {
   min-width: 0;
@@ -434,6 +632,10 @@ body {
   border: 0;
   padding: 0;
 }
+.guide .block[data-doubt-layout="short"] {
+  border-left: 3px solid var(--miss);
+  padding-inline-start: var(--sp-2);
+}
 .block-actions {
   flex: 1 1 auto;
   gap: var(--sp-1);
@@ -466,6 +668,13 @@ body {
 }
 .block:is([data-heading-level="1"], [data-heading-level="2"]) .block-heading .src {
   font-size: var(--fs-lead);
+}
+.block[data-doubt-layout="margin"][data-src-open="false"] .src {
+  display: none;
+}
+.block[data-doubt-layout="margin"][data-src-open="false"] > .dst {
+  grid-column: 1;
+  grid-row: 1;
 }
 .guide[data-mode="sidebar"] .block[data-kind="heading"] {
   padding-top: var(--sp-4);
@@ -628,6 +837,9 @@ body {
   text-decoration: underline dotted var(--mod);
   text-underline-offset: 3px;
 }
+.src .term {
+  cursor: pointer;
+}
 .term[data-status="candidates"] {
   text-decoration-style: dashed;
 }
@@ -763,6 +975,7 @@ abbr:focus-visible::after {
   min-width: 0;
   margin: 0;
   padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  background: var(--surface);
   border: 1px solid var(--line);
 }
 .guide-settings legend {
@@ -967,21 +1180,34 @@ abbr:focus-visible::after {
 .guide-settings .save {
   border-color: var(--action-edge);
   color: var(--label);
-  background: var(--steel);
-  box-shadow: inset 0 0 0 1px var(--steel-edge);
+  background-color: var(--steel);
+  background-image: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot));
+  box-shadow:
+    inset 0 1px 0 rgba(251, 227, 162, 0.35),
+    inset 0 0 0 1px var(--steel-edge);
+  font-weight: 600;
 }
 .guide .guide-banner > button:hover:not(:disabled),
 .guide-settings .save:hover:not(:disabled) {
-  background: var(--steel-hi);
+  background-color: var(--steel-hi);
+  background-image: linear-gradient(180deg, var(--crimson-hover-top), var(--crimson-hover-bot));
+  color: var(--label);
 }
 .guide .guide-banner > button:disabled,
 .guide .guide-banner > button:disabled:hover,
 .guide-settings .save:disabled,
 .guide-settings .save:disabled:hover {
   border-color: var(--line-2);
-  background: var(--raised);
+  background-color: var(--raised);
+  background-image: none;
   color: var(--ink-2);
   box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .block[data-pulse="true"]::after {
+    display: none;
+    animation: none;
+  }
 }
 .guide-chapter input.pt-switch,
 .guide-settings .field-check input.pt-switch {
@@ -1006,6 +1232,24 @@ abbr:focus-visible::after {
 @media (forced-colors: active) {
   .guide .pt-switch:indeterminate::before {
     background: ButtonText;
+  }
+  .guide .guide-banner > button,
+  .guide .guide-banner > button:hover:not(:disabled),
+  .guide-settings .save,
+  .guide-settings .save:hover:not(:disabled),
+  .term-card {
+    background-image: none;
+  }
+  .block[data-pulse="true"]::after {
+    display: none;
+  }
+  .doubt-diff {
+    outline: 1px solid Highlight;
+  }
+  .term-card,
+  .doubt-margin,
+  .guide .guide-doubt-jump {
+    border-color: CanvasText;
   }
   /* 强制色彩下术语分类色失效，只保留下划线；图例无意义，隐藏 */
   .dst .poe2-term[data-kind] {
