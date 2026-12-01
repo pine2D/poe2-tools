@@ -1,4 +1,21 @@
 /* 通用按钮：操作角色决定颜色，尺寸变体只决定大小；普通操作统一使用无衬线。 */
+@keyframes ptSheenPass {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
 .pt-btn {
   display: inline-flex;
   align-items: center;
@@ -14,10 +31,6 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
 }
 .pt-btn:hover {
   background-color: var(--raised-2);
@@ -38,13 +51,34 @@
   color: var(--ink);
 }
 .pt-btn--primary {
+  position: relative;
+  overflow: hidden;
   border-color: var(--action-edge);
   background-color: var(--steel);
-  box-shadow: inset 0 0 0 1px var(--steel-edge);
+  background-image: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot));
+  box-shadow:
+    inset 0 1px 0 rgba(251, 227, 162, 0.35),
+    inset 0 0 0 1px var(--steel-edge);
   color: var(--label);
+}
+.pt-btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: -4px auto -4px 0;
+  width: 44%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 246, 224, 0.45) 50%, transparent);
+  transform: translateX(-140%) skewX(-22deg);
+  opacity: 0;
 }
 .pt-btn--primary:hover {
   background-color: var(--steel-hi);
+  background-image: linear-gradient(180deg, var(--crimson-hover-top), var(--crimson-hover-bot));
+}
+@media (hover: hover) and (pointer: fine) {
+  .pt-btn--primary:hover:not(:disabled)::after {
+    animation: ptSheenPass 520ms var(--ease-out) 1;
+  }
 }
 /* 危险确认（DESIGN 色彩表）：只用于行内二次确认的“确认删除／确认清除” */
 .pt-btn--danger {
@@ -104,12 +138,17 @@
   background-color: transparent;
   color: var(--ink-3);
 }
-/* 主操作禁用：去掉钢蓝底与内边，改为中性底，避免与可用态混淆 */
+/* 主操作禁用：去掉绯红渐变底、内边与扫光，改为中性底，避免与可用态混淆 */
 .pt-btn--primary:disabled,
 .pt-btn--primary:disabled:hover {
   background-color: var(--raised);
+  background-image: none;
   box-shadow: none;
   color: var(--ink-2);
+}
+.pt-btn--primary:disabled::after {
+  animation: none;
+  display: none;
 }
 
 /* ≤600px：只在宽屏显示的文字片段隐藏；所有按钮最小高 44px（默认高 46，只需抬高 --sm、--xs） */
@@ -125,8 +164,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pt-btn {
-    transition: none;
+  .pt-btn--primary::after,
+  .pt-btn--primary:hover:not(:disabled)::after {
+    animation: none;
+    display: none;
   }
 }
 
@@ -135,6 +176,13 @@
   .pt-btn,
   .pt-btn:hover {
     border-color: ButtonText;
+  }
+  .pt-btn--primary,
+  .pt-btn--primary:hover {
+    background-image: none;
+  }
+  .pt-btn--primary::after {
+    display: none;
   }
   .pt-btn:disabled,
   .pt-btn--quiet:disabled,

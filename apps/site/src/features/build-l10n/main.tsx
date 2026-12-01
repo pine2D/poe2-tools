@@ -18,6 +18,7 @@ import '../../shared/styles/responsive.css'
 import '../../shared/styles/a11y.css'
 
 import '../../shared/styles/site.css'
+import '../../shared/styles/forge-surfaces.css'
 
 const root = document.getElementById('root')
 if (root === null) throw new Error('缺少 #root 容器')

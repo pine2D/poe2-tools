@@ -1,4 +1,4 @@
-// spec §4.3 令牌与对比度门禁：令牌全集、取值与对比度都由本测试固定
+// 锻铁展台（Obsidian Forge）令牌与对比度门禁：令牌全集、取值与对比度都由本测试固定
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -9,68 +9,80 @@ import { FORGE_COLORS, NAMEPLATE_VARIANTS, TAB_COLORS } from './testing/gate'
 const css = readFileSync(fileURLToPath(new URL('./tokens.css', import.meta.url)), 'utf8')
 const { count, tokens } = rootTokens(css)
 
-// v4 兼容接口及分段控件令牌
+// 锻铁展台令牌契约（含向后兼容别名与新增绯红/古金/词缀来源令牌，共 100 项）
 const EXPECTED: Record<string, string> = {
-  '--label': '#fff8e1',
-  '--plaque-bg': '#07080a',
-  '--plaque-ink': '#f5e8b3',
-  '--steel': '#0f304d',
-  '--steel-hi': '#164a75',
-  '--steel-edge': '#4c4c7d',
-  '--tab-start': '#262a2e',
-  '--tab-end': '#262a2e',
-  '--page': '#0e1115',
-  '--bg': '#11161d',
-  '--bg-2': '#121922',
-  '--surface': '#171e27',
-  '--raised': '#1e2124',
-  '--raised-2': '#262a2e',
-  '--frame-bg': '#11161d',
-  '--well': '#080c11',
-  '--card': '#171e27',
-  '--item-bg': '#000000',
-  '--bar': '#0e1115',
-  '--miss-bg': 'rgba(239,144,184,.07)',
-  '--line': '#1f2429',
-  '--line-2': '#2c333b',
-  '--control-edge': '#7e8fa3',
-  '--action-edge': '#8fa5bc',
-  '--metal-line': '#465260',
-  '--metal-edge': '#2c333b',
-  '--metal-bright': '#b08850',
-  '--ink': '#f2ead8',
-  '--ink-2': '#c5c8cf',
-  '--ink-3': '#b0a797',
-  '--bronze-lo': '#8a6a3e',
-  '--bronze': '#b08850',
-  '--bronze-hi': '#b08850',
-  '--gold': '#e9cf9f',
-  '--title-gold': '#fff8e1',
-  '--mod': '#8f8fff',
-  '--mod-hi': '#9a9aff',
+  '--abyss': '#040507',
+  '--label': '#fff6e0',
+  '--plaque-bg': '#07080c',
+  '--plaque-ink': '#fbf0cf',
+  '--steel': '#8f221b',
+  '--steel-hi': '#a62b22',
+  '--steel-edge': '#684d23',
+  '--crimson-top': '#8f221b',
+  '--crimson-bot': '#580f0c',
+  '--crimson-hover-top': '#a62b22',
+  '--crimson-hover-bot': '#6b1511',
+  '--tab-start': '#272c38',
+  '--tab-end': '#272c38',
+  '--page': '#0a0b0f',
+  '--bg': '#111319',
+  '--bg-2': '#141720',
+  '--surface': '#161921',
+  '--raised': '#1e222c',
+  '--raised-2': '#272c38',
+  '--frame-bg': '#111319',
+  '--well': '#07080c',
+  '--card': '#161921',
+  '--item-bg': '#040406',
+  '--bar': '#0a0b0f',
+  '--miss-bg': 'rgba(242,143,185,0.08)',
+  '--line': '#232732',
+  '--line-2': '#353c4a',
+  '--control-edge': '#828ca1',
+  '--action-edge': '#e4bf6c',
+  '--metal-line': '#586378',
+  '--metal-edge': '#353c4a',
+  '--metal-bright': '#cc9e4f',
+  '--ink': '#e7decb',
+  '--ink-2': '#b8b2a6',
+  '--ink-3': '#979287',
+  '--gold-dim': '#684d23',
+  '--bronze-lo': '#9e7738',
+  '--bronze': '#cc9e4f',
+  '--bronze-hi': '#efd085',
+  '--gold': '#efd085',
+  '--gold-bright': '#efd085',
+  '--gold-pale': '#fbf0cf',
+  '--title-gold': '#f8eed8',
+  '--mod': '#9698ff',
+  '--mod-hi': '#a5a7ff',
   '--mod-num-zh': '#dcdcff',
-  '--prop': '#b0a797',
+  '--mod-fractured': '#ecc472',
+  '--mod-crafted': '#7cc4ff',
+  '--mod-desecrated': '#6ce09e',
+  '--prop': '#b8b2a6',
   '--val': '#e2e2e2',
-  '--unique': '#e28a47',
+  '--unique': '#e48b48',
   '--normal-item': '#e8e3d8',
-  '--passive': '#e3c463',
+  '--passive': '#e6c667',
   '--rarity-magic': '#8888ff',
-  '--rarity-rare': '#ffff77',
-  '--unique-name': '#e28a47',
+  '--rarity-rare': '#f6e776',
+  '--unique-name': '#e48b48',
   '--unique-name-2': '#e7a070',
   '--unique-edge': '#af6025',
-  '--gem': '#43c1b5',
+  '--gem': '#49c9bd',
   '--gem-en': '#8cc5c1',
-  '--ok': '#82cf90',
-  '--miss': '#ef90b8',
-  '--danger': '#f3806f',
+  '--ok': '#7cd48e',
+  '--caution': '#f0b95b',
+  '--miss': '#f28fb9',
+  '--danger': '#f47e6e',
   '--danger-bg': '#5a1d17',
   '--danger-edge': '#c06052',
   '--danger-ink': '#ffd9d2',
-  '--focus': '#b8cfff',
+  '--focus': '#efd085',
   '--focus-ring': '2px solid var(--focus)',
-  '--selection-bg': '#b8cfff',
-  '--selection-fg': '#0e1115',
+  '--selection-bg': '#efd085',
+  '--selection-fg': '#0a0b0f',
   '--mk-red': '#e8695c',
   '--mk-orange': '#e0904a',
   '--mk-yellow': '#e6d45a',
@@ -104,7 +116,6 @@ const EXPECTED: Record<string, string> = {
   '--dur-fast': '140ms',
 }
 
-// 契约 §6.1 的比较口径：去空白、转小写、小数补前导零（Biome 会把 .07 格式化成 0.07）
 function norm(value: string): string {
   return value
     .replace(/\s+/g, '')
@@ -119,6 +130,7 @@ function token(name: string): string {
 }
 
 const SURFACES = [
+  '--abyss',
   '--page',
   '--bg',
   '--bg-2',
@@ -136,20 +148,26 @@ const TEXT = [
   '--ink-2',
   '--ink-3',
   '--gold',
+  '--gold-bright',
+  '--gold-pale',
   '--title-gold',
   '--label',
   '--ok',
+  '--caution',
   '--miss',
   '--danger',
   '--mod',
   '--mod-hi',
+  '--mod-fractured',
+  '--mod-crafted',
+  '--mod-desecrated',
   '--prop',
   '--unique',
   '--unique-name',
   '--gem',
 ]
 
-describe('令牌结构（spec §4.3）', () => {
+describe('令牌结构（锻铁展台 DESIGN.md）', () => {
   it('只有一个 :root 块，没有主题变体', () => {
     expect(count).toBe(1)
     expect(css).not.toContain('[data-theme')
@@ -158,10 +176,10 @@ describe('令牌结构（spec §4.3）', () => {
     expect(root?.declarations.get('color-scheme')).toBe('dark')
   })
 
-  it('令牌集合与取值等于系统设计兼容接口的 88 项（尺寸阶梯 --fs-* / --sp-* 由 scale.test.ts 核对）', () => {
+  it('令牌集合与取值等于锻铁展台 100 项（尺寸阶梯 --fs-* / --sp-* 由 scale.test.ts 核对）', () => {
     const contract = [...tokens.keys()].filter((name) => !/^--(fs|sp)-/.test(name))
     expect([...contract].sort()).toEqual(Object.keys(EXPECTED).sort())
-    expect(contract).toHaveLength(88)
+    expect(contract).toHaveLength(100)
     for (const [name, value] of Object.entries(EXPECTED)) {
       expect(norm(token(name)), name).toBe(norm(value))
     }
@@ -204,13 +222,21 @@ describe('令牌结构（spec §4.3）', () => {
   })
 })
 
-describe('对比度门禁（DESIGN.md v4）', () => {
-  it('主按钮文字对普通与悬停底 ≥4.5:1；外边对两侧背景 ≥3:1', () => {
-    for (const surface of ['--steel', '--steel-hi']) {
-      expect(contrastRatio(token('--label'), token(surface))).toBeGreaterThanOrEqual(4.5)
-      expect(contrastRatio(token('--action-edge'), token(surface))).toBeGreaterThanOrEqual(3)
+describe('对比度门禁（DESIGN.md 锻铁展台）', () => {
+  it('绯红主按钮文字对正常与悬停渐变全色标 ≥4.5:1；外边 --action-edge 对红顶与暗面均 ≥3:1', () => {
+    for (const surface of [
+      '--steel',
+      '--steel-hi',
+      '--crimson-top',
+      '--crimson-bot',
+      '--crimson-hover-top',
+      '--crimson-hover-bot',
+    ]) {
+      expect(contrastRatio(token('--label'), token(surface)), surface).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(token('--action-edge'), token(surface)), surface).toBeGreaterThanOrEqual(
+        3,
+      )
     }
-    // --steel-edge 只作内侧装饰；方形开关的青铜边面对面板，不用于正文。
     expect(contrastRatio(token('--bronze-lo'), token('--bg'))).toBeGreaterThanOrEqual(3)
   })
 
@@ -229,7 +255,7 @@ describe('对比度门禁（DESIGN.md v4）', () => {
     expect(contrastRatio(token('--danger-edge'), token('--danger-bg'))).toBeGreaterThanOrEqual(3)
   })
 
-  it('文字令牌对全部表面 ≥4.5:1', () => {
+  it('全部文字令牌对 12 级黑曜暗面 ≥4.5:1', () => {
     for (const text of TEXT) {
       for (const surface of SURFACES) {
         expect(
@@ -240,13 +266,15 @@ describe('对比度门禁（DESIGN.md v4）', () => {
     }
   })
 
-  it('控件边界、焦点与亮铜边对全部表面 ≥3:1', () => {
+  it('控件边界、焦点与古金边对 12 级黑曜暗面 ≥3:1', () => {
     for (const edge of [
       '--control-edge',
       '--action-edge',
       '--focus',
       '--metal-bright',
       '--bronze',
+      '--bronze-lo',
+      '--bronze-hi',
     ]) {
       for (const surface of SURFACES) {
         expect(
@@ -285,13 +313,13 @@ describe('对比度门禁（DESIGN.md v4）', () => {
     }
   })
 
-  it('金属主按钮文字对渐变中段三个色标 ≥4.5:1', () => {
+  it('绯红主按钮文字对渐变全部四色标 ≥4.5:1', () => {
     for (const stop of FORGE_COLORS.midStops) {
       expect(contrastRatio(FORGE_COLORS.text, stop), stop).toBeGreaterThanOrEqual(4.5)
     }
   })
 
-  it('页签计数色：未选中 --ink-2 对两个色标、选中 #fbe4b8 对三个色标都 ≥4.5:1', () => {
+  it('页签计数色：未选中 --ink-2 与选中 --label 对各自底色都 ≥4.5:1', () => {
     for (const stop of TAB_COLORS.idleStops) {
       expect(contrastRatio(token('--ink-2'), stop), stop).toBeGreaterThanOrEqual(4.5)
     }

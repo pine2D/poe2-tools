@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { type CssRule, parseRules, rootTokens } from './testing/css'
+import { type CssRule, parseRules, rootTokens, splitTopLevel } from './testing/css'
 import { FORGE_COLORS, NAMEPLATE_VARIANTS, TAB_COLORS } from './testing/gate'
 
 const dir = fileURLToPath(new URL('./components/', import.meta.url))
@@ -78,21 +78,101 @@ describe('通用门禁（全部组件文件）', () => {
     }
   })
 
-  it('声明了过渡的规则，在同一文件的减少动态效果规则里取消过渡（spec §4.6）', () => {
-    for (const file of files) {
-      const rules = rulesOf(file)
+  it('声明了过渡的规则（含条件规则与长属性），只允许纯 GPU transform/opacity 且在同一文件的减少动态效果规则里取消过渡（DESIGN §8、spec §4.6）', () => {
+    const ALLOWED = new Set(['transform', 'opacity', 'none'])
+    const TIMING = new Set([
+      'ease',
+      'ease-in',
+      'ease-out',
+      'ease-in-out',
+      'linear',
+      'step-start',
+      'step-end',
+      'normal',
+      'allow-discrete',
+    ])
+    const splitTokens = (layer: string): string[] => {
+      const tokens: string[] = []
+      let depth = 0
+      let current = ''
+      for (const ch of layer) {
+        if (ch === '(') depth += 1
+        else if (ch === ')') depth -= 1
+        else if (/\s/.test(ch) && depth === 0) {
+          if (current) tokens.push(current)
+          current = ''
+          continue
+        }
+        current += ch
+      }
+      if (current) tokens.push(current)
+      return tokens
+    }
+    const transitionViolation = (css: string, label: string): string[] => {
+      const parsed = parseRules(css)
       const reset = new Set(
-        rules
+        parsed
           .filter(
-            (rule) => inMedia(rule, REDUCED) && rule.declarations.get('transition') === 'none',
+            (rule) =>
+              inMedia(rule, REDUCED) &&
+              (rule.declarations.get('transition') === 'none' ||
+                rule.declarations.get('transition-property') === 'none'),
           )
           .flatMap((rule) => rule.selectors),
       )
-      for (const rule of rules) {
-        if (rule.atRules.length > 0 || !rule.declarations.has('transition')) continue
-        for (const selector of rule.selectors)
-          expect(reset.has(selector), `${file} ${selector}`).toBe(true)
+      const issues: string[] = []
+      for (const rule of parsed) {
+        if (inMedia(rule, REDUCED)) continue
+        const props: string[] = []
+        const short = rule.declarations.get('transition')
+        if (short !== undefined) {
+          for (const layer of splitTopLevel(short, ',')) {
+            const tokens = splitTokens(layer.trim()).filter(
+              (tok) =>
+                !TIMING.has(tok) &&
+                !/^\d*\.?\d+(?:ms|s)$/i.test(tok) &&
+                !/^(?:cubic-bezier|steps|linear)\(/i.test(tok) &&
+                !/^var\(--(?:dur|ease)-/i.test(tok),
+            )
+            props.push(tokens[0] ?? 'all')
+          }
+        }
+        const long = rule.declarations.get('transition-property')
+        if (long !== undefined) {
+          for (const item of splitTopLevel(long, ',')) {
+            const name = item.trim()
+            if (name) props.push(name)
+          }
+        }
+        if (props.length === 0) continue
+        for (const prop of props) {
+          if (!ALLOWED.has(prop)) issues.push(`${label} ${rule.selectors.join(', ')}: ${prop}`)
+        }
+        if (props.some((prop) => prop !== 'none')) {
+          for (const selector of rule.selectors) {
+            if (!reset.has(selector)) issues.push(`${label} ${selector}: missing reduced-motion`)
+          }
+        }
       }
+      return issues
+    }
+
+    // 检查器自测：条件规则、transition-property 长属性须被拦下；合法 cubic-bezier 缓动须放行
+    expect(
+      transitionViolation('@media (hover: hover) { .x { transition: color 140ms linear; } }', 't1'),
+    ).not.toEqual([])
+    expect(
+      transitionViolation('.x { transition-property: color; transition-duration: 140ms; }', 't2'),
+    ).not.toEqual([])
+    expect(
+      transitionViolation(
+        '.x { transition: opacity 140ms cubic-bezier(0.2,0,0.2,1); } @media (prefers-reduced-motion: reduce) { .x { transition: none; } }',
+        't3',
+      ),
+    ).toEqual([])
+
+    for (const file of files) {
+      expect(transitionViolation(readFileSync(`${dir}${file}`, 'utf8'), file), file).toEqual([])
     }
   })
 
@@ -226,26 +306,30 @@ describe('pt-frame 与标题栏（spec §4.5、§5.3）', () => {
   })
 })
 
-describe('pt-forge-btn（spec §5.5）', () => {
-  it('主操作各状态文字与底色纳入对比度门禁', () => {
+describe('pt-forge-btn（锻铁展台绯红主操作）', () => {
+  it('主操作各状态文字与绯红渐变全色标纳入对比度门禁', () => {
     expect(resolveColors(declared('forge-btn.css', '.pt-forge-btn', 'color'))).toBe(
       FORGE_COLORS.text,
     )
-    expect(resolveColors(declared('forge-btn.css', '.pt-forge-btn', 'background'))).toBe(
-      FORGE_COLORS.midStops[0],
-    )
-    expect(resolveColors(declared('forge-btn.css', '.pt-forge-btn:hover', 'background'))).toBe(
-      FORGE_COLORS.midStops[1],
-    )
+    const normalBg = resolveColors(declared('forge-btn.css', '.pt-forge-btn', 'background'))
+    expect(normalBg).toContain(FORGE_COLORS.midStops[0])
+    expect(normalBg).toContain(FORGE_COLORS.midStops[1])
+    const hoverBg = resolveColors(declared('forge-btn.css', '.pt-forge-btn:hover', 'background'))
+    expect(hoverBg).toContain(FORGE_COLORS.midStops[2])
+    expect(hoverBg).toContain(FORGE_COLORS.midStops[3])
   })
-  it('主操作保留外焦点环与强制色彩边界', () => {
+  it('主操作保留外焦点环、减少动态降级与强制色彩边界', () => {
     expect(declared('forge-btn.css', '.pt-forge-btn:focus-visible', 'outline')).toBe(
       'var(--focus-ring)',
     )
     expect(declared('forge-btn.css', '.pt-forge-btn:focus-visible', 'outline-offset')).toBe('3px')
+    expect(
+      declared('forge-btn.css', '.pt-forge-btn::after', 'animation', /prefers-reduced-motion/),
+    ).toBe('none')
     expect(declared('forge-btn.css', '.pt-forge-btn', 'border', FORCED)).toBe(
       '2px solid ButtonText',
     )
+    expect(declared('forge-btn.css', '.pt-forge-btn::after', 'display', FORCED)).toBe('none')
   })
 })
 
@@ -255,9 +339,34 @@ describe('pt-btn（spec §5.6）', () => {
     expect(declared('btn.css', '.pt-btn', 'border')).toBe('1px solid var(--control-edge)')
     expect(declared('btn.css', '.pt-btn', 'border-radius')).toBe('0')
     expect(declared('btn.css', '.pt-btn--primary', 'background-color')).toBe('var(--steel)')
+    expect(resolveColors(declared('btn.css', '.pt-btn--primary', 'background-image'))).toContain(
+      FORGE_COLORS.midStops[0],
+    )
+    expect(resolveColors(declared('btn.css', '.pt-btn--primary', 'background-image'))).toContain(
+      FORGE_COLORS.midStops[1],
+    )
     expect(declared('btn.css', '.pt-btn--primary:hover', 'background-color')).toBe(
       'var(--steel-hi)',
     )
+    expect(
+      resolveColors(declared('btn.css', '.pt-btn--primary:hover', 'background-image')),
+    ).toContain(FORGE_COLORS.midStops[2])
+    expect(
+      resolveColors(declared('btn.css', '.pt-btn--primary:hover', 'background-image')),
+    ).toContain(FORGE_COLORS.midStops[3])
+    expect(
+      declared(
+        'btn.css',
+        '.pt-btn--primary:hover:not(:disabled)::after',
+        'animation',
+        /hover:\s*hover/,
+      ),
+    ).toContain('ptSheenPass')
+    expect(declared('btn.css', '.pt-btn--primary:disabled::after', 'display')).toBe('none')
+    expect(
+      declared('btn.css', '.pt-btn--primary::after', 'animation', /prefers-reduced-motion/),
+    ).toBe('none')
+    expect(declared('btn.css', '.pt-btn--primary::after', 'display', FORCED)).toBe('none')
     expect(declared('btn.css', '.pt-btn--primary', 'color')).toBe('var(--label)')
     expect(declared('btn.css', '.pt-btn--quiet', 'border-color')).toBe('transparent')
     expect(declared('btn.css', '.pt-btn--quiet', 'background-color')).toBe('transparent')

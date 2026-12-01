@@ -120,3 +120,59 @@ it('包检查拒绝缺失、截断或尺寸不符的图标', async () => {
   await copyFile(path.join(root, 'dist/icons/icon-32.png'), file)
   await expect(check(root)).rejects.toThrow('图标 PNG 头或尺寸错误')
 })
+
+it('包检查拒绝扩展页面样式与脚本内联位图纹理，同时放行自绘 SVG 与本地字体', async () => {
+  for (const rel of [
+    'dist/assets/popup-test.css',
+    'dist/assets/guide-test.css',
+    'dist/assets/sites-test.css',
+  ]) {
+    const root = await fixture([term])
+    const prev = await readFile(path.join(root, rel), 'utf8')
+    await writeFile(
+      path.join(root, rel),
+      `${prev}\n.titlebar{background-image:url("data:image/jpeg;base64,/9j/4AAQSkZJRg==")}`,
+    )
+    await expect(check(root), rel).rejects.toThrow(/禁止内联位图/)
+  }
+  const jsRoot = await fixture([term])
+  await writeFile(
+    path.join(jsRoot, 'dist/content.js'),
+    'const img = "data:image/png;base64,iVBORw0KGgo=";',
+  )
+  await expect(check(jsRoot)).rejects.toThrow(/禁止内联位图/)
+
+  // 真实网站玄武岩 JPEG 经 SVG <image> 嵌入（UTF-8 百分号、UTF-8 base64 与 UTF-16 BOM base64）均须被拦下
+  const basaltB64 = (
+    await readFile(path.resolve(import.meta.dirname, '../../site/public/textures/basalt-stone.jpg'))
+  ).toString('base64')
+  const embeddedSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><image width="64" height="64" href="data:image/jpeg;base64,${basaltB64}"/></svg>`
+  const utf16BomSvg = Buffer.concat([
+    Buffer.from([0xff, 0xfe]),
+    Buffer.from(embeddedSvg, 'utf16le'),
+  ])
+  for (const svgUri of [
+    `data:image/svg+xml,${encodeURIComponent(embeddedSvg)}`,
+    `data:image/svg+xml;base64,${Buffer.from(embeddedSvg).toString('base64')}`,
+    `data:image/svg+xml;base64,${utf16BomSvg.toString('base64')}`,
+  ]) {
+    const svgJpegRoot = await fixture([term])
+    const prev = await readFile(path.join(svgJpegRoot, 'dist/assets/popup-test.css'), 'utf8')
+    await writeFile(
+      path.join(svgJpegRoot, 'dist/assets/popup-test.css'),
+      `${prev}\n.titlebar{background-image:url("${svgUri}")}`,
+    )
+    await expect(check(svgJpegRoot)).rejects.toThrow(/禁止嵌入位图|禁止内联位图|禁止 UTF-16/)
+  }
+
+  // 纯矢量自绘 SVG（含同图片段 <use href="#gem"/> 与 xlink:href="#gem"）必须放行
+  const svgRoot = await fixture([term])
+  const popupCss = await readFile(path.join(svgRoot, 'dist/assets/popup-test.css'), 'utf8')
+  const localUseSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16"><defs><path id="gem" d="M8 1l6 7-6 7-6-7z"/></defs><use href="#gem"/><use xlink:href="#gem"/></svg>'
+  await writeFile(
+    path.join(svgRoot, 'dist/assets/popup-test.css'),
+    `${popupCss}\n.gem{background-image:url("data:image/svg+xml,${encodeURIComponent(localUseSvg)}")}`,
+  )
+  await expect(check(svgRoot)).resolves.toMatchObject({ root: svgRoot })
+})

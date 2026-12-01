@@ -123,7 +123,7 @@ describe('createReadingView', () => {
       const button = document.querySelector<HTMLElement>('.guide-begin')
       const dst = document.querySelector<HTMLElement>('.dst')
       if (!button || !dst) throw Error('missing reading controls')
-      expect(getComputedStyle(button).backgroundColor).toBe('#0f304d')
+      expect(getComputedStyle(button).backgroundColor).toBe('#8f221b')
       expect(Number.parseFloat(getComputedStyle(button).borderRadius)).toBe(0)
       expect(getComputedStyle(dst).fontSize).toBe('17px')
       expect(getComputedStyle(dst).lineHeight).toBe('1.85')

@@ -231,12 +231,130 @@ export function assertL1Font(data, whitelist, budget = L1_FONT_BUDGET) {
     throw new Error(`注入字体 ${L1_FONT_FILE} 为 ${data.length} 字节，超出预算 ${budget} 字节`)
 }
 
-/** popup 样式引用的包内字体：data: 跳过；其余目标按 CSS 所在目录解析，只接受 assets/ 下的 woff2，返回包内路径 */
+const INLINE_RASTER_DATA_URI = /data:image\/(?!svg\+xml\b)[a-z0-9.+-]+/i
+const ENCODED_RASTER_DATA_URI = /data%3aimage%2f(?!svg(?:%2b|\+)xml\b)[a-z0-9.%+-]+/i
+const SVG_FORBIDDEN_TAG_OR_URI =
+  /<(?:image|feimage|foreignobject)\b|data:image\/(?!svg\+xml\b)|url\(\s*['"]?\s*(?!#)(?:https?:|\/\/|data:(?!image\/svg\+xml\b)|[^)'"\s]+)/i
+const SVG_HREF_ATTR = /(?:^|[\s:])(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi
+const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true })
+
+function decodeXmlEntities(xml) {
+  return xml
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number.parseInt(dec, 10)))
+}
+
+function decodeSvgDataUri(uri, file) {
+  const comma = uri.indexOf(',')
+  if (comma < 0) throw new Error(`扩展产物内联 SVG 格式不合法（${file}）`)
+  const meta = uri.slice(0, comma)
+  const charset = /;charset=([^;,]+)/i.exec(meta)?.[1]?.trim().toLowerCase()
+  if (charset && charset !== 'utf-8' && charset !== 'utf8') {
+    throw new Error(`扩展产物内联 SVG 仅允许 UTF-8 编码（${file}）：charset=${charset}`)
+  }
+  const payload = uri.slice(comma + 1)
+  let raw
+  if (/;base64\b/i.test(meta)) {
+    const bytes = Buffer.from(payload.replace(/\s+/g, ''), 'base64')
+    if (
+      (bytes[0] === 0xff && bytes[1] === 0xfe) ||
+      (bytes[0] === 0xfe && bytes[1] === 0xff) ||
+      bytes.includes(0)
+    ) {
+      throw new Error(`扩展产物内联 SVG 禁止 UTF-16/含空字节编码（${file}）`)
+    }
+    try {
+      raw = STRICT_UTF8.decode(bytes)
+    } catch {
+      throw new Error(`扩展产物内联 SVG 不是合法 UTF-8（${file}）`)
+    }
+  } else {
+    let decoded = payload
+    for (let i = 0; i < 2; i += 1) {
+      try {
+        const next = decodeURIComponent(decoded)
+        if (next === decoded) break
+        decoded = next
+      } catch {
+        decoded = decoded.replace(/%([0-9a-f]{2})/gi, (_, hex) =>
+          String.fromCharCode(Number.parseInt(hex, 16)),
+        )
+        break
+      }
+    }
+    if (decoded.includes('\0') || decoded.startsWith('\uFEFF')) {
+      throw new Error(`扩展产物内联 SVG 禁止 UTF-16/含空字节编码（${file}）`)
+    }
+    raw = decoded
+  }
+  const xml = decodeXmlEntities(raw)
+  if (!/<svg\b/i.test(xml)) {
+    throw new Error(`扩展产物内联 SVG 缺少合法 <svg> 根节点（${file}）`)
+  }
+  return xml
+}
+
+function assertSafeSvgDataUri(uri, file) {
+  const xml = decodeSvgDataUri(uri, file)
+  const hit = xml.match(SVG_FORBIDDEN_TAG_OR_URI)
+  if (hit)
+    throw new Error(`扩展产物内联 SVG 禁止嵌入位图或外部引用（${file}）：${hit[0].slice(0, 48)}`)
+  for (const match of xml.matchAll(SVG_HREF_ATTR)) {
+    const value = (match[1] ?? match[2] ?? match[3] ?? '').trim()
+    if (!value.startsWith('#')) {
+      throw new Error(`扩展产物内联 SVG 禁止非同图片段 href 引用（${file}）：${value.slice(0, 48)}`)
+    }
+  }
+}
+
+function extractSvgDataUris(text) {
+  const out = []
+  const lower = text.toLowerCase()
+  const marker = 'data:image/svg+xml'
+  let pos = 0
+  for (;;) {
+    const start = lower.indexOf(marker, pos)
+    if (start < 0) break
+    const prev = text[start - 1]
+    const quote = prev === '"' || prev === "'" || prev === '`' ? prev : null
+    let end = start + marker.length
+    while (end < text.length) {
+      const ch = text[end]
+      if (ch === '\\' && quote !== null) {
+        end += 2
+        continue
+      }
+      if (quote !== null ? ch === quote : /[\s"'`)]/.test(ch)) break
+      end += 1
+    }
+    out.push(text.slice(start, end))
+    pos = end
+  }
+  return out
+}
+
+/** 扩展视觉表面零位图门禁（DESIGN §4）：拒绝任何内联位图 data URI（含 SVG 内部嵌入位图或外链），HTML 拒绝 <img>。 */
+export function assertNoInlineRasterAssets(text, file) {
+  const hit = text.match(INLINE_RASTER_DATA_URI) ?? text.match(ENCODED_RASTER_DATA_URI)
+  if (hit) throw new Error(`扩展产物禁止内联位图数据（${file}）：${hit[0]}`)
+  for (const uri of extractSvgDataUris(text)) assertSafeSvgDataUri(uri, file)
+  if (file.endsWith('.html') && /<img\b/i.test(text))
+    throw new Error(`扩展页面禁止使用 <img> 标签（${file}）`)
+}
+
+/** popup 样式引用的包内字体：data: 仅允许纯矢量内联自绘 SVG（禁止嵌位图/外链），其余 data URI 一律拒绝；其余目标只接受 assets/ 下的 woff2，返回包内路径 */
 export function popupFontReferences(css, cssFile) {
   const dir = path.posix.dirname(cssFile)
   const fonts = []
   for (const target of cssUrlTargets(css)) {
-    if (/^data:/i.test(target)) continue
+    if (/^data:/i.test(target)) {
+      if (!/^data:image\/svg\+xml\b/i.test(target))
+        throw new Error(
+          `扩展样式禁止内联位图或非 SVG data URI（${cssFile}）：${target.slice(0, 48)}`,
+        )
+      assertSafeSvgDataUri(target, cssFile)
+      continue
+    }
     const file = path.posix.normalize(path.posix.join(dir, target))
     if (!/^assets\/[\w.-]+\.woff2$/.test(file))
       throw new Error(`popup 样式含不允许的引用：${target}`)
@@ -436,6 +554,10 @@ export async function check(root = fileURLToPath(new URL('../', import.meta.url)
     distFiles.push(file)
   }
   if (requiredFiles.size) throw new Error(`缺少打包文件：${[...requiredFiles].join('、')}`)
+  for (const file of distFiles) {
+    if (!/\.(?:html|css|js)$/i.test(file)) continue
+    assertNoInlineRasterAssets(await readFile(path.join(dist, file), 'utf8'), file)
+  }
   await checkLicenseFile(
     path.join(dist, FONT_LICENSE_FILE),
     LICENSE_REQUIRED_LINES[FONT_LICENSE_FILE],

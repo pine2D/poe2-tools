@@ -132,12 +132,12 @@ describe('侧栏译文术语着色', () => {
         if (!span) throw new Error(`missing ${zh}`)
         return getComputedStyle(span).color
       }
-      expect(color('瘟疫')).toBe('#43c1b5')
-      expect(color('冈姆的壮志')).toBe('#e28a47')
-      // DESIGN 普通物品 #e8e3d8、天赋与升华 #e3c463（令牌 --normal-item／--passive）
+      expect(color('瘟疫')).toBe('#49c9bd')
+      expect(color('冈姆的壮志')).toBe('#e48b48')
+      // DESIGN 普通物品 #e8e3d8、天赋与升华 #e6c667（令牌 --normal-item／--passive）
       expect(color('枯灰长杖')).toBe('#e8e3d8')
-      expect(color('异能魔力')).toBe('#e3c463')
-      expect(color('锐眼')).toBe('#e3c463')
+      expect(color('异能魔力')).toBe('#e6c667')
+      expect(color('锐眼')).toBe('#e6c667')
       const body = getComputedStyle(document.querySelector('[data-id="p"] .dst') as Element).color
       expect(color('生命上限')).toBe(body)
       for (const zh of ['瘟疫', '冈姆的壮志', '枯灰长杖', '异能魔力'])
@@ -183,11 +183,11 @@ describe('侧栏译文术语着色', () => {
     expect(stat?.textContent).toBe('+60 最大生命')
     withCss(() => {
       expect(getComputedStyle(document.querySelector('[data-id="m"] .dst') as Element).color).toBe(
-        '#8f8fff',
+        '#9698ff',
       )
-      expect(getComputedStyle(stat as Element).color).toBe('#8f8fff')
+      expect(getComputedStyle(stat as Element).color).toBe('#9698ff')
       expect(
-        contrastRatio('#8f8fff', getComputedStyle(document.body).backgroundColor),
+        contrastRatio('#9698ff', getComputedStyle(document.body).backgroundColor),
       ).toBeGreaterThanOrEqual(4.5)
     })
   })

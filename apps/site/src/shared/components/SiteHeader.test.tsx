@@ -77,4 +77,21 @@ describe('SiteHeader（spec §5.2、§6.1）', () => {
       .filter((value) => value !== undefined)
     expect(values.at(-1)).toBe('auto')
   })
+
+  it('网站专属材质层将锻铁板底纹接入 .pt-header，强制色彩下退回纯色', () => {
+    const here = dirname(fsPathFromMetaUrl(import.meta.url))
+    const rules = parseRules(readFileSync(resolve(here, '../styles/forge-surfaces.css'), 'utf8'))
+    const header = rules.find(
+      (rule) => rule.selectors.includes('.pt-header') && rule.atRules.length === 0,
+    )
+    expect(header?.declarations.get('background-image')).toContain(
+      'url("/textures/forged-iron.jpg")',
+    )
+    const forced = rules.find(
+      (rule) =>
+        rule.selectors.includes('.pt-header') &&
+        rule.atRules.some((at) => /forced-colors:\s*active/.test(at)),
+    )
+    expect(forced?.declarations.get('background-image')).toBe('none')
+  })
 })

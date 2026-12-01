@@ -134,13 +134,21 @@ describe('data-sources.md 机读段落（契约 §3.7.6）', () => {
     for (const sha of files.values()) expect(sha).toMatch(/^[0-9a-f]{64}$/)
   })
 
-  it('读出一级字表登记；第 3 类白名单只登记扩展的 4 个自绘图标', () => {
+  it('读出一级字表登记；第 3 类白名单包含 4 个扩展图标与 8 张网站锻铁纹理／边框素材', () => {
     expect(parseLevel1Registration(dataSources)).toMatch(/^[0-9a-f]{64}$/)
     expect([...parseRegisteredAssets(dataSources).keys()]).toEqual([
       'apps/poe2-extension/public/icons/icon-16.png',
       'apps/poe2-extension/public/icons/icon-32.png',
       'apps/poe2-extension/public/icons/icon-48.png',
       'apps/poe2-extension/public/icons/icon-128.png',
+      'apps/site/public/textures/basalt-stone.jpg',
+      'apps/site/public/textures/forged-iron.jpg',
+      'apps/site/public/textures/paperdoll-altar.jpg',
+      'apps/site/public/textures/forged-iron-frame.png',
+      'apps/site/public/textures/rarity-magic-frame.png',
+      'apps/site/public/textures/rarity-rare-frame.png',
+      'apps/site/public/textures/rarity-unique-frame.png',
+      'apps/site/public/textures/weathered-iron-frame.png',
     ])
   })
 

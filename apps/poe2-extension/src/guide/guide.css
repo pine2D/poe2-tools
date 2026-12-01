@@ -99,19 +99,23 @@ body {
   flex: 1;
   color: var(--label);
   border: 1px solid var(--action-edge);
-  box-shadow: inset 0 0 0 1px var(--steel-edge);
-  background: var(--steel);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 227, 162, 0.35),
+    inset 0 0 0 1px var(--steel-edge);
+  background-color: var(--steel);
+  background-image: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot));
   font-weight: 600;
 }
 .guide button:disabled {
   color: var(--ink-3);
   cursor: default;
 }
-/* 禁用主操作改中性底、去钢蓝内边，与可用态明显区分；按钮文字写出原因。 */
+/* 禁用主操作改中性底、去绯红渐变与内边，与可用态明显区分；按钮文字写出原因。 */
 .guide .guide-begin:disabled,
 .guide .guide-begin:disabled:hover {
   border-color: var(--line-2);
-  background: var(--raised);
+  background-color: var(--raised);
+  background-image: none;
   box-shadow: none;
   color: var(--ink-2);
   opacity: 1;
@@ -144,7 +148,8 @@ body {
   color: var(--ink);
 }
 .guide .guide-begin:hover:not(:disabled) {
-  background: var(--steel-hi);
+  background-color: var(--steel-hi);
+  background-image: linear-gradient(180deg, var(--crimson-hover-top), var(--crimson-hover-bot));
   color: var(--label);
 }
 .guide :is(button, summary, input, a, [tabindex]):focus-visible,
@@ -829,7 +834,12 @@ abbr:focus-visible::after {
   font-size: var(--fs-body);
 }
 @media (forced-colors: active) {
-  /* 强制色彩下透明底的分段与展开按钮需要可见边界 */
+  /* 强制色彩下透明底的分段与展开按钮需要可见边界；主按钮清除渐变 */
+  .guide .guide-begin,
+  .guide .guide-begin:hover:not(:disabled) {
+    border-color: ButtonText;
+    background-image: none;
+  }
   .reading-mode button,
   .scope-choices button,
   .guide-controlbar > button {

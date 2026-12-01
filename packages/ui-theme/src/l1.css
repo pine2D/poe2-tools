@@ -6,30 +6,34 @@
    v4 使用黑底直角、钢蓝主操作与青色 gem；青铜渐变只标记当前候选／步骤，不加角饰。固定标签通过 --l1-serif 使用独立子集，任意候选保持无衬线；字体由 serif.ts 以 FontFace 注册，这里不写 @font-face。 */
 :host {
   --ext-ink: #9fe3dc;
-  --ink: #f2ead8;
-  --ink-2: #c5c8cf;
-  --ink-3: #b0a797;
-  --line: #1f2429;
-  --line-2: #2c333b;
-  --control-edge: #7e8fa3;
-  --bg: #11161d;
-  --bg-2: #121922;
-  --surface: #171e27;
-  --well: #080c11;
-  --raised: #1e2124;
-  --raised-2: #262a2e;
-  --metal-line: #465260;
-  --label: #fff8e1;
-  --steel-hi: #164a75;
-  --steel-edge: #4c4c7d;
-  --bronze-lo: #8a6a3e;
-  --bronze: #b08850;
-  --tab-start: #262a2e;
-  --tab-end: #262a2e;
-  --mod: #8f8fff;
-  --ok: #82cf90;
-  --miss: #ef90b8;
-  --focus: #b8cfff;
+  --ink: #e7decb;
+  --ink-2: #b8b2a6;
+  --ink-3: #979287;
+  --line: #232732;
+  --line-2: #353c4a;
+  --control-edge: #828ca1;
+  --bg: #111319;
+  --bg-2: #141720;
+  --surface: #161921;
+  --well: #07080c;
+  --raised: #1e222c;
+  --raised-2: #272c38;
+  --metal-line: #586378;
+  --label: #fff6e0;
+  --steel-hi: #a62b22;
+  --steel-edge: #684d23;
+  --crimson-top: #8f221b;
+  --crimson-bot: #580f0c;
+  --crimson-hover-top: #a62b22;
+  --crimson-hover-bot: #6b1511;
+  --bronze-lo: #9e7738;
+  --bronze: #cc9e4f;
+  --tab-start: #272c38;
+  --tab-end: #272c38;
+  --mod: #9698ff;
+  --ok: #7cd48e;
+  --miss: #f28fb9;
+  --focus: #efd085;
   --font-zh-cn: system-ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
   --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
   /* 标题与步骤的中文衬线：family 由内容脚本注册到文档，普通操作使用系统无衬线。 */
@@ -44,13 +48,13 @@
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
-  /* L1 专用（spec §6.9 视觉） */
-  --l1-panel: #11161d;
-  --l1-edge: #465260;
-  --l1-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --l1-primary-bg: #0f304d;
-  --l1-primary-edge: #8fa5bc;
-  --l1-primary-ink: #fff8e1;
+  /* L1 专用（锻铁展台零位图精工：绯红锻金主操作 + 曜石底盘） */
+  --l1-panel: #111319;
+  --l1-edge: #586378;
+  --l1-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  --l1-primary-bg: #8f221b;
+  --l1-primary-edge: #e4bf6c;
+  --l1-primary-ink: #fff6e0;
 }
 
 /* 叠加译文：只换字色；字号与排版由宿主内联布局决定 */
@@ -391,9 +395,12 @@ button {
 }
 button[data-primary] {
   border-color: var(--l1-primary-edge);
-  background: var(--l1-primary-bg);
+  background-color: var(--l1-primary-bg);
+  background-image: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot));
   color: var(--l1-primary-ink);
-  box-shadow: inset 0 0 0 1px var(--steel-edge);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 227, 162, 0.35),
+    inset 0 0 0 1px var(--steel-edge);
   font-weight: 700;
 }
 button[data-tertiary] {
@@ -406,7 +413,8 @@ button[data-tertiary] {
 }
 button:disabled {
   border-color: var(--line-2);
-  background: transparent;
+  background-color: transparent;
+  background-image: none;
   color: var(--ink-3);
   cursor: not-allowed;
   box-shadow: none;
@@ -602,7 +610,8 @@ button:focus-visible,
     background: var(--raised-2);
   }
   button[data-primary]:hover:not(:disabled) {
-    background: var(--steel-hi);
+    background-color: var(--steel-hi);
+    background-image: linear-gradient(180deg, var(--crimson-hover-top), var(--crimson-hover-bot));
   }
   button[data-tertiary]:hover:not(:disabled) {
     border-color: transparent;
@@ -628,6 +637,10 @@ button:focus-visible,
   }
   button {
     border-color: ButtonText;
+  }
+  button[data-primary],
+  button[data-primary]:hover:not(:disabled) {
+    background-image: none;
   }
   button:focus-visible,
   .lines:focus-visible {
