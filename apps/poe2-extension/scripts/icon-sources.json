@@ -1,0 +1,13 @@
+{
+  "sources": {
+    "16": "0c867393d7e76d64fec9790ba6a9d93e364cfade708cd1c7c4d65a4b3cca9ac2",
+    "32": "2756c9c8000dc57dd190061265b54495d63862db7c6ed06dd637ab5cf2226d64",
+    "128": "101060385f0da5bb4bfa3289fb201b3323689c35bf5d168a7117a6493723a9d9"
+  },
+  "outputs": {
+    "icons/icon-16.png": "efbaa591d6b34928a1d8c50edf2be4a7260542ffba3d75ecd1e45245b0bfc9cc",
+    "icons/icon-32.png": "c27961200ff388b68e721c57ef0800c792c3f4c64eb18c6b83df1aa505abd98c",
+    "icons/icon-48.png": "238c782ccb239ee44beef772d7839cdacb678fd0061318c9aff1917ba040294b",
+    "icons/icon-128.png": "e4ea8e559e61eb1da2b52826bd8c2612db74df5718f2b7ff87b580a971fe3d87"
+  }
+}

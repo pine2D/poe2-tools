@@ -67,7 +67,7 @@
   --ptm-gy: var(--pt-motif-knot-gem-y);
 }
 
-/* gem 简形（只有核心）：按钮端 11px（mockup :598） */
+/* gem 简形（1A · 悬星白金芯）：完整自绘于 --pt-motif-gem-ring，不叠盖旧菱形 ::after 遮罩 */
 .pt-motif--gem {
   --ptm-w: 11px;
   --ptm-h: 11px;
@@ -75,6 +75,9 @@
   --ptm-base: var(--pt-motif-gem-ring);
   --ptm-gx: var(--pt-motif-gem-gem-x);
   --ptm-gy: var(--pt-motif-gem-gem-y);
+}
+.pt-motif--gem::after {
+  display: none;
 }
 
 /* 强制色彩：母题整体隐藏（spec §4.5、§5.15） */

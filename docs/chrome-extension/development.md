@@ -71,7 +71,7 @@ pnpm extension:check
 
 ## 自制图标维护
 
-`apps/poe2-extension/public/icons/`保存16、32、48、128像素的原创PNG，自有MIT许可适用，图形是设计语言母题的 gem 符号（核心菱环 + 扩展青宝石）。构建直接复制入库PNG。仅在母题或配色改变时重新生成：运行`CHROME_PATH=<本机 Chrome> node apps/poe2-extension/scripts/generate-icons.mjs`，四个尺寸各自渲染，不需要 Python，也不新增依赖。生成后把四个文件的 SHA-256 更新到`docs/data-sources.md`的“素材白名单（第 3 类）”，否则包检查会拒绝。生成器不使用外部字体或图片，未进入扩展包。
+`apps/poe2-extension/public/icons/` 保存 16、32、48、128 像素的原创 PNG，自有 MIT 许可适用，图形为《锻铁展台》品牌徽标「1A · 悬星白金芯」（黑曜金环 + 四芒浮雕星 + 白金棱芯），三档权威几何源统一定义在 `packages/ui-theme/src/motif.ts`（16×16 逐像素矩阵 `ORB_1A_PIXEL_16`、页内与 CoE 平涂刻面 `ORB_1A_FACETS`、32/128 高分屏与浮雕矢量 `ORB_1A_32_SVG_BODY` / `ORB_1A_128_SVG_BODY`）。构建直接复制入库 PNG，并由 `apps/poe2-extension/scripts/check.mjs` 与 `tests/generate-icons.test.mjs` 联合核对 `scripts/icon-sources.json` 中的源哈希与成品哈希。仅在图标几何或配色改变时重新生成：运行 `CHROME_PATH=<本机 Chrome> node apps/poe2-extension/scripts/generate-icons.mjs`（16×16 纯 Node 直出无损 RGBA PNG，32/48/128 经无头 Chrome 渲染；全部校验通过后才原子替换四张 PNG 与 `scripts/icon-sources.json`，失败不留混合产物），不需要 Python，也不新增依赖。生成后同步把四个文件的 SHA-256 更新到 `docs/data-sources.md` 的“素材白名单（第 3 类）”，否则包检查会拒绝。生成器不使用外部字体或图片，未进入扩展包。
 
 ## 开发与验证边界
 

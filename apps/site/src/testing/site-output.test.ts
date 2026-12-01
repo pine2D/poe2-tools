@@ -38,10 +38,13 @@ async function completeSite(): Promise<void> {
   for (const page of PAGES) {
     await put(
       page,
-      '<html><head><title>页面</title><script src="/assets/main.js"></script><link rel="stylesheet" href="/assets/site.css"></head></html>',
+      '<html><head><title>页面</title><link rel="icon" href="data:image/svg+xml,%3Csvg%2F%3E" /><script src="/assets/main.js"></script><link rel="stylesheet" href="/assets/site.css"></head></html>',
     )
   }
-  await put('404.html', '<html>404</html>')
+  await put(
+    '404.html',
+    '<html><head><link rel="icon" href="data:image/svg+xml,%3Csvg%2F%3E" /></head><body>404</body></html>',
+  )
   await put('assets/main.js', MAIN_JS)
   await put('assets/serif-sc-0-Ab12.woff2', SHARD)
   await put(`downloads/${RELEASE.file}`, ZIP)
@@ -74,7 +77,10 @@ describe('checkSite（spec §8.6、§8.7）', () => {
     await completeSite()
     await rm(join(dir, '404.html'))
     await expect(checkSite(dir, { coveragePath, release: RELEASE })).rejects.toThrow('404.html')
-    await put('404.html', '<html>404</html>')
+    await put(
+      '404.html',
+      '<html><head><link rel="icon" href="data:image/svg+xml,%3Csvg%2F%3E" /></head><body>404</body></html>',
+    )
     await rm(join(dir, 'assets/main.js'))
     await expect(checkSite(dir, { coveragePath, release: RELEASE })).rejects.toThrow(
       'assets/main.js',
@@ -82,6 +88,24 @@ describe('checkSite（spec §8.6、§8.7）', () => {
     await put('assets/main.js', MAIN_JS)
     await expect(checkSite(dir, { coveragePath, release: RELEASE })).resolves.toBeUndefined()
     expect(FULL_DISCLAIMER).toBe(SITE_NOTICE_REQUIRED_LINES[0])
+  })
+
+  it('任一入口页或 404 缺少或仅在注释中声明 favicon 时拒绝', async () => {
+    await completeSite()
+    await put(
+      'craft/index.html',
+      '<html><head><title>工坊</title><script src="/assets/main.js"></script><link rel="stylesheet" href="/assets/site.css"></head></html>',
+    )
+    await expect(checkSite(dir, { coveragePath, release: RELEASE })).rejects.toThrow(
+      'craft/index.html 缺少 favicon 声明',
+    )
+    await put(
+      'craft/index.html',
+      '<html><head><title>工坊</title><!-- <link rel="icon" href="/favicon.svg" /> --><script src="/assets/main.js"></script><link rel="stylesheet" href="/assets/site.css"></head></html>',
+    )
+    await expect(checkSite(dir, { coveragePath, release: RELEASE })).rejects.toThrow(
+      'craft/index.html 缺少 favicon 声明',
+    )
   })
 
   it('缺许可文件时拒绝', async () => {
@@ -183,7 +207,7 @@ describe('checkSite（spec §8.6、§8.7）', () => {
     await completeSite()
     await put(
       'extension/index.html',
-      '<html><head><meta name="description" content="开发预览扩展"><script src="/assets/main.js"></script><link rel="stylesheet" href="/assets/site.css"></head></html>',
+      '<html><head><link rel="icon" href="data:image/svg+xml,%3Csvg%2F%3E" /><meta name="description" content="开发预览扩展"><script src="/assets/main.js"></script><link rel="stylesheet" href="/assets/site.css"></head></html>',
     )
     await expect(checkSite(dir, { coveragePath, release: RELEASE })).rejects.toThrow(
       'extension/index.html 含开发向字样：开发预览',
@@ -195,7 +219,7 @@ describe('checkSite（spec §8.6、§8.7）', () => {
     await put('assets/Node-pnpm-a1.js', MAIN_JS)
     await put(
       'extension/index.html',
-      '<html><head><title>扩展</title><script type="module" src="/assets/Node-pnpm-a1.js"></script><link rel="modulepreload" href="/assets/main.js"><link rel="stylesheet" href="/assets/site.css"></head></html>',
+      '<html><head><title>扩展</title><link rel="icon" href="data:image/svg+xml,%3Csvg%2F%3E" /><script type="module" src="/assets/Node-pnpm-a1.js"></script><link rel="modulepreload" href="/assets/main.js"><link rel="stylesheet" href="/assets/site.css"></head></html>',
     )
     await expect(checkSite(dir, { coveragePath, release: RELEASE })).resolves.toBeUndefined()
   })

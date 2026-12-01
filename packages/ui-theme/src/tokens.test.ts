@@ -183,17 +183,17 @@ describe('令牌结构（spec §4.3）', () => {
     ])
   })
 
-  it('扩展青与传奇橙两组预设只改刻面', () => {
+  it('品牌白金芯与传奇橙两组预设只改刻面', () => {
     const rules = parseRules(css)
     const preset = (selector: string) =>
       Object.fromEntries(
         rules.find((rule) => rule.selectors.includes(selector))?.declarations ?? [],
       )
     expect(preset('.pt-attr-ext')).toEqual({
-      '--gem-1': '#c9f5f0',
-      '--gem-2': '#2fbdb3',
-      '--gem-3': '#0b4a46',
-      '--gem-4': '#1a8780',
+      '--gem-1': '#fffce8',
+      '--gem-2': '#efd085',
+      '--gem-3': '#9c6c22',
+      '--gem-4': '#cf9d44',
     })
     expect(preset('.pt-attr-unique')).toEqual({
       '--gem-1': '#ffd8b5',

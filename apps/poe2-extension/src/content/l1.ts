@@ -2,7 +2,7 @@
 // 经 adoptedStyleSheets 挂到各 shadow root；L1 共享样式不写进 document。原站 Fontin 位置的字体族规则是另一张
 // 文档级样式，见 serif.ts（DESIGN.md“宿主全局样式”第 4 处）。
 import l1Css from '@poe2-tools/ui-theme/l1.css?inline'
-import { CORE_FACETS, EXT_CYAN, gemFacets, SYMBOLS } from '@poe2-tools/ui-theme/motif'
+import { ORB_1A_FACETS, SYMBOLS } from '@poe2-tools/ui-theme/motif'
 
 const sheets = new WeakMap<Document, CSSStyleSheet>()
 
@@ -22,7 +22,7 @@ export function adoptL1(root: ShadowRoot) {
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
-/** 扩展青 gem：母题 gem 符号（核心菱环 + 四刻面宝石），装饰，读屏不读 */
+/** 1A · 悬星白金芯归属标识（黑曜金环 + 四芒浮雕星 + 白金棱芯），装饰，读屏不读 */
 export function createGem(doc: Document, size: 12 | 16): SVGSVGElement {
   const svg = doc.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('viewBox', SYMBOLS.gem.viewBox)
@@ -31,7 +31,7 @@ export function createGem(doc: Document, size: 12 | 16): SVGSVGElement {
   svg.setAttribute('aria-hidden', 'true')
   svg.setAttribute('focusable', 'false')
   svg.setAttribute('class', 'gem')
-  for (const [fill, d] of [...CORE_FACETS, ...gemFacets(EXT_CYAN)]) {
+  for (const [fill, d] of ORB_1A_FACETS) {
     const path = doc.createElementNS(SVG_NS, 'path')
     path.setAttribute('fill', fill)
     path.setAttribute('d', d)

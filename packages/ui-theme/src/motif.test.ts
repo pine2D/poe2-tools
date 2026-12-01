@@ -2,10 +2,18 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { CORE_FACETS, EXT_CYAN, GEM_FACET_PATHS, gemFacets } from './motif'
+import {
+  BRAND_PLATINUM,
+  GEM_FACET_PATHS,
+  gemFacets,
+  ORB_1A_FACETS,
+  ORB_1A_PIXEL_16,
+  ORB_1A_PIXEL_PALETTE,
+} from './motif'
 import {
   GENERATED_NAMES,
   MOTIF_CSS_PROPERTIES,
+  renderBrandOrbSvg,
   renderExtGemSvg,
   renderFaviconSvg,
   renderGenerated,
@@ -87,30 +95,84 @@ describe('站点副本（spec §6.1）', () => {
   })
 
   it('构筑页内联 favicon 解码后等于 generated/favicon.svg 去掉末尾换行', () => {
-    const href = /<link\s+rel="icon"\s+href="data:image\/svg\+xml,([^"]+)"/.exec(
-      site('build/index.html'),
-    )?.[1]
+    const uncommented = site('build/index.html').replace(/<!--[\s\S]*?-->/g, '')
+    const href = /<link\s+rel="icon"\s+href="data:image\/svg\+xml,([^"]+)"/.exec(uncommented)?.[1]
     expect(href).toBeDefined()
     expect(decodeURIComponent(href ?? '')).toBe(renderFaviconSvg())
   })
+
+  it('首页、扩展页、工坊页与 404 均以未注释的有效标签指向 /favicon.svg', () => {
+    for (const page of [
+      'index.html',
+      'extension/index.html',
+      'craft/index.html',
+      'public/404.html',
+    ]) {
+      const uncommented = site(page).replace(/<!--[\s\S]*?-->/g, '')
+      const hasFavicon = [...uncommented.matchAll(/<link\b([^>]*)>/gi)].some(([, attrs = '']) => {
+        const rel = /\brel\s*=\s*"([^"]+)"/i.exec(attrs)?.[1] ?? ''
+        const href = /\bhref\s*=\s*"([^"]+)"/i.exec(attrs)?.[1] ?? ''
+        return rel.split(/\s+/).includes('icon') && href === '/favicon.svg'
+      })
+      expect(hasFavicon, page).toBe(true)
+    }
+  })
 })
 
-describe('扩展青 gem（spec §6.9、§6.10）', () => {
-  it('EXT_CYAN 与 tokens.css 的 .pt-attr-ext 四个刻面色一致', () => {
+describe('1A 悬星白金芯品牌标识', () => {
+  it('BRAND_PLATINUM 与 tokens.css 的 .pt-attr-ext 四个刻面色一致', () => {
     const tokens = readFileSync(fileURLToPath(new URL('./tokens.css', import.meta.url)), 'utf8')
     const rule = parseRules(tokens).find((r) => r.selectors.includes('.pt-attr-ext'))
     expect(rule).toBeDefined()
-    expect([1, 2, 3, 4].map((i) => rule?.declarations.get(`--gem-${i}`))).toEqual([...EXT_CYAN])
+    expect([1, 2, 3, 4].map((i) => rule?.declarations.get(`--gem-${i}`))).toEqual([
+      ...BRAND_PLATINUM,
+    ])
   })
+
   it('gemFacets 按左上、右上、右下、左下给四块刻面配色', () => {
-    expect(gemFacets(EXT_CYAN)).toEqual(GEM_FACET_PATHS.map((d, i) => [EXT_CYAN[i], d]))
+    expect(gemFacets(BRAND_PLATINUM)).toEqual(GEM_FACET_PATHS.map((d, i) => [BRAND_PLATINUM[i], d]))
   })
-  it('renderExtGemSvg 是 gem 符号：核心菱环在下，扩展青宝石在上', () => {
+
+  it('renderExtGemSvg 绘制 1A 悬星白金芯全套平涂刻面', () => {
     const svg = renderExtGemSvg()
     expect(
       svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12.5 -12.5 25 25">'),
     ).toBe(true)
     const fills = [...svg.matchAll(/<path fill="([^"]+)" d="([^"]+)"\/>/g)].map((m) => [m[1], m[2]])
-    expect(fills).toEqual([...CORE_FACETS, ...gemFacets(EXT_CYAN)].map(([f, d]) => [f, d]))
+    expect(fills).toEqual(ORB_1A_FACETS.map(([f, d]) => [f, d]))
+  })
+
+  it('renderFaviconSvg 与 renderBrandOrbSvg(32/128) 无外部链接且含白金星芯', () => {
+    const xmlns = 'http://www.w3.org/2000/svg'
+    const fav = renderFaviconSvg()
+    expect(
+      fav.startsWith(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><title>PoE2 Tools</title>',
+      ),
+    ).toBe(true)
+    expect(fav).toContain('#fff8de')
+    expect(fav.replaceAll(xmlns, '')).not.toMatch(/https?:/i)
+
+    const orb32 = renderBrandOrbSvg(32)
+    expect(orb32.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">')).toBe(
+      true,
+    )
+    expect(orb32).toContain('#fff8de')
+    expect(orb32.replaceAll(xmlns, '')).not.toMatch(/https?:/i)
+
+    const orb128 = renderBrandOrbSvg(128)
+    expect(
+      orb128.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'),
+    ).toBe(true)
+    expect(orb128).toContain('#fff3c8')
+    expect(orb128.replaceAll(xmlns, '')).not.toMatch(/https?:/i)
+  })
+
+  it('ORB_1A_PIXEL_16 是合法的 16×16 像素矩阵，每个像素符号均在调色板中', () => {
+    expect(ORB_1A_PIXEL_16).toHaveLength(16)
+    for (const row of ORB_1A_PIXEL_16) {
+      expect(row).toHaveLength(16)
+      for (const ch of row) expect(ORB_1A_PIXEL_PALETTE[ch], ch).toBeDefined()
+    }
   })
 })

@@ -18,6 +18,7 @@ import {
   sha256,
 } from '@poe2-tools/ui-theme/compliance'
 import { build } from 'vite'
+import { encodePixelGridToPng, ICON_SOURCES_PATH, iconSourceHashes } from './generate-icons.mjs'
 import { NOTICE_EN } from './notice.mjs'
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -470,6 +471,24 @@ export async function check(root = fileURLToPath(new URL('../', import.meta.url)
       assets.push({ path: file, sha256: sha256(await readFile(path.join(dist, file))) })
   }
   assertAssets(assets, whitelist, 'dist')
+  const iconSources = JSON.parse(await readFile(ICON_SOURCES_PATH, 'utf8'))
+  const currentSources = iconSourceHashes()
+  for (const tier of ['16', '32', '128']) {
+    if (iconSources.sources?.[tier] !== currentSources[tier])
+      throw new Error(
+        `扩展图标源（${tier}）已变化，请重新运行 generate-icons.mjs 并更新 icon-sources.json 与素材白名单`,
+      )
+  }
+  const expected16 = encodePixelGridToPng()
+  for (const [size, file] of Object.entries(m.icons)) {
+    const png = await readFile(path.join(dist, file))
+    if (Number(size) === 16 && !png.equals(expected16))
+      throw new Error('16×16 图标与 motif.ts 像素矩阵不一致，请重新运行 generate-icons.mjs')
+    if (iconSources.outputs?.[file] !== sha256(png))
+      throw new Error(
+        `图标 ${file} 与 icon-sources.json 登记哈希不一致，请重新运行 generate-icons.mjs`,
+      )
+  }
   console.log(
     `扩展检查通过：${m.version}，${dict.terms.length} 条词条，权限 ${PERMISSIONS.join('、')}`,
   )
