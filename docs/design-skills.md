@@ -1,17 +1,18 @@
 # 设计工具与工作约定
 
-状态核对：2026-11-28（本机 OpenDesign 服务与 MCP 已于 2026-11-28 退役卸载；原型原稿保留在 `docs/superpowers/design/poe2-tools-v4/`）。v4 共享样式、弹窗、阅读侧栏、翻译设置、站点管理与 CoE 自有浮层已随扩展 0.11.0 发布；网站首页、构筑工作区与扩展介绍页已随网站 0.10.0 部署；前一公开版本为网站 0.9.1、扩展 0.10.1。设计工具、技能和产品代码分别维护，不因安装工具而新增网站或扩展依赖。
+状态核对：2026-12-01（本机 OpenDesign 服务与 MCP 已于 2026-11-28 退役卸载；原型原稿保留在 `docs/superpowers/design/poe2-tools-v4/`，Phase 0 v4.5《锻铁展台》封板原型位于其下 `explorations/2026-11-30-obsidian-forge/`）。已公开发行生产基线仍为旧版 v4（网站 0.13.0 与扩展 0.12.1 已于 2026-11-27 随 `6912536` / `ext-v0.12.1` 公开部署发布），新一轮《锻铁展台》Phase 1 迁移正在按里程碑推进（目标网站 0.14.0 / 扩展 0.13.0）。设计工具、技能和产品代码分别维护，不因安装工具而新增网站或扩展依赖。
 
 ## 规范入口
 
 | 文件 | 职责 |
 | --- | --- |
 | [PRODUCT.md](../PRODUCT.md) | 用户、产品能力、来源与验收边界 |
-| [DESIGN.md](../DESIGN.md) | 已确认的 v4 视觉与交互规范；单独标明迁移前生产基线 |
+| [DESIGN.md](../DESIGN.md) | 唯一正式设计真源（《锻铁展台》目标规范，并单列当前生产基线） |
 | [ui-copy.md](ui-copy.md) | 网站与扩展的文案规则 |
 | [CLAUDE.md](../CLAUDE.md) | 工程、数据、字体、版本与操作授权约束 |
-| [design-system-pre-v4.md](design-system-pre-v4.md) | 旧设计快照，只用于历史实现核对 |
-| `docs/superpowers/design/poe2-tools-v4/` | 本地原型工作目录，本地保留，不入库 |
+| [design-system-v4.md](design-system-v4.md) | 旧版冷蓝直角 v4 归档快照，只用于历史实现核对 |
+| [design-system-pre-v4.md](design-system-pre-v4.md) | 更早“锻铜工作台”快照，只用于历史实现核对 |
+| `docs/superpowers/design/poe2-tools-v4/` | 本地原型工作目录（含 `explorations/2026-11-30-obsidian-forge/` v4.5 封板原型），本地保留，不入库 |
 | `HANDOFF.md` | 本地会话交接，按日期读取，不代替正式规范或新授权 |
 
 用户最新指令优先。产品事实按 PRODUCT 与实际发布／验收记录核对；设计目标按根 DESIGN；当前生产外观按源码和测试核对。旧代码不是撤回新设计的理由，设计稿也不是生产已完成的证据。
@@ -24,12 +25,12 @@
 
 | 工作 | 本项目用法 |
 | --- | --- |
-| 本地原型查看与多页调整 | 直接维护 `docs/superpowers/design/poe2-tools-v4/` 下的静态原型并通过本地 HTTP 服务预览；跨方向整页视觉探索可按需使用 Google Stitch + `DESIGN.md` |
-| 生产代码实施与回归 | Codex／Claude Code／Antigravity 依据正式规范和原型，在已授权范围内实现并验证 |
-| 界面评审、检查与局部精修 | impeccable / `make-interfaces-feel-better` 作为检查与精修工具，服从项目已确认的设计，不重新选品牌或视觉方向 |
-| 产品事实、正式设计与文案归档 | 维护上表中的仓库文档，不能只存在于某个外部工具目录 |
+| 本地原型查看与多页调整 | 直接维护 `docs/superpowers/design/poe2-tools-v4/` 下的静态原型并通过本地 HTTP 服务预览；跨方向整页视觉探索可按需使用 Google Stitch + 根 `DESIGN.md` 的单向镜像 |
+| 生产代码实施与回归 | Codex／Claude Code／Antigravity 依据根 `DESIGN.md` 和封板原型，在已授权范围内实现并验证 |
+| 界面评审、检查与局部精修 | impeccable / `make-interfaces-feel-better` 作为检查与精修工具，服从项目已确认的《锻铁展台》方向，不重新选品牌或视觉方向 |
+| 产品事实、正式设计与文案归档 | 唯一真源维护在仓库文档（根 `DESIGN.md` / `PRODUCT.md` / `docs/ui-copy.md`）；Stitch 中只保留由根 `DESIGN.md` 单向派生的 Design System 镜像（项目 `4166812352748156847`，资产 `assets/16737616565798284336`），绝不反向覆盖本地规范 |
 
-同一轮由一个执行者修改一个目标，避免并发写同一文件。设计已确认时，不机械重做方向问答或套用营销模板。impeccable 的一般建议不能把钢蓝主按钮、直角控件、中文衬线和阶段表改回其他风格。
+同一轮由一个执行者修改一个目标，避免并发写同一文件。设计已确认时，不机械重做方向问答或套用营销模板。impeccable 的一般建议不能把黑曜暗金与绯红锻金主操作、直角浮雕控件、中文衬线、角色配装盘或扩展零位图精工边界改回冷蓝扁平框或通用圆角 SaaS 风格。
 
 ### 本地原型目录约定
 
@@ -55,13 +56,14 @@
 
 ## 同步与文件归属
 
-1. 改设计时先在本地原型目录（`docs/superpowers/design/poe2-tools-v4/`）或 Stitch 探索稿验证；规则获用户确认后，同步根 DESIGN、相关文案规则和原型设计系统。尚未确认的试验不覆盖正式规范。
-2. 生产迁移把目标值映射到 `packages/ui-theme`，保留现有尺寸、字体、许可与打包门禁。原型 token 别名不直接导入产品；完成哪一面就记录哪一面的实际验证。
-3. 只有操作、颜色或字体等已确认规则变化才同步规范；某一页面的布局细节留在对应设计说明，避免所有工具维护一份巨型副本。
+1. 改设计时先在本地原型目录（`docs/superpowers/design/poe2-tools-v4/`）或 Stitch 探索稿验证；规则获用户确认后，先更新仓库根 `DESIGN.md` 与相关文案规则，再按需单向同步至 Stitch Design System 镜像。尚未确认的试验不覆盖正式规范。
+2. **Stitch 镜像受控近似边界**：Stitch Design System 接口无法精确表达 `0px` 直角、`system-ui` 系统栈或固定 `#0a0b0f` 底色，且服务端 `update_design_system` 会自动按 Material-3 动态色板重写镜像的 `designMd`、`styleGuidelines` 与 `manifestJson.tokens`（当前项目 `4166812352748156847` 资产 `assets/16737616565798284336` 实测读回 `version: "3"`：`roundness: ROUND_FOUR` / `4px`、正文 `INTER`、标签 `PUBLIC_SANS`、动态暗底 `#121317`、派生主辅色 `#cc9e4f` / `#8f221b` / `#828ca1`）。因此 Stitch 镜像**仅用于 Stitch 画布发散构图时的整体氛围参考**，绝不作为规范权威；具体生产令牌、圆角、对比度与交互契约一律以本地根 `DESIGN.md` 为唯一真源，严禁从 Stitch `manifestJson.tokens` 或其重写后的 `designMd` 反向导出到生产代码。每次同步后须调用 `list_design_systems` 核对实际读回值。
+3. 生产迁移把目标值映射到 `packages/ui-theme`，保留现有尺寸、字体、许可、素材第 3 类 SHA-256 白名单与打包门禁。原型 token 别名不直接导入产品；完成哪一面就记录哪一面的实际验证。
+4. 只有操作、颜色或字体等已确认规则变化才同步规范；某一页面的布局细节留在对应设计说明，避免所有工具维护一份巨型副本。
 
 | 文件类别 | Git 处理 |
 | --- | --- |
-| PRODUCT、DESIGN、文案／流程文档、生产 token 和源码 | 入库；当前生产源码与 v4 目标的差异须明确标注 |
+| PRODUCT、DESIGN、文案／流程文档、生产 token 和源码 | 入库；当前生产源码与根 `DESIGN.md` 目标的差异须明确标注 |
 | HANDOFF、`docs/superpowers/` 下的原型、截图、调研与历史稿 | 忽略，本地保留；不能因此删除 |
 | `.impeccable/config.local.json`、`.impeccable/questions/` | 本机覆盖配置与会话日志，精确忽略 |
 | `.impeccable/config.json`、brief、评审记录、经需求生成的侧车 | 不整体忽略；如新增，先审查是否应共享及是否含本机信息 |
