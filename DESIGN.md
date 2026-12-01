@@ -198,13 +198,14 @@ components:
 - **窄屏触控**：600px 及以下全部可点击目标至少 44px 点击区；720px 及以下隐藏主按钮外凸菱形铆钉、紧凑折叠顶栏与副导航，保证零横向溢出。
 - **生产令牌与打包纪律**：`packages/ui-theme/src/tokens.css` 是唯一生产令牌源；任何扩展产物变化均须按 [发版步骤](docs/chrome-extension/development.md#发版步骤) 同步版本、`CHANGELOG.md` 与 `release.json`（已发布版本如 `0.12.1` 不得原地改包）；文案严格遵循 [文案规则](docs/ui-copy.md) 并全部以真实词典核对译名。
 
-## 当前首页字号基线（网站 0.13.0，随 M3 代码迁移同步更新）
+## 当前首页字号基线（锻铁展台 M3 已对齐目标）
 
-以下两行描述**当前生产代码**（网站 0.13.0）已实现的首页字号，供 `apps/site/src/testing/home-type-doc.test.ts` 校验。M3 迁移首页 CSS 与 `tokens.css` 时须同步更新本表与该测试，不可单边修改。
+以下三行描述**当前代码**已实现的首页字号，供 `apps/site/src/testing/home-type-doc.test.ts` 校验。
 
 | 位置 | 字体 | 当前字号 | 字距 |
 | --- | --- | --- | --- |
-| 首页 hero 标题 | 衬线 700 | `clamp(2.75rem, 6.4vw, 5.25rem)`（`--fs-hero`；默认 16px 根字号下 44–84px） | .02em |
+| 首页 hero 标题 | 衬线 700 | `clamp(1.85rem, 3.4vw, 2.95rem)`（`--fs-hero`；默认 16px 根字号下 29.6–47.2px） | .04em |
+| 首页 hero 标题（≤720px） | 衬线 700 | `1.65rem`（`--fs-hero-sm`；默认 16px 根字号下 26.4px） | .04em |
 | 首页场景标题 | 衬线 700 | `clamp(1.875rem, 3.4vw, 2.625rem)`（`--fs-section`；默认 16px 根字号下 30–42px） | .06em |
 
 其余历史视觉与交互记录见 [v4 完整归档快照](docs/design-system-v4.md) 与 [改版前快照](docs/design-system-pre-v4.md)。查当前生产行为以源码、测试和版本验收记录为准；查新一轮设计目标以本文为准。

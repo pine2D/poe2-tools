@@ -1,0 +1,82 @@
+/* /craft/ 轻量归档引导页：尺寸与间距全部取共享阶梯令牌（--fs-* / --sp-*）。 */
+.craft-archive {
+  padding-block: var(--sp-8);
+}
+
+.craft-archive__panel {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--sp-6);
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.craft-archive__eyebrow {
+  margin: 0;
+  color: var(--gold);
+  font-size: var(--fs-small);
+  letter-spacing: 0.1em;
+}
+
+.craft-archive__head {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.craft-archive__head .pt-hero-title {
+  margin: 0;
+  font-size: var(--fs-section);
+}
+
+.craft-archive__lead {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-lead);
+  line-height: 1.8;
+}
+
+.craft-archive__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.craft-archive__list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-4);
+  list-style: none;
+}
+
+.craft-archive__list li {
+  display: grid;
+  gap: var(--sp-1);
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+
+.craft-archive__list strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.craft-archive__note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+}
+
+@media (max-width: 620px) {
+  .craft-archive {
+    padding-block: var(--sp-6);
+  }
+  .craft-archive__panel {
+    padding: var(--sp-5);
+  }
+  .craft-archive__actions .pt-btn {
+    width: 100%;
+  }
+}

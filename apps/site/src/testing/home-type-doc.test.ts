@@ -39,10 +39,11 @@ function designRow(place: string): string {
 
 describe('DESIGN.md 首页字号与实际流体令牌一致', () => {
   it.each([
-    ['首页 hero 标题', '.home-hero .pt-hero-title', 'clamp(2.75rem, 6.4vw, 5.25rem)'],
-    ['首页场景标题', '.entry__head .pt-subhead--lg', 'clamp(1.875rem, 3.4vw, 2.625rem)'],
-  ])('%s', (place, selector, expected) => {
-    expect(fontSize(homeRules, selector, null)).toBe(expected)
+    ['首页 hero 标题', '.home-hero .pt-hero-title', null, 'clamp(1.85rem, 3.4vw, 2.95rem)'],
+    ['首页 hero 标题（≤720px）', '.home-hero .pt-hero-title', 'max-width: 720px', '1.65rem'],
+    ['首页场景标题', '.entry__head .pt-subhead--lg', null, 'clamp(1.875rem, 3.4vw, 2.625rem)'],
+  ])('%s', (place, selector, media, expected) => {
+    expect(fontSize(homeRules, selector, media)).toBe(expected)
     expect(designRow(place)).toContain(expected)
   })
 })

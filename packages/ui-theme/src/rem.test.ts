@@ -21,11 +21,14 @@ const LEGACY_PX: Readonly<Record<string, number>> = {
   '--fs-display': 36,
   '--fs-display-l': 54,
 }
-/** 迁移前的流体字号：clamp(最小 px, vw, 最大 px) */
+/** 营销与首页响应式字号：clamp(最小 px, vw, 最大 px) 与窄屏回退 */
 const LEGACY_FLUID: Readonly<Record<string, [number, string, number]>> = {
-  '--fs-hero': [44, '6.4vw', 84],
+  '--fs-hero': [29.6, '3.4vw', 47.2],
   '--fs-hero-extension': [38, '5.2vw', 66],
   '--fs-section': [30, '3.4vw', 42],
+}
+const HERO_COMPACT: Readonly<Record<string, number>> = {
+  '--fs-hero-sm': 26.4,
 }
 
 /** “0.875rem” → 14（按 16px 根字号）；不是单个 rem 值返回 null */
@@ -55,20 +58,29 @@ describe('字号令牌写 rem，默认根字号下与迁移前一致', () => {
     }
   })
 
-  it('流体字号 clamp 的两端写 rem、中间 vw 不变，两端乘 16 等于迁移前的 px', () => {
+  it('流体字号 clamp 的两端写 rem、中间 vw 不变，两端乘 16 等于设计目标 px；窄屏 hero 字号写 rem', () => {
     for (const [name, [min, vw, max]] of Object.entries(LEGACY_FLUID)) {
       const match = /^clamp\(([^,]+),\s*([^,]+),\s*([^)]+)\)$/.exec(tokens.get(name) ?? '')
       expect(match, name).not.toBeNull()
       const [, lo = '', mid = '', hi = ''] = match ?? []
-      expect(remToPx(lo), name).toBe(min)
+      expect(remToPx(lo), name).toBeCloseTo(min, 4)
       expect(mid.trim(), name).toBe(vw)
-      expect(remToPx(hi), name).toBe(max)
+      expect(remToPx(hi), name).toBeCloseTo(max, 4)
+    }
+    for (const [name, px] of Object.entries(HERO_COMPACT)) {
+      const value = tokens.get(name) ?? ''
+      expect(value, name).toMatch(/^\d*\.?\d+rem$/)
+      expect(remToPx(value), name).toBeCloseTo(px, 4)
     }
   })
 
   it('tokens.css 的字号令牌里不再有 px', () => {
     const fonts = [...tokens].filter(([name]) => name.startsWith('--fs-'))
-    expect(fonts.length).toBe(Object.keys(LEGACY_PX).length + Object.keys(LEGACY_FLUID).length)
+    expect(fonts.length).toBe(
+      Object.keys(LEGACY_PX).length +
+        Object.keys(LEGACY_FLUID).length +
+        Object.keys(HERO_COMPACT).length,
+    )
     for (const [name, value] of fonts) expect(value, name).not.toMatch(/px/)
   })
 })

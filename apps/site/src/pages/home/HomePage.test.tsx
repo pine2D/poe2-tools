@@ -1,66 +1,48 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
-import { L1_DEMO_CANDIDATES, L1_DEMO_LABEL } from '../../shared/l1Demo'
+import type { DictBundle } from '@poe2-tools/build-core'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { App } from '../../features/build-l10n/App'
+import { HANDOFF_BUILD_KEY } from '../../features/item-altar/clipboard'
+import { fakeDictFetch } from '../../shared/testing/fakeDictFetch'
 import { fsPathFromMetaUrl } from '../../shared/testing/fsPath'
 import { HomePage } from './HomePage'
 
-afterEach(cleanup)
+const here = dirname(fsPathFromMetaUrl(import.meta.url))
+const dictDir = resolve(here, '../../../../../data/dict/zh-CN')
+const realBundle: DictBundle = {
+  locale: 'zh-CN',
+  stats: JSON.parse(readFileSync(`${dictDir}/stats.json`, 'utf8')),
+  items: JSON.parse(readFileSync(`${dictDir}/items.json`, 'utf8')),
+  gems: JSON.parse(readFileSync(`${dictDir}/gems.json`, 'utf8')),
+  passives: JSON.parse(readFileSync(`${dictDir}/passives.json`, 'utf8')),
+  ascendancies: JSON.parse(readFileSync(`${dictDir}/ascendancies.json`, 'utf8')),
+  classes: JSON.parse(readFileSync(`${dictDir}/classes.json`, 'utf8')),
+  inventories: JSON.parse(readFileSync(`${dictDir}/inventories.json`, 'utf8')),
+}
+
+afterEach(() => {
+  cleanup()
+  window.sessionStorage.clear()
+  vi.restoreAllMocks()
+})
 
 const BUILD_SCENE = '我拿到了一份英文 .build'
 const COE_SCENE = '我在 Craft of Exile 做装'
 
-describe('v4 首页', () => {
-  it('静态首页的页面简介与备用导航也有装备工坊入口', () => {
-    const html = readFileSync(
-      resolve(dirname(fsPathFromMetaUrl(import.meta.url)), '../../../index.html'),
-      'utf8',
-    )
-    expect(html.match(/<meta name="description"[^>]*>/)?.[0]).toContain('装备工坊')
-    expect(html.match(/<noscript>[\s\S]*?<\/noscript>/)?.[0]).toContain(
-      '<a href="/craft/">装备工坊</a>',
-    )
-  })
-  // B4-09、B4-17：物品提示框两面叠放，只在主动点击后翻面；按钮名是可见的动作文字，不用 aria-label 盖住物品内容
-  it('装备示例默认中文在前，只在用户主动翻面后英文在前；后卡对读屏隐藏', () => {
-    render(<HomePage />)
-    const figure = screen.getByRole('figure', { name: '装备文本示意 · 自造样本' })
-    const front = () => figure.querySelector('.home-tip--front') as HTMLElement
-    const back = () => figure.querySelector('.home-tip--back') as HTMLElement
-    expect(front().getAttribute('lang')).toBe('zh-CN')
-    expect(front().hasAttribute('aria-hidden')).toBe(false)
-    expect(back().getAttribute('aria-hidden')).toBe('true')
-    expect(front().querySelector('.home-tip__name')?.textContent).toBe('蓝玉戒指')
-    expect(front().querySelector('.home-tip__name')?.className).toBe('pt-subhead home-tip__name')
-    expect(back().querySelector('.home-tip__name')?.className).toBe(
-      'pt-nameplate__en home-tip__name',
-    )
-    // 两端渐隐分隔线与居中：每面都有顶栏、分隔线与词缀区
-    for (const tip of figure.querySelectorAll('.home-tip')) {
-      // 带两条词缀的戒指按游戏规则是魔法稀有度
-      expect(tip.getAttribute('data-rarity')).toBe('magic')
-      expect([...tip.children].map((child) => child.className)).toEqual([
-        'home-tip__head',
-        'home-tip__sep',
-        'home-tip__body',
-      ])
-    }
-    const flip = within(figure).getByRole('button', { name: '翻面 · 查看英文原文' })
-    expect(flip.hasAttribute('aria-label')).toBe(false)
-    expect(flip.hasAttribute('aria-pressed')).toBe(false)
-    expect(front().textContent).toContain('+60 生命上限')
-    fireEvent.click(flip)
-    expect(flip.textContent).toBe('翻面 · 查看中文')
-    expect(front().getAttribute('lang')).toBe('en')
-    expect(front().textContent).toContain('+60 to maximum Life')
-    expect(back().getAttribute('lang')).toBe('zh-CN')
-    fireEvent.click(flip)
-    expect(front().getAttribute('lang')).toBe('zh-CN')
+describe('《锻铁展台》首页（DESIGN §6.1）', () => {
+  it('静态首页移除装备工坊主入口并保留少查译名与精简导航', () => {
+    const html = readFileSync(resolve(here, '../../../index.html'), 'utf8')
+    expect(html).toContain('少查译名')
+    expect(html.match(/<meta name="description"[^>]*>/)?.[0]).not.toContain('装备工坊')
+    expect(html.match(/<noscript>[\s\S]*?<\/noscript>/)?.[0]).not.toContain('/craft/')
   })
 
-  it('主视觉和工具区入口去往正确页面，工具区附适用范围，可进入装备工坊比较演练', () => {
-    render(<HomePage />)
+  it('主视觉入口去往构筑汉化与中文助手，主导航与首页不含已归档的 /craft/', async () => {
+    render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
+    await screen.findByText('真实国服简体词典')
+
     for (const [name, href] of [
       ['打开构筑汉化', '/build/'],
       ['安装中文助手', '/extension/'],
@@ -69,87 +51,242 @@ describe('v4 首页', () => {
       expect(links).toHaveLength(2)
       for (const link of links) expect(link.getAttribute('href')).toBe(href)
     }
-    for (const scene of [BUILD_SCENE, COE_SCENE]) {
-      const link = within(screen.getByRole('region', { name: scene })).getByRole('link')
-      expect(
-        document.getElementById(link.getAttribute('aria-describedby') ?? '')?.textContent,
-      ).toMatch(/国服/)
-    }
-    expect(
-      within(screen.getByRole('main'))
-        .getByRole('link', { name: '打开装备工坊' })
-        .getAttribute('href'),
-    ).toBe('/craft/')
+    expect(screen.queryByRole('link', { name: /装备工坊/ })).toBeNull()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      COE_SCENE,
+      BUILD_SCENE,
+    ])
     expect(
       within(screen.getByRole('region', { name: BUILD_SCENE })).getByText('尚未在游戏里实测加载。'),
     ).toBeDefined()
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      BUILD_SCENE,
-      COE_SCENE,
-    ])
   })
 
-  it('两个工具示意分别跟随所属说明，标明自造或自绘，候选不伪装成可操作原站', () => {
-    render(<HomePage />)
-    const build = screen.getByRole('region', { name: BUILD_SCENE })
-    const coe = screen.getByRole('region', { name: COE_SCENE })
-    expect(within(build).getByRole('figure', { name: /自造/ })).toBeDefined()
-    const demo = within(coe).getByRole('figure', { name: /自绘示意，不是 CoE 截图/ })
-    expect(demo.querySelectorAll('button, input, [tabindex], [aria-selected]')).toHaveLength(0)
-    expect(demo.querySelector('.l1demo__label')?.textContent).toBe(L1_DEMO_LABEL)
-    expect(
-      [...demo.querySelectorAll('.l1demo__opt')].map((opt) => [
-        opt.firstElementChild?.textContent,
-        opt.querySelector('[lang="en"]')?.textContent,
-      ]),
-    ).toEqual(L1_DEMO_CANDIDATES.map(([zh, en]) => [zh, en]))
-    // B4-08：每条候选只有中文、英文两行，不再有独占一行的箭头
-    for (const opt of demo.querySelectorAll('.l1demo__opt')) {
-      expect(opt.children).toHaveLength(2)
-      expect(opt.textContent).not.toContain('→')
-    }
+  it('黑曜展台默认展示双弦弓鉴装、秒伤、符文孔、破裂锁定与预兆开关，并可切换法器与腐化样本', async () => {
+    render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
+    await screen.findByText('真实国服简体词典')
+
+    const altar = screen.getByRole('region', { name: '黑曜装备检视与预兆透视台' })
+    expect(altar.textContent).toContain('烬羽之弦')
+    expect(altar.textContent).toContain('Dualstring Bow')
+    expect(altar.textContent).toContain('303')
+    expect(altar.textContent).toContain('2 孔')
+    expect(altar.textContent).toContain('破裂锁定')
+    expect(altar.textContent).toContain('均伤区间 37–47.5')
+
+    // 切换至「仅移除后缀」预兆：避开已预锁的火焰点伤前缀
+    fireEvent.click(within(altar).getByRole('radio', { name: '仅移除后缀' }))
+    expect(altar.textContent).toContain('安全保底')
+
+    // 切换至「魔法水晶法器」：通过 CoE 23 种法器保真验收
+    fireEvent.click(within(altar).getByRole('button', { name: '魔法水晶法器' }))
+    const coeLink = within(altar).getByRole('link', { name: '一键带进 CoE 测算权重' })
+    expect(coeLink.getAttribute('href')).toContain(
+      'https://beta.craftofexile.com/?game=poe2&eimport=',
+    )
+
+    // 切换至「已腐化戒指」：仍可完整鉴装，但通货标示不可用且不出现假风险百分比
+    fireEvent.click(within(altar).getByRole('button', { name: '已腐化戒指' }))
+    expect(altar.textContent).toContain('灰烬指环')
+    expect(altar.textContent).toContain('不可用')
+    expect(altar.textContent).toContain('已腐化装备在游戏规则上不可再使用常规做装通货改造')
   })
 
-  it('装备示例名称取自正式国服词典，未命中和简繁边界有说明', () => {
-    render(<HomePage />)
-    const items = JSON.parse(
-      readFileSync(
-        resolve(
-          dirname(fsPathFromMetaUrl(import.meta.url)),
-          '../../../../../data/dict/zh-CN/items.json',
-        ),
-        'utf8',
+  it('全页 Ctrl+V 承接无槽位官方 .build 并流转至 /build/，绝不劫持输入框粘贴', async () => {
+    const onNavigateBuild = vi.fn()
+    render(<HomePage fetchImpl={fakeDictFetch(realBundle)} onNavigateBuild={onNavigateBuild} />)
+    await screen.findByText('真实国服简体词典')
+
+    // 1) 在搜索输入框中粘贴：全局监听必须让行，不切走当前展台
+    const searchInput = screen.getByRole('combobox') as HTMLInputElement
+    const inputPaste = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(inputPaste, 'clipboardData', {
+      value: { getData: () => JSON.stringify({ name: 'Should Not Hijack' }) },
+    })
+    searchInput.dispatchEvent(inputPaste)
+    expect(screen.queryByRole('region', { name: '构筑文件分流' })).toBeNull()
+
+    // 2) 在非编辑区按 Ctrl+V 粘贴合法无装备槽 .build：展示分流卡并写入 sessionStorage
+    const buildJson = JSON.stringify({
+      name: 'Solo Levelling Act 1',
+      skills: ['Metadata/Items/Gems/SkillGemArc'],
+    })
+    const winPaste = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(winPaste, 'clipboardData', {
+      value: { getData: () => buildJson },
+    })
+    window.dispatchEvent(winPaste)
+
+    const handoff = await screen.findByRole('region', { name: '构筑文件分流' })
+    expect(handoff.textContent).toContain('Solo Levelling Act 1')
+    expect(handoff.textContent).toContain('无装备槽构筑同样支持完整汉化与导出')
+    fireEvent.click(within(handoff).getByRole('button', { name: '带着此构筑前往构筑汉化' }))
+    expect(onNavigateBuild).toHaveBeenCalledWith('/build/')
+    expect(window.sessionStorage.getItem(HANDOFF_BUILD_KEY)).toContain('Solo Levelling Act 1')
+
+    // 3) 构筑页挂载后自动消费该 handoff 并直接进入处理结果
+    cleanup()
+    render(<App fetchImpl={fakeDictFetch(realBundle)} />)
+    await screen.findByRole('heading', { name: '处理结果' })
+    expect(document.body.textContent).toContain('Solo Levelling Act 1')
+    expect(window.sessionStorage.getItem(HANDOFF_BUILD_KEY)).toBeNull()
+  })
+
+  it('下方 CoE 搜索体验接入真实词典并支持方向键与 Enter 回填预览', async () => {
+    render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
+    await screen.findByText('真实国服简体词典')
+
+    const input = screen.getByRole('combobox') as HTMLInputElement
+    fireEvent.change(input, { target: { value: '双弦弓' } })
+    const options = screen.getAllByRole('option')
+    expect(options.some((opt) => opt.textContent?.includes('Dualstring Bow'))).toBe(true)
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBeTruthy()
+  })
+
+  it('复制英文文本等待剪贴板写入成功后才反馈，被宿主拒绝时给出明确提示', async () => {
+    const writeText = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('denied'))
+      .mockResolvedValueOnce(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
+    await screen.findByText('真实国服简体词典')
+
+    const copyBtn = screen.getByRole('button', { name: '复制英文文本' })
+    fireEvent.click(copyBtn)
+    await screen.findByText(/浏览器拒绝写入剪贴板/)
+    expect(copyBtn.textContent).toBe('复制英文文本')
+
+    fireEvent.click(copyBtn)
+    await waitFor(() => expect(copyBtn.textContent).toBe('已复制英文'))
+  })
+
+  it('CoE 实时搜索：宝石展示真实英文名，精确同名不被早期模糊匹配挤掉（B9）', async () => {
+    render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
+    await screen.findByText('真实国服简体词典')
+
+    const input = screen.getByRole('combobox') as HTMLInputElement
+    fireEvent.change(input, { target: { value: '水晶碎片' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe('Crystalline Shards')
+
+    fireEvent.change(input, { target: { value: 'Crystalline Shards' } })
+    expect(screen.getAllByRole('option')[0]?.textContent).toContain('水晶碎片')
+
+    fireEvent.change(input, { target: { value: '感电' } })
+    const firstOpt = screen.getAllByRole('option')[0]
+    expect(firstOpt?.querySelector('.coe-live__zh')?.textContent).toBe('感电')
+  })
+
+  it('旧剪贴板请求延迟完成后不会给切换后的装备误报已复制（B11）', async () => {
+    const holder: { resolve?: () => void } = {}
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          holder.resolve = resolve
+        }),
+    )
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
+    await screen.findByText('真实国服简体词典')
+
+    fireEvent.click(screen.getByRole('button', { name: '复制英文文本' }))
+    fireEvent.click(screen.getByRole('button', { name: '魔法水晶法器' }))
+    holder.resolve?.()
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(screen.getByRole('button', { name: '复制英文文本' }).textContent).toBe('复制英文文本')
+  })
+
+  it('疑似普通 JSON 配置须显式确认，存储失败时不跳转并清掉旧残留，支持文件剪贴板（B12 / B13 / A2）', async () => {
+    const onNavigateBuild = vi.fn()
+    render(<HomePage fetchImpl={fakeDictFetch(realBundle)} onNavigateBuild={onNavigateBuild} />)
+    await screen.findByText('真实国服简体词典')
+
+    // 1) package.json 疑似配置：不标“官方 .build 构筑”，须勾选确认后才解锁移交
+    const pkgPaste = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(pkgPaste, 'clipboardData', {
+      value: {
+        getData: () => JSON.stringify({ name: 'demo-package', version: '1.0.0', scripts: {} }),
+      },
+    })
+    window.dispatchEvent(pkgPaste)
+    const handoff = await screen.findByRole('region', { name: '构筑文件分流' })
+    expect(handoff.textContent).toContain('疑似普通 JSON 配置')
+    const goBtn = within(handoff).getByRole('button', { name: '带着此构筑前往构筑汉化' })
+    expect(goBtn.hasAttribute('disabled')).toBe(true)
+    fireEvent.click(within(handoff).getByRole('checkbox'))
+    expect(goBtn.hasAttribute('disabled')).toBe(false)
+
+    // 2) 模拟 sessionStorage 满额抛出：绝不跳转，并清除旧残留
+    window.sessionStorage.setItem(HANDOFF_BUILD_KEY, JSON.stringify({ name: 'Old', text: '{}' }))
+    vi.spyOn(window.sessionStorage, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('QuotaExceededError', 'QuotaExceededError')
+    })
+    fireEvent.click(goBtn)
+    expect(onNavigateBuild).not.toHaveBeenCalled()
+    expect(window.sessionStorage.getItem(HANDOFF_BUILD_KEY)).toBeNull()
+    expect(within(handoff).getByRole('alert').textContent).toContain('无法暂存此构筑')
+
+    // 3) 剪贴板仅含 .build File 对象时可正常读入
+    const file = new File(
+      [JSON.stringify({ name: 'File Pasted Build', passives: ['strength1'] })],
+      'demo.build',
+      { type: 'application/json' },
+    )
+    const filePaste = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(filePaste, 'clipboardData', {
+      value: { getData: () => '', files: [file] },
+    })
+    window.dispatchEvent(filePaste)
+    await waitFor(() =>
+      expect(screen.getByRole('region', { name: '构筑文件分流' }).textContent).toContain(
+        'File Pasted Build',
       ),
-    ) as { bases: Record<string, string>; uniques: Record<string, string> }
-    for (const cell of document.querySelectorAll('.mini-cell')) {
-      const en = cell.querySelector('.mini-cell__en [lang="en"]')?.textContent ?? ''
-      expect(items.bases[en] ?? items.uniques[en], en).toBe(
-        cell.querySelector('.mini-cell__zh')?.textContent,
-      )
+    )
+
+    // 4) R2-10: 慢速文件读取在手动框提交新构筑后才完成，绝不能覆盖新提交内容
+    const slowHolder: { resolve?: (value: string) => void } = {}
+    const slowFile = {
+      name: 'slow.build',
+      size: 64,
+      type: 'application/json',
+      text: () =>
+        new Promise<string>((resolve) => {
+          slowHolder.resolve = resolve
+        }),
     }
-    expect(items.bases['Sapphire Ring']).toBe('蓝玉戒指')
-    // 提示框的词缀与类别名：词缀取自正式词典 stats.json，类别名取自 CoE 界面译名
-    const root = resolve(dirname(fsPathFromMetaUrl(import.meta.url)), '../../../../../data')
-    const stats = JSON.parse(readFileSync(`${root}/dict/zh-CN/stats.json`, 'utf8')) as {
-      entries: { en: string; text: string }[]
-    }
-    const stat = (en: string) => stats.entries.find((entry) => entry.en === en)?.text
-    expect(stat('# to maximum Life')).toBe('# 生命上限')
-    expect(stat('#% to Fire Resistance')).toBe('火焰抗性 #%')
-    const ui = JSON.parse(readFileSync(`${root}/l10n/coe-beta/ui.zh-CN.json`, 'utf8')) as {
-      entries: Record<string, string>
-    }
-    expect(ui.entries.Rings).toBe('戒指')
-    const zh = document.querySelector('.home-tip[lang="zh-CN"]') as HTMLElement
-    expect(
-      [...zh.querySelectorAll('.home-tip__body > span')].map((span) => span.textContent),
-    ).toEqual(['+60 生命上限', '火焰抗性 +30%'])
-    expect(zh.querySelector('.home-tip__cls')?.textContent).toBe('戒指')
-    expect(document.body.textContent).toContain('未收录词条保留英文原文并标出。')
-    expect(document.body.textContent).toContain('国服简体与台服繁体词典分别整理。')
-    expect(screen.getByRole('region', { name: COE_SCENE }).textContent).toContain(
-      '部分装备的国服文本可转成英文导入。',
+    const slowPaste = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(slowPaste, 'clipboardData', {
+      value: { getData: () => '', files: [slowFile] },
+    })
+    window.dispatchEvent(slowPaste)
+
+    fireEvent.click(screen.getByRole('button', { name: '手动粘贴' }))
+    fireEvent.change(screen.getByLabelText(/粘贴游戏内按 Ctrl\+Alt\+C/), {
+      target: {
+        value: JSON.stringify({ name: 'New Manual Build', passives: ['strength1'] }),
+      },
+    })
+    fireEvent.click(screen.getByRole('button', { name: '立即解析' }))
+    expect(screen.getByRole('region', { name: '构筑文件分流' }).textContent).toContain(
+      'New Manual Build',
+    )
+
+    slowHolder.resolve?.(JSON.stringify({ name: 'Old Slow File', passives: ['strength1'] }))
+    await new Promise((resolve) => setTimeout(resolve, 15))
+    expect(screen.getByRole('region', { name: '构筑文件分流' }).textContent).toContain(
+      'New Manual Build',
+    )
+    expect(screen.getByRole('region', { name: '构筑文件分流' }).textContent).not.toContain(
+      'Old Slow File',
     )
   })
 })

@@ -6,6 +6,7 @@ import { PtFrame } from '../../shared/components/PtFrame'
 import { PtPanel } from '../../shared/components/PtPanel'
 import { SiteHeader } from '../../shared/components/SiteHeader'
 import { createDictLoader, type FetchJson, type LoadedDict } from '../../shared/dict/loadDict'
+import { consumeBuildHandoff } from '../item-altar/clipboard'
 import { Delivery } from './components/Delivery'
 import { DropZone } from './components/DropZone'
 import { EmptyState } from './components/EmptyState'
@@ -244,6 +245,18 @@ export function App({ fetchImpl }: AppProps) {
       }
     }
   }, [mode])
+
+  // 承接从首页 Ctrl+V 分流带入的官方 .build 内容（一次性消费 sessionStorage，刷新不重复注入）
+  useEffect(() => {
+    const handedOff = consumeBuildHandoff()
+    if (handedOff === null) return
+    const next = pastedSource(handedOff.text, 1)
+    setPasteCount(1)
+    setSources([next])
+    setSelectedId(next.id)
+    setMode('delivery')
+    setReviewId(null)
+  }, [])
 
   // 兜底：拖到 DropZone 区域外松手时浏览器会打开/导航到该文件，丢失当前页面状态；
   // DropZone 自身的 onDrop 已 preventDefault，这里在冒泡到 window 时再挡一次
