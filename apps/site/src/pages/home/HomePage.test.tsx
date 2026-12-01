@@ -132,11 +132,33 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     expect(window.sessionStorage.getItem(HANDOFF_BUILD_KEY)).toBeNull()
   })
 
-  it('下方 CoE 搜索体验接入真实词典并支持方向键与 Enter 回填预览', async () => {
+  it('下方 CoE 搜索体验接入真实词典并支持方向键与 Enter 回填预览，组字期间不抢占方向键与 Enter', async () => {
     render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
     await screen.findByText('真实国服简体词典')
 
     const input = screen.getByRole('combobox') as HTMLInputElement
+    const initialEn = document.querySelector('.coe-live__preview-en')?.textContent
+    // 输入法组字期间（isComposing / compositionstart）不拦截方向键与 Enter
+    const composingDown = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+      isComposing: true,
+    })
+    input.dispatchEvent(composingDown)
+    expect(composingDown.defaultPrevented).toBe(false)
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe(initialEn)
+
+    fireEvent.compositionStart(input)
+    const duringCompEnter = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    })
+    input.dispatchEvent(duringCompEnter)
+    expect(duringCompEnter.defaultPrevented).toBe(false)
+    fireEvent.compositionEnd(input)
+
     fireEvent.change(input, { target: { value: '双弦弓' } })
     const options = screen.getAllByRole('option')
     expect(options.some((opt) => opt.textContent?.includes('Dualstring Bow'))).toBe(true)

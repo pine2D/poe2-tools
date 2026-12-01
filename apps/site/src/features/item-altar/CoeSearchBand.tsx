@@ -2,7 +2,7 @@
 // 接入本站已加载的真实国服简体词典（items.bases / uniques / stats / gems），支持方向键与 Enter 预览回填；
 // 未加载完成时退回共用示意候选，明确标注本区为站内词典检索体验，网页内直接使用请安装扩展。
 import type { DictBundle } from '@poe2-tools/build-core'
-import { type KeyboardEvent, type ReactElement, useId, useMemo, useState } from 'react'
+import { type KeyboardEvent, type ReactElement, useId, useMemo, useRef, useState } from 'react'
 import { L1_DEMO_CANDIDATES } from '../../shared/l1Demo'
 
 export interface SearchCandidate {
@@ -76,6 +76,7 @@ export function CoeSearchBand({ bundle }: CoeSearchBandProps): ReactElement {
   const [query, setQuery] = useState('水晶')
   const [activeIndex, setActiveIndex] = useState(0)
   const [picked, setPicked] = useState<SearchCandidate | null>(null)
+  const composingRef = useRef(false)
 
   const pool = useMemo(() => buildSearchPool(bundle), [bundle])
   const matches = useMemo(() => rankCandidates(pool, query, 6), [pool, query])
@@ -84,6 +85,13 @@ export function CoeSearchBand({ bundle }: CoeSearchBandProps): ReactElement {
   const preview = picked ?? activeItem
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (
+      event.nativeEvent.isComposing ||
+      composingRef.current ||
+      event.key === 'Process' ||
+      event.keyCode === 229
+    )
+      return
     if (matches.length === 0) return
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -117,6 +125,12 @@ export function CoeSearchBand({ bundle }: CoeSearchBandProps): ReactElement {
           aria-controls={listId}
           aria-activedescendant={activeItem ? `${listId}-opt-${safeIndex}` : undefined}
           placeholder="试试输入：水晶、双弦弓、火焰抗性、生命上限…"
+          onCompositionStart={() => {
+            composingRef.current = true
+          }}
+          onCompositionEnd={() => {
+            composingRef.current = false
+          }}
           onChange={(event) => {
             setQuery(event.target.value)
             setActiveIndex(0)
