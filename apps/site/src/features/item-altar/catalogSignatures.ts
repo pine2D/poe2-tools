@@ -6,6 +6,7 @@ interface AltarSignaturesData {
   explicitMulti: Readonly<Record<string, readonly string[]>>
   implicitMulti: readonly string[]
   serleBases: Readonly<Record<string, readonly string[]>>
+  twoHandNoOffhandBases: readonly string[]
 }
 
 const signatures = rawSignatures as AltarSignaturesData
@@ -14,6 +15,7 @@ const EXPLICIT_MULTI = new Map<string, ReadonlySet<string>>(
   Object.entries(signatures.explicitMulti).map(([sig, names]) => [sig, new Set(names)]),
 )
 const IMPLICIT_MULTI = new Set<string>(signatures.implicitMulti)
+const TWO_HAND_NO_OFFHAND = new Set<string>(signatures.twoHandNoOffhandBases)
 const SERLE_BASE_TO_CLASS = new Map<string, string>()
 for (const [cls, bases] of Object.entries(signatures.serleBases)) {
   for (const base of bases) SERLE_BASE_TO_CLASS.set(base, cls)
@@ -102,4 +104,15 @@ export function isVerifiedSerleBase(baseEn: string | null, classEn: string): boo
   if (expectedClass === undefined) return false
   const normalizedClass = SINGULAR_TO_PLURAL_CLASS[classEn] ?? classEn
   return normalizedClass === expectedClass
+}
+
+/** 判定英文基底名是否属于占用主副手（且不可配箭袋）的双手武器基底。 */
+export function isTwoHandNoOffhandBase(baseEn: string | null): boolean {
+  if (baseEn === null) return false
+  const trimmed = baseEn.trim()
+  if (TWO_HAND_NO_OFFHAND.has(trimmed)) return true
+  const stripped = trimmed
+    .replace(/^(?:Superior|Exceptional)\s+/, '')
+    .replace(/^(?:Runeforged|Runemastered)\s+/, '')
+  return stripped !== trimmed && TWO_HAND_NO_OFFHAND.has(stripped)
 }

@@ -1,6 +1,6 @@
 // 对照表技能行：行头是主宝石，每格是该阶段的辅助宝石，可点开技能卡
 import type { Locale } from '@poe2-tools/build-core'
-import type { MouseEvent } from 'react'
+import { Fragment, type MouseEvent } from 'react'
 import { cx } from '../../../../shared/components/Motif'
 import type { SkillRow, Stage } from '../stages'
 import { MarkTag, NoneCell } from './BoardParts'
@@ -52,7 +52,7 @@ export function BoardSkillRow({
               className={cellClass(cell.change, missed)}
               aria-expanded={focusId === id}
               aria-controls={focusId === id ? 'stage-detail' : undefined}
-              aria-label={`${stage.label} · ${rowName}：${summary}${suffixOf(cell.change, '（辅助有变化）')}${missed ? '，有待核对' : ''}`}
+              aria-label={`${stage.label} · ${rowName}：${summary}${suffixOf(cell.change, cell.supportsChanged === false ? '（备注有变化）' : '（辅助有变化）')}${missed ? '，有待核对' : ''}`}
               onClick={(event) =>
                 onToggle(event, {
                   id,
@@ -69,12 +69,21 @@ export function BoardSkillRow({
                 <span
                   className={cx(
                     'stageboard__supports',
-                    names.length === 0 && 'stageboard__supports--none',
+                    cell.skill.supports.length === 0 && 'stageboard__supports--none',
                     cell.change === 'modded' && 'stageboard__supports--modded',
                   )}
-                  lang={locale}
                 >
-                  {names.length > 0 ? names.join('、') : '无辅助'}
+                  {cell.skill.supports.length > 0 ? (
+                    cell.skill.supports.map((sup, idx) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: 同技能可挂载重复辅助宝石，下标区分
+                      <Fragment key={`${sup.id}-${idx}`}>
+                        {idx > 0 && <span lang="zh-CN">、</span>}
+                        <span lang={sup.text === null ? 'en' : locale}>{displayName(sup)}</span>
+                      </Fragment>
+                    ))
+                  ) : (
+                    <span lang="zh-CN">无辅助</span>
+                  )}
                 </span>
               </span>
               {missed && <span className="stageboard__meta stageboard__meta--miss">待核对</span>}

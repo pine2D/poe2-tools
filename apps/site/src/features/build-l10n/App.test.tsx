@@ -594,13 +594,15 @@ describe('阶段看板（第一期）', () => {
     const restored = unzipSync(new Uint8Array(await (blobs[1] as Blob).arrayBuffer()))
     for (const [name, bytes] of Object.entries(contents)) expect(restored[name]).toEqual(bytes)
   })
-  it('试用示例：三份文件归为一个构筑，进入比较后显示三列看板，下载得到 zip', async () => {
+  it('试用示例：三份文件归为一个构筑，进入比较后默认角色配装盘、切表显示三列看板，下载得到 zip', async () => {
     mockMatchMedia(false)
     await renderReady()
     const blobs = interceptDownloads()
     fireEvent.click(screen.getByRole('button', { name: '试用示例构筑' }))
     await openComparison()
     await screen.findByRole('heading', { name: '示例构筑（自造）' })
+    expect(document.querySelector('.paperdoll')).not.toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
     expect(screen.getAllByRole('columnheader')).toHaveLength(3)
     fireEvent.click(screen.getByRole('button', { name: '下载中文文件' }))
     expect(blobs[0]?.type).toBe('application/zip')
@@ -616,7 +618,7 @@ describe('阶段看板（第一期）', () => {
     enterReview()
     expect(screen.getByRole('tab', { name: /^装备/ })).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: '返回阶段对照' }))
-    expect(screen.getByRole('region', { name: '阶段对照表' })).toBeDefined()
+    expect(screen.getByRole('region', { name: '阶段时间轴' })).toBeDefined()
   })
 
   // 看板与逐项核对互换时整块卸载：不接住焦点就掉回 <body>，键盘与读屏用户在新主动线中途丢位置
@@ -676,6 +678,7 @@ describe('阶段看板（第一期）', () => {
     upload('bad.build', '{ not json')
     await screen.findByRole('button', { name: pickName('bad.build') })
     fireEvent.click(screen.getByRole('button', { name: pickName('ok.build') }))
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
     expect(screen.getAllByRole('columnheader')).toHaveLength(1)
     expect(screen.getByText('1 份解析失败，不会导出')).toBeDefined()
   })
@@ -947,5 +950,131 @@ describe('左列按构筑分组（B4-15）', () => {
         '终局 - 示例构筑（自造），example-3.build',
       ),
     )
+  })
+
+  it('B8 切服、逐项核对返回保留阶段/槽位/视图；同名文件返回聚焦原按钮', async () => {
+    await renderReady()
+    fireEvent.click(screen.getByRole('button', { name: '试用示例构筑' }))
+    await openComparison()
+    await screen.findByRole('button', { name: '逐项核对 1–30 级' })
+
+    // 1. 配装盘选中第一阶段 + 腰带 → 切台服繁体后仍停在第一阶段 + 腰带
+    const timeline = screen.getByRole('region', { name: '阶段时间轴' })
+    fireEvent.click(within(timeline).getByRole('button', { name: /^1–30 级/ }))
+    fireEvent.click(document.querySelector('[data-slot-id="Belt1#0"]') as HTMLButtonElement)
+    fireEvent.click(screen.getByRole('radio', { name: '繁体中文（台服）' }))
+    await screen.findByText(/zh-TW/)
+    expect(
+      within(screen.getByRole('region', { name: '阶段时间轴' }))
+        .getByRole('button', { name: /^1–30 级/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true')
+    expect(document.querySelector('[data-slot-id="Belt1#0"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+
+    // 2. 切到全局阶段表并展开格子详情 → 切回简体中文，仍留在全局阶段表且原展开格保持展开；进入逐项核对返回，也保留展开格（R2-#8）
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
+    fireEvent.click(screen.getByRole('button', { name: /^1–30 级 · 主手/ }))
+    expect(document.getElementById('stage-detail')).not.toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: '简体中文（国服）' }))
+    await screen.findByText(/zh-CN/)
+    expect((screen.getByRole('radio', { name: '全局阶段表' }) as HTMLInputElement).checked).toBe(
+      true,
+    )
+    expect(document.getElementById('stage-detail')).not.toBeNull()
+    expect(
+      screen.getByRole('button', { name: /^1–30 级 · 主手/ }).getAttribute('aria-expanded'),
+    ).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: '逐项核对 1–30 级' }))
+    fireEvent.click(screen.getByRole('button', { name: '返回阶段对照' }))
+    expect((screen.getByRole('radio', { name: '全局阶段表' }) as HTMLInputElement).checked).toBe(
+      true,
+    )
+    expect(document.getElementById('stage-detail')).not.toBeNull()
+    expect(
+      screen.getByRole('button', { name: /^1–30 级 · 主手/ }).getAttribute('aria-expanded'),
+    ).toBe('true')
+    // R3-#5：恢复详情后按「收起详情」，焦点回到触发格按钮而非掉回 BODY
+    const reopenCell = screen.getByRole('button', { name: /^1–30 级 · 主手/ })
+    fireEvent.click(screen.getByRole('button', { name: '收起详情' }))
+    expect(document.activeElement).toBe(reopenCell)
+
+    // R3-#1：单文件区间表展开 A 的头盔，再追加同构筑 B 文件后，原格仍映射到 A 且「在配装盘查看」落回 A（绝不跳去 B）
+    cleanup()
+    await renderReady()
+    const fileA = JSON.stringify({
+      name: 'A - Audit',
+      author: 'Synthetic',
+      passives: ['strength16'],
+      inventory_slots: [
+        { inventory_id: 'Helm1', slot_x: 0, level_interval: [1, 20], additional_text: 'Ruby Ring' },
+        {
+          inventory_id: 'Boots1',
+          slot_x: 0,
+          level_interval: [21, 100],
+          additional_text: 'Ruby Ring',
+        },
+      ],
+    })
+    const fileB = JSON.stringify({
+      name: 'B - Audit',
+      author: 'Synthetic',
+      passives: ['strength16', 'strength16'],
+      inventory_slots: [{ inventory_id: 'Weapon1', slot_x: 0, additional_text: 'Pyrophyte Staff' }],
+    })
+    fireEvent.change(screen.getByLabelText('选择 .build 文件'), {
+      target: { files: [new File([fileA], 'a.build')] },
+    })
+    await openComparison()
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
+    fireEvent.click(screen.getByRole('button', { name: /^1–20 级 · 头盔/ }))
+    expect(document.getElementById('stage-detail')).not.toBeNull()
+    // 追加同构筑文件 B
+    fireEvent.change(screen.getByLabelText('选择 .build 文件'), {
+      target: { files: [new File([fileB], 'b.build')] },
+    })
+    await screen.findByRole('button', { name: '逐项核对 B' })
+    expect(document.querySelectorAll('button.stageboard__cell[aria-expanded="true"]')).toHaveLength(
+      1,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '在配装盘查看' }))
+    expect(
+      within(screen.getByRole('region', { name: '阶段时间轴' }))
+        .getByRole('button', { name: /^A/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true')
+    expect(document.querySelector('[data-slot-id="Helm1#0"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+
+    // 3. 同名阶段文件：从第二个「逐项核对 Same」返回时，焦点必须精准回到第二个按钮
+    cleanup()
+    await renderReady()
+    const dupA = JSON.stringify({
+      name: 'Same - Audit',
+      link: 'https://example.invalid/same',
+      passives: ['strength16'],
+    })
+    const dupB = JSON.stringify({
+      name: 'Same - Audit',
+      link: 'https://example.invalid/same',
+      passives: ['strength16', 'strength16'],
+    })
+    fireEvent.change(screen.getByLabelText('选择 .build 文件'), {
+      target: { files: [new File([dupA], 'same-1.build'), new File([dupB], 'same-2.build')] },
+    })
+    await openComparison()
+    const reviewBtns = await screen.findAllByRole('button', { name: '逐项核对 Same' })
+    expect(reviewBtns).toHaveLength(2)
+    const secondFileId = (reviewBtns[1] as HTMLButtonElement).dataset.reviewFileId
+    expect(secondFileId).toBeDefined()
+    fireEvent.click(reviewBtns[1] as HTMLButtonElement)
+    fireEvent.click(screen.getByRole('button', { name: '返回阶段对照' }))
+    await waitFor(() => {
+      expect((document.activeElement as HTMLElement | null)?.dataset.reviewFileId).toBe(
+        secondFileId,
+      )
+    })
   })
 })

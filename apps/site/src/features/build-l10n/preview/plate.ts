@@ -33,10 +33,21 @@ export function levelRange(list: unknown, i: number): string | null {
   const entry: unknown = list[i]
   if (entry === null || typeof entry !== 'object') return null
   const interval = (entry as { level_interval?: unknown }).level_interval
-  if (typeof interval === 'number') return Number.isInteger(interval) ? `${interval}` : null
-  if (!Array.isArray(interval)) return null
+  if (typeof interval === 'number') {
+    return Number.isInteger(interval) && interval >= 0 ? `${interval}` : null
+  }
+  if (!Array.isArray(interval) || interval.length < 2) return null
   const [from, to] = interval
-  if (typeof from !== 'number' || typeof to !== 'number') return null
+  if (
+    typeof from !== 'number' ||
+    typeof to !== 'number' ||
+    !Number.isInteger(from) ||
+    !Number.isInteger(to) ||
+    from < 0 ||
+    to < from
+  ) {
+    return null
+  }
   return `${from}–${to}`
 }
 

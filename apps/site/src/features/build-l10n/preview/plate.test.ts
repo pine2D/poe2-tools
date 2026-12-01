@@ -66,6 +66,8 @@ describe('levelRange（spec §6.4.3 第二行第 4 项）', () => {
   })
   it('缺失或畸形时返回 null', () => {
     expect(levelRange([{ level_interval: 52.5 }], 0)).toBeNull()
+    expect(levelRange([{ level_interval: -1 }], 0)).toBeNull()
+    expect(levelRange([{ level_interval: [50, 10] }], 0)).toBeNull()
     expect(levelRange([{ level_interval: ['1', 100] }], 0)).toBeNull()
     expect(levelRange([{}], 0)).toBeNull()
     expect(levelRange(['Metadata/Gem'], 0)).toBeNull()

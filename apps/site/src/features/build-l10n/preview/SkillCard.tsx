@@ -19,6 +19,8 @@ export interface SkillCardProps {
   locale: Locale
   bilingual: boolean
   view: PreviewView
+  /** 可选：仅渲染指定原下标的辅助宝石（用于单文件 level_interval 按等级段过滤辅助） */
+  supportIndices?: readonly number[] | undefined
 }
 
 export function SkillCard({
@@ -29,6 +31,7 @@ export function SkillCard({
   locale,
   bilingual,
   view,
+  supportIndices,
 }: SkillCardProps) {
   const own = fields.get(`skills[${index}].additional_text`)
   const status: ModStatus =
@@ -44,7 +47,14 @@ export function SkillCard({
     )
   }
   const noted = own !== undefined && own.rows.length > 0
-  const supported = skill.supports.length > 0
+  const shownSupports =
+    supportIndices === undefined
+      ? skill.supports.map((support, origIndex) => ({ support, origIndex }))
+      : supportIndices.flatMap((origIndex) => {
+          const support = skill.supports[origIndex]
+          return support === undefined ? [] : [{ support, origIndex }]
+        })
+  const supported = shownSupports.length > 0
   return (
     <PtPanel as="article" variant="item" edge="gem">
       <PtNameplate
@@ -67,11 +77,12 @@ export function SkillCard({
       )}
       {supported && (
         <ul className="supports">
-          {skill.supports.map((support, j) => {
-            const entry = fields.get(`skills[${index}].support_skills[${j}].additional_text`)
+          {shownSupports.map(({ support, origIndex }) => {
+            const entry = fields.get(
+              `skills[${index}].support_skills[${origIndex}].additional_text`,
+            )
             return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: 同一宝石可重复出现，位置是身份的一部分
-              <li key={`${support.id}:${j}`}>
+              <li key={`${support.id}:${origIndex}`}>
                 <NamePair name={support} kind="gem" />
                 {hasText(entry) && (
                   <PairTable

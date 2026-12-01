@@ -67,6 +67,7 @@ export function BoardTableHead({ stages, fieldMaps, misses, onReview }: BoardTab
               <button
                 type="button"
                 className="pt-btn pt-btn--quiet pt-btn--xs"
+                data-review-file-id={stage.file.id}
                 aria-label={`逐项核对 ${stage.label}`}
                 onClick={() => onReview(stage.file.id)}
               >

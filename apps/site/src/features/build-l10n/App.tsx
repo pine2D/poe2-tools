@@ -20,7 +20,7 @@ import { pastedSource, readFiles } from './files/readSources'
 import { buildFieldRows } from './preview/fields'
 import { collectMisses } from './preview/locate'
 import { Preview } from './preview/Preview'
-import { StageBoard } from './stages/StageBoard'
+import { StageBoard, type StageBoardState } from './stages/StageBoard'
 import { applyStageOrder, groupSeries, type Series } from './stages/stages'
 import {
   type SourceFile,
@@ -155,11 +155,14 @@ export function App({ fetchImpl }: AppProps) {
     () => new Map(),
   )
   // 看板与逐项核对互换时旧视图整块卸载，焦点会掉回 <body>：切换前记下要交给谁，提交 DOM 后再聚焦。
-  // 进入逐项核对落在构筑标题；返回看板落回刚才那一列的“逐项核对”按钮。
+  // 进入逐项核对落在构筑标题；返回看板优先按文件 ID 落回刚才那一列的“逐项核对”按钮（同名文件不错位）。
   const handoff = useRef<{
     mode: 'delivery' | 'board' | 'detail'
     label?: string | undefined
+    fileId?: string | undefined
   } | null>(null)
+  // 按构筑系列 key 记住看板视图（配装盘/全局表）、当前阶段与选中槽位，切服或核对返回后无损恢复
+  const boardStates = useRef<Map<string, StageBoardState>>(new Map())
   // 看板按构筑 key 整块重挂：“切换构筑”单选组随之卸载，记下目标构筑，重挂后把焦点交给新的选中项
   const seriesHandoff = useRef<string | null>(null)
   // 重试加载词典：按钮随加载态卸载，焦点会掉回 <body>；成功后交给主区标题
@@ -233,6 +236,16 @@ export function App({ fetchImpl }: AppProps) {
       document.getElementById('build-title')?.focus()
       return
     }
+    if (target.fileId !== undefined) {
+      for (const button of document.querySelectorAll<HTMLButtonElement>(
+        'button[data-review-file-id]',
+      )) {
+        if (button.dataset.reviewFileId === target.fileId) {
+          button.focus()
+          return
+        }
+      }
+    }
     if (target.label === undefined) {
       document.getElementById('board-title')?.focus()
       return
@@ -244,6 +257,7 @@ export function App({ fetchImpl }: AppProps) {
         return
       }
     }
+    document.getElementById('board-title')?.focus()
   }, [mode])
 
   // 承接从首页 Ctrl+V 分流带入的官方 .build 内容（一次性消费 sessionStorage，刷新不重复注入）
@@ -626,6 +640,10 @@ export function App({ fetchImpl }: AppProps) {
             fieldsById={fieldsById}
             locale={locale}
             bilingual={options.bilingual}
+            initialState={boardStates.current.get(currentSeries.key)}
+            onStateChange={(next) => {
+              boardStates.current.set(currentSeries.key, next)
+            }}
             onSeries={(key) => {
               const first = seriesList.find((item) => item.key === key)?.stages[0]
               if (first === undefined) return
@@ -659,7 +677,7 @@ export function App({ fetchImpl }: AppProps) {
             const label = currentSeries?.stages.find(
               (stage) => stage.file.id === selected.id,
             )?.label
-            handoff.current = { mode: 'board', label }
+            handoff.current = { mode: 'board', label, fileId: selected.id }
             setMode('board')
           }}
         />
