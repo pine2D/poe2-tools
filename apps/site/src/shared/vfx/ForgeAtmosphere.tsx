@@ -162,8 +162,25 @@ export function ForgeAtmosphere(): ReactElement | null {
 
     updateVfxTelemetry({ activeLoops: 1, running: true })
 
+    const mqlReduced =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null
+    const mqlForced =
+      typeof window.matchMedia === 'function' ? window.matchMedia('(forced-colors: active)') : null
+
     const tick = (now: number) => {
       if (activeLoopToken !== myToken) return
+      if (
+        document.visibilityState === 'hidden' ||
+        mqlReduced?.matches === true ||
+        mqlForced?.matches === true
+      ) {
+        activeLoopToken += 1
+        ctx.clearRect(0, 0, vw, vh)
+        updateVfxTelemetry({ activeLoops: 0, running: false })
+        return
+      }
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
       lastTime = now
       elapsed += dt

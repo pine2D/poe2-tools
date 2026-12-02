@@ -1663,7 +1663,7 @@ try {
       { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] },
       sessionId,
     )
-    await delay(120)
+    await waitForCondition(sessionId, 'window.__POE2_VFX__?.activeLoops === 0', 1200)
     const reducedSnap = await evalJs(
       sessionId,
       `(async () => {
@@ -1707,7 +1707,7 @@ try {
 
     // 3) 恢复正常态，再测 forced-colors: active 与恢复单循环不变量
     await send('Emulation.setEmulatedMedia', { features: [] }, sessionId)
-    await delay(180)
+    await waitForCondition(sessionId, 'window.__POE2_VFX__?.activeLoops === 1', 1200)
     const restoredSnap = await evalJs(
       sessionId,
       `(async () => {
@@ -1726,7 +1726,7 @@ try {
       { features: [{ name: 'forced-colors', value: 'active' }] },
       sessionId,
     )
-    await delay(120)
+    await waitForCondition(sessionId, 'window.__POE2_VFX__?.activeLoops === 0', 1200)
     const forcedSnap = await evalJs(
       sessionId,
       `(() => {
