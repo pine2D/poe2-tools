@@ -371,7 +371,11 @@ export function ItemAltar({
                 )}
                 <div className="altar-affix__main">
                   {af.stats.map((stat) => {
-                    const primaryText = isEnglishInput ? (stat.chinese ?? stat.raw) : stat.raw
+                    const rawPrimary = isEnglishInput ? (stat.chinese ?? stat.raw) : stat.raw
+                    // 已有“破裂锁定”徽章时，仅在中文展示行剥离冗余的英文 (fractured) 后缀；不改动底层原文与英文导出
+                    const primaryText = af.states.includes('fractured')
+                      ? rawPrimary.replace(/\s*\(fractured\)\s*$/i, '')
+                      : rawPrimary
                     const primaryLang = isEnglishInput && stat.chinese === null ? 'en' : undefined
                     return (
                       <div key={stat.line} className="altar-stat">
@@ -523,7 +527,7 @@ export function ItemAltar({
         </span>
         <button
           type="button"
-          className="pt-btn pt-btn--sm pt-btn--quiet altar__paste-toggle"
+          className="pt-btn pt-btn--sm altar__paste-toggle"
           aria-expanded={drawerOpen}
           aria-controls={drawerOpen ? 'altar-paste-drawer' : undefined}
           onClick={() => setDrawerOpen((open) => !open)}

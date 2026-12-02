@@ -153,6 +153,9 @@ export function ExtensionPage(): ReactElement {
                 <a href="#verify">CoE 中文显示</a>
               </li>
               <li>
+                <a href="#convert">装备文本转换</a>
+              </li>
+              <li>
                 <a href="#guide">网页翻译与划词</a>
               </li>
             </ol>
@@ -167,24 +170,24 @@ export function ExtensionPage(): ReactElement {
             <p>当前版本 v{version}。已装旧版时按“更新与恢复”操作。</p>
           </header>
           <ol className="ext-steps">
-            <li className="ext-step">
+            <li className="ext-step pt-forge-well">
               <h3>解压到固定文件夹</h3>
               <p>把下载的 zip 解压到一个固定的文件夹，之后不要删除或移动它。</p>
             </li>
-            <li className="ext-step">
+            <li className="ext-step pt-forge-well">
               <h3>打开开发者模式</h3>
               <p>
                 在 Chrome 地址栏打开 <code>chrome://extensions</code>，打开右上角“
                 <strong>开发者模式</strong>”。
               </p>
             </li>
-            <li className="ext-step">
+            <li className="ext-step pt-forge-well">
               <h3>加载扩展</h3>
               <p>
                 点“<strong>加载已解压的扩展程序</strong>”，选刚才解压的文件夹。
               </p>
             </li>
-            <li className="ext-step">
+            <li className="ext-step pt-forge-well">
               <h3>打开中文助手</h3>
               {/* Chrome 的拼图图标先展开扩展列表，要再点一次扩展名才打开弹窗（样稿把两次点击写成了一次） */}
               <p>点工具栏的拼图图标，在展开的列表里点“PoE2 中文助手”打开弹窗。</p>
@@ -244,7 +247,7 @@ export function ExtensionPage(): ReactElement {
                 <p className="l1demo__foot">候选框底部带有“PoE2 中文助手 · 非官方”署名。</p>
               </PtPanel>
             </div>
-            <dl className="ext-states">
+            <dl className="ext-states pt-forge-well">
               <div className="ext-state ext-state--ok">
                 <dt>
                   <StateIcon kind="ok" />
@@ -300,7 +303,11 @@ export function ExtensionPage(): ReactElement {
         </section>
 
         <div className="ext-details">
-          <section id="update" aria-labelledby="update-title">
+          <section
+            id="update"
+            className="pt-forge-well ext-detail-card"
+            aria-labelledby="update-title"
+          >
             <h2 className="pt-subhead" id="update-title">
               更新与恢复
             </h2>
@@ -311,7 +318,11 @@ export function ExtensionPage(): ReactElement {
             </p>
             <p>关闭汉化可恢复原文。禁用或卸载扩展后，也请刷新原站页面。</p>
           </section>
-          <section id="privacy" aria-labelledby="privacy-title">
+          <section
+            id="privacy"
+            className="pt-forge-well ext-detail-card"
+            aria-labelledby="privacy-title"
+          >
             <h2 className="pt-subhead" id="privacy-title">
               文本处理与隐私
             </h2>
@@ -333,7 +344,11 @@ export function ExtensionPage(): ReactElement {
               查看权限与隐私说明
             </a>
           </section>
-          <section id="guide" aria-labelledby="guide-title">
+          <section
+            id="guide"
+            className="pt-forge-well ext-detail-card"
+            aria-labelledby="guide-title"
+          >
             <h2 className="pt-subhead" id="guide-title">
               攻略翻译
             </h2>
@@ -349,7 +364,11 @@ export function ExtensionPage(): ReactElement {
               Chrome，不支持 PoE1。
             </p>
           </section>
-          <section id="selection" aria-labelledby="selection-title">
+          <section
+            id="selection"
+            className="pt-forge-well ext-detail-card"
+            aria-labelledby="selection-title"
+          >
             <h2 className="pt-subhead" id="selection-title">
               划词翻译
             </h2>
@@ -363,7 +382,11 @@ export function ExtensionPage(): ReactElement {
             </p>
           </section>
           {/* 首页“支持范围见介绍页”的落点；按钮名逐字取自扩展实际渲染的文字与扩展对原站按钮的译名 */}
-          <section id="convert" aria-labelledby="convert-title">
+          <section
+            id="convert"
+            className="pt-forge-well ext-detail-card"
+            aria-labelledby="convert-title"
+          >
             <h2 className="pt-subhead" id="convert-title">
               装备文本转换
             </h2>
@@ -387,16 +410,16 @@ export function ExtensionPage(): ReactElement {
               咒符和传奇装备目前仅供对照；特殊标题、未收录的类别或属性格式可能无法转换，没转换的部分保持原文并标出提示。
             </p>
           </section>
-          <section aria-labelledby="scope-title">
+          <section className="pt-forge-well ext-detail-card" aria-labelledby="scope-title">
             <h2 className="pt-subhead" id="scope-title">
               支持范围与已知限制
             </h2>
             <p>
-              未收录、有歧义或损坏的数值会保留原文并提示核对。Windows
-              自带的中文输入法尚未完成验证，遇到输入问题请反馈。
+              未收录、有歧义或损坏的数值会保留原文并提示核对。使用 Windows
+              自带中文输入法在搜索框连续输入时若出现候选异常，可先切英文或向我们反馈。
             </p>
           </section>
-          <section aria-labelledby="help-title">
+          <section className="pt-forge-well ext-detail-card" aria-labelledby="help-title">
             <h2 className="pt-subhead" id="help-title">
               遇到问题？
             </h2>

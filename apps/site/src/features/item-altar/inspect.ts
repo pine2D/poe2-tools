@@ -903,7 +903,8 @@ export function inspectAltarItem(
   if (inspection.bridgeText !== null) {
     coeStatus = 'verified-ready'
     coeUrl = createCoeUrl(inspection.bridgeText)
-    coeNotice = '已通过 23 种普通法器 CoE 保真验收，可直接带进 Craft of Exile 测算词缀池权重。'
+    coeNotice =
+      '点击将携带英文装备文本打开 Craft of Exile，可直接测算词缀池权重；也可点右侧手动复制。'
   } else if (inspection.comparisonOnly) {
     coeStatus = 'blocked'
     coeNotice = inspection.comparisonReason ?? '此类装备仅供中英对照与鉴装，不开放 CoE 导入。'
@@ -926,7 +927,7 @@ export function inspectAltarItem(
       coeStatus = 'export-with-boundary'
       coeUrl = candidateUrl
       coeNotice =
-        '全部正文已转为英文，可带进 CoE 试导；原站仅 23 种普通法器完成保真验收，其余品类／特殊状态导入后请以 CoE 界面核对为准。'
+        '全部正文已转为英文，点击将携带英文文本打开 Craft of Exile；非普通法器或含特殊状态的装备，导入后请以原站界面核对为准（也可手动复制粘贴）。'
     }
   }
 

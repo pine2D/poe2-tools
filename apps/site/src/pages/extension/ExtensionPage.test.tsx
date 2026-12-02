@@ -136,9 +136,15 @@ describe('下载区：标准主操作与真实下载信息', () => {
     const nav = screen.getByRole('navigation', { name: '安装与使用' })
     expect(container.querySelector('.ext-gate')?.contains(nav)).toBe(true)
     const links = within(nav).getAllByRole('link')
-    expect(texts(links)).toEqual(['下载', '安装（四步）', 'CoE 中文显示', '网页翻译与划词'])
+    expect(texts(links)).toEqual([
+      '下载',
+      '安装（四步）',
+      'CoE 中文显示',
+      '装备文本转换',
+      '网页翻译与划词',
+    ])
     const targets = links.map((link) => link.getAttribute('href') ?? '')
-    expect(targets).toEqual(['#download', '#install', '#verify', '#guide'])
+    expect(targets).toEqual(['#download', '#install', '#verify', '#convert', '#guide'])
     for (const target of targets) expect(container.querySelector(target), target).not.toBeNull()
   })
 
@@ -452,7 +458,7 @@ describe('参考信息与删除项', () => {
       'https://github.com/pine2D/poe2-tools/blob/main/docs/chrome-extension/privacy.md',
     )
     expect((details[5] as Element).querySelector('p')?.textContent).toBe(
-      '未收录、有歧义或损坏的数值会保留原文并提示核对。Windows 自带的中文输入法尚未完成验证，遇到输入问题请反馈。',
+      '未收录、有歧义或损坏的数值会保留原文并提示核对。使用 Windows 自带中文输入法在搜索框连续输入时若出现候选异常，可先切英文或向我们反馈。',
     )
     expect((details[6] as Element).querySelector('p')?.textContent).toBe(
       '可以先关闭扩展，看看原站是否也有同样的问题。反馈时请说明页面、操作步骤和扩展版本；如果附上装备样本，请先删去私人信息。',
@@ -594,8 +600,10 @@ describe('extension.css（二期样稿，令牌化）', () => {
     )
   })
 
-  it('≤620px：下载按钮通栏、版本与大小换到第二行；页内链接可点高 ≥44px', () => {
-    expect(decls('.ext-download__btn').get('width')).toBe('100%')
+  it('桌面端下载按钮收紧比例不拉成红砖条；≤620px 解除上限占满父容器；页内链接可点高 ≥44px', () => {
+    expect(decls('.ext-download__btn').get('max-width')).toBe('360px')
+    expect(decls('.ext-download__btn', NARROW).get('width')).toBe('100%')
+    expect(decls('.ext-download__btn', NARROW).get('max-width')).toBe('none')
     expect(decls('.ext-route a').get('min-height')).toBe('44px')
     // B4-04：最短的“下载”也要 ≥44px 宽
     expect(decls('.ext-route a').get('min-width')).toBe('44px')

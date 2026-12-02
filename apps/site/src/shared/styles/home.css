@@ -1149,6 +1149,12 @@
 
 .altar-coe__primary {
   flex: 1 1 min(220px, 100%);
+  border-color: var(--gold-bright);
+  border-top-color: var(--gold-pale);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 204, 0.36),
+    0 0 16px rgba(212, 162, 72, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.72);
   font-size: var(--fs-body);
 }
 

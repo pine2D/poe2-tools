@@ -97,9 +97,12 @@
 }
 .ext-download__btn {
   gap: var(--sp-2);
-  width: 100%;
+  width: auto;
+  min-width: 260px;
+  max-width: 360px;
   height: auto;
   min-height: 46px;
+  padding-inline: var(--sp-5);
   padding-block: var(--sp-3);
   flex-wrap: wrap;
   white-space: normal;
@@ -272,8 +275,8 @@
 .ext-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-5) var(--sp-6);
-  margin: var(--sp-5) 0 0;
+  gap: var(--sp-5) var(--sp-4);
+  margin: var(--sp-6) 0 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
@@ -281,16 +284,15 @@
 .ext-step {
   position: relative;
   min-width: 0;
-  padding-block-start: var(--sp-5);
-  border-block-start: 1px solid var(--line-2);
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
   counter-increment: step;
 }
-/* 步号：嵌铜浮雕小方块，压在轨线上 */
+/* 步号：嵌铜浮雕小方块，压在石槽顶棱上 */
 .ext-step::before {
   content: counter(step);
   position: absolute;
   top: calc(var(--ext-rail) * -1);
-  left: 0;
+  left: var(--sp-4);
   display: grid;
   place-items: center;
   width: var(--ext-mark);
@@ -488,17 +490,23 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- 参考信息：更新、隐私、支持范围、反馈（L0，两列） ---------- */
+/* ---------- 参考信息：更新、隐私、支持范围、反馈（L0 常开双栏黑曜深槽卡） ---------- */
 .ext-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-6) var(--sp-8);
+  gap: var(--sp-5);
   margin-block-start: var(--sp-7);
   padding-block-start: var(--sp-6);
   border-block-start: 1px solid var(--line);
 }
 .ext-details section {
   scroll-margin-top: var(--sp-5);
+}
+.ext-detail-card {
+  padding: var(--sp-5);
+}
+.ext-states {
+  padding: var(--sp-4);
 }
 .ext-details h2 {
   margin: 0 0 var(--sp-3);
@@ -544,6 +552,11 @@
 @media (max-width: 620px) {
   .ext-main {
     padding-block: var(--sp-6);
+  }
+  .ext-download__btn {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
   }
   .ext-details,
   .ext-steps,

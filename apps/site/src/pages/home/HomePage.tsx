@@ -69,14 +69,14 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
 
   const dictMetaText =
     dictState.status === 'loading'
-      ? '正在载入站内国服简体词典 · 支持方向键与 Enter 选中 · 构筑文件尚未在游戏内实测加载'
+      ? '正在载入站内国服简体词典 · 支持方向键与 Enter 选中'
       : dictState.status === 'error'
-        ? '国服词典加载失败，当前为离线示意 · 支持方向键与 Enter 选中 · 构筑文件尚未在游戏内实测加载'
+        ? '国服词典加载失败，当前为离线示意 · 支持方向键与 Enter 选中'
         : searchableCount === 0
-          ? '当前词典无可搜词条，可点击重试加载 · 构筑文件尚未在游戏内实测加载'
+          ? '当前词典无可搜词条，可点击重试加载'
           : hasSearchMissing
-            ? `已载入 ${searchableCount.toLocaleString('en-US')} 条站内国服简体词条（部分词典表缺失） · 支持方向键与 Enter 选中 · 构筑文件尚未在游戏内实测加载`
-            : `已接入 ${searchableCount.toLocaleString('en-US')} 条站内国服简体词条 · 支持方向键与 Enter 选中 · 构筑文件尚未在游戏内实测加载`
+            ? `已载入 ${searchableCount.toLocaleString('en-US')} 条站内国服简体词条（部分词典表缺失） · 支持方向键与 Enter 选中`
+            : `已接入 ${searchableCount.toLocaleString('en-US')} 条站内国服简体词条 · 支持方向键与 Enter 选中`
 
   return (
     <div className="pt-backdrop portal home-page">
@@ -91,9 +91,10 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
             <em className="pt-hero-title__gold hero-clause">多研究构筑与做装。</em>
           </h1>
           <p className="home-lead">
-            在 <span lang="en">Craft of Exile</span> 原地用国服术语搜索、预览与导入装备；
-            粘贴半成品透视通货风险并核对英文导入 <span lang="en">CoE</span>，或把英文{' '}
-            <code className="home-code">.build</code> 转为角色配装盘与中文文件。
+            在 <span lang="en">Craft of Exile</span> 原地用国服术语搜索、预览与导入
+            <span className="nw">装备</span>；粘贴半成品透视通货风险并核对英文导入{' '}
+            <span lang="en">CoE</span>，或把英文 <code className="home-code">.build</code>{' '}
+            转为角色配装盘与中文文件。
           </p>
           <div className="home-actions">
             <a className="pt-forge-btn home-hero__primary" href="/extension/">
@@ -141,7 +142,7 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
                   安装中文助手
                   <Icon name="arrow-right" />
                 </a>
-                <a className="pt-btn" href="/build/">
+                <a className="pt-btn pt-btn--quiet" href="/build/">
                   打开构筑汉化
                 </a>
               </div>

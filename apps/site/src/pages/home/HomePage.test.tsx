@@ -57,7 +57,7 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
       COE_DEMO_SCENE,
     ])
     const demoRegion = screen.getByRole('region', { name: COE_DEMO_SCENE })
-    expect(within(demoRegion).getByText(/构筑文件尚未在游戏内实测加载/)).toBeDefined()
+    expect(demoRegion.textContent).not.toContain('构筑文件尚未在游戏内实测加载')
     expect(demoRegion.textContent).not.toContain('12,681')
     expect(demoRegion.textContent).toMatch(/已接入 [\d,]+ 条站内国服简体词条/)
   })
