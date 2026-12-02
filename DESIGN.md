@@ -229,6 +229,6 @@ components:
 | --- | --- | --- | --- |
 | 首页 hero 标题 | 衬线 700 | `clamp(1.85rem, 3.4vw, 2.95rem)`（`--fs-hero`；默认 16px 根字号下 29.6–47.2px） | .04em |
 | 首页 hero 标题（≤720px） | 衬线 700 | `1.65rem`（`--fs-hero-sm`；默认 16px 根字号下 26.4px） | .04em |
-| 首页场景标题 | 衬线 700 | `clamp(1.875rem, 3.4vw, 2.625rem)`（`--fs-section`；默认 16px 根字号下 30–42px） | .06em |
+| 首页场景标题 | 衬线 700 | `clamp(1.45rem, 2.5vw, 1.95rem)`（`--fs-section`；默认 16px 根字号下 23.2–31.2px） | .06em |
 
 其余历史视觉与交互记录见 [v4 完整归档快照](docs/design-system-v4.md) 与 [改版前快照](docs/design-system-pre-v4.md)。查当前生产行为以源码、测试和版本验收记录为准；查新一轮设计目标以本文为准。

@@ -226,9 +226,12 @@ describe('pt-header（spec §5.2）', () => {
   })
 })
 
-it('游戏物品面板与名称牌共用独立黑底，输入井不跟随物品底色', () => {
+it('游戏物品面板取独立黑底，名称牌使用稀有度三段金属顶光渐变，输入井不跟随物品底色', () => {
   expect(declared('panel.css', '.pt-panel--item', 'background')).toBe('var(--item-bg)')
-  expect(declared('nameplate.css', '.pt-nameplate', 'background')).toBe('var(--item-bg)')
+  expect(declared('nameplate.css', '.pt-nameplate', 'background')).toContain(
+    'linear-gradient(180deg, var(--np-p1)',
+  )
+  expect(declared('nameplate.css', '.pt-nameplate', 'background')).toContain('radial-gradient(')
   expect(declared('panel.css', '.pt-panel--inset', 'background')).toBe('var(--well)')
 })
 
@@ -868,12 +871,17 @@ describe('tabs.css（spec §5.7、§6.4.2；M0 Ruling 11-1）', () => {
 
 describe('nameplate.css（spec §5.8、§6.4.3、§6.7；B1、B7、B8、B15）', () => {
   const rules = m2Css('nameplate.css')
-  it('四个变体的三段底、边、名称与次要文字色等于 NAMEPLATE_VARIANTS', () => {
+  const glowRgba = ([hex, alpha]: readonly [string, number]): string => {
+    const n = Number.parseInt(hex.slice(1), 16)
+    return m2Norm(`rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`)
+  }
+  it('七个变体的三段底、顶光强度、边、名称与次要文字色等于 NAMEPLATE_VARIANTS', () => {
     for (const [variant, colors] of Object.entries(NAMEPLATE_VARIANTS)) {
       const selector = `.pt-nameplate--${variant}`
       expect(m2Value(rules, selector, '--np-p1')).toBe(colors.p[0])
       expect(m2Value(rules, selector, '--np-p2')).toBe(colors.p[1])
       expect(m2Value(rules, selector, '--np-p3')).toBe(colors.p[2])
+      expect(m2Value(rules, selector, '--np-glow')).toBe(glowRgba(colors.glow))
       expect(m2Value(rules, selector, '--np-edge')).toBe(colors.edge)
       expect(m2Value(rules, selector, '--np-name')).toBe(colors.name)
       expect(m2Value(rules, selector, '--np-name-2')).toBe(colors.name2)
@@ -905,12 +913,16 @@ describe('nameplate.css（spec §5.8、§6.4.3、§6.7；B1、B7、B8、B15）',
     )
     expect(m2Px(rules, '.pt-nameplate__en', 'font')).toBe(m2Norm('400 13px/1.2 var(--pt-cinzel)'))
   })
-  it('名称牌保留内容留白、折叠边界，隐藏旧装饰扣', () => {
+  it('名称牌保留金属双翼留白、2px 金属下棱与折叠边界，隐藏旧装饰扣；强制色彩退回 Canvas', () => {
     expect(m2Value(rules, '.pt-nameplate', 'min-height')).toBe('62px')
-    expect(m2Value(rules, '.pt-nameplate', 'padding')).toBe(m2Norm('9px 40px 8px'))
+    expect(m2Value(rules, '.pt-nameplate', 'padding')).toBe(m2Norm('14px 48px 12px'))
     expect(m2Value(rules, '.pt-nameplate', 'border-bottom')).toBe(
-      m2Norm('1px solid var(--np-edge)'),
+      m2Norm('2px solid var(--np-edge)'),
     )
+    expect(m2Value(rules, '.pt-nameplate__wing', 'width')).toBe('38px')
+    expect(m2Value(rules, '.pt-nameplate__wing', 'height')).toBe('54px')
+    expect(m2Value(rules, '.pt-nameplate__wing', 'display', 'forced-colors: active')).toBe('none')
+    expect(m2Value(rules, '.pt-nameplate', 'background', 'forced-colors: active')).toBe('canvas')
     expect(m2Value(rules, '.pt-nameplate__clasp', 'display')).toBe('none')
     expect(m2Value(rules, '.pt-nameplate--shut', 'border-bottom')).toBe('0')
   })

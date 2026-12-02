@@ -1,12 +1,14 @@
-/* pt-header（DESIGN §4.5）：深邃锻铁顶栏 + 底部古金高光微线 + 当前页居中渐隐亮金底棱 */
+/* pt-header（DESIGN §4.5）：铸铜厚檐口锻铁顶栏 + 顶部微光/底部古金高光 + 3px 发光当前页底棱 */
 .pt-header {
   position: relative;
   z-index: 2;
-  border-bottom: 1px solid #2e3442;
-  background: linear-gradient(180deg, rgba(18, 20, 27, 0.96), rgba(9, 10, 14, 0.98));
+  border-bottom: 3px solid #6b4e23;
+  background: linear-gradient(180deg, rgba(24, 22, 26, 0.94) 0%, rgba(12, 12, 16, 0.98) 100%);
   box-shadow:
-    0 1px 0 rgba(204, 158, 79, 0.24),
-    0 8px 24px rgba(0, 0, 0, 0.48);
+    inset 0 1px 0 rgba(255, 232, 175, 0.14),
+    inset 0 -1px 0 rgba(242, 204, 126, 0.42),
+    0 3px 0 #140f08,
+    0 12px 30px rgba(0, 0, 0, 0.78);
 }
 .pt-header__inner {
   display: flex;
@@ -59,9 +61,10 @@
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  bottom: -3px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #f6d78a, #cc963e, #f6d78a, transparent);
+  box-shadow: 0 0 12px rgba(239, 208, 133, 0.55);
 }
 .pt-header__end {
   display: flex;

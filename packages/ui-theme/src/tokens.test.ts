@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { contrastRatio } from './testing/contrast'
+import { blend, contrastRatio } from './testing/contrast'
 import { parseRules, rootTokens } from './testing/css'
 import { FORGE_COLORS, NAMEPLATE_VARIANTS, TAB_COLORS } from './testing/gate'
 
@@ -310,9 +310,10 @@ describe('对比度门禁（DESIGN.md 锻铁展台）', () => {
     }
   })
 
-  it('名称牌各变体的名称与次要文字对三段底 ≥4.5:1；gem 名称对 p1 ≥5:1', () => {
+  it('名称牌各变体的名称与次要文字对三段底及顶光合成峰值 ≥4.5:1；gem 名称对峰值 ≥5:1', () => {
     for (const [variant, colors] of Object.entries(NAMEPLATE_VARIANTS)) {
-      for (const stop of colors.p) {
+      const peak = blend(colors.glow[0], colors.glow[1], colors.p[0])
+      for (const stop of [...colors.p, peak]) {
         expect(contrastRatio(colors.name, stop), `${variant} 名称@${stop}`).toBeGreaterThanOrEqual(
           4.5,
         )
@@ -321,7 +322,12 @@ describe('对比度门禁（DESIGN.md 锻铁展台）', () => {
         )
       }
     }
-    expect(contrastRatio(token('--gem'), NAMEPLATE_VARIANTS.gem.p[0])).toBeGreaterThanOrEqual(5)
+    const gemPeak = blend(
+      NAMEPLATE_VARIANTS.gem.glow[0],
+      NAMEPLATE_VARIANTS.gem.glow[1],
+      NAMEPLATE_VARIANTS.gem.p[0],
+    )
+    expect(contrastRatio(NAMEPLATE_VARIANTS.gem.name, gemPeak)).toBeGreaterThanOrEqual(5)
   })
 
   it('collapsed 展开控件的 --gold 与悬停 --ink 对三段底 ≥4.5:1；gem 未命中 --miss 对 p1 ≥4.5:1', () => {

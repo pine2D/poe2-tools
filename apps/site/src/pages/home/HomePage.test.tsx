@@ -28,8 +28,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const BUILD_SCENE = '我拿到了一份英文 .build'
-const COE_SCENE = '我在 Craft of Exile 做装'
+const COE_DEMO_SCENE = '在 Craft of Exile 用中文搜装备与术语'
 
 describe('《锻铁展台》首页（DESIGN §6.1）', () => {
   it('静态首页移除装备工坊主入口并保留少查译名与精简导航', () => {
@@ -39,13 +38,13 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     expect(html.match(/<noscript>[\s\S]*?<\/noscript>/)?.[0]).not.toContain('/craft/')
   })
 
-  it('主视觉入口去往构筑汉化与中文助手，主导航与首页不含已归档的 /craft/', async () => {
+  it('主视觉入口去往中文助手与构筑汉化，下方聚焦单一 CoE 词典搜索体验带且不含 /craft/', async () => {
     render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
     await screen.findByText('真实国服简体词典')
 
     for (const [name, href] of [
-      ['打开构筑汉化', '/build/'],
       ['安装中文助手', '/extension/'],
+      ['打开构筑汉化', '/build/'],
     ] as const) {
       const links = screen.getAllByRole('link', { name })
       expect(links).toHaveLength(2)
@@ -54,12 +53,110 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     expect(screen.queryByRole('link', { name: /装备工坊/ })).toBeNull()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      COE_SCENE,
-      BUILD_SCENE,
+      '黑曜装备检视与预兆透视台',
+      COE_DEMO_SCENE,
     ])
-    expect(
-      within(screen.getByRole('region', { name: BUILD_SCENE })).getByText('尚未在游戏里实测加载。'),
-    ).toBeDefined()
+    const demoRegion = screen.getByRole('region', { name: COE_DEMO_SCENE })
+    expect(within(demoRegion).getByText(/构筑文件尚未在游戏内实测加载/)).toBeDefined()
+    expect(demoRegion.textContent).not.toContain('12,681')
+    expect(demoRegion.textContent).toMatch(/已接入 [\d,]+ 条站内国服简体词条/)
+  })
+
+  it('默认想保风险预警具备红框红底样式；空搜索不挂悬空 aria-controls；缺表/重试失败保活/空池/离线重试状态诚实无残留', async () => {
+    // 1) 词典正常加载：默认预警带 .altar-alert--warn 且 home.css 最终生效规则块确有非透明红底红边（禁跨规则块误匹配）
+    const homeCss = readFileSync(resolve(here, '../../shared/styles/home.css'), 'utf8')
+    const warnBlocks = Array.from(
+      homeCss.matchAll(/([^{}]*\.altar-alert--warn(?![\w-])[^}]*)\{([^}]*)\}/g),
+      (m) => m[2] ?? '',
+    )
+    expect(warnBlocks.length).toBeGreaterThan(0)
+    const lastWarnBlock = warnBlocks[warnBlocks.length - 1] ?? ''
+    expect(lastWarnBlock).toMatch(/border-color:\s*rgba\(244,\s*126,\s*110,\s*0\.[1-9]\d*\)/)
+    expect(lastWarnBlock).toMatch(/background:\s*rgba\(244,\s*126,\s*110,\s*0\.[1-9]\d*\)/)
+    render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
+    await screen.findByText('真实国服简体词典')
+    expect(document.querySelector('.altar-alert--warn')).not.toBeNull()
+
+    const input = screen.getByRole('combobox') as HTMLInputElement
+    expect(input.getAttribute('aria-controls')).toBeTruthy()
+    expect(input.getAttribute('aria-describedby')).toBeTruthy()
+    fireEvent.change(input, { target: { value: '完全不存在的测试词条XYZ' } })
+    expect(input.getAttribute('aria-controls')).toBeNull()
+    expect(screen.getByText(/未在国服简体词典中匹配到/)).toBeDefined()
+
+    // 2) 词典加载失败 → 点击离线示例 → 恢复后点重试：离线选择绝不残留到真实词典预览
+    cleanup()
+    let shouldFail = true
+    const toggleFetch = vi.fn(async (url: string) => {
+      if (shouldFail) throw new Error('offline')
+      return fakeDictFetch(realBundle)(url)
+    })
+    render(<HomePage fetchImpl={toggleFetch} />)
+    await screen.findByText(/词典加载失败，当前仅作基础结构解析/)
+    expect(screen.queryByText(/未在国服简体词典中匹配到/)).toBeNull()
+    expect(screen.getByText(/国服简体词典加载失败，以下先展示离线示意词条/)).toBeDefined()
+    fireEvent.click(screen.getAllByRole('option')[0] as HTMLElement)
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe('Crystal Focus')
+
+    shouldFail = false
+    fireEvent.click(screen.getAllByRole('button', { name: '重试加载词典' })[0] as HTMLElement)
+    await screen.findByText('真实国服简体词典')
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).not.toBe('Crystal Focus')
+
+    // 3) 仅 gems.json 404（部分缺表）→ 重试时 gems.json 返回 503：必须保留已载入的 5,685 词条与双弦弓 CoE 链接
+    cleanup()
+    let gemsStatus: 404 | 503 | 200 = 404
+    const partialRetryFetch = vi.fn(async (url: string) => {
+      if (url.endsWith('/gems.json') && gemsStatus !== 200) {
+        return { ok: false, status: gemsStatus, json: async () => ({}) }
+      }
+      return fakeDictFetch(realBundle)(url)
+    })
+    render(<HomePage fetchImpl={partialRetryFetch} />)
+    await screen.findByText(/国服词典（缺少宝石）/)
+    expect(screen.queryByText('真实国服简体词典')).toBeNull()
+    const altarRegion = screen.getByRole('region', { name: '黑曜装备检视与预兆透视台' })
+    expect(within(altarRegion).getByRole('link', { name: /CoE/ })).toBeDefined()
+
+    const partialInput = screen.getByRole('combobox') as HTMLInputElement
+    fireEvent.change(partialInput, { target: { value: '双弦弓' } })
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe('Dualstring Bow')
+
+    gemsStatus = 503
+    fireEvent.click(screen.getByRole('button', { name: '重试加载词典' }))
+    await screen.findByText(/重试加载失败，当前保留已载入词条（缺少宝石）/)
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe('Dualstring Bow')
+    expect(within(altarRegion).getByRole('link', { name: /CoE/ })).toBeDefined()
+
+    gemsStatus = 200
+    fireEvent.click(screen.getByRole('button', { name: '重试加载词典' }))
+    await screen.findByText('真实国服简体词典')
+
+    // 4) 空词池（items/gems 404 且 stats.entries 为空）：零结果不回退离线示例，Enter 不回填 Crystal Focus
+    cleanup()
+    const baseStats = realBundle.stats
+    if (!baseStats) throw new Error('测试词典缺少 stats')
+    const emptyBundle: DictBundle = {
+      ...realBundle,
+      stats: { ...baseStats, entries: [] },
+    }
+    const emptyPoolFetch = vi.fn(async (url: string) => {
+      if (url.endsWith('/items.json') || url.endsWith('/gems.json')) {
+        return { ok: false, status: 404, json: async () => ({}) }
+      }
+      return fakeDictFetch(emptyBundle)(url)
+    })
+    render(<HomePage fetchImpl={emptyPoolFetch} />)
+    await screen.findByText('词典无可搜词条')
+    expect(screen.queryByText(/正在载入站内国服简体词典/)).toBeNull()
+    expect(screen.getByText(/当前词典无可搜词条，可点击重试加载/)).toBeDefined()
+    const emptyInput = screen.getByRole('combobox') as HTMLInputElement
+    fireEvent.change(emptyInput, { target: { value: 'abcdnosuch123' } })
+    fireEvent.keyDown(emptyInput, { key: 'Enter' })
+    expect(emptyInput.getAttribute('aria-expanded')).toBe('false')
+    expect(emptyInput.getAttribute('aria-controls')).toBeNull()
+    expect(screen.queryAllByRole('option')).toHaveLength(0)
+    expect(document.querySelector('.coe-live__preview-en')).toBeNull()
   })
 
   it('黑曜展台默认展示双弦弓鉴装、秒伤、符文孔、破裂锁定与预兆开关，并可切换法器与腐化样本', async () => {

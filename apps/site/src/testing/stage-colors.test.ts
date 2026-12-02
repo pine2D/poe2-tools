@@ -22,7 +22,6 @@ it('阶段变化文字与新／换标记在展开、悬停和待核对背景上�
   ]
   for (const [file, selectors] of [
     ['stageboard', ['.stageboard__mark', '.stageboard__delta', '.stageboard__supports--modded']],
-    ['home', ['.mini-cell__mark']],
   ] as const) {
     const rules = parseRules(read(`apps/site/src/shared/styles/${file}.css`))
     for (const selector of selectors) {

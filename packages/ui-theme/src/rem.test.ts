@@ -25,7 +25,7 @@ const LEGACY_PX: Readonly<Record<string, number>> = {
 const LEGACY_FLUID: Readonly<Record<string, [number, string, number]>> = {
   '--fs-hero': [29.6, '3.4vw', 47.2],
   '--fs-hero-extension': [38, '5.2vw', 66],
-  '--fs-section': [30, '3.4vw', 42],
+  '--fs-section': [23.2, '2.5vw', 31.2],
 }
 const HERO_COMPACT: Readonly<Record<string, number>> = {
   '--fs-hero-sm': 26.4,

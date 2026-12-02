@@ -30,10 +30,10 @@ body::before {
 .pt-header {
   background-color: var(--page);
   background-image:
-    linear-gradient(180deg, rgba(17, 19, 25, 0.84), rgba(10, 11, 15, 0.95)),
+    linear-gradient(180deg, rgba(24, 22, 26, 0.92) 0%, rgba(12, 12, 16, 0.96) 100%),
     url("/textures/forged-iron.jpg");
   background-position: center;
-  background-size: auto, 360px;
+  background-size: auto, 420px;
   background-repeat: no-repeat, repeat;
 }
 
@@ -93,13 +93,14 @@ body::before {
     0 6px 18px rgba(0, 0, 0, 0.78);
 }
 
-/* 构筑 I 键角色配装槽位盘祭坛底图（置于 .pt-relic* 之后，确保与 .pt-relic--weathered 叠用时同时保留 9-slice 做旧铁框与祭坛石雕底图） */
+/* 构筑 I 键角色配装槽位盘祭坛底图（置于 .pt-relic* 之后，对齐 v3-sculpted-relief.css 暖金火盆透光层） */
 .pt-paperdoll-stage,
 .pt-relic.pt-paperdoll-stage {
   position: relative;
   background-color: var(--abyss);
   background-image:
-    radial-gradient(ellipse 70% 62% at 50% 42%, rgba(17, 19, 25, 0.28), rgba(4, 5, 7, 0.9) 85%),
+    radial-gradient(ellipse 68% 58% at 50% 46%, rgba(226, 164, 62, 0.16), transparent 62%),
+    linear-gradient(180deg, rgba(6, 7, 10, 0.24), rgba(5, 6, 9, 0.44)),
     url("/textures/paperdoll-altar.jpg");
   background-position: center 42%;
   background-size: cover;
@@ -124,13 +125,24 @@ body::before {
     0 24px 56px rgba(0, 0, 0, 0.78);
 }
 
-/* Tier 3 物理深凿暗石工具凹槽（对齐 v3-sculpted-relief.css .wing-box） */
+/* Tier 3 2px 四面斜切物理深凿玄武岩石槽（对齐 v3-sculpted-relief.css .wing-box） */
 .pt-forge-well {
-  border: 1px solid #232631;
+  border: 2px solid #20232d;
   border-top-color: #06070a;
-  border-bottom-color: rgba(182, 138, 66, 0.28);
-  background: linear-gradient(180deg, rgba(8, 9, 14, 0.94), rgba(14, 16, 22, 0.96));
-  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.82);
+  border-left-color: #090a0e;
+  border-bottom-color: rgba(196, 149, 72, 0.34);
+  border-right-color: rgba(164, 122, 56, 0.24);
+  background-color: var(--abyss);
+  background-image:
+    linear-gradient(180deg, rgba(6, 7, 10, 0.86), rgba(11, 12, 17, 0.84)),
+    url("/textures/basalt-stone.jpg");
+  background-position: center;
+  background-size: auto, 340px;
+  background-repeat: no-repeat, repeat;
+  box-shadow:
+    inset 0 6px 20px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(242, 206, 130, 0.14);
 }
 
 /* 嵌铜立体铭牌（对齐 v4-reliquary.css .inlaid-badge） */

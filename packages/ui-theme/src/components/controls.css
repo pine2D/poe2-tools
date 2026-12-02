@@ -1,17 +1,17 @@
 /* 锻铁展台控件体系（DESIGN §4.5）：物理深凿石槽分段器/输入井 + 2px 锻铁斜切触发器 + 暗石凸面弹层与文件卡；
    严格保留键盘焦点环、≤600px 44px 触控区、reduced-motion 与 forced-colors 契约。 */
 
-/* 分段控件（简繁、下载范围、预兆开关）：深凿石槽底座 + 鎏金立体选中块 */
+/* 分段控件（简繁、下载范围、预兆开关）：2px 深凿黑石槽底座 + 鎏金立体选中块 */
 .pt-seg {
   display: inline-flex;
   padding: 3px;
-  border: 1px solid #262934;
-  border-top-color: #06070a;
-  border-bottom-color: rgba(182, 138, 66, 0.3);
+  border: 2px solid #2b2f3d;
+  border-top-color: #090a0e;
+  border-bottom-color: rgba(178, 136, 66, 0.34);
   border-radius: 0;
   background: var(--bar);
-  background-image: linear-gradient(180deg, #06070b, #0e1017);
-  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
+  background-image: linear-gradient(180deg, #06070a, #0e1017);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.92);
 }
 .pt-seg__item {
   display: inline-flex;
@@ -32,9 +32,10 @@
 /* 选中项：鎏金立体块（两种写法同值） */
 .pt-seg__item[aria-checked="true"],
 .pt-seg__item:has(input:checked) {
-  background: linear-gradient(180deg, #4b3616 0%, #24190a 100%);
+  background: linear-gradient(180deg, #4b3616 0%, #2c1f0c 55%, #1d1408 100%);
   box-shadow:
-    inset 0 1px 0 rgba(251, 240, 207, 0.3),
+    inset 0 1.5px 0 rgba(255, 240, 192, 0.45),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.75),
     inset 0 0 0 1px var(--bronze);
   color: var(--gold-pale);
   font-weight: 600;
@@ -136,19 +137,20 @@
   font-size: var(--fs-small);
 }
 
-/* 物理深凿输入井（DESIGN §4.5） */
+/* 2px 四面斜切物理深凿输入井（DESIGN §4.5，对齐 v3-sculpted-relief.css .bench__textarea） */
 .pt-textarea {
   display: block;
   width: 100%;
   min-height: 90px;
   padding: 10px 12px;
-  border: 1px solid #2b303e;
-  border-top-color: #06070a;
-  border-bottom-color: rgba(182, 138, 66, 0.32);
+  border: 2px solid #262934;
+  border-top-color: #050608;
+  border-left-color: #08090d;
+  border-bottom-color: rgba(182, 138, 66, 0.34);
   border-radius: 0;
   background: var(--well);
-  background-image: linear-gradient(180deg, #050609, #0c0e15);
-  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.88);
+  background-image: linear-gradient(180deg, #040507, #0b0d13);
+  box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.95);
   color: var(--ink);
   caret-color: var(--gold);
   font: var(--fs-small) / 1.6 var(--font-code);

@@ -12,6 +12,7 @@ export const SERIF_SELECTORS: readonly string[] = [
   // 游戏名称牌名称（繁体继续使用独立 TC 栈）
   '.pt-nameplate__name',
   '.pt-nameplate__name:lang(zh-TW)',
+  '.pt-nameplate__base',
   // M3：扩展介绍页能力小标题（spec §6.3）
   '.pt-subhead',
   // 阶段看板的阶段名（2026-10-03 方案 §3.3；繁体切 TC 栈）
