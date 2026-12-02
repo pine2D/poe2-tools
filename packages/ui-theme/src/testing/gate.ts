@@ -29,12 +29,21 @@ export const NAMEPLATE_VARIANTS = {
 } as const
 
 export const TAB_COLORS = {
-  idleStops: ['#161921'],
-  selectedStops: ['#272c38'],
+  idleStops: ['#232733', '#151821'],
+  selectedStops: ['#4b3616', '#24190a'],
   selectedText: '#fff6e0',
 } as const
 
 export const FORGE_COLORS = {
   text: '#fff6e0',
-  midStops: ['#8f221b', '#580f0c', '#a62b22', '#6b1511'],
+  midStops: [
+    '#aa2e25',
+    '#7f1914',
+    '#580f0c',
+    '#721712',
+    '#c2372c',
+    '#96201a',
+    '#6c1410',
+    '#871c16',
+  ],
 } as const

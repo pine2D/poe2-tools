@@ -1,5 +1,4 @@
-/* spec §5.7 金属页签：页签行左侧 tablist、右侧工具组；基线画在整行外的下方（bottom:-2px），
-   未选中页签下沿留 2px 缝，选中页签下沿接通基线（裁决 8，§8.1 残留清单）。§6.4.2 吸顶。 */
+/* 锻铁展台立体金属页签（DESIGN §4.5）：暗铁渐变未选页签 + 鎏金高光顶棱选中页签，保持零位移几何契约 */
 .pt-tabs-row {
   position: relative;
   display: flex;
@@ -16,12 +15,8 @@
   right: 0;
   bottom: -2px;
   height: 2px;
-  background: var(--metal-line);
+  background: linear-gradient(90deg, rgba(196, 154, 82, 0.55), var(--metal-line) 75%, transparent);
 }
-/* M0 Ruling 11-1：“仅看待核对”加了“仅看”后，中等宽度下工具组会横向溢出。工具组放不下时换行、靠右，
-   页签仍贴基线；放得下时 wrap 与 flex-end 都不起作用，渲染不变。沿革：Ruling 11-1 定 601–700px →
-   M2 Ruling 10 按实测改为 601–820px（同时加 .pt-tab 不折行、.pt-tabs 不收缩）→ M2 终审取消上限，
-   >600px 一律适用（820 余量太小，且构建后与 ≤600 之间留下 (600,601) 的小数视口空档）；≤600px 见下方覆盖 */
 .pt-tabs-row__tools {
   display: flex;
   flex-wrap: wrap;
@@ -31,8 +26,6 @@
   min-width: 0;
   padding-bottom: 10px;
 }
-/* 吸顶沿用改版前 .preview-toolbar（sticky、top:-1px）；z-index 由 10 改为 2，低于 pt-frame 角饰的 3（§4.5）；
-   底色与下方遮挡阴影为 --frame-bg */
 .pt-tabs-row--sticky {
   position: sticky;
   top: -1px;
@@ -40,14 +33,12 @@
   background: var(--frame-bg);
   box-shadow: 0 12px 0 var(--frame-bg);
 }
-/* tablist 不被工具组挤压：可收缩时中文页签名会按字断成两行（M2 Ruling 10） */
 .pt-tabs {
   display: flex;
   flex-shrink: 0;
   align-items: flex-end;
   gap: 6px;
 }
-/* 每个页签是上圆角 5px 的金属片：不画底边；衬线 700 15px，字距 .06em；文字不折行（M2 Ruling 10） */
 .pt-tab {
   display: flex;
   align-items: baseline;
@@ -55,20 +46,21 @@
   white-space: nowrap;
   margin: 0 0 2px;
   padding: 9px 18px 10px;
-  border: 1px solid var(--control-edge);
+  border: 1px solid #353b4a;
+  border-top-color: #5b6478;
   border-bottom: 0;
   border-radius: 0;
-  background: var(--surface);
-  box-shadow: none;
+  background: linear-gradient(180deg, #232733, #151821);
+  box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.08);
   color: var(--ink-2);
   font: 600 var(--fs-data) / 1.6 var(--font-zh-cn);
   letter-spacing: 0;
   cursor: pointer;
 }
 .pt-tab:hover {
-  color: var(--ink);
+  border-color: var(--bronze-lo);
+  color: var(--gold-pale);
 }
-/* 计数：无衬线 500 13px，字距 0；未选中 --ink-2（对 #2d241b 7.43:1），选中继承 #fbe4b8（对 #6b4a26 6.42:1） */
 .pt-tab__count {
   color: var(--ink-2);
   font: 500 var(--fs-small) / 1 var(--font-zh-cn);
@@ -79,22 +71,21 @@
   margin-bottom: 0;
   padding-bottom: 12px;
   border-color: var(--bronze);
-  background: var(--raised-2);
-  box-shadow: inset 0 2px 0 var(--bronze);
+  border-top-color: #fae19a;
+  background: linear-gradient(180deg, var(--tab-start), var(--tab-end));
+  box-shadow:
+    inset 0 2px 0 var(--gold-bright),
+    0 -2px 12px rgba(204, 158, 79, 0.16);
   color: var(--label);
 }
 .pt-tab[aria-selected="true"] .pt-tab__count {
   color: inherit;
 }
-/* §6.7、§5.12 ≤680px：页签行工具组不显示快捷键键帽（改版前 responsive.css:138 只在 ≤600px 隐藏）。
-   附录 B.10：601–680px 隐藏键帽后工具组最多两行；初定 660，复验发现最宽样本 661–663px 仍三行，用户决定提到 680。
-   只针对工具组里的键帽，别处的 kbd 不受影响 */
 @media (max-width: 680px) {
   .pt-tabs-row__tools .pt-kbd {
     display: none;
   }
 }
-/* §6.7 ≤600px：页签独占一行，基线改画在 tablist 下方；工具组在基线下方，上距 12px；页签最小高 44px */
 @media (max-width: 600px) {
   .pt-tabs-row {
     display: block;
@@ -116,7 +107,6 @@
     height: 2px;
     background: var(--metal-line);
   }
-  /* 基础规则的靠右在这一档改回靠左，保持窄屏原排布（视图分段由 responsive.css 的 margin-left:auto 推到右侧） */
   .pt-tabs-row__tools {
     flex-wrap: wrap;
     justify-content: flex-start;
@@ -130,22 +120,23 @@
     padding-right: 12px;
   }
 }
-/* 强制色彩：选中页签 2px Highlight 边框（含底边），未选中 1px CanvasText。
-   选中页签多出的 1px 边宽由内边距各减 1px 抵消，两态外框等大、文字起点不变，切换页签时相邻页签不位移 */
 @media (forced-colors: active) {
   .pt-tab {
     border: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
   }
   .pt-tab[aria-selected="true"] {
     padding: 8px 17px 11px;
     border: 2px solid Highlight;
+    background: Canvas;
+    box-shadow: none;
   }
   .pt-tabs-row::after,
   .pt-tabs::after {
     background: CanvasText;
   }
 }
-/* ≤600px 的页签左右内边距是 12px，选中页签同样减 1px */
 @media (forced-colors: active) and (max-width: 600px) {
   .pt-tab[aria-selected="true"] {
     padding-inline: 11px;

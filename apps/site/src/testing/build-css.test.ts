@@ -434,3 +434,28 @@ describe('看板“切换构筑”长名（复盘 B4-15）', () => {
     expect(css).toMatch(/\.stageboard__switch \.pt-seg__item \{[^}]*max-width: min\(100%, 20em\);/)
   })
 })
+
+describe('锻铁展台实感层叠（Batch 1 回归门禁）', () => {
+  it('角色配装盘与 .pt-relic 叠用时保留哥特祭坛底图，且强制色彩下以同等特异性清空背景图', () => {
+    const forge = parseRules(read('apps/site/src/shared/styles/forge-surfaces.css'))
+    const relicIdx = forge.findIndex(
+      (r) => r.atRules.length === 0 && r.selectors.includes('.pt-relic'),
+    )
+    const stageIdx = forge.findIndex(
+      (r) => r.atRules.length === 0 && r.selectors.includes('.pt-relic.pt-paperdoll-stage'),
+    )
+    expect(relicIdx).toBeGreaterThanOrEqual(0)
+    expect(stageIdx).toBeGreaterThan(relicIdx)
+    expect(forge[stageIdx]?.declarations.get('background-image')).toContain(
+      'url("/textures/paperdoll-altar.jpg")',
+    )
+    const forced = forge.find(
+      (r) =>
+        r.atRules.some((a) => a.includes('forced-colors: active')) &&
+        r.selectors.includes('.pt-relic.pt-paperdoll-stage'),
+    )
+    expect(forced).toBeDefined()
+    expect(forced?.declarations.get('background')).toBe('Canvas')
+    expect(forced?.declarations.get('background-image')).toBe('none')
+  })
+})

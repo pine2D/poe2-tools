@@ -4,6 +4,7 @@
 /** 组件 CSS 中在 font / font-family 声明里使用 var(--pt-serif…) 的选择器；集合与 CSS 逐条一致，由 selectors.test.ts 断言（spec §7.1、§7.3） */
 export const SERIF_SELECTORS: readonly string[] = [
   // M1
+  '.pt-brand',
   '.pt-nav a',
   '.pt-titlebar__title',
   '.pt-hero-title',

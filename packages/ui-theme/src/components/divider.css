@@ -1,37 +1,58 @@
-/* v4 分隔线：保留间距与稀有度颜色入口，移除中心菱结装饰。 */
+/* 锻铁展台渐隐古金分隔线（DESIGN §4.5）：两侧渐隐铜金细线配中心 7×7 旋转 45° 菱形微钉 */
 .pt-divider {
   display: flex;
   align-items: center;
+  gap: 10px;
   height: 14px;
+}
+.pt-divider:empty {
+  gap: 0;
 }
 .pt-divider::before,
 .pt-divider::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--sep-c, var(--metal-line)));
+  background: linear-gradient(90deg, transparent, var(--sep-c, rgba(204, 158, 79, 0.55)));
 }
 .pt-divider::after {
-  background: linear-gradient(270deg, transparent, var(--sep-c, var(--metal-line)));
+  background: linear-gradient(270deg, transparent, var(--sep-c, rgba(204, 158, 79, 0.55)));
 }
 .pt-divider > .pt-motif {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid var(--sep-c, var(--gold-bright));
+  background: rgba(204, 158, 79, 0.25);
+}
+.pt-divider > .pt-motif::before,
+.pt-divider > .pt-motif::after {
   display: none;
 }
-/* 首页 hero 标题下：宽 440px 居中，上距 18px（mockup :415）；窄屏宽 100%、最大 440px */
+/* 首页 hero 标题下：宽 440px 居中，上距 18px；窄屏宽 100%、最大 440px */
 .pt-divider--hero {
   width: 440px;
   max-width: 100%;
   margin: 18px auto 0;
 }
-/* 首页示例区 EN 行与中文行之间：左缩进 44px（mockup :209） */
+/* 首页示例区 EN 行与中文行之间：左缩进 44px */
 .pt-divider--indent {
   margin: 8px 0 8px 44px;
 }
 
-/* 强制色彩：渐隐线改成实线（中心菱结由 motif.css 隐藏） */
+/* 强制色彩：渐隐线改成实线，隐藏装饰菱钉 */
 @media (forced-colors: active) {
+  .pt-divider {
+    gap: 0;
+  }
   .pt-divider::before,
   .pt-divider::after {
     background: CanvasText;
+  }
+  .pt-divider > .pt-motif {
+    display: none;
   }
 }

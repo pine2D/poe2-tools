@@ -249,7 +249,7 @@ describe('对比度（spec §6.9、§4.3）', () => {
       ':host([data-poe2-l10n="search"])',
     ])
       expect(at(selector)?.declarations.get('border-radius'), selector).toBe('0')
-    expect(token('--l1-primary-bg')).toBe('#8f221b')
+    expect(token('--l1-primary-bg')).toBe('#aa2e25')
     expect(
       contrastRatio(token('--l1-primary-edge'), token('--l1-primary-bg')),
     ).toBeGreaterThanOrEqual(3)
@@ -267,7 +267,7 @@ describe('对比度（spec §6.9、§4.3）', () => {
     expect(
       contrastRatio(token('--l1-primary-ink'), token('--l1-primary-bg')),
     ).toBeGreaterThanOrEqual(4.5)
-    for (const edge of ['--control-edge', '--l1-primary-edge', '--focus'])
+    for (const edge of ['--control-edge', '--bevel-top', '--l1-primary-edge', '--focus'])
       expect(contrastRatio(token(edge), PANEL), edge).toBeGreaterThanOrEqual(3)
   })
 })

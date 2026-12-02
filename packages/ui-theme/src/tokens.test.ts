@@ -9,21 +9,21 @@ import { FORGE_COLORS, NAMEPLATE_VARIANTS, TAB_COLORS } from './testing/gate'
 const css = readFileSync(fileURLToPath(new URL('./tokens.css', import.meta.url)), 'utf8')
 const { count, tokens } = rootTokens(css)
 
-// 锻铁展台令牌契约（含向后兼容别名与新增绯红/古金/词缀来源令牌，共 100 项）
+// 锻铁展台令牌契约（含向后兼容别名、新增绯红/古金/锻铁斜面与词缀来源令牌，共 102 项）
 const EXPECTED: Record<string, string> = {
   '--abyss': '#040507',
   '--label': '#fff6e0',
   '--plaque-bg': '#07080c',
   '--plaque-ink': '#fbf0cf',
-  '--steel': '#8f221b',
-  '--steel-hi': '#a62b22',
+  '--steel': '#aa2e25',
+  '--steel-hi': '#c2372c',
   '--steel-edge': '#684d23',
-  '--crimson-top': '#8f221b',
+  '--crimson-top': '#aa2e25',
   '--crimson-bot': '#580f0c',
-  '--crimson-hover-top': '#a62b22',
-  '--crimson-hover-bot': '#6b1511',
-  '--tab-start': '#272c38',
-  '--tab-end': '#272c38',
+  '--crimson-hover-top': '#c2372c',
+  '--crimson-hover-bot': '#6c1410',
+  '--tab-start': '#4b3616',
+  '--tab-end': '#24190a',
   '--page': '#0a0b0f',
   '--bg': '#111319',
   '--bg-2': '#141720',
@@ -38,7 +38,9 @@ const EXPECTED: Record<string, string> = {
   '--miss-bg': 'rgba(242,143,185,0.08)',
   '--line': '#232732',
   '--line-2': '#353c4a',
-  '--control-edge': '#828ca1',
+  '--control-edge': '#596274',
+  '--bevel-top': '#7b859a',
+  '--bevel-bot': '#272c36',
   '--action-edge': '#e4bf6c',
   '--metal-line': '#586378',
   '--metal-edge': '#353c4a',
@@ -176,10 +178,10 @@ describe('令牌结构（锻铁展台 DESIGN.md）', () => {
     expect(root?.declarations.get('color-scheme')).toBe('dark')
   })
 
-  it('令牌集合与取值等于锻铁展台 100 项（尺寸阶梯 --fs-* / --sp-* 由 scale.test.ts 核对）', () => {
+  it('令牌集合与取值等于锻铁展台 102 项（尺寸阶梯 --fs-* / --sp-* 由 scale.test.ts 核对）', () => {
     const contract = [...tokens.keys()].filter((name) => !/^--(fs|sp)-/.test(name))
     expect([...contract].sort()).toEqual(Object.keys(EXPECTED).sort())
-    expect(contract).toHaveLength(100)
+    expect(contract).toHaveLength(102)
     for (const [name, value] of Object.entries(EXPECTED)) {
       expect(norm(token(name)), name).toBe(norm(value))
     }
@@ -266,9 +268,9 @@ describe('对比度门禁（DESIGN.md 锻铁展台）', () => {
     }
   })
 
-  it('控件边界、焦点与古金边对 12 级黑曜暗面 ≥3:1', () => {
+  it('锻铁顶棱受光、焦点与古金边对 12 级黑曜暗面 ≥3:1；暗铁侧棱对主暗面 ≥3:1（方案 B）', () => {
     for (const edge of [
-      '--control-edge',
+      '--bevel-top',
       '--action-edge',
       '--focus',
       '--metal-bright',
@@ -282,6 +284,29 @@ describe('对比度门禁（DESIGN.md 锻铁展台）', () => {
           `${edge}@${surface}`,
         ).toBeGreaterThanOrEqual(3)
       }
+    }
+    for (const surface of [
+      '--abyss',
+      '--page',
+      '--bg',
+      '--frame-bg',
+      '--well',
+      '--item-bg',
+      '--bar',
+    ]) {
+      expect(
+        contrastRatio(token('--control-edge'), token(surface)),
+        `--control-edge@${surface}`,
+      ).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('锻铁与鎏金立体按钮文字对四段渐变全色标 ≥4.5:1', () => {
+    for (const stop of ['#323745', '#20242e', '#161922', '#1d212c', '#3e3a38']) {
+      expect(contrastRatio(token('--title-gold'), stop), `iron@${stop}`).toBeGreaterThanOrEqual(4.5)
+    }
+    for (const stop of ['#59401a', '#3a2910', '#261b0a', '#36250f', '#6b4d20']) {
+      expect(contrastRatio(token('--gold-pale'), stop), `gold@${stop}`).toBeGreaterThanOrEqual(4.5)
     }
   })
 
