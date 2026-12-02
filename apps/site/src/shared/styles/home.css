@@ -1491,6 +1491,11 @@
   .altar-slots__req {
     margin-left: 0;
   }
+
+  .altar-coe__actions .pt-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 24em) {
@@ -1513,6 +1518,8 @@
     transition: none;
   }
 
+  .altar__preset-btn:active,
+  .altar-keep:active,
   .altar-orb:active .altar-orb__socket,
   .altar-orb--active .altar-orb__socket svg {
     transform: none;

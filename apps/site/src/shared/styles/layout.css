@@ -804,6 +804,11 @@
   .build-bar__mobile-toggle {
     display: inline-flex;
     min-height: 44px;
+    padding-inline: var(--sp-3);
+    border: 1px solid var(--line-2);
+    border-top-color: var(--bronze-lo);
+    background: linear-gradient(180deg, rgba(30, 34, 44, 0.9), rgba(16, 18, 25, 0.94));
+    color: var(--ink);
   }
   .build-bar--compact-mobile .build-bar__segs,
   .build-bar--compact-mobile .build-bar__foot {

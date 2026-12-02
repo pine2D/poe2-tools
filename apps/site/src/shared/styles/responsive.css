@@ -74,9 +74,6 @@
 }
 /* ≤620px：页面左右外距 16px（spec §6.7） */
 @media (max-width: 620px) {
-  .app__dictbar-inner {
-    padding-inline: var(--sp-4);
-  }
   .app__main:only-child {
     padding: var(--main-pad-top) var(--sp-4) var(--sp-6);
   }

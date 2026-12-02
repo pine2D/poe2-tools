@@ -623,7 +623,9 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
           const wings = [...el.querySelectorAll('.pt-nameplate__wing')].filter((w) => isVisible(w));
           if (wings.length > 0) {
             const textEls = [
-              ...el.querySelectorAll('.pt-nameplate__name, .pt-nameplate__en, .pt-nameplate__base, .pt-nameplate__meta'),
+              ...el.querySelectorAll(
+                '.pt-nameplate__name, .pt-nameplate__en, .pt-nameplate__base, .pt-nameplate__meta, .altar-plate__meta, .paperdoll__plate-meta',
+              ),
             ].filter((t) => isVisible(t) && (t.textContent ?? '').trim().length > 0);
             for (const wing of wings) {
               const wr = wing.getBoundingClientRect();

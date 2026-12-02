@@ -16,6 +16,8 @@ const BUILD_STYLES = [
   'overview',
   'cards',
   'table',
+  'stageboard',
+  'paperdoll',
   'responsive',
   'a11y',
 ] as const
@@ -164,6 +166,7 @@ describe('强制色彩下图标随系统色（spec §5.15；M2 移交 F2）', ()
     build: ['base', ...BUILD_STYLES, 'site'],
     home: ['base', 'site', 'l1-demo', 'home'],
     extension: ['base', 'site', 'l1-demo', 'extension'],
+    craft: ['base', 'site', 'craft-archive'],
   } as const
   const ICON = /(^|[\s>+~])svg$|\.icon$|-icon$/
   for (const [page, names] of Object.entries(PAGES)) {
@@ -314,8 +317,8 @@ describe('改版前构筑页样式已清理（契约 §2.4、§4.2）', () => {
       }
     }
   })
-  it('站点 CSS 中 z-index ≥ 3 只剩设置弹层 30、跳转链接 20、Toast 40', () => {
-    const names = [...BUILD_STYLES, 'base', 'site', 'home', 'extension']
+  it('站点 CSS 中 z-index ≥ 3 只剩阶段表吸顶层 3–5、跳转链接 20、设置弹层 30、Toast 40', () => {
+    const names = [...BUILD_STYLES, 'base', 'site', 'home', 'extension', 'craft-archive']
     const found = new Map<string, string>()
     for (const name of names) {
       for (const rule of parseRules(read(`apps/site/src/shared/styles/${name}.css`))) {
@@ -325,6 +328,9 @@ describe('改版前构筑页样式已清理（契约 §2.4、§4.2）', () => {
       }
     }
     expect(Object.fromEntries(found)).toEqual({
+      '.stageboard__table thead .stageboard__corner': '3',
+      '.stageboard__viewport::after': '4',
+      '.stageboard__ghost': '5',
       '.app__settings-panel': '30',
       '.skip-link': '20',
       '.app__toast': '40',

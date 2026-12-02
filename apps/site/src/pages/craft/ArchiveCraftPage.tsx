@@ -21,7 +21,7 @@ export function ArchiveCraftPage(): ReactElement {
               装备工坊
             </h1>
             <p className="craft-archive__lead">
-              旧版离线制作模拟工坊已下线。现在请按你要做的事直接前往对应入口：
+              旧版离线制作模拟工坊已下线。请按当前需要前往对应入口：
             </p>
           </header>
           <ul className="craft-archive__cards">

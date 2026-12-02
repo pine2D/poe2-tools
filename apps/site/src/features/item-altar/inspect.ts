@@ -927,7 +927,7 @@ export function inspectAltarItem(
       coeStatus = 'export-with-boundary'
       coeUrl = candidateUrl
       coeNotice =
-        '全部正文已转为英文，点击将携带英文文本打开 Craft of Exile；非普通法器或含特殊状态的装备，导入后请以原站界面核对为准（也可手动复制粘贴）。'
+        '全部正文已转为英文，点击将携带英文文本打开 Craft of Exile；导入后请以原站词缀与基底核对为准（也可手动复制粘贴）。'
     }
   }
 

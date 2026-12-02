@@ -575,7 +575,7 @@ describe('构筑页一体化交付与三切签工作区（DESIGN §6.2）', () =
     const clearBtn = screen.getByRole('button', { name: '清空 / 换新构筑' })
     fireEvent.click(clearBtn)
     const confirmRegion = screen.getByRole('region', { name: '确认清空构筑' })
-    expect(confirmRegion.textContent).toContain('未提交粘贴草稿')
+    expect(confirmRegion.textContent).toContain('未提交粘贴内容')
     fireEvent.click(within(confirmRegion).getByRole('button', { name: '取消' }))
     expect(document.activeElement).toBe(clearBtn)
     expect((screen.getByLabelText('粘贴 .build 内容') as HTMLTextAreaElement).value).toBe(

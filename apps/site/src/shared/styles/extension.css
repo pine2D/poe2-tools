@@ -505,6 +505,9 @@
 .ext-detail-card {
   padding: var(--sp-5);
 }
+.ext-detail-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .ext-states {
   padding: var(--sp-4);
 }

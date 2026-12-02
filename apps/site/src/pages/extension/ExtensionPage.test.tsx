@@ -458,7 +458,7 @@ describe('参考信息与删除项', () => {
       'https://github.com/pine2D/poe2-tools/blob/main/docs/chrome-extension/privacy.md',
     )
     expect((details[5] as Element).querySelector('p')?.textContent).toBe(
-      '未收录、有歧义或损坏的数值会保留原文并提示核对。使用 Windows 自带中文输入法在搜索框连续输入时若出现候选异常，可先切英文或向我们反馈。',
+      '未收录、有歧义或损坏的数值会保留原文并提示核对。使用 Windows 自带中文输入法在搜索框连续输入时，如遇候选出错，可先切英文或提交反馈。',
     )
     expect((details[6] as Element).querySelector('p')?.textContent).toBe(
       '可以先关闭扩展，看看原站是否也有同样的问题。反馈时请说明页面、操作步骤和扩展版本；如果附上装备样本，请先删去私人信息。',

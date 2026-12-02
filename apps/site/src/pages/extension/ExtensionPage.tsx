@@ -416,7 +416,7 @@ export function ExtensionPage(): ReactElement {
             </h2>
             <p>
               未收录、有歧义或损坏的数值会保留原文并提示核对。使用 Windows
-              自带中文输入法在搜索框连续输入时若出现候选异常，可先切英文或向我们反馈。
+              自带中文输入法在搜索框连续输入时，如遇候选出错，可先切英文或提交反馈。
             </p>
           </section>
           <section className="pt-forge-well ext-detail-card" aria-labelledby="help-title">

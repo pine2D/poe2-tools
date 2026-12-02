@@ -1286,7 +1286,7 @@ export function App({ fetchImpl }: AppProps) {
                   >
                     <p className="build-bar__confirm-text">
                       当前共有 <b className="pt-num">{sources.length}</b> 份文件
-                      {pasteDraft.trim() !== '' ? '与未提交粘贴草稿' : ''}
+                      {pasteDraft.trim() !== '' ? '与未提交粘贴内容' : ''}
                       {pendingUserReads > 0 ? '（另有文件读取中）' : ''}
                       ，清空后将回到导入页。
                     </p>
