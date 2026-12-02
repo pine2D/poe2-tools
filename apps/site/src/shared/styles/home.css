@@ -1516,15 +1516,20 @@
     min-height: 44px;
   }
 
-  .altar-keep {
+  .altar-keep,
+  .altar-fracture-seal,
+  .altar-affix__diamond {
     width: 44px;
     height: 44px;
   }
 
   .altar-coe__details summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
+    display: list-item;
+    padding-block: var(--sp-3);
+  }
+
+  .coe-live__list {
+    max-height: none;
   }
 
   .altar-orbs {

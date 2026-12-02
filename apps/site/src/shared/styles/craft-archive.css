@@ -62,7 +62,7 @@
 .craft-archive__card {
   position: relative;
   display: grid;
-  align-content: space-between;
+  align-content: start;
   gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-5);
   min-width: 0;
@@ -82,6 +82,10 @@
   line-height: 1.7;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.craft-archive__card:not(:first-child) .craft-archive__card-body {
+  min-height: 6.4em;
 }
 
 .craft-archive__card-body strong {
@@ -120,6 +124,9 @@
   }
   .craft-archive__card {
     padding: var(--sp-4);
+  }
+  .craft-archive__card:not(:first-child) .craft-archive__card-body {
+    min-height: 0;
   }
   .craft-archive__card-actions .pt-btn {
     width: 100%;

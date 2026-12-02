@@ -4,6 +4,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readVfxCapabilities } from './capabilities'
 import { ForgeAtmosphere } from './ForgeAtmosphere'
+import { TorchLayer, useForgeTorchlight } from './TorchLayer'
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../../../..')
 
@@ -96,9 +97,79 @@ describe('官网独占 VFX 能力守卫与挂载契约', () => {
         canAnimateEmbers: false,
         canTrackTorch: false,
       })
+
+      Object.defineProperty(navigator, 'hardwareConcurrency', { configurable: true, value: 8 })
+      Object.defineProperty(navigator, 'connection', {
+        configurable: true,
+        value: { saveData: true },
+      })
+      mockMatchMedia()
+      expect(readVfxCapabilities()).toMatchObject({
+        lowPower: true,
+        canAnimateEmbers: false,
+        canTrackTorch: false,
+      })
     } finally {
       if (origCores) Object.defineProperty(navigator, 'hardwareConcurrency', origCores)
+      Reflect.deleteProperty(navigator, 'connection')
     }
+  })
+
+  it('useForgeTorchlight 将坐标直接写入叶子 .vfx-torch-disc（O(1)）并跳过 [data-vfx-torch-opaque] 遮挡区', () => {
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      cb(16)
+      return 1
+    })
+    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+    function Harness() {
+      useForgeTorchlight(true)
+      return (
+        <section id="host" data-vfx-torch="">
+          <TorchLayer />
+          <div id="opaque" data-vfx-torch-opaque="">
+            <span id="inner-text">text</span>
+          </div>
+          <div id="visible-edge">edge</div>
+        </section>
+      )
+    }
+    const { container } = render(<Harness />)
+    const host = container.querySelector<HTMLElement>('#host')
+    const disc = container.querySelector<HTMLElement>('.vfx-torch-disc')
+    const edge = container.querySelector<HTMLElement>('#visible-edge')
+    const inner = container.querySelector<HTMLElement>('#inner-text')
+    expect(host && disc && edge && inner).toBeTruthy()
+    if (!host || !disc || !edge || !inner) return
+
+    vi.spyOn(host, 'getBoundingClientRect').mockReturnValue({
+      left: 100,
+      top: 50,
+      width: 400,
+      height: 300,
+      right: 500,
+      bottom: 350,
+      x: 100,
+      y: 50,
+      toJSON: () => ({}),
+    })
+
+    const moveEdge = new Event('pointermove', { bubbles: true })
+    Object.defineProperty(moveEdge, 'clientX', { value: 180 })
+    Object.defineProperty(moveEdge, 'clientY', { value: 110 })
+    edge.dispatchEvent(moveEdge)
+
+    expect(host.dataset.vfxTorchLit).toBe('true')
+    expect(host.style.getPropertyValue('--fx-x')).toBe('')
+    expect(disc.style.getPropertyValue('--fx-x')).toBe('80.0px')
+    expect(disc.style.getPropertyValue('--fx-y')).toBe('60.0px')
+
+    const moveOpaque = new Event('pointermove', { bubbles: true })
+    Object.defineProperty(moveOpaque, 'clientX', { value: 200 })
+    Object.defineProperty(moveOpaque, 'clientY', { value: 120 })
+    inner.dispatchEvent(moveOpaque)
+
+    expect(host.dataset.vfxTorchLit).toBeUndefined()
+    expect(window.__POE2_VFX__?.torchActive).toBe(false)
   })
 
   it('ForgeAtmosphere 经 Portal 挂于 document.body 首位，不污染页面容器 firstElementChild，卸载即清理', () => {
@@ -135,6 +206,8 @@ describe('官网独占 VFX 能力守卫与挂载契约', () => {
         const text = readFileSync(file, 'utf8')
         expect(text, file).not.toContain('shared/vfx')
         expect(text, file).not.toContain('ForgeAtmosphere')
+        expect(text, file).not.toContain('TorchLayer')
+        expect(text, file).not.toContain('vfx.css')
       }
     }
   })

@@ -408,4 +408,56 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
       'Old Slow File',
     )
   })
+
+  it('粘贴真实台服繁體装备时按需加载 zh-TW 词典并准确解析基底与词缀英文', async () => {
+    const twDir = resolve(here, '../../../../../data/dict/zh-TW')
+    const twBundle: DictBundle = {
+      locale: 'zh-TW',
+      stats: JSON.parse(readFileSync(`${twDir}/stats.json`, 'utf8')),
+      items: JSON.parse(readFileSync(`${twDir}/items.json`, 'utf8')),
+      gems: JSON.parse(readFileSync(`${twDir}/gems.json`, 'utf8')),
+      passives: JSON.parse(readFileSync(`${twDir}/passives.json`, 'utf8')),
+      ascendancies: JSON.parse(readFileSync(`${twDir}/ascendancies.json`, 'utf8')),
+      classes: JSON.parse(readFileSync(`${twDir}/classes.json`, 'utf8')),
+      inventories: JSON.parse(readFileSync(`${twDir}/inventories.json`, 'utf8')),
+    }
+    const cnFetch = fakeDictFetch(realBundle)
+    const twFetch = fakeDictFetch(twBundle)
+    const multiFetch = vi.fn(async (url: string) =>
+      url.includes('/zh-TW/') ? twFetch(url) : cnFetch(url),
+    )
+
+    render(<HomePage fetchImpl={multiFetch} />)
+    await screen.findByText('真实国服简体词典')
+    // 首屏不预加载 zh-TW，保持零额外请求
+    expect(multiFetch.mock.calls.some(([u]) => String(u).includes('/zh-TW/'))).toBe(false)
+
+    const twBow = [
+      '物品種類: 弓',
+      '稀有度: 稀有',
+      '星焰之弧',
+      '雙弦弓',
+      '--------',
+      '物品等級: 80',
+      '--------',
+      '{ 前綴詞綴 "殘酷" (階級: 3) — 傷害, 物理, 攻擊 }',
+      '增加 140(135-154)% 物理傷害',
+      '{ 後綴詞綴 "讚譽" (階級: 1) — 攻擊, 速度 }',
+      '增加 18(17-19)% 攻擊速度',
+    ].join('\n')
+    const pasteEv = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(pasteEv, 'clipboardData', {
+      value: { getData: () => twBow },
+    })
+    window.dispatchEvent(pasteEv)
+
+    const altar = screen.getByRole('region', { name: '黑曜装备检视与预兆透视台' })
+    await waitFor(() => {
+      expect(multiFetch.mock.calls.some(([u]) => String(u).includes('/zh-TW/'))).toBe(true)
+      expect(altar.textContent).toContain('台服繁體')
+      expect(altar.textContent).toContain('Dualstring Bow')
+      expect(altar.textContent).toContain('140(135-154)% increased Physical Damage')
+      expect(altar.textContent).toContain('18(17-19)% increased Attack Speed')
+    })
+  })
 })

@@ -1513,6 +1513,9 @@ export function orbEligibilityHint(orbId: OrbId, view: AltarItemView): string | 
     if (view.invalidCapacityReason !== null) return '容量待核对'
     if (explicitSpace(view).totalOpen === 0) return '词缀已满'
   }
+  if (orbId === 'chaos' || orbId === 'annul') {
+    if (explicits.every((a) => a.states.includes('fractured'))) return '无可移除词缀'
+  }
   if (orbId === 'divine') {
     const pool = [
       ...view.implicits.filter((a) => !a.states.includes('fractured')),

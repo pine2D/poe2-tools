@@ -82,10 +82,10 @@ export function PaperdollBoard({
   const [missCursor, setMissCursor] = useState(0)
   const [jumpNotice, setJumpNotice] = useState<string | null>(null)
   const [pulseTarget, setPulseTarget] = useState<{ key: string; seq: number } | null>(null)
+  const [prevStageKey, setPrevStageKey] = useState<string | undefined>(activeStage?.key)
   const [stageSwitchSeq, setStageSwitchSeq] = useState(0)
+  const [prevSelectionKey, setPrevSelectionKey] = useState<string | null>(null)
   const [selectionSwapSeq, setSelectionSwapSeq] = useState(0)
-  const prevStageKeyRef = useRef<string | undefined>(activeStage?.key)
-  const prevSelectionKeyRef = useRef<string | null>(null)
   const pulseTimer = useRef<number | null>(null)
   const inspectorRef = useRef<HTMLDivElement>(null)
   const inspectorHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -111,16 +111,12 @@ export function PaperdollBoard({
 
   // 时间轴溢出时横向居中滚入当前激活阶段，不牵动整页纵向滚动
   const currentStageKey = activeStage?.key
-  useEffect(() => {
-    if (
-      currentStageKey !== undefined &&
-      prevStageKeyRef.current !== undefined &&
-      prevStageKeyRef.current !== currentStageKey
-    ) {
+  if (currentStageKey !== prevStageKey) {
+    setPrevStageKey(currentStageKey)
+    if (prevStageKey !== undefined && currentStageKey !== undefined) {
       setStageSwitchSeq((n) => n + 1)
     }
-    prevStageKeyRef.current = currentStageKey
-  }, [currentStageKey])
+  }
 
   useEffect(() => {
     if (currentStageKey === undefined) return
@@ -150,12 +146,12 @@ export function PaperdollBoard({
   }, [activeStage, model.hasDescription, selectedTarget])
 
   const selectionKey = `${activeStage?.key ?? ''}:${effectiveTarget}`
-  useEffect(() => {
-    if (prevSelectionKeyRef.current !== null && prevSelectionKeyRef.current !== selectionKey) {
+  if (prevSelectionKey !== selectionKey) {
+    setPrevSelectionKey(selectionKey)
+    if (prevSelectionKey !== null) {
       setSelectionSwapSeq((n) => n + 1)
     }
-    prevSelectionKeyRef.current = selectionKey
-  }, [selectionKey])
+  }
 
   if (activeStage === undefined) return null
 

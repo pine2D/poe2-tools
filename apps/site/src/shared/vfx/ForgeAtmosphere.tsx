@@ -46,6 +46,7 @@ function releaseHost(): void {
   if (existing && existing.parentNode === document.body) {
     document.body.removeChild(existing)
   }
+  delete document.documentElement?.dataset.vfxTier
 }
 
 function createEmberSprite(coreHex: string, midRgba: string): HTMLCanvasElement | null {
@@ -110,6 +111,9 @@ export function ForgeAtmosphere(): ReactElement | null {
   useForgeTorchlight(caps.canTrackTorch)
 
   useEffect(() => {
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.dataset.vfxTier = caps.canAnimateEmbers ? 'full' : 'reduced'
+    }
     updateVfxTelemetry({
       reducedMotion: caps.reducedMotion,
       forcedColors: caps.forcedColors,

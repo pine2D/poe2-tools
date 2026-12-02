@@ -297,6 +297,23 @@ describe('减少动态效果（spec §4.6、§8.4）', () => {
       }
     }
   })
+  it('全站样式引用的 --dur-* / --ease-* 令牌均在 tokens.css 有真实定义（防 IACVT 0ms 硬切）', () => {
+    const cssFiles = [
+      ...readdirSync(new URL('../shared/styles/', import.meta.url))
+        .filter((name) => name.endsWith('.css'))
+        .map((name) => `apps/site/src/shared/styles/${name}`),
+      'apps/site/src/shared/vfx/vfx.css',
+    ]
+    const missing: string[] = []
+    for (const rel of cssFiles) {
+      const content = read(rel)
+      for (const match of content.matchAll(/var\(\s*(--(?:dur|ease)-[a-z0-9-]+)\s*\)/g)) {
+        const token = match[1] ?? ''
+        if (!SCALE.has(token)) missing.push(`${rel}: ${token}`)
+      }
+    }
+    expect(missing).toEqual([])
+  })
   it('减少动态效果规则里不再保留任何非零时长的过渡（Toast、设置弹层不再留 100ms 淡入淡出）', () => {
     for (const rule of rules.filter(reduced)) {
       expect(moving(rule), rule.selectors.join(', ')).toBe(false)

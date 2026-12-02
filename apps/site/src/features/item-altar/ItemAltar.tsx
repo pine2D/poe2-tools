@@ -47,7 +47,11 @@ import { ALTAR_PRESETS, type AltarPreset, DEFAULT_PRESET_ID } from './presets'
 export interface ItemAltarProps {
   bundle: DictBundle | null
   dictStatus: 'loading' | 'ready' | 'error'
+  twBundle?: DictBundle | null | undefined
+  twDictStatus?: 'idle' | 'loading' | 'ready' | 'error' | undefined
   onRetryDict?: (() => void) | undefined
+  onRequestTwDict?: (() => void) | undefined
+  onRetryTwDict?: (() => void) | undefined
   onNavigateBuild?: ((href: string) => void) | undefined
 }
 
@@ -106,7 +110,11 @@ const SOCKET_SLOTS = ['s1', 's2', 's3', 's4', 's5', 's6'] as const
 export function ItemAltar({
   bundle,
   dictStatus,
+  twBundle = null,
+  twDictStatus = 'idle',
   onRetryDict,
+  onRequestTwDict,
+  onRetryTwDict,
   onNavigateBuild,
 }: ItemAltarProps): ReactElement {
   const omenGroupName = useId()
@@ -120,37 +128,79 @@ export function ItemAltar({
   const [pasteNotice, setPasteNotice] = useState<string | null>(null)
   const [selections, setSelections] = useState<Record<number, string>>({})
   const [activeOrb, setActiveOrb] = useState<OrbId>('chaos')
-  const [activeOmen, setActiveOmen] = useState<OmenId>('none')
+  const [removeOmen, setRemoveOmen] = useState<OmenId>('none')
+  const [exaltOmen, setExaltOmen] = useState<OmenId>('none')
   const [keptAffixes, setKeptAffixes] = useState<ReadonlySet<string>>(() => new Set())
   const [autoLockedPreset, setAutoLockedPreset] = useState<boolean>(true)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [buildConfirmChecked, setBuildConfirmChecked] = useState(false)
   const [handoffError, setHandoffError] = useState<string | null>(null)
   const [slamSeq, setSlamSeq] = useState(0)
+  const [readoutSwapSeq, setReadoutSwapSeq] = useState(0)
   const [itemLoadSeq, setItemLoadSeq] = useState(0)
+
+  const activeOmen: OmenId = activeOrb === 'exalt' ? exaltOmen : removeOmen
+  const setOmenForOrb = (orb: OrbId, id: OmenId) => {
+    if (orb === 'exalt') setExaltOmen(id)
+    else setRemoveOmen(id)
+  }
 
   const copyReqRef = useRef(0)
   const filePasteRef = useRef(0)
   const omenRadioRefs = useRef<Partial<Record<OmenId, HTMLInputElement | null>>>({})
 
+  const dictionary = useMemo(() => itemDictionaryFromBundle(bundle), [bundle])
+  const twDictionary = useMemo(
+    () => (twBundle ? itemDictionaryFromBundle(twBundle) : null),
+    [twBundle],
+  )
+  const classification: PastedClassification = useMemo(() => classifyPastedText(rawText), [rawText])
+  const looksLikeTwItem = useMemo(
+    () =>
+      classification.kind === 'item' &&
+      /^(?:物品種類|物品類型|物品等級|稀有度\s*[:：]\s*(?:傳奇|傳說))/m.test(
+        classification.rawText,
+      ),
+    [classification],
+  )
+
+  useEffect(() => {
+    if (looksLikeTwItem && twDictStatus === 'idle') {
+      onRequestTwDict?.()
+    }
+  }, [looksLikeTwItem, twDictStatus, onRequestTwDict])
+
+  const inspected = useMemo(() => {
+    if (classification.kind !== 'item') return null
+    const activeDict = looksLikeTwItem && twDictionary !== null ? twDictionary : dictionary
+    return inspectAltarItem(classification.rawText, activeDict, selections)
+  }, [classification, looksLikeTwItem, twDictionary, dictionary, selections])
+
+  const itemView = inspected?.ok ? inspected.view : null
+  const isTwItem = looksLikeTwItem || itemView?.locale === 'zh-TW'
+
+  useEffect(() => {
+    if (isTwItem && twDictStatus === 'idle') {
+      onRequestTwDict?.()
+    }
+  }, [isTwItem, twDictStatus, onRequestTwDict])
+
+  const triggerOrbFeedback = (nextOrb: OrbId, nextOmen: OmenId) => {
+    setReadoutSwapSeq((n) => n + 1)
+    if (itemView !== null) {
+      const nextLens = evaluateCurrencyLens(nextOrb, nextOmen, itemView, keptAffixes)
+      if (nextLens.operable) setSlamSeq((n) => n + 1)
+    }
+  }
+
   const applyRecommendedOmen = (id: 'prefix' | 'suffix') => {
-    setActiveOmen(id)
-    setSlamSeq((n) => n + 1)
+    setOmenForOrb(activeOrb, id)
+    triggerOrbFeedback(activeOrb, id)
     // 推荐按钮随预警转为“安全保底”后卸载，立刻将键盘焦点交回刚选中的原生预兆单选框（A1）
     requestAnimationFrame(() => {
       omenRadioRefs.current[id]?.focus()
     })
   }
-
-  const dictionary = useMemo(() => itemDictionaryFromBundle(bundle), [bundle])
-  const classification: PastedClassification = useMemo(() => classifyPastedText(rawText), [rawText])
-
-  const inspected = useMemo(() => {
-    if (classification.kind !== 'item') return null
-    return inspectAltarItem(classification.rawText, dictionary, selections)
-  }, [classification, dictionary, selections])
-
-  const itemView = inspected?.ok ? inspected.view : null
   const currentExportText = itemView?.exportText ?? null
 
   // 任何装备或消歧切换导致导出英文变化时，立刻作废旧剪贴板请求并重置复制提示
@@ -176,6 +226,10 @@ export function ItemAltar({
     setActivePresetId('custom')
     setRawText(trimmed)
     setItemLoadSeq((n) => n + 1)
+    setSlamSeq(0)
+    setReadoutSwapSeq(0)
+    setRemoveOmen('none')
+    setExaltOmen('none')
     setSelections({})
     setKeptAffixes(new Set())
     setAutoLockedPreset(false)
@@ -232,6 +286,10 @@ export function ItemAltar({
     setActivePresetId(preset.id)
     setRawText(preset.text)
     setItemLoadSeq((n) => n + 1)
+    setSlamSeq(0)
+    setReadoutSwapSeq(0)
+    setRemoveOmen('none')
+    setExaltOmen('none')
     setSelections({})
     setKeptAffixes(new Set())
     setAutoLockedPreset(preset.id === 'bow')
@@ -560,7 +618,7 @@ export function ItemAltar({
   const itemSwapClass =
     itemLoadSeq > 0 ? (itemLoadSeq % 2 === 1 ? 'vfx-swap--a' : 'vfx-swap--b') : ''
   const readoutSwapClass =
-    slamSeq > 0 ? (slamSeq % 2 === 1 ? 'vfx-swap--a' : 'vfx-swap--b') : undefined
+    readoutSwapSeq > 0 ? (readoutSwapSeq % 2 === 1 ? 'vfx-swap--a' : 'vfx-swap--b') : undefined
 
   return (
     <section className="pt-altar altar" data-vfx-torch="" aria-labelledby="altar-title">
@@ -620,6 +678,23 @@ export function ItemAltar({
           {onRetryDict && (
             <button type="button" className="pt-btn pt-btn--xs" onClick={onRetryDict}>
               重试加载词典
+            </button>
+          )}
+        </div>
+      )}
+
+      {isTwItem && twDictStatus === 'loading' && (
+        <div className="altar-banner" role="status">
+          <span>检测到台服繁體装备，正在按需载入台服词典…</span>
+        </div>
+      )}
+
+      {isTwItem && twDictStatus === 'error' && (
+        <div className="altar-banner altar-banner--warn" role="status">
+          <span>台服繁體词典加载失败，部分繁體基底与词缀可能无法映射英文。</span>
+          {onRetryTwDict && (
+            <button type="button" className="pt-btn pt-btn--xs" onClick={onRetryTwDict}>
+              重试加载台服词典
             </button>
           )}
         </div>
@@ -754,6 +829,7 @@ export function ItemAltar({
               .filter(Boolean)
               .join(' ')}
             data-rarity={itemView.rarity}
+            data-vfx-torch-opaque=""
             aria-label="装备鉴装圣物卡"
           >
             <span
@@ -959,7 +1035,7 @@ export function ItemAltar({
           </article>
 
           {/* 右翼（5.6fr）：3D 通货槽 + 预兆规则 + 沉静暗石读数槽 + 锻金 CoE 移交坞 */}
-          <div className="altar-console">
+          <div className="altar-console" data-vfx-torch-opaque="">
             <div className="altar-console__head">
               <strong className="altar-console__title">通货与预兆影响透视仪</strong>
               <span className="altar-console__sub">纯游戏规则 · 零伪造权重</span>
@@ -983,8 +1059,9 @@ export function ItemAltar({
                       .join(' ')}
                     aria-pressed={active}
                     onClick={() => {
+                      const nextOmen = orb.id === 'exalt' ? exaltOmen : removeOmen
                       setActiveOrb(orb.id)
-                      setSlamSeq((n) => n + 1)
+                      triggerOrbFeedback(orb.id, nextOmen)
                     }}
                   >
                     <span
@@ -1042,8 +1119,8 @@ export function ItemAltar({
                         name={omenGroupName}
                         checked={activeOmen === id}
                         onChange={() => {
-                          setActiveOmen(id)
-                          setSlamSeq((n) => n + 1)
+                          setOmenForOrb(activeOrb, id)
+                          triggerOrbFeedback(activeOrb, id)
                         }}
                       />
                       {label}

@@ -72,7 +72,7 @@
   opacity: 0;
   pointer-events: none;
   transform: translate3d(calc(var(--fx-x, -400px) - 50%), calc(var(--fx-y, -400px) - 50%), 0);
-  transition: opacity var(--dur-base) var(--ease-out);
+  transition: opacity var(--dur-enter) var(--ease-out);
 }
 
 .altar-orb__socket .vfx-torch-disc,
@@ -516,9 +516,42 @@
 }
 
 @media (hover: none), (pointer: coarse) {
+  .vfx-hearth-glow,
+  .vfx-embers,
   .vfx-torch-clip {
     display: none;
   }
+  .vfx-hearth-glow,
+  .vfx-relic-aura,
+  .altar-orb--active .altar-orb__core {
+    animation: none;
+  }
+  .vfx-card-recoil--a {
+    animation: vfxRecoilSmA 150ms var(--ease-out) 1;
+  }
+  .vfx-card-recoil--b {
+    animation: vfxRecoilSmB 150ms var(--ease-out) 1;
+  }
+}
+
+:root[data-vfx-tier="reduced"] .vfx-hearth-glow,
+:root[data-vfx-tier="reduced"] .vfx-embers,
+:root[data-vfx-tier="reduced"] .vfx-torch-clip {
+  display: none;
+}
+
+:root[data-vfx-tier="reduced"] .vfx-hearth-glow,
+:root[data-vfx-tier="reduced"] .vfx-relic-aura,
+:root[data-vfx-tier="reduced"] .altar-orb--active .altar-orb__core {
+  animation: none;
+}
+
+:root[data-vfx-tier="reduced"] .vfx-card-recoil--a {
+  animation: vfxRecoilSmA 150ms var(--ease-out) 1;
+}
+
+:root[data-vfx-tier="reduced"] .vfx-card-recoil--b {
+  animation: vfxRecoilSmB 150ms var(--ease-out) 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -532,6 +565,8 @@
   .altar-orb--active .altar-orb__core,
   .vfx-card-recoil--a,
   .vfx-card-recoil--b,
+  :root[data-vfx-tier="reduced"] .vfx-card-recoil--a,
+  :root[data-vfx-tier="reduced"] .vfx-card-recoil--b,
   .vfx-affix-sweep__beam,
   .altar-keep[aria-pressed="true"] svg,
   .vfx-relic-aura,

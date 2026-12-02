@@ -580,8 +580,8 @@
   inset: var(--sp-3) var(--sp-2);
   display: grid;
   place-items: center;
-  color: #7b7365;
-  opacity: 0.72;
+  color: #948b7c;
+  opacity: 0.76;
   pointer-events: none;
 }
 .pd-slot__silhouette > svg {
@@ -613,7 +613,7 @@
   opacity: 0.74;
 }
 .pd-slot.is-empty .pd-slot__silhouette {
-  opacity: 0.28;
+  opacity: 0.46;
 }
 .pd-slot.is-inherited .pd-slot__silhouette {
   opacity: 0.72;
@@ -1183,17 +1183,21 @@
     padding: var(--sp-2);
     min-height: 58px;
   }
-  .pd-slot__silhouette,
+  .pd-slot .pd-slot__silhouette,
+  .pd-slot[data-rarity] .pd-slot__silhouette,
   .pd-slot--narrow .pd-slot__silhouette {
     inset: auto var(--sp-2) var(--sp-1) auto;
     place-items: end;
-    opacity: 0.26;
+    opacity: 0.24;
   }
   .pd-slot__silhouette > svg {
-    width: 26px;
-    height: 26px;
-    max-width: 26px;
-    max-height: 26px;
+    width: auto;
+    height: auto;
+    max-width: 34px;
+    max-height: 24px;
+  }
+  .pd-slot__info {
+    padding-inline-end: var(--sp-6);
   }
 }
 

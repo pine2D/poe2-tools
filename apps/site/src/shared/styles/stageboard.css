@@ -330,6 +330,9 @@
   font-size: var(--fs-micro);
   font-variant-numeric: tabular-nums;
 }
+.stageboard__stage-info .pt-btn--quiet {
+  padding-inline: 0;
+}
 /* 作者备注：默认两行摘要，点开读全文；只在被截断时显示“展开全文”（组件实测写 data-clamped） */
 .stageboard__note {
   margin: 0 0 var(--sp-2);

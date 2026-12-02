@@ -2,7 +2,7 @@
 // 1) 居中仪式顶冠（少查译名，多研究构筑与做装。+ 绯红铸金菱钉主 CTA + 锻铁构筑入口 + 诚实精简事实）
 // 2) 全宽双翼「黑曜装备检视与预兆透视台」（全页 Ctrl+V 自动分流装备与 .build）
 // 3) 下方单一两栏「CoE 真实词典中文搜索体验带」（接入真实运行时词条计数、缺表与空池诚实提示及无缓存重试）
-import { type ReactElement, useEffect, useMemo, useState } from 'react'
+import { type ReactElement, useCallback, useEffect, useMemo, useState } from 'react'
 import { CoeSearchBand, countSearchPool } from '../../features/item-altar/CoeSearchBand'
 import { ItemAltar } from '../../features/item-altar/ItemAltar'
 import { Icon } from '../../shared/components/Icon'
@@ -35,6 +35,39 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
     retryFailed: false,
   })
   const [reloadKey, setReloadKey] = useState(0)
+  const [twRequested, setTwRequested] = useState(false)
+  const [twReloadKey, setTwReloadKey] = useState(0)
+  const [twDictState, setTwDictState] = useState<{
+    status: 'idle' | 'loading' | 'ready' | 'error'
+    dict: LoadedDict | null
+  }>({ status: 'idle', dict: null })
+
+  const requestTwDict = useCallback(() => {
+    setTwRequested(true)
+  }, [])
+  const retryTwDict = useCallback(() => {
+    setTwRequested(true)
+    setTwReloadKey((n) => n + 1)
+  }, [])
+
+  // 按需懒加载台服繁體词典：仅当玩家实际粘贴台服装备文本时才拉取 /dict/zh-TW/，首屏零额外请求
+  // biome-ignore lint/correctness/useExhaustiveDependencies: twReloadKey 用于触发台服词典失败重试
+  useEffect(() => {
+    if (!twRequested) return
+    let cancelled = false
+    setTwDictState((prev) => (prev.dict ? prev : { status: 'loading', dict: null }))
+    loadDict('zh-TW', BASE, fetchImpl).then((result) => {
+      if (cancelled) return
+      if (result.ok) {
+        setTwDictState({ status: 'ready', dict: result.dict })
+      } else {
+        setTwDictState((prev) => (prev.dict ? prev : { status: 'error', dict: null }))
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [twRequested, fetchImpl, twReloadKey])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey 用于触发无缓存重试加载本站词典（含缺表/空池重试）
   useEffect(() => {
@@ -122,7 +155,11 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
         <ItemAltar
           bundle={bundle}
           dictStatus={dictState.status}
+          twBundle={twDictState.dict ? twDictState.dict.bundle : null}
+          twDictStatus={twDictState.status}
           onRetryDict={retryDict}
+          onRequestTwDict={requestTwDict}
+          onRetryTwDict={retryTwDict}
           onNavigateBuild={onNavigateBuild}
         />
 
