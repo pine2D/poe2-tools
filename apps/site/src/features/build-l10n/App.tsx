@@ -12,6 +12,8 @@ import { PtPanel } from '../../shared/components/PtPanel'
 import { SiteFooter } from '../../shared/components/SiteFooter'
 import { SiteHeader } from '../../shared/components/SiteHeader'
 import { createDictLoader, type FetchJson, type LoadedDict } from '../../shared/dict/loadDict'
+import { ForgeAtmosphere } from '../../shared/vfx/ForgeAtmosphere'
+import { TorchLayer } from '../../shared/vfx/TorchLayer'
 import { consumeBuildHandoff } from '../item-altar/clipboard'
 import { Delivery } from './components/Delivery'
 import { DropZone } from './components/DropZone'
@@ -839,7 +841,12 @@ export function App({ fetchImpl }: AppProps) {
   }
 
   const delivery = (
-    <section className="pt-altar build-files-panel" aria-label="文件清单与逐项核对">
+    <section
+      className="pt-altar build-files-panel vfx-panel-enter"
+      data-vfx-torch=""
+      aria-label="文件清单与逐项核对"
+    >
+      <TorchLayer />
       <Delivery
         sources={sources}
         results={results}
@@ -1003,6 +1010,7 @@ export function App({ fetchImpl }: AppProps) {
 
   return (
     <div className="pt-backdrop app">
+      <ForgeAtmosphere />
       <a className="skip-link" href="#build-main">
         跳到主要内容
       </a>
@@ -1053,8 +1061,10 @@ export function App({ fetchImpl }: AppProps) {
                   'pt-altar build-bar',
                   !mobileOptsEffective && 'build-bar--compact-mobile',
                 )}
+                data-vfx-torch=""
                 aria-label="导出构筑"
               >
+                <TorchLayer />
                 <div className="build-bar__top">
                   <div className="build-bar__heading">
                     <h2
@@ -1281,7 +1291,7 @@ export function App({ fetchImpl }: AppProps) {
                 {confirmClear && (
                   <section
                     id="build-clear-confirm"
-                    className="pt-forge-well build-bar__confirm"
+                    className="pt-forge-well build-bar__confirm vfx-drawer-enter"
                     aria-label="确认清空构筑"
                   >
                     <p className="build-bar__confirm-text">
@@ -1313,14 +1323,20 @@ export function App({ fetchImpl }: AppProps) {
                 )}
 
                 {openPanel === 'options' && (
-                  <div id="build-panel-options" className="pt-forge-well build-bar__subpanel">
+                  <div
+                    id="build-panel-options"
+                    className="pt-forge-well build-bar__subpanel vfx-drawer-enter"
+                  >
                     <ExportOptions options={options} onOptions={setOptions} />
                     <p className="app__export-note">预览中的“对照 / 译文”只改变阅读方式。</p>
                   </div>
                 )}
 
                 {openPanel === 'help' && (
-                  <div id="build-panel-help" className="pt-forge-well build-bar__subpanel">
+                  <div
+                    id="build-panel-help"
+                    className="pt-forge-well build-bar__subpanel vfx-drawer-enter"
+                  >
                     <p className="app__export-note">
                       将 <code className="build-code">.build</code> 文件放入文档目录下的{' '}
                       <code className="build-code">My Games / Path of Exile 2 / BuildPlanner</code>
@@ -1332,7 +1348,7 @@ export function App({ fetchImpl }: AppProps) {
                 {openPanel === 'output' && shown !== undefined && (
                   <div
                     id="build-panel-output"
-                    className="pt-forge-well build-bar__subpanel app__output"
+                    className="pt-forge-well build-bar__subpanel app__output vfx-drawer-enter"
                   >
                     {exportFiles.length > 1 && (
                       <div className="app__output-pick">
@@ -1375,7 +1391,7 @@ export function App({ fetchImpl }: AppProps) {
 
               {/* 全宽追加与粘贴抽屉（展开后独占整行，桌面端粘贴井 ≥520px；收起保留未提交草稿） */}
               {addOpen && (
-                <div id="build-add-drawer" className="build-drawer">
+                <div id="build-add-drawer" className="build-drawer vfx-drawer-enter">
                   <DropZone
                     variant="drawer"
                     draft={pasteDraft}

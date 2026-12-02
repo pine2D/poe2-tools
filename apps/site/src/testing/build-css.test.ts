@@ -240,7 +240,10 @@ describe('减少动态效果（spec §4.6、§8.4）', () => {
       return anim !== 'none' || animName !== 'none'
     }
     const siteRules = parseRules(
-      allSiteStyles.map((name) => read(`apps/site/src/shared/styles/${name}.css`)).join('\n'),
+      [
+        ...allSiteStyles.map((name) => read(`apps/site/src/shared/styles/${name}.css`)),
+        read('apps/site/src/shared/vfx/vfx.css'),
+      ].join('\n'),
     )
     const resetTrans = new Set(
       siteRules
@@ -388,8 +391,12 @@ describe('改版前构筑页样式已清理（契约 §2.4、§4.2）', () => {
       'l1-demo',
     ]
     const found = new Map<string, string>()
-    for (const name of names) {
-      for (const rule of parseRules(read(`apps/site/src/shared/styles/${name}.css`))) {
+    const zSources = [
+      ...names.map((name) => `apps/site/src/shared/styles/${name}.css`),
+      'apps/site/src/shared/vfx/vfx.css',
+    ]
+    for (const rel of zSources) {
+      for (const rule of parseRules(read(rel))) {
         const value = rule.declarations.get('z-index')
         if (value === undefined || !/^\d+$/.test(value.trim()) || Number(value) < 3) continue
         for (const selector of rule.selectors) found.set(norm(selector), value.trim())

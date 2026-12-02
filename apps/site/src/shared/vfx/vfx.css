@@ -1,0 +1,575 @@
+/* Website-only Obsidian Forge VFX layer (zero Chrome extension import, DESIGN §8 dual-track).
+   - Pure-GPU transform/opacity animations only (0 Layout, 0 Paint on pointer torchlight).
+   - Zero non-zero px/rem literals on SIZE_CHECKED properties; z-index strictly <= 2.
+   - Zero non-ASCII strings; complete reduced-motion, forced-colors, and <=720px degradation. */
+
+/* ---------- 1. Singleton Atmosphere Portal (behind .pt-backdrop) ---------- */
+.vfx-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+
+.vfx-hearth-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 0%, rgba(232, 166, 62, 0.24), transparent 64%),
+    radial-gradient(ellipse 38% 22% at 50% 10%, rgba(164, 42, 24, 0.16), transparent 68%);
+  opacity: 0.45;
+  animation: vfxHearthBreath 7.2s ease-in-out infinite;
+}
+
+.vfx-embers {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+@keyframes vfxHearthBreath {
+  0%,
+  100% {
+    opacity: 0.34;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* ---------- 2. Pure-GPU Pre-Painted Cursor Torchlight (0 Paint / 0 Layout) ---------- */
+[data-vfx-torch] {
+  position: relative;
+  isolation: isolate;
+}
+
+.vfx-torch-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.vfx-torch-disc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(244, 198, 102, 0.24) 0%,
+    rgba(204, 148, 56, 0.1) 36%,
+    transparent 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(calc(var(--fx-x, -400px) - 50%), calc(var(--fx-y, -400px) - 50%), 0);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.altar-orb__socket .vfx-torch-disc,
+.pd-slot .vfx-torch-disc {
+  width: 156px;
+  height: 156px;
+  background: radial-gradient(
+    circle,
+    rgba(251, 214, 126, 0.3) 0%,
+    rgba(216, 158, 62, 0.12) 40%,
+    transparent 74%
+  );
+}
+
+[data-vfx-torch-lit="true"] > .vfx-torch-clip > .vfx-torch-disc {
+  opacity: 1;
+}
+
+/* ---------- 3. Home Altar Orb Slam, Shockwave, Core Breath, Recoil & Affix Sweep ---------- */
+.vfx-orb-pop--a {
+  animation: vfxOrbPopA 210ms cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+}
+
+.vfx-orb-pop--b {
+  animation: vfxOrbPopB 210ms cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+}
+
+@keyframes vfxOrbPopA {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.09) translateY(-1px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes vfxOrbPopB {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.09) translateY(-1px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.vfx-orb-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--vfx-orb-color, #efd085);
+  border-radius: 50%;
+  box-shadow: 0 0 14px var(--vfx-orb-glow, rgba(239, 208, 133, 0.5));
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  animation: vfxOrbRing 360ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.vfx-orb-ring[data-orb="chaos"] {
+  --vfx-orb-color: #f4a259;
+  --vfx-orb-glow: rgba(244, 126, 86, 0.58);
+}
+
+.vfx-orb-ring[data-orb="exalt"] {
+  --vfx-orb-color: #7cd48e;
+  --vfx-orb-glow: rgba(124, 212, 142, 0.58);
+}
+
+.vfx-orb-ring[data-orb="annul"] {
+  --vfx-orb-color: #f47e6e;
+  --vfx-orb-glow: rgba(244, 126, 110, 0.6);
+}
+
+.vfx-orb-ring[data-orb="divine"] {
+  --vfx-orb-color: #8fd0ff;
+  --vfx-orb-glow: rgba(143, 208, 255, 0.6);
+}
+
+.vfx-orb-ring[data-orb="fracture"] {
+  --vfx-orb-color: #ecc472;
+  --vfx-orb-glow: rgba(236, 196, 114, 0.62);
+}
+
+@keyframes vfxOrbRing {
+  0% {
+    transform: scale(0.62);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(1.78);
+    opacity: 0;
+  }
+}
+
+.altar-orb--active .altar-orb__core {
+  animation: vfxOrbCore 3.6s ease-in-out infinite;
+}
+
+@keyframes vfxOrbCore {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.vfx-card-recoil--a {
+  animation: vfxRecoilA 160ms var(--ease-out) 1;
+}
+
+.vfx-card-recoil--b {
+  animation: vfxRecoilB 160ms var(--ease-out) 1;
+}
+
+@keyframes vfxRecoilA {
+  0% {
+    transform: translate3d(0, 2px, 0);
+  }
+  50% {
+    transform: translate3d(0, -1px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vfxRecoilB {
+  0% {
+    transform: translate3d(0, 2px, 0);
+  }
+  50% {
+    transform: translate3d(0, -1px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.altar-affix {
+  isolation: isolate;
+}
+
+.vfx-affix-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.vfx-affix-sweep__beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    var(--vfx-sweep-color, rgba(239, 208, 133, 0.28)) 50%,
+    transparent 85%
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: vfxAffixSweep 260ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.vfx-affix-sweep--risk .vfx-affix-sweep__beam {
+  --vfx-sweep-color: rgba(244, 126, 110, 0.36);
+}
+
+.vfx-affix-sweep--immune .vfx-affix-sweep__beam {
+  --vfx-sweep-color: rgba(236, 196, 114, 0.36);
+}
+
+.vfx-affix-sweep--reroll .vfx-affix-sweep__beam {
+  --vfx-sweep-color: rgba(143, 208, 255, 0.34);
+}
+
+@keyframes vfxAffixSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+  }
+}
+
+.altar-keep[aria-pressed="true"] svg {
+  animation: vfxKeepPop 200ms cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+}
+
+@keyframes vfxKeepPop {
+  0% {
+    transform: scale(0.84);
+  }
+  60% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- 4. Relic Card Rarity Inner Rim Breath & Roll Infusion ---------- */
+.vfx-relic-aura {
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  pointer-events: none;
+  z-index: 1;
+  animation: vfxRelicAura 4.6s ease-in-out infinite;
+}
+
+.vfx-relic-aura--rare {
+  box-shadow:
+    inset 0 0 18px rgba(232, 184, 82, 0.24),
+    inset 0 1px 0 rgba(255, 240, 192, 0.36);
+}
+
+.vfx-relic-aura--magic {
+  box-shadow:
+    inset 0 0 18px rgba(136, 144, 255, 0.26),
+    inset 0 1px 0 rgba(196, 204, 255, 0.34);
+}
+
+.vfx-relic-aura--unique {
+  box-shadow:
+    inset 0 0 20px rgba(232, 134, 64, 0.28),
+    inset 0 1px 0 rgba(255, 206, 152, 0.38);
+}
+
+.vfx-relic-aura--base {
+  box-shadow:
+    inset 0 0 14px rgba(176, 186, 206, 0.14),
+    inset 0 1px 0 rgba(226, 232, 244, 0.2);
+}
+
+.vfx-relic-aura--gem {
+  box-shadow:
+    inset 0 0 18px rgba(73, 201, 189, 0.22),
+    inset 0 1px 0 rgba(164, 242, 234, 0.32);
+}
+
+@keyframes vfxRelicAura {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+/* No forwards fill-mode so subsequent live --roll-scale updates apply immediately (A2) */
+.vfx-roll-animate {
+  animation: vfxRollIn 360ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--roll-idx, 0) * 35ms) backwards;
+}
+
+@keyframes vfxRollIn {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--roll-scale, 0));
+  }
+}
+
+.altar-roll__pct--high {
+  text-shadow: 0 0 10px rgba(239, 208, 133, 0.42);
+}
+
+/* ---------- 5. Build Paperdoll Radial Entrance & Stage-Switch Forge Flash ---------- */
+.vfx-slot-enter {
+  animation: vfxSlotIn 190ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--slot-stagger, 0) * 22ms)
+    backwards;
+}
+
+@keyframes vfxSlotIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Strictly z-index: 1 so it sweeps above silhouette while staying behind z-index: 2 slot text/badges */
+.vfx-forge-flash {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.vfx-forge-flash__beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 14%,
+    rgba(251, 224, 146, 0.42) 48%,
+    rgba(232, 162, 62, 0.24) 58%,
+    transparent 86%
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: vfxForgeFlash 320ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+@keyframes vfxForgeFlash {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(110%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* ---------- 6. Zero Hard-Cut Drawer, Panel & State Swap Entrances ---------- */
+.altar-readout__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.vfx-drawer-enter {
+  animation: vfxDrawerIn 180ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+@keyframes vfxDrawerIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vfx-panel-enter {
+  animation: vfxPanelIn 170ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+@keyframes vfxPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vfx-swap--a {
+  animation: vfxSwapA 165ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.vfx-swap--b {
+  animation: vfxSwapB 165ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+@keyframes vfxSwapA {
+  from {
+    opacity: 0.25;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vfxSwapB {
+  from {
+    opacity: 0.25;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ---------- 7. Extension Page Exact Core-Feature Accents (B11) ---------- */
+#guide.ext-detail-card,
+#selection.ext-detail-card,
+#convert.ext-detail-card {
+  border-top-color: rgba(212, 166, 82, 0.52);
+  box-shadow:
+    inset 0 2px 0 rgba(242, 206, 130, 0.24),
+    inset 0 6px 20px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(242, 206, 130, 0.14);
+}
+
+/* ---------- 8. Mobile, Touch, Reduced-Motion & Forced-Colors Degradation ---------- */
+@media (max-width: 720px) {
+  .vfx-hearth-glow,
+  .vfx-embers,
+  .vfx-torch-clip {
+    display: none;
+  }
+  .vfx-card-recoil--a {
+    animation: vfxRecoilSmA 150ms var(--ease-out) 1;
+  }
+  .vfx-card-recoil--b {
+    animation: vfxRecoilSmB 150ms var(--ease-out) 1;
+  }
+}
+
+@keyframes vfxRecoilSmA {
+  0% {
+    transform: translate3d(0, 1px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vfxRecoilSmB {
+  0% {
+    transform: translate3d(0, 1px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .vfx-torch-clip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vfx-torch-disc {
+    transition: none;
+  }
+  .vfx-hearth-glow,
+  .vfx-orb-pop--a,
+  .vfx-orb-pop--b,
+  .vfx-orb-ring,
+  .altar-orb--active .altar-orb__core,
+  .vfx-card-recoil--a,
+  .vfx-card-recoil--b,
+  .vfx-affix-sweep__beam,
+  .altar-keep[aria-pressed="true"] svg,
+  .vfx-relic-aura,
+  .vfx-roll-animate,
+  .vfx-slot-enter,
+  .vfx-forge-flash__beam,
+  .vfx-drawer-enter,
+  .vfx-panel-enter,
+  .vfx-swap--a,
+  .vfx-swap--b {
+    animation: none;
+  }
+  .vfx-hearth-glow,
+  .vfx-embers,
+  .vfx-torch-clip,
+  .vfx-orb-ring,
+  .vfx-affix-sweep,
+  .vfx-relic-aura,
+  .vfx-forge-flash {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .vfx-atmosphere,
+  .vfx-hearth-glow,
+  .vfx-embers,
+  .vfx-torch-clip,
+  .vfx-orb-ring,
+  .vfx-affix-sweep,
+  .vfx-relic-aura,
+  .vfx-forge-flash {
+    display: none;
+  }
+  #guide.ext-detail-card,
+  #selection.ext-detail-card,
+  #convert.ext-detail-card {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}

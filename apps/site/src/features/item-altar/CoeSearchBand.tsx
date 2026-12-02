@@ -328,7 +328,7 @@ export function CoeSearchBand({
       {preview && (
         <div className="coe-live__preview" aria-live="polite">
           <span className="coe-live__preview-label">选中回填英文</span>
-          <code className="coe-live__preview-en" lang="en">
+          <code key={preview.id} className="coe-live__preview-en vfx-panel-enter" lang="en">
             {preview.en}
           </code>
         </div>

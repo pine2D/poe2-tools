@@ -1,10 +1,11 @@
 // I 键 10 槽角色配装盘 + 全阶段时间轴 + 扩展槽 + 顶部待核对一键跳槽
 import type { Locale } from '@poe2-tools/build-core'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { SlabTopCrest } from '../../../../shared/components/ForgeOrnaments'
 import { Icon } from '../../../../shared/components/Icon'
 import { cx } from '../../../../shared/components/Motif'
 import { scrollRespectingMotion as scrollNodeRespectingMotion } from '../../../../shared/motion/scroll'
+import { TorchLayer } from '../../../../shared/vfx/TorchLayer'
 import type { FieldWithRows } from '../../preview/fields'
 import { spanText } from '../../preview/markup'
 import { type FieldMaps, passiveDelta } from '../board/board'
@@ -18,6 +19,19 @@ import {
 } from './model'
 import { DiffPanel, EntryInspectorCard, GearInspectorCard, resolveLang } from './PaperdollInspector'
 import { SlotSilhouette } from './silhouettes'
+
+const SLOT_STAGGER: Readonly<Record<string, number>> = {
+  body: 0,
+  helmet: 1,
+  amulet: 1,
+  belt: 1,
+  weapon: 2,
+  offhand: 2,
+  ring1: 2,
+  ring2: 2,
+  gloves: 3,
+  boots: 3,
+}
 
 function changeBadgeText(change: Change | null, narrow: boolean): string | null {
   if (change === 'added') return narrow ? '↑新' : '↑ 新增'
@@ -68,6 +82,10 @@ export function PaperdollBoard({
   const [missCursor, setMissCursor] = useState(0)
   const [jumpNotice, setJumpNotice] = useState<string | null>(null)
   const [pulseTarget, setPulseTarget] = useState<{ key: string; seq: number } | null>(null)
+  const [stageSwitchSeq, setStageSwitchSeq] = useState(0)
+  const [selectionSwapSeq, setSelectionSwapSeq] = useState(0)
+  const prevStageKeyRef = useRef<string | undefined>(activeStage?.key)
+  const prevSelectionKeyRef = useRef<string | null>(null)
   const pulseTimer = useRef<number | null>(null)
   const inspectorRef = useRef<HTMLDivElement>(null)
   const inspectorHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -94,6 +112,17 @@ export function PaperdollBoard({
   // 时间轴溢出时横向居中滚入当前激活阶段，不牵动整页纵向滚动
   const currentStageKey = activeStage?.key
   useEffect(() => {
+    if (
+      currentStageKey !== undefined &&
+      prevStageKeyRef.current !== undefined &&
+      prevStageKeyRef.current !== currentStageKey
+    ) {
+      setStageSwitchSeq((n) => n + 1)
+    }
+    prevStageKeyRef.current = currentStageKey
+  }, [currentStageKey])
+
+  useEffect(() => {
     if (currentStageKey === undefined) return
     const box = timelineRef.current
     if (box === null) return
@@ -119,6 +148,14 @@ export function PaperdollBoard({
     if (slot !== undefined && (!slot.twoHandGhost || slot.removedFromPrev)) return selectedTarget
     return pickDefaultTarget(activeStage)
   }, [activeStage, model.hasDescription, selectedTarget])
+
+  const selectionKey = `${activeStage?.key ?? ''}:${effectiveTarget}`
+  useEffect(() => {
+    if (prevSelectionKeyRef.current !== null && prevSelectionKeyRef.current !== selectionKey) {
+      setSelectionSwapSeq((n) => n + 1)
+    }
+    prevSelectionKeyRef.current = selectionKey
+  }, [selectionKey])
 
   if (activeStage === undefined) return null
 
@@ -227,6 +264,11 @@ export function PaperdollBoard({
       state.missCount > 0 ? `${state.missCount} 处待核对` : '',
     ].filter(Boolean)
 
+    const slotStyle: CSSProperties | undefined =
+      !isExtended && stageSwitchSeq === 0
+        ? ({ '--slot-stagger': String(SLOT_STAGGER[area] ?? 2) } as CSSProperties)
+        : undefined
+
     return (
       <button
         key={slotId}
@@ -236,6 +278,7 @@ export function PaperdollBoard({
           areaClass,
           narrow && 'pd-slot--narrow',
           isExtended && 'pd-slot--ext',
+          !isExtended && stageSwitchSeq === 0 && 'vfx-slot-enter',
           state.twoHandGhost && 'is-twohand-ghost',
           upgraded && 'is-upgraded',
           inherited && 'is-inherited',
@@ -244,6 +287,8 @@ export function PaperdollBoard({
           state.missCount > 0 && 'is-miss',
           selected && 'is-selected',
         )}
+        style={slotStyle}
+        data-vfx-torch=""
         data-slot-id={slotId}
         data-rarity={rarity}
         data-pulse={isPulsing(slotId) ? 'true' : undefined}
@@ -251,6 +296,12 @@ export function PaperdollBoard({
         aria-label={ariaParts.join('，')}
         onClick={() => onSelectTarget(slotId)}
       >
+        <TorchLayer />
+        {upgraded && stageSwitchSeq > 0 && (
+          <span key={`flash-${stageSwitchSeq}`} className="vfx-forge-flash" aria-hidden="true">
+            <span className="vfx-forge-flash__beam" />
+          </span>
+        )}
         <span className="pd-slot__silhouette">
           <SlotSilhouette area={state.twoHandGhost ? 'weapon' : area} />
         </span>
@@ -284,9 +335,13 @@ export function PaperdollBoard({
     )
   }
 
+  const selectionSwapClass =
+    selectionSwapSeq > 0 ? (selectionSwapSeq % 2 === 1 ? 'vfx-swap--a' : 'vfx-swap--b') : undefined
+
   return (
-    <div className="paperdoll">
-      <div className="pt-altar paperdoll__bar">
+    <div className="paperdoll vfx-panel-enter">
+      <div className="pt-altar paperdoll__bar" data-vfx-torch="">
+        <TorchLayer />
         <div className="paperdoll__bar-top">
           <div className="paperdoll__bar-title-wrap">
             <span className="pt-stagehead paperdoll__bar-title">角色升级换装时间轴</span>
@@ -462,12 +517,23 @@ export function PaperdollBoard({
                   activeStage.skills.missCount > 0 && 'is-miss',
                   effectiveTarget === 'skills' && 'is-selected',
                 )}
+                data-vfx-torch=""
                 data-slot-id="skills"
                 data-rarity="gem"
                 data-pulse={isPulsing('skills') ? 'true' : undefined}
                 aria-pressed={effectiveTarget === 'skills'}
                 onClick={() => onSelectTarget('skills')}
               >
+                <TorchLayer />
+                {activeStage.skills.upgraded && stageSwitchSeq > 0 && (
+                  <span
+                    key={`flash-${stageSwitchSeq}`}
+                    className="vfx-forge-flash"
+                    aria-hidden="true"
+                  >
+                    <span className="vfx-forge-flash__beam" />
+                  </span>
+                )}
                 <div className="pd-slot__top">
                   <span className="pd-slot__kind">核心技能连法</span>
                   {activeStage.skills.missCount > 0 ? (
@@ -517,12 +583,23 @@ export function PaperdollBoard({
                   activeStage.passives.missCount > 0 && 'is-miss',
                   effectiveTarget === 'passives' && 'is-selected',
                 )}
+                data-vfx-torch=""
                 data-slot-id="passives"
                 data-rarity="passive"
                 data-pulse={isPulsing('passives') ? 'true' : undefined}
                 aria-pressed={effectiveTarget === 'passives'}
                 onClick={() => onSelectTarget('passives')}
               >
+                <TorchLayer />
+                {activeStage.passives.upgraded && stageSwitchSeq > 0 && (
+                  <span
+                    key={`flash-${stageSwitchSeq}`}
+                    className="vfx-forge-flash"
+                    aria-hidden="true"
+                  >
+                    <span className="vfx-forge-flash__beam" />
+                  </span>
+                )}
                 <div className="pd-slot__top">
                   <span className="pd-slot__kind">
                     {activeStage.stageIndex === 0 || !activeStage.passives.upgraded
@@ -561,12 +638,23 @@ export function PaperdollBoard({
                     activeStage.description.missCount > 0 && 'is-miss',
                     effectiveTarget === 'description' && 'is-selected',
                   )}
+                  data-vfx-torch=""
                   data-slot-id="description"
                   data-rarity="note"
                   data-pulse={isPulsing('description') ? 'true' : undefined}
                   aria-pressed={effectiveTarget === 'description'}
                   onClick={() => onSelectTarget('description')}
                 >
+                  <TorchLayer />
+                  {activeStage.description.upgraded && stageSwitchSeq > 0 && (
+                    <span
+                      key={`flash-${stageSwitchSeq}`}
+                      className="vfx-forge-flash"
+                      aria-hidden="true"
+                    >
+                      <span className="vfx-forge-flash__beam" />
+                    </span>
+                  )}
                   <div className="pd-slot__top">
                     <span className="pd-slot__kind">构筑说明</span>
                     {activeStage.description.missCount > 0 ? (
@@ -631,6 +719,7 @@ export function PaperdollBoard({
               locale={locale}
               bilingual={bilingual}
               headingRef={inspectorHeadingRef}
+              swapClass={selectionSwapClass}
             />
           ) : activeGear !== null ? (
             <GearInspectorCard
@@ -639,6 +728,7 @@ export function PaperdollBoard({
               locale={locale}
               bilingual={bilingual}
               headingRef={inspectorHeadingRef}
+              swapClass={selectionSwapClass}
               onReview={onReview}
             />
           ) : null}
@@ -648,6 +738,7 @@ export function PaperdollBoard({
             selectedTarget={effectiveTarget}
             diff={activeDiff}
             locale={locale}
+            swapClass={selectionSwapClass}
             onPickTarget={onSelectTarget}
           />
         </div>

@@ -1139,7 +1139,7 @@
   .paperdoll__diff-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pd-slot__sub {
+  .pd-slot__sub:not(.pd-slot__sub--removed) {
     display: none;
   }
   .pd-extra-row {
@@ -1183,17 +1183,17 @@
     padding: var(--sp-2);
     min-height: 58px;
   }
-  .pd-slot__silhouette {
-    justify-items: end;
-    padding-inline-end: var(--sp-2);
-    opacity: 0.24;
+  .pd-slot__silhouette,
+  .pd-slot--narrow .pd-slot__silhouette {
+    inset: auto var(--sp-2) var(--sp-1) auto;
+    place-items: end;
+    opacity: 0.26;
   }
   .pd-slot__silhouette > svg {
-    max-width: 34px;
-    max-height: 44px;
-  }
-  .pd-slot--narrow .pd-slot__silhouette {
-    inset: var(--sp-2);
+    width: 26px;
+    height: 26px;
+    max-width: 26px;
+    max-height: 26px;
   }
 }
 

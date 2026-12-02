@@ -54,12 +54,14 @@ export function DiffPanel({
   selectedTarget,
   diff,
   locale,
+  swapClass,
   onPickTarget,
 }: {
   stage: PaperdollStageView
   selectedTarget: string
   diff: SlotDiff | null
   locale: Locale
+  swapClass?: string | undefined
   onPickTarget(id: string): void
 }) {
   return (
@@ -109,7 +111,7 @@ export function DiffPanel({
         </fieldset>
       )}
       {diff !== null ? (
-        <div className="paperdoll__diff-grid">
+        <div className={cx('paperdoll__diff-grid', swapClass)}>
           <div className="paperdoll__diff-col">
             <h4 className="paperdoll__diff-col-title paperdoll__diff-col-title--del">
               替换 / 洗掉
@@ -166,6 +168,7 @@ export function GearInspectorCard({
   locale,
   bilingual,
   headingRef,
+  swapClass,
   onReview,
 }: {
   stage: PaperdollStageView
@@ -173,12 +176,14 @@ export function GearInspectorCard({
   locale: Locale
   bilingual: boolean
   headingRef: RefObject<HTMLHeadingElement | null>
+  swapClass?: string | undefined
   onReview(fileId: string, source?: 'timeline' | 'inspector' | 'board'): void
 }) {
   // .build 不声明非传奇装备稀有度：普通基底用普通锤纹铁框（.pt-relic），仅确认传奇用传奇铜橙框（.pt-relic--unique）
   const relicClass = cx(
     'paperdoll__card pt-relic',
     gear.slot !== null && gear.frameKind === 'unique' && 'pt-relic--unique',
+    swapClass,
   )
   const rarityAttr =
     gear.slot === null ? 'empty' : gear.frameKind === 'unique' ? 'unique' : gear.frameKind
@@ -240,6 +245,15 @@ export function GearInspectorCard({
 
   return (
     <article className={relicClass} data-rarity={rarityAttr}>
+      <span
+        className={cx(
+          'vfx-relic-aura',
+          gear.slot !== null && gear.frameKind === 'unique'
+            ? 'vfx-relic-aura--unique'
+            : 'vfx-relic-aura--base',
+        )}
+        aria-hidden="true"
+      />
       <header className={cx('pt-nameplate', `pt-nameplate--${plateVariant}`, 'paperdoll__plate')}>
         <ItemPlateWing rarity={plateVariant} side="left" />
         <ItemPlateWing rarity={plateVariant} side="right" />
@@ -439,6 +453,7 @@ export function EntryInspectorCard({
   locale,
   bilingual,
   headingRef,
+  swapClass,
 }: {
   kind: 'skills' | 'passives' | 'description'
   stage: PaperdollStageView
@@ -446,10 +461,12 @@ export function EntryInspectorCard({
   locale: Locale
   bilingual: boolean
   headingRef: RefObject<HTMLHeadingElement | null>
+  swapClass?: string | undefined
 }) {
   if (kind === 'skills') {
     return (
-      <article className="paperdoll__card pt-relic" data-rarity="gem">
+      <article className={cx('paperdoll__card pt-relic', swapClass)} data-rarity="gem">
+        <span className="vfx-relic-aura vfx-relic-aura--gem" aria-hidden="true" />
         <header className="pt-nameplate pt-nameplate--gem paperdoll__plate">
           <ItemPlateWing rarity="gem" side="left" />
           <ItemPlateWing rarity="gem" side="right" />
@@ -544,7 +561,8 @@ export function EntryInspectorCard({
 
   if (kind === 'passives') {
     return (
-      <article className="paperdoll__card pt-relic" data-rarity="passive">
+      <article className={cx('paperdoll__card pt-relic', swapClass)} data-rarity="passive">
+        <span className="vfx-relic-aura vfx-relic-aura--rare" aria-hidden="true" />
         <header className="pt-nameplate pt-nameplate--base paperdoll__plate">
           <ItemPlateWing rarity="passive" side="left" />
           <ItemPlateWing rarity="passive" side="right" />
@@ -631,7 +649,8 @@ export function EntryInspectorCard({
   }
 
   return (
-    <article className="paperdoll__card pt-relic" data-rarity="note">
+    <article className={cx('paperdoll__card pt-relic', swapClass)} data-rarity="note">
+      <span className="vfx-relic-aura vfx-relic-aura--base" aria-hidden="true" />
       <header className="pt-nameplate pt-nameplate--normal paperdoll__plate">
         <ItemPlateWing rarity="normal" side="left" />
         <ItemPlateWing rarity="normal" side="right" />

@@ -11,6 +11,8 @@ import { PtPanel } from '../../shared/components/PtPanel'
 import { SiteFooter } from '../../shared/components/SiteFooter'
 import { SiteHeader } from '../../shared/components/SiteHeader'
 import { L1_DEMO_CANDIDATES, L1_DEMO_CAPTION } from '../../shared/l1Demo'
+import { ForgeAtmosphere } from '../../shared/vfx/ForgeAtmosphere'
+import { TorchLayer } from '../../shared/vfx/TorchLayer'
 import { PopupIllustration } from './PopupIllustration'
 import { downloadHref, EXTENSION_RELEASE, formatSize } from './release'
 
@@ -51,6 +53,7 @@ function StateIcon({ kind }: { kind: StateKind }): ReactElement {
 export function ExtensionPage(): ReactElement {
   return (
     <div className="pt-backdrop portal">
+      <ForgeAtmosphere />
       <a className="skip-link" href="#main">
         跳到主要内容
       </a>
@@ -170,24 +173,28 @@ export function ExtensionPage(): ReactElement {
             <p>当前版本 v{version}。已装旧版时按“更新与恢复”操作。</p>
           </header>
           <ol className="ext-steps">
-            <li className="ext-step pt-forge-well">
+            <li className="ext-step pt-forge-well" data-vfx-torch="">
+              <TorchLayer />
               <h3>解压到固定文件夹</h3>
               <p>把下载的 zip 解压到一个固定的文件夹，之后不要删除或移动它。</p>
             </li>
-            <li className="ext-step pt-forge-well">
+            <li className="ext-step pt-forge-well" data-vfx-torch="">
+              <TorchLayer />
               <h3>打开开发者模式</h3>
               <p>
                 在 Chrome 地址栏打开 <code>chrome://extensions</code>，打开右上角“
                 <strong>开发者模式</strong>”。
               </p>
             </li>
-            <li className="ext-step pt-forge-well">
+            <li className="ext-step pt-forge-well" data-vfx-torch="">
+              <TorchLayer />
               <h3>加载扩展</h3>
               <p>
                 点“<strong>加载已解压的扩展程序</strong>”，选刚才解压的文件夹。
               </p>
             </li>
-            <li className="ext-step pt-forge-well">
+            <li className="ext-step pt-forge-well" data-vfx-torch="">
+              <TorchLayer />
               <h3>打开中文助手</h3>
               {/* Chrome 的拼图图标先展开扩展列表，要再点一次扩展名才打开弹窗（样稿把两次点击写成了一次） */}
               <p>点工具栏的拼图图标，在展开的列表里点“PoE2 中文助手”打开弹窗。</p>

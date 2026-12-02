@@ -248,6 +248,7 @@ const child = spawn(
     '--no-sandbox',
     '--no-first-run',
     '--no-default-browser-check',
+    '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
     '--enable-unsafe-extension-debugging',
     `--user-data-dir=${profile}`,
     '--remote-debugging-port=0',
@@ -767,7 +768,8 @@ async function runSurface({
   setup,
   verify,
 }) {
-  const { targetId } = await send('Target.createTarget', { url })
+  // 静态保真截图在导航前先锁定视口与 prefers-reduced-motion: reduce，确保画布/呼吸帧零漂移（B9）
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
   await send('Page.enable', {}, sessionId)
   await send('Runtime.enable', {}, sessionId)
@@ -776,7 +778,18 @@ async function runSurface({
     { width, height, deviceScaleFactor: 1, mobile },
     sessionId,
   )
-  await waitForCondition(sessionId, 'document.readyState === "complete"', 4000)
+  await send(
+    'Emulation.setEmulatedMedia',
+    { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] },
+    sessionId,
+  )
+  await send('Page.navigate', { url }, sessionId)
+  await delay(120)
+  await waitForCondition(
+    sessionId,
+    'location.href !== "about:blank" && document.readyState === "complete"',
+    6000,
+  )
   await evalJs(sessionId, 'document.fonts ? document.fonts.ready.then(() => true) : true')
   await delay(350)
 
@@ -889,16 +902,31 @@ try {
         const clicked = await evalJs(
           sid,
           `(() => {
-            const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('粘贴'));
+            const btn = document.querySelector('.altar__paste-toggle');
             if (!btn) return false;
             btn.click();
             return true;
           })()`,
         )
-        if (!clicked) return '首页未找到粘贴抽屉展开按钮'
-        return (await waitForCondition(sid, 'Boolean(document.querySelector("textarea"))'))
-          ? null
-          : '点击粘贴按钮后未出现 <textarea>'
+        if (!clicked) return '首页未找到粘贴抽屉展开按钮 (.altar__paste-toggle)'
+        const ok = await waitForCondition(
+          sid,
+          `(() => {
+            ${IS_VISIBLE_FN}
+            const btn = document.querySelector('.altar__paste-toggle');
+            const ta = document.getElementById('altar-manual-textarea');
+            return Boolean(
+              btn &&
+              btn.getAttribute('aria-expanded') === 'true' &&
+              btn.getAttribute('aria-controls') === 'altar-paste-drawer' &&
+              ta &&
+              !ta.disabled &&
+              !ta.readOnly &&
+              isVis(ta)
+            );
+          })()`,
+        )
+        return ok ? null : '点击粘贴按钮后抽屉开关或 #altar-manual-textarea 未处于可见可编辑态'
       },
     }),
   )
@@ -1552,6 +1580,180 @@ try {
     compares.push('compare-build-default.png', 'compare-build-paperdoll.png')
   }
 
+  // 5b. 网站独占 VFX 运行时、层叠次序、减动效、强制色与 Roll 保真校验（B1/B8/B9/A2）
+  async function runVfxRuntimeAudit() {
+    const failures = []
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
+    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
+    await send('Page.enable', {}, sessionId)
+    await send('Runtime.enable', {}, sessionId)
+    await send(
+      'Emulation.setDeviceMetricsOverride',
+      { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false },
+      sessionId,
+    )
+    await send('Page.navigate', { url: `${base}/` }, sessionId)
+    await delay(150)
+    await waitForCondition(
+      sessionId,
+      'location.href !== "about:blank" && document.readyState === "complete" && Boolean(document.querySelector(".pt-relic"))',
+      6000,
+    )
+    await delay(300)
+
+    const normalSnap = await evalJs(
+      sessionId,
+      `(async () => {
+        const host = document.getElementById('poe2-vfx-host');
+        const canvas = host?.querySelector('canvas.vfx-embers');
+        const h1 = document.querySelector('h1');
+        const f1 = window.__POE2_VFX__?.frameCount ?? 0;
+        await new Promise((r) => setTimeout(r, 240));
+        const f2 = window.__POE2_VFX__?.frameCount ?? 0;
+        let titleAboveCanvas = false;
+        if (host && h1) {
+          const prevPe = host.style.pointerEvents;
+          host.style.pointerEvents = 'auto';
+          const r = h1.getBoundingClientRect();
+          const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          host.style.pointerEvents = prevPe;
+          const idxH1 = stack.findIndex((el) => el === h1 || h1.contains(el));
+          const idxHost = stack.findIndex((el) => el === host || el === canvas);
+          titleAboveCanvas = idxH1 >= 0 && (idxHost === -1 || idxH1 < idxHost);
+        }
+        const rect = canvas?.getBoundingClientRect();
+        return {
+          hostIsBodyFirst: document.body.firstElementChild === host,
+          hasCanvas: Boolean(canvas),
+          canvasCssW: Math.round(rect?.width ?? 0),
+          canvasCssH: Math.round(rect?.height ?? 0),
+          canvasPxW: canvas?.width ?? 0,
+          canvasPxH: canvas?.height ?? 0,
+          titleAboveCanvas,
+          fineHover: matchMedia('(hover: hover) and (pointer: fine)').matches,
+          telemetry: { ...(window.__POE2_VFX__ ?? {}) },
+          frameDelta: f2 - f1,
+        };
+      })()`,
+    )
+
+    if (!normalSnap.hostIsBodyFirst) failures.push('VFX host 未挂载在 document.body 首位')
+    if (!normalSnap.hasCanvas) failures.push('正常桌面态未渲染 Canvas 余烬')
+    if (normalSnap.canvasCssW !== 1280 || normalSnap.canvasCssH !== 900) {
+      failures.push(`Canvas CSS 尺寸异常: ${normalSnap.canvasCssW}x${normalSnap.canvasCssH}`)
+    }
+    if (normalSnap.canvasPxW !== 1280 || normalSnap.canvasPxH !== 900) {
+      failures.push(`Canvas 像素尺寸异常: ${normalSnap.canvasPxW}x${normalSnap.canvasPxH}`)
+    }
+    if (!normalSnap.titleAboveCanvas) failures.push('Canvas 层叠顺序遮挡首页主标题')
+    if (!normalSnap.fineHover) failures.push('无头环境未开启精细可悬停指针仿真')
+    if (
+      normalSnap.telemetry.activeLoops !== 1 ||
+      !normalSnap.telemetry.running ||
+      normalSnap.frameDelta <= 0
+    ) {
+      failures.push(
+        `正常桌面态 rAF 余烬未运行: ${JSON.stringify(normalSnap.telemetry)}, delta=${normalSnap.frameDelta}`,
+      )
+    }
+
+    // 2) prefers-reduced-motion: reduce 必须彻底停帧且保留 Roll 条真实比例
+    await send(
+      'Emulation.setEmulatedMedia',
+      { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] },
+      sessionId,
+    )
+    await delay(120)
+    const reducedSnap = await evalJs(
+      sessionId,
+      `(async () => {
+        const f1 = window.__POE2_VFX__?.frameCount ?? 0;
+        await new Promise((r) => setTimeout(r, 240));
+        const f2 = window.__POE2_VFX__?.frameCount ?? 0;
+        const fills = [...document.querySelectorAll('.altar-roll')].map((row) => {
+          const pctText = row.querySelector('.altar-roll__pct')?.textContent ?? '';
+          const track = row.querySelector('.altar-roll__track')?.getBoundingClientRect();
+          const fill = row.querySelector('.altar-roll__fill')?.getBoundingClientRect();
+          return {
+            pct: Number.parseInt(pctText, 10),
+            ratio: track && track.width > 0 && fill ? Number((fill.width / track.width).toFixed(3)) : null,
+          };
+        }).filter((x) => Number.isFinite(x.pct) && x.ratio !== null);
+        return {
+          telemetry: { ...(window.__POE2_VFX__ ?? {}) },
+          frameDelta: f2 - f1,
+          runningAnims: document.getAnimations({ subtree: true }).length,
+          fills,
+        };
+      })()`,
+    )
+    if (
+      reducedSnap.telemetry.activeLoops !== 0 ||
+      reducedSnap.telemetry.running ||
+      reducedSnap.frameDelta !== 0
+    ) {
+      failures.push(
+        `减动效态 rAF 未停帧: ${JSON.stringify(reducedSnap.telemetry)}, delta=${reducedSnap.frameDelta}`,
+      )
+    }
+    if (reducedSnap.runningAnims !== 0) {
+      failures.push(`减动效态仍残留活跃 CSS 动画: ${reducedSnap.runningAnims}`)
+    }
+    for (const item of reducedSnap.fills) {
+      if (Math.abs(item.ratio - item.pct / 100) > 0.03) {
+        failures.push(`减动效态 Roll 条比例失真: ${item.pct}% 实测 ${item.ratio}`)
+      }
+    }
+
+    // 3) 恢复正常态，再测 forced-colors: active 与恢复单循环不变量
+    await send('Emulation.setEmulatedMedia', { features: [] }, sessionId)
+    await delay(180)
+    const restoredSnap = await evalJs(
+      sessionId,
+      `(async () => {
+        const f1 = window.__POE2_VFX__?.frameCount ?? 0;
+        await new Promise((r) => setTimeout(r, 200));
+        const f2 = window.__POE2_VFX__?.frameCount ?? 0;
+        return { activeLoops: window.__POE2_VFX__?.activeLoops ?? -1, frameDelta: f2 - f1 };
+      })()`,
+    )
+    if (restoredSnap.activeLoops !== 1 || restoredSnap.frameDelta <= 0) {
+      failures.push(`恢复正常态未维持单循环: ${JSON.stringify(restoredSnap)}`)
+    }
+
+    await send(
+      'Emulation.setEmulatedMedia',
+      { features: [{ name: 'forced-colors', value: 'active' }] },
+      sessionId,
+    )
+    await delay(120)
+    const forcedSnap = await evalJs(
+      sessionId,
+      `(() => {
+        const host = document.getElementById('poe2-vfx-host');
+        return {
+          hostDisplay: host ? getComputedStyle(host).display : 'missing',
+          activeLoops: window.__POE2_VFX__?.activeLoops ?? -1,
+        };
+      })()`,
+    )
+    if (forcedSnap.hostDisplay !== 'none' || forcedSnap.activeLoops !== 0) {
+      failures.push(`强制色态未隐藏 VFX 宿主或未停帧: ${JSON.stringify(forcedSnap)}`)
+    }
+
+    await send('Target.closeTarget', { targetId })
+    return {
+      ok: failures.length === 0,
+      failures,
+      normalSnap,
+      reducedSnap,
+      restoredSnap,
+      forcedSnap,
+    }
+  }
+
+  const vfxRuntime = await runVfxRuntimeAudit()
+
   // 6. 输出结构化 JSON 与可读 Markdown 报告（附产物来源与脏工作区指纹）
   const summary = {
     branch,
@@ -1563,9 +1765,11 @@ try {
     chromiumBin: path.basename(CHROME),
     outDir: OUT_DIR,
     compares,
+    vfxRuntime,
     totals: {
       surfaces: results.length,
-      assertionFailures: results.reduce((s, r) => s + r.assertionFailures.length, 0),
+      assertionFailures:
+        results.reduce((s, r) => s + r.assertionFailures.length, 0) + vfxRuntime.failures.length,
       nativeSelects: results.reduce((s, r) => s + r.nativeSelects.length, 0),
       crampedTextareas: results.reduce((s, r) => s + r.crampedTextareas.length, 0),
       rowBaselineDrifts: results.reduce((s, r) => s + r.rowBaselineDrifts.length, 0),
@@ -1620,6 +1824,10 @@ try {
 | 被测表面 | 断言失败 | 裸 select | 窄 textarea | 基线错位 | 纯平按钮 | 纯平卡片 | 水平溢出 | ARIA 断链 | 未命名控件 | <11.5px | 重叠/截断 | CTA 比例 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 ${mdRows.join('\n')}
+
+## 网站 VFX 运行时与退化门禁
+
+${vfxRuntime.ok ? `- 通过：正常桌面态单循环余烬运行（activeLoops=${vfxRuntime.normalSnap.telemetry.activeLoops}，240ms 推进 ${vfxRuntime.normalSnap.frameDelta} 帧，Canvas ${vfxRuntime.normalSnap.canvasCssW}×${vfxRuntime.normalSnap.canvasCssH} 严格位于主标题之后）；减动效态彻底停帧（activeLoops=0，CSS 动画 0，Roll 条比例保真）；恢复后维持单循环；强制色态 \`.vfx-atmosphere\` \`display: none\`。` : `- **失败**：\n  - ${vfxRuntime.failures.join('\n  - ')}`}
 
 ## 检出明细
 

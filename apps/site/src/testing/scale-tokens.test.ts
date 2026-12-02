@@ -48,6 +48,9 @@ function scan(): { violations: string[]; used: Set<string> } {
     violations.push(...result.violations)
     for (const key of result.used) used.add(key)
   }
+  const vfxResult = scanSizes('vfx.css', read('apps/site/src/shared/vfx/vfx.css'), ALLOW, {})
+  violations.push(...vfxResult.violations)
+  for (const key of vfxResult.used) used.add(key)
   return { violations, used }
 }
 
@@ -125,6 +128,7 @@ describe('页面层尺寸阶梯门禁（方案 §3.3）', () => {
       "import './base.css'",
       "import './site.css'",
       "import './forge-surfaces.css'",
+      "import '../vfx/vfx.css'",
     ]
     let prev = -1
     for (const stmt of ordered) {

@@ -68,10 +68,12 @@ export function OrbGlyph({ id }: { id: OrbId }): ReactElement {
           strokeWidth="1.4"
           strokeLinecap="round"
         />
-        <circle cx="17.2" cy="20.4" r="2.6" fill="#ff6a56" />
-        <circle cx="16.6" cy="19.6" r="1" fill="#fff2d6" />
-        <circle cx="26.8" cy="20.4" r="2.6" fill="#ff6a56" />
-        <circle cx="26.2" cy="19.6" r="1" fill="#fff2d6" />
+        <g className="altar-orb__core">
+          <circle cx="17.2" cy="20.4" r="2.6" fill="#ff6a56" />
+          <circle cx="16.6" cy="19.6" r="1" fill="#fff2d6" />
+          <circle cx="26.8" cy="20.4" r="2.6" fill="#ff6a56" />
+          <circle cx="26.2" cy="19.6" r="1" fill="#fff2d6" />
+        </g>
         <ellipse
           cx="16"
           cy="11"
@@ -112,6 +114,7 @@ export function OrbGlyph({ id }: { id: OrbId }): ReactElement {
         />
         <polygon points="22,12 29,22 22,32 15,22" fill="#2e1f0b" stroke="#fbe6a4" strokeWidth="1" />
         <circle
+          className="altar-orb__core"
           cx="22"
           cy="22"
           r="4.6"
@@ -145,27 +148,29 @@ export function OrbGlyph({ id }: { id: OrbId }): ReactElement {
         </defs>
         <circle cx="22" cy="22" r="19" fill={`url(#${bodyId})`} stroke="#08080c" strokeWidth="2" />
         <circle cx="22" cy="22" r="13.5" fill="#15121a" stroke="#c8b498" strokeWidth="1.3" />
-        <circle
-          cx="22"
-          cy="22"
-          r="9"
-          fill="none"
-          stroke="#f47e6e"
-          strokeWidth="1.6"
-          strokeDasharray="4 3"
-        />
-        <path
-          d="M15,15 L29,29 M29,15 L15,29"
-          stroke="#ffe0da"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-        />
-        <path
-          d="M15,15 L29,29 M29,15 L15,29"
-          stroke="#f47e6e"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
+        <g className="altar-orb__core">
+          <circle
+            cx="22"
+            cy="22"
+            r="9"
+            fill="none"
+            stroke="#f47e6e"
+            strokeWidth="1.6"
+            strokeDasharray="4 3"
+          />
+          <path
+            d="M15,15 L29,29 M29,15 L15,29"
+            stroke="#ffe0da"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M15,15 L29,29 M29,15 L15,29"
+            stroke="#f47e6e"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+          />
+        </g>
         <ellipse
           cx="15.5"
           cy="11"
@@ -205,13 +210,15 @@ export function OrbGlyph({ id }: { id: OrbId }): ReactElement {
           stroke="#f6e4b6"
           strokeWidth="1.4"
         />
-        <polygon
-          points="22,10 25.5,18.5 34,22 25.5,25.5 22,34 18.5,25.5 10,22 18.5,18.5"
-          fill="#fff7dc"
-          stroke="#182538"
-          strokeWidth="1"
-        />
-        <circle cx="22" cy="22" r="2.8" fill="#ffffff" />
+        <g className="altar-orb__core">
+          <polygon
+            points="22,10 25.5,18.5 34,22 25.5,25.5 22,34 18.5,25.5 10,22 18.5,18.5"
+            fill="#fff7dc"
+            stroke="#182538"
+            strokeWidth="1"
+          />
+          <circle cx="22" cy="22" r="2.8" fill="#ffffff" />
+        </g>
         <ellipse
           cx="15.5"
           cy="10.8"
@@ -237,20 +244,22 @@ export function OrbGlyph({ id }: { id: OrbId }): ReactElement {
       </defs>
       <circle cx="22" cy="22" r="19" fill={`url(#${bodyId})`} stroke="#080604" strokeWidth="2" />
       <circle cx="22" cy="22" r="14.5" fill="#18120a" stroke="#e5b860" strokeWidth="1.2" />
-      <path
-        d="M23,6 L26,17 L18,23 L24,38"
-        stroke="#fff6cf"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8,18 L18,23 M36,20 L26,17 M11,31 L18,23"
-        stroke="#f0be62"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <circle cx="21.5" cy="20.5" r="3.2" fill="#ffdf7a" opacity="0.78" />
+      <g className="altar-orb__core">
+        <path
+          d="M23,6 L26,17 L18,23 L24,38"
+          stroke="#fff6cf"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M8,18 L18,23 M36,20 L26,17 M11,31 L18,23"
+          stroke="#f0be62"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <circle cx="21.5" cy="20.5" r="3.2" fill="#ffdf7a" opacity="0.78" />
+      </g>
       <ellipse
         cx="15"
         cy="11"

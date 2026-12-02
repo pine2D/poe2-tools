@@ -930,7 +930,9 @@ export function StageBoard({
           onReview={(fileId, source) => onReview(fileId, source)}
         />
       ) : (
-        <div className={embedded ? 'pt-altar stageboard__shell' : undefined}>
+        <div
+          className={embedded ? 'pt-altar stageboard__shell vfx-panel-enter' : 'vfx-panel-enter'}
+        >
           {stages.length > 1 && (
             <div className="stageboard__shell-head">
               <StageOrder

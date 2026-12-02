@@ -9,6 +9,7 @@ import { Icon } from '../../shared/components/Icon'
 import { SiteFooter } from '../../shared/components/SiteFooter'
 import { SiteHeader } from '../../shared/components/SiteHeader'
 import { type FetchJson, type LoadedDict, loadDict } from '../../shared/dict/loadDict'
+import { ForgeAtmosphere } from '../../shared/vfx/ForgeAtmosphere'
 
 export interface HomePageProps {
   /** 测试注入；生产用全局 fetch 读取本站 /dict/zh-CN/ 静态词典 */
@@ -80,6 +81,7 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
 
   return (
     <div className="pt-backdrop portal home-page">
+      <ForgeAtmosphere />
       <a className="skip-link" href="#main">
         跳到主要内容
       </a>

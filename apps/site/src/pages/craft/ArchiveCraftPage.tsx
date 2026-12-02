@@ -3,18 +3,26 @@ import type { ReactElement } from 'react'
 import { Icon } from '../../shared/components/Icon'
 import { SiteFooter } from '../../shared/components/SiteFooter'
 import { SiteHeader } from '../../shared/components/SiteHeader'
+import { ForgeAtmosphere } from '../../shared/vfx/ForgeAtmosphere'
+import { TorchLayer } from '../../shared/vfx/TorchLayer'
 
 const COE_BETA = 'https://beta.craftofexile.com/?game=poe2'
 
 export function ArchiveCraftPage(): ReactElement {
   return (
     <div className="pt-backdrop portal">
+      <ForgeAtmosphere />
       <a className="skip-link" href="#main">
         跳到主要内容
       </a>
       <SiteHeader active="craft" />
       <main id="main" tabIndex={-1} className="portal-main craft-archive">
-        <section className="pt-altar craft-archive__panel" aria-labelledby="craft-archive-title">
+        <section
+          className="pt-altar craft-archive__panel"
+          data-vfx-torch=""
+          aria-labelledby="craft-archive-title"
+        >
+          <TorchLayer />
           <header className="craft-archive__head">
             <span className="craft-archive__crest" aria-hidden="true">
               <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
@@ -47,7 +55,8 @@ export function ArchiveCraftPage(): ReactElement {
             </p>
           </header>
           <ul className="craft-archive__cards">
-            <li className="pt-forge-well craft-archive__card">
+            <li className="pt-forge-well craft-archive__card" data-vfx-torch="">
+              <TorchLayer />
               <div className="craft-archive__card-body">
                 <strong>装备鉴装与通货预兆透视</strong>
                 <span>
@@ -62,7 +71,8 @@ export function ArchiveCraftPage(): ReactElement {
                 </a>
               </div>
             </li>
-            <li className="pt-forge-well craft-archive__card">
+            <li className="pt-forge-well craft-archive__card" data-vfx-torch="">
+              <TorchLayer />
               <div className="craft-archive__card-body">
                 <strong>完整词缀池权重与做装模拟</strong>
                 <span>
@@ -81,7 +91,8 @@ export function ArchiveCraftPage(): ReactElement {
                 </a>
               </div>
             </li>
-            <li className="pt-forge-well craft-archive__card">
+            <li className="pt-forge-well craft-archive__card" data-vfx-torch="">
+              <TorchLayer />
               <div className="craft-archive__card-body">
                 <strong>.build 构筑汉化与阶段比较</strong>
                 <span>
