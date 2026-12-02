@@ -676,18 +676,18 @@ async function buildSideBySide(name, title, leftUrl, leftLabel, rightUrl, rightL
   await send('Page.enable', {}, sessionId)
   await send(
     'Emulation.setDeviceMetricsOverride',
-    { width: 1760, height: 1100, deviceScaleFactor: 1, mobile: false },
+    { width: 3020, height: 1520, deviceScaleFactor: 1, mobile: false },
     sessionId,
   )
   const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 20px; background: #07080c; color: #f8eed8; font: 600 15px/1.4 system-ui, sans-serif; }
-    h1 { margin: 0 0 14px; font-size: 20px; color: #efd085; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-    .col { border: 1px solid #3c3428; background: #111319; padding: 12px; }
-    .cap { margin: 0 0 10px; font-size: 14px; color: #b8b2a6; display: flex; justify-content: space-between; }
+    body { margin: 0; padding: 24px; background: #07080c; color: #f8eed8; font: 600 16px/1.4 system-ui, sans-serif; }
+    h1 { margin: 0 0 18px; font-size: 24px; color: #efd085; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .col { border: 1px solid #3c3428; background: #111319; padding: 14px; }
+    .cap { margin: 0 0 12px; font-size: 16px; color: #b8b2a6; display: flex; justify-content: space-between; }
     .cap b { color: #fbf0cf; }
-    img { display: block; width: 100%; height: auto; border: 1px solid #262934; }
+    img { display: block; max-width: 100%; width: auto; height: auto; margin: 0 auto; border: 1px solid #262934; }
   </style></head><body>
     <h1>${title}</h1>
     <div class="grid">
@@ -991,6 +991,7 @@ try {
       width: 390,
       height: 844,
       mobile: true,
+      fullPage: true,
       setup: loadBuildSample,
     }),
   )
