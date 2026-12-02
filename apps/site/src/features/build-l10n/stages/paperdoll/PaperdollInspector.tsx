@@ -191,7 +191,9 @@ export function GearInspectorCard({
         <ItemPlateWing rarity={plateVariant} side="right" />
         <div className="paperdoll__plate-top">
           <h3 ref={headingRef} tabIndex={-1} className="pt-nameplate__name paperdoll__plate-name">
-            <span lang="zh-CN">{gear.label}</span>
+            <span lang={locale} data-user-text={locale === 'zh-TW' ? '' : undefined}>
+              {gear.label}
+            </span>
             <span lang="zh-CN"> · </span>
             {gear.name !== null ? (
               <span lang={gear.name.translated ? locale : 'en'} data-user-text="">

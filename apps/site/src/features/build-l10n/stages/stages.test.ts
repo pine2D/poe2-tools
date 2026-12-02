@@ -1,9 +1,14 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { buildDictIndex, type DictBundle, type NamesTable } from '@poe2-tools/build-core'
 import { describe, expect, it } from 'vitest'
 import { miniBundle, miniIndex } from '../../../../../../packages/build-core/src/testing/miniDict'
 import type { LoadedDict } from '../../../shared/dict/loadDict'
+import { fsPathFromMetaUrl } from '../../../shared/testing/fsPath'
 import { buildFieldRows } from '../preview/fields'
 import { collectMisses } from '../preview/locate'
 import { type TranslatedFile, translateSource } from '../translate/runTranslation'
+import { buildPaperdollModel } from './paperdoll/model'
 import {
   applyStageOrder,
   gearRows,
@@ -290,4 +295,66 @@ describe('missPrefixes', () => {
     const misses = collectMisses(buildFieldRows(file, false), file.preview)
     expect([...missPrefixes(misses)]).toEqual(['inventory_slots[0]'])
   })
+})
+
+describe('槽位命名单一真源（真实 zh-CN / zh-TW 词典与配装盘/总览表一致）', () => {
+  const repoRoot = resolve(fsPathFromMetaUrl(import.meta.url), '../../../../../../..')
+  const makeRealDict = (locale: 'zh-CN' | 'zh-TW'): LoadedDict => {
+    const inv = JSON.parse(
+      readFileSync(resolve(repoRoot, `data/dict/${locale}/inventories.json`), 'utf8'),
+    ) as NamesTable
+    const bundle: DictBundle = { ...miniBundle, locale, inventories: inv }
+    return {
+      locale,
+      bundle,
+      index: buildDictIndex(bundle),
+      info: { gameVersion: '0.5.5', leagueName: null },
+      missing: [],
+    }
+  }
+
+  for (const [locale, expected] of [
+    ['zh-CN', ['主手', '头盔', '右戒', '腰带', '药剂', '魔符 #2']],
+    ['zh-TW', ['主手', '頭盔', '右戒', '腰帶', '藥劑', '魔符 #2']],
+  ] as const) {
+    it(`${locale} 下配装盘与总览表核心槽短名完全一致，非核心槽与 #2 保留词典译名`, () => {
+      const realDict = makeRealDict(locale)
+      const res = translateSource(
+        {
+          id: 'real',
+          name: 'real.build',
+          text: JSON.stringify({
+            name: 'Test - G',
+            inventory_slots: [
+              { inventory_id: 'Weapon1', additional_text: 'Pyrophyte Staff' },
+              { inventory_id: 'Helm1', additional_text: 'Twig Circlet' },
+              { inventory_id: 'Belt1', unique_name: 'Surefooted Sigil' },
+              { inventory_id: 'Ring2', additional_text: 'Ruby Ring' },
+              { inventory_id: 'Flask1', additional_text: 'Life Flask' },
+              { inventory_id: 'Charm1', slot_x: 1, additional_text: 'Stone Charm' },
+            ],
+          }),
+        },
+        realDict,
+        { bilingual: false, annotateUniques: true },
+      )
+      expect(res.ok).toBe(true)
+      if (!res.ok) return
+      const [series] = groupSeries([res.file])
+      if (series === undefined) throw new Error('missing series')
+      const rows = gearRows(series.stages, locale)
+      expect(rows.map((r) => r.label)).toEqual([...expected])
+
+      const fieldMaps = new Map([
+        [res.file.id, new Map(buildFieldRows(res.file, false).map((f) => [f.entry.path, f]))],
+      ])
+      const pd = buildPaperdollModel(series, fieldMaps, new Map(), locale)
+      const stage = pd.stages[0]
+      expect(stage?.slots.get('Weapon1#0')?.label).toBe(expected[0])
+      expect(stage?.slots.get('Helm1#0')?.label).toBe(expected[1])
+      expect(stage?.slots.get('Ring2#0')?.label).toBe(expected[2])
+      expect(stage?.slots.get('Belt1#0')?.label).toBe(expected[3])
+      expect(pd.extendedSlots.map((s) => s.label)).toEqual([expected[4], expected[5]])
+    })
+  }
 })

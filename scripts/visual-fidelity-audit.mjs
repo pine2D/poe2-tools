@@ -582,6 +582,129 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
         }
       }
 
+      // 8. 最小可读字号底线检测（默认根字号 >=15px 时，所有可见叶文本 >=11.5px；显式豁免 11px 的 .pt-kbd 键帽与读屏/装饰节点）
+      const rootFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const sub115Texts = [];
+      if (rootFs >= 15) {
+        for (const { el, scope } of allElements) {
+          if (!isVisible(el)) continue;
+          if (
+            el.closest?.('.visually-hidden, [aria-hidden="true"], svg, .pt-kbd') ||
+            el.matches?.('.visually-hidden, [aria-hidden="true"], .pt-kbd')
+          ) {
+            continue;
+          }
+          const directText = [...el.childNodes]
+            .filter((n) => n.nodeType === 3)
+            .map((n) => (n.textContent ?? '').trim())
+            .join('');
+          if (!directText) continue;
+          const fs = parseFloat(getComputedStyle(el).fontSize);
+          if (Number.isFinite(fs) && fs > 0 && fs < 11.5) {
+            sub115Texts.push({
+              scope,
+              desc: tagDesc(el),
+              fontSizePx: Math.round(fs * 100) / 100,
+              text: directText.slice(0, 18),
+            });
+          }
+        }
+      }
+
+      // 9. 装饰/文本重叠与槽位截断检测（名称牌双翼 vs 行框；配装盘徽章 vs 槽名/SVG 剪影；槽名隐性截断）
+      const overlapIssues = [];
+      const rectsIntersect = (a, b, pad = 1) =>
+        Math.min(a.right, b.right) - Math.max(a.left, b.left) > pad &&
+        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > pad;
+
+      for (const { el, scope } of allElements) {
+        if (!isVisible(el)) continue;
+        if (el.matches?.('.pt-nameplate')) {
+          const wings = [...el.querySelectorAll('.pt-nameplate__wing')].filter((w) => isVisible(w));
+          if (wings.length > 0) {
+            const textEls = [
+              ...el.querySelectorAll('.pt-nameplate__name, .pt-nameplate__en, .pt-nameplate__base, .pt-nameplate__meta'),
+            ].filter((t) => isVisible(t) && (t.textContent ?? '').trim().length > 0);
+            for (const wing of wings) {
+              const wr = wing.getBoundingClientRect();
+              for (const t of textEls) {
+                const range = document.createRange();
+                range.selectNodeContents(t);
+                const lineRects = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+                if (lineRects.some((lr) => rectsIntersect(wr, lr, 1))) {
+                  overlapIssues.push({
+                    scope,
+                    kind: 'nameplate-wing-overlap',
+                    desc: tagDesc(t),
+                    text: (t.textContent ?? '').trim().slice(0, 24),
+                  });
+                  break;
+                }
+              }
+            }
+          }
+        }
+        if (el.matches?.('.pd-slot')) {
+          const kindEl = el.querySelector('.pd-slot__kind');
+          const badgeEl = el.querySelector('.pd-slot__badge');
+          const silSvg = el.querySelector('.pd-slot__silhouette svg');
+          if (kindEl && isVisible(kindEl) && kindEl.scrollWidth - kindEl.clientWidth > 2) {
+            overlapIssues.push({
+              scope,
+              kind: 'slot-kind-truncated',
+              desc: tagDesc(el),
+              text: (kindEl.textContent ?? '').trim(),
+              scrollWidth: kindEl.scrollWidth,
+              clientWidth: kindEl.clientWidth,
+            });
+          }
+          if (badgeEl && isVisible(badgeEl)) {
+            const br = badgeEl.getBoundingClientRect();
+            if (kindEl && isVisible(kindEl) && rectsIntersect(br, kindEl.getBoundingClientRect(), 1)) {
+              overlapIssues.push({
+                scope,
+                kind: 'slot-badge-kind-overlap',
+                desc: tagDesc(el),
+                text: (kindEl.textContent ?? '').trim() + '/' + (badgeEl.textContent ?? '').trim(),
+              });
+            }
+            if (silSvg && isVisible(silSvg) && rectsIntersect(br, silSvg.getBoundingClientRect(), 1)) {
+              overlapIssues.push({
+                scope,
+                kind: 'slot-badge-svg-overlap',
+                desc: tagDesc(el),
+                text: (badgeEl.textContent ?? '').trim(),
+              });
+            }
+          }
+        }
+      }
+
+      // 10. 主 CTA 比例与宽度合理性检测（防止扩展下载主钮在桌面拉成全列红砖条，或在窄屏被桌面 max-width 锁短）
+      const ctaProportionIssues = [];
+      for (const { el, scope } of allElements) {
+        if (!isVisible(el)) continue;
+        if (el.matches?.('.ext-download__btn')) {
+          const r = el.getBoundingClientRect();
+          const pr = el.parentElement?.getBoundingClientRect();
+          if (vw >= 1024 && r.width > 420) {
+            ctaProportionIssues.push({
+              scope,
+              kind: 'ext-cta-too-wide-desktop',
+              width: Math.round(r.width),
+              height: Math.round(r.height),
+            });
+          } else if (vw <= 620 && pr && r.width < pr.width - 8) {
+            ctaProportionIssues.push({
+              scope,
+              kind: 'ext-cta-not-full-mobile',
+              width: Math.round(r.width),
+              parentWidth: Math.round(pr.width),
+            });
+          }
+        }
+      }
+
       return {
         actualWidth: vw,
         viewportMismatch,
@@ -596,6 +719,11 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
         totalSolidCards: solidCards.length,
         flatCardSamples: flatCards.slice(0, 6),
         brokenRefs,
+        sub115TextCount: sub115Texts.length,
+        sub115TextSamples: sub115Texts.slice(0, 6),
+        overlapIssues: overlapIssues.slice(0, 12),
+        overlapIssueCount: overlapIssues.length,
+        ctaProportionIssues,
       };
     })(${expectedWidth})`,
   )
@@ -780,6 +908,7 @@ try {
       width: 390,
       height: 844,
       mobile: true,
+      fullPage: true,
       verify: async (sid) =>
         (await waitForCondition(
           sid,
@@ -993,10 +1122,31 @@ try {
       mobile: true,
       fullPage: true,
       setup: loadBuildSample,
+      verify: async (sid) =>
+        (await waitForCondition(
+          sid,
+          `(() => { ${IS_VISIBLE_FN} return [...document.querySelectorAll('.pd-grid .pd-slot')].filter(isVis).length >= 10; })()`,
+          3000,
+        ))
+          ? null
+          : '构筑页 390px 未渲染全部 10 个可见核心装备槽 (.pd-grid .pd-slot)',
     }),
   )
 
-  // 3. 扩展下载页 & /craft/ 归档页
+  // 3. 扩展下载页 & /craft/ 归档页（1280px + 390px 全路由双视口覆盖）
+  const verifyExtSurface = async (sid) =>
+    (await waitForCondition(
+      sid,
+      `(() => {
+        ${IS_VISIBLE_FN}
+        const h1 = document.querySelector('h1');
+        const dl = document.querySelector('a.ext-download__btn[download], a[download][href*=".zip"]');
+        return isVis(h1) && /熟悉的术语|中文助手/.test(h1.textContent ?? '') && isVis(dl);
+      })()`,
+    ))
+      ? null
+      : '扩展下载页未渲染正确标题或可见扩展下载链接 (a[download])'
+
   results.push(
     await runSurface({
       id: 'site-extension-1280',
@@ -1005,20 +1155,35 @@ try {
       width: 1280,
       height: 900,
       fullPage: true,
-      verify: async (sid) =>
-        (await waitForCondition(
-          sid,
-          `(() => {
-            ${IS_VISIBLE_FN}
-            const h1 = document.querySelector('h1');
-            const dl = document.querySelector('a.ext-download__btn[download], a[download][href*=".zip"]');
-            return isVis(h1) && /熟悉的术语|中文助手/.test(h1.textContent ?? '') && isVis(dl);
-          })()`,
-        ))
-          ? null
-          : '扩展下载页未渲染正确标题或可见扩展下载链接 (a[download])',
+      verify: verifyExtSurface,
     }),
   )
+  results.push(
+    await runSurface({
+      id: 'site-extension-390',
+      label: '网站扩展下载页 · 窄屏（390px）',
+      url: `${base}/extension/`,
+      width: 390,
+      height: 844,
+      mobile: true,
+      fullPage: true,
+      verify: verifyExtSurface,
+    }),
+  )
+
+  const verifyCraftSurface = async (sid) =>
+    (await waitForCondition(
+      sid,
+      `(() => {
+        ${IS_VISIBLE_FN}
+        const h1 = document.querySelector('#craft-archive-title, h1');
+        const homeLink = document.querySelector('a.pt-btn[href="/"]');
+        return isVis(h1) && (h1.textContent ?? '').includes('装备工坊') && isVis(homeLink);
+      })()`,
+    ))
+      ? null
+      : '/craft/ 归档页未渲染“装备工坊”标题或可见回首页按钮 (a.pt-btn[href="/"])'
+
   results.push(
     await runSurface({
       id: 'site-craft-1280',
@@ -1026,18 +1191,19 @@ try {
       url: `${base}/craft/`,
       width: 1280,
       height: 900,
-      verify: async (sid) =>
-        (await waitForCondition(
-          sid,
-          `(() => {
-            ${IS_VISIBLE_FN}
-            const h1 = document.querySelector('#craft-archive-title, h1');
-            const homeLink = document.querySelector('a.pt-btn[href="/"]');
-            return isVis(h1) && (h1.textContent ?? '').includes('装备工坊') && isVis(homeLink);
-          })()`,
-        ))
-          ? null
-          : '/craft/ 归档页未渲染“装备工坊”标题或可见回首页按钮 (a.pt-btn[href="/"])',
+      verify: verifyCraftSurface,
+    }),
+  )
+  results.push(
+    await runSurface({
+      id: 'site-craft-390',
+      label: '网站 /craft/ 归档页 · 窄屏（390px）',
+      url: `${base}/craft/`,
+      width: 390,
+      height: 844,
+      mobile: true,
+      fullPage: true,
+      verify: verifyCraftSurface,
     }),
   )
 
@@ -1406,6 +1572,9 @@ try {
       overflowSurfaces: results.filter((r) => r.overflowPx > 0).length,
       brokenAriaRefs: results.reduce((s, r) => s + r.brokenRefs.length, 0),
       unnamedInteractive: results.reduce((s, r) => s + r.unnamedInteractiveCount, 0),
+      sub115Texts: results.reduce((s, r) => s + r.sub115TextCount, 0),
+      overlapIssues: results.reduce((s, r) => s + r.overlapIssueCount, 0),
+      ctaProportionIssues: results.reduce((s, r) => s + r.ctaProportionIssues.length, 0),
     },
     results,
   }
@@ -1413,7 +1582,7 @@ try {
 
   const mdRows = results.map(
     (r) =>
-      `| ${r.label} | ${r.assertionFailures.length} | ${r.nativeSelects.length} | ${r.crampedTextareas.length} | ${r.rowBaselineDrifts.length} | ${r.flatButtonCount}/${r.totalSolidButtons} | ${r.flatCardCount}/${r.totalSolidCards} | ${r.overflowPx}px | ${r.brokenRefs.length} | ${r.unnamedInteractiveCount} |`,
+      `| ${r.label} | ${r.assertionFailures.length} | ${r.nativeSelects.length} | ${r.crampedTextareas.length} | ${r.rowBaselineDrifts.length} | ${r.flatButtonCount}/${r.totalSolidButtons} | ${r.flatCardCount}/${r.totalSolidCards} | ${r.overflowPx}px | ${r.brokenRefs.length} | ${r.unnamedInteractiveCount} | ${r.sub115TextCount} | ${r.overlapIssueCount} | ${r.ctaProportionIssues.length} |`,
   )
   const details = []
   for (const r of results) {
@@ -1431,6 +1600,12 @@ try {
       flags.push(`纯平卡片容器(${r.flatCardCount}): ${JSON.stringify(r.flatCardSamples)}`)
     if (r.brokenRefs.length) flags.push(`ARIA IDREF 断链: ${JSON.stringify(r.brokenRefs)}`)
     if (r.overflowPx > 0) flags.push(`水平溢出: ${r.overflowPx}px`)
+    if (r.sub115TextCount)
+      flags.push(`过小字号(<11.5px, ${r.sub115TextCount}): ${JSON.stringify(r.sub115TextSamples)}`)
+    if (r.overlapIssueCount)
+      flags.push(`重叠/截断(${r.overlapIssueCount}): ${JSON.stringify(r.overlapIssues)}`)
+    if (r.ctaProportionIssues.length)
+      flags.push(`主 CTA 比例异常: ${JSON.stringify(r.ctaProportionIssues)}`)
     if (flags.length)
       details.push(`- **${r.label}**（\`${r.screenshot}\`）：\n  - ${flags.join('\n  - ')}`)
   }
@@ -1438,10 +1613,10 @@ try {
 
 - **构建溯源**：网站 \`apps/site/dist\`（${siteDistMtime}，home=\`${buildDigests.siteHomeHtml}\` / build=\`${buildDigests.siteBuildHtml}\` / ext=\`${buildDigests.siteExtHtml}\` / craft=\`${buildDigests.siteCraftHtml}\`）· 扩展 \`apps/poe2-extension/dist\`（${extDistMtime}，manifest=\`${buildDigests.extManifest}\` / popup=\`${buildDigests.extPopupHtml}\`）· 侧栏/划词沙盒即时由当前源码编译
 - **对比拼图**：${compares.length ? compares.map((c) => `\`${c}\``).join('、') : '无'}
-- **告警汇总**：状态断言失败 **${summary.totals.assertionFailures}** · 裸 \`<select>\` **${summary.totals.nativeSelects}** · 窄 \`<textarea>\` **${summary.totals.crampedTextareas}** · 基线错位 **${summary.totals.rowBaselineDrifts}** · 纯平按钮 **${summary.totals.flatButtons}** · 纯平卡片 **${summary.totals.flatCards}** · 溢出页面 **${summary.totals.overflowSurfaces}** · ARIA 断链 **${summary.totals.brokenAriaRefs}** · 未命名控件 **${summary.totals.unnamedInteractive}**
+- **告警汇总**：状态断言失败 **${summary.totals.assertionFailures}** · 裸 \`<select>\` **${summary.totals.nativeSelects}** · 窄 \`<textarea>\` **${summary.totals.crampedTextareas}** · 基线错位 **${summary.totals.rowBaselineDrifts}** · 纯平按钮 **${summary.totals.flatButtons}** · 纯平卡片 **${summary.totals.flatCards}** · 溢出页面 **${summary.totals.overflowSurfaces}** · ARIA 断链 **${summary.totals.brokenAriaRefs}** · 未命名控件 **${summary.totals.unnamedInteractive}** · 过小字号 **${summary.totals.sub115Texts}** · 重叠/截断 **${summary.totals.overlapIssues}** · CTA 比例异常 **${summary.totals.ctaProportionIssues}**
 
-| 被测表面 | 断言失败 | 裸 select | 窄 textarea | 基线错位 | 纯平按钮 | 纯平卡片 | 水平溢出 | ARIA 断链 | 未命名控件 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 被测表面 | 断言失败 | 裸 select | 窄 textarea | 基线错位 | 纯平按钮 | 纯平卡片 | 水平溢出 | ARIA 断链 | 未命名控件 | <11.5px | 重叠/截断 | CTA 比例 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 ${mdRows.join('\n')}
 
 ## 检出明细
@@ -1460,7 +1635,10 @@ ${details.length ? details.join('\n') : '（全部视觉保真防穿帮门禁清
     summary.totals.flatCards +
     summary.totals.overflowSurfaces +
     summary.totals.brokenAriaRefs +
-    summary.totals.unnamedInteractive
+    summary.totals.unnamedInteractive +
+    summary.totals.sub115Texts +
+    summary.totals.overlapIssues +
+    summary.totals.ctaProportionIssues
   if (STRICT && blocking > 0) {
     process.exitCode = 1
   }

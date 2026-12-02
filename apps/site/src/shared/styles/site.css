@@ -159,7 +159,7 @@ a {
     flex-wrap: wrap;
     justify-content: space-between;
     min-height: 52px;
-    padding: var(--sp-1) var(--sp-4);
+    padding: 0 var(--sp-4);
     gap: var(--sp-1) var(--sp-3);
   }
   .pt-header__inner:not(:has(.app__options)) .pt-nav {

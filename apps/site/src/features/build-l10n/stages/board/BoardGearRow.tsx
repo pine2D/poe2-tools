@@ -48,7 +48,7 @@ export function BoardGearRow({
           )
         }
         const entry = fieldMaps.get(stage.file.id)?.get(slotPath(cell.slot.rawIndex))
-        const name = slotCellName(cell.slot, entry)
+        const name = slotCellName(cell.slot, entry, locale)
         const mods = modCount(entry)
         const missed =
           prefixes.get(stage.file.id)?.has(`inventory_slots[${cell.slot.rawIndex}]`) === true

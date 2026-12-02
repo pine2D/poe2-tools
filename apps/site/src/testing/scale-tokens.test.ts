@@ -119,18 +119,63 @@ describe('页面层尺寸阶梯门禁（方案 §3.3）', () => {
     expect(Object.keys(ALLOW).filter((key) => !used.has(key))).toEqual([])
   })
 
-  it('三个页面入口都在 base.css 之前引入 ui-theme/index.css（尺寸阶梯随 tokens.css 进入），不再引入 scale.css', () => {
-    for (const entry of [
-      'apps/site/src/pages/home/main.tsx',
-      'apps/site/src/pages/extension/main.tsx',
-      'apps/site/src/features/build-l10n/main.tsx',
-    ]) {
-      const text = read(entry)
-      const index = text.indexOf("import '@poe2-tools/ui-theme/index.css'")
-      const base = text.indexOf("import '../../shared/styles/base.css'")
-      expect(index, entry).toBeGreaterThanOrEqual(0)
-      expect(base, entry).toBeGreaterThan(index)
-      expect(text, entry).not.toContain('scale.css')
+  it('共享底座 site-foundation.ts 严格按序引入令牌/字体/骨架/壳体/材质，四个页面入口均首位引入共享底座且不引入 scale.css', () => {
+    const foundation = read('apps/site/src/shared/styles/site-foundation.ts')
+    const ordered = [
+      "import '@poe2-tools/ui-theme/index.css'",
+      "import '@poe2-tools/ui-theme/fonts.css'",
+      "import './base.css'",
+      "import './site.css'",
+      "import './forge-surfaces.css'",
+    ]
+    let prev = -1
+    for (const stmt of ordered) {
+      const idx = foundation.indexOf(stmt)
+      expect(idx, stmt).toBeGreaterThan(prev)
+      prev = idx
     }
+    expect(foundation).not.toContain('scale.css')
+
+    const entries: readonly { entry: string; firstPageCss: string; tail?: readonly string[] }[] = [
+      { entry: 'apps/site/src/pages/home/main.tsx', firstPageCss: '../../shared/styles/home.css' },
+      {
+        entry: 'apps/site/src/pages/extension/main.tsx',
+        firstPageCss: '../../shared/styles/extension.css',
+      },
+      {
+        entry: 'apps/site/src/pages/craft/main.tsx',
+        firstPageCss: '../../shared/styles/craft-archive.css',
+      },
+      {
+        entry: 'apps/site/src/features/build-l10n/main.tsx',
+        firstPageCss: '../../shared/styles/controls.css',
+        tail: ['../../shared/styles/responsive.css', '../../shared/styles/a11y.css'],
+      },
+    ]
+    for (const { entry, firstPageCss, tail } of entries) {
+      const text = read(entry)
+      const baseIdx = text.indexOf("import '../../shared/styles/site-foundation'")
+      const pageIdx = text.indexOf(`import '${firstPageCss}'`)
+      expect(baseIdx, entry).toBeGreaterThanOrEqual(0)
+      expect(pageIdx, `${entry} -> ${firstPageCss}`).toBeGreaterThan(baseIdx)
+      expect(text, entry).not.toContain('scale.css')
+      expect(text, `${entry} 不应再单独尾挂 site.css`).not.toContain("shared/styles/site.css'")
+      expect(text, `${entry} 不应再单独尾挂 forge-surfaces.css`).not.toContain(
+        "shared/styles/forge-surfaces.css'",
+      )
+      if (tail) {
+        let last = pageIdx
+        for (const t of tail) {
+          const ti = text.indexOf(`import '${t}'`)
+          expect(ti, `${entry} -> ${t}`).toBeGreaterThan(last)
+          last = ti
+        }
+      }
+    }
+  })
+
+  it('stageboard.css 遵循零圆角锋利刻痕语言（不残留 border-radius: 3px/4px）', () => {
+    const css = read(`${STYLES}/stageboard.css`)
+    expect(css).not.toMatch(/border-radius:\s*[1-9]\d*px/)
   })
 })

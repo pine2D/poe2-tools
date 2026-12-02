@@ -1,6 +1,21 @@
 /* 网站专属《锻铁展台》实感材质层（严禁被 Chrome 扩展引入，DESIGN §4、§4.5）：
    使用登记在 docs/data-sources.md“素材白名单（第 3 类）”的 8 张原创玄武岩/锻铁/锤纹金属 9-slice 素材。 */
 
+/* 网站专属斜切金属片共享令牌（收敛多页重复十六进制色，仅由官网消费） */
+:root {
+  --forge-chip-edge: #3c4252;
+  --forge-chip-top: #555e72;
+  --forge-chip-bot: #171a22;
+  --forge-chip-bg-start: #1c202b;
+  --forge-chip-bg-end: #11131a;
+  --forge-chip-active-edge: #e4ba67;
+  --forge-chip-active-top: #fff2be;
+  --forge-chip-active-bot: #6b4b1b;
+  --forge-chip-active-start: #4b3617;
+  --forge-chip-active-end: #261b0b;
+  --forge-chip-active-ink: #fff2c6;
+}
+
 /* 页底玄武岩与顶部炉火微光：挂在独立 fixed 伪元素上，不阻塞滚动绘制；
    将网站层的 .pt-backdrop 底色置为透明，使其透出下方玄武岩层，同时保留 ui-theme/backdrop.css 的零位图纯色回退。 */
 body {
@@ -17,9 +32,9 @@ body::before {
   pointer-events: none;
   background-color: var(--page);
   background-image:
-    radial-gradient(ellipse 68% 36% at 50% 0%, rgba(218, 152, 54, 0.22), transparent 60%),
-    radial-gradient(ellipse 40% 26% at 50% 22%, rgba(146, 36, 22, 0.14), transparent 66%),
-    radial-gradient(circle at 50% 48%, rgba(6, 7, 10, 0.22) 34%, rgba(2, 3, 5, 0.9) 100%),
+    radial-gradient(ellipse 72% 40% at 50% 0%, rgba(224, 160, 58, 0.26), transparent 62%),
+    radial-gradient(ellipse 42% 28% at 50% 20%, rgba(146, 36, 22, 0.15), transparent 68%),
+    radial-gradient(circle at 50% 48%, rgba(6, 7, 10, 0.2) 36%, rgba(2, 3, 5, 0.9) 100%),
     url("/textures/basalt-stone.jpg");
   background-position: center;
   background-size: auto, auto, auto, 380px;
@@ -165,9 +180,9 @@ body::before {
 }
 .pt-inlaid-badge--t1 {
   border-color: #b88a3b;
-  border-top-color: #fae19a;
-  background: linear-gradient(180deg, #4b3616, #24190a);
-  color: #fff2c6;
+  border-top-color: var(--forge-chip-active-top);
+  background: linear-gradient(180deg, var(--tab-start), var(--tab-end));
+  color: var(--forge-chip-active-ink);
 }
 
 /* 渐隐铜金铁线配居中菱钉（对齐 obsidian-forge.css .filigree-divider） */

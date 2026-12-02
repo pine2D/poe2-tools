@@ -5,18 +5,20 @@
 // - 保证全部条目与待核对 100% 映射到可点击目标，绝不静默丢失或重复计次。
 import {
   gemKey,
+  type Locale,
   type PreviewName,
   type PreviewSkill,
   type PreviewSlot,
 } from '@poe2-tools/build-core'
 import { isTwoHandNoOffhandBase } from '../../../item-altar/catalogSignatures'
-import { additionalTextAt, type FieldWithRows, slotLabel } from '../../preview/fields'
+import { additionalTextAt, type FieldWithRows } from '../../preview/fields'
 import type { MissEntry } from '../../preview/locate'
 import { spanText } from '../../preview/markup'
 import { levelRange, slotVariant } from '../../preview/plate'
 import { isMissedRow, type PairRow } from '../../preview/rows'
 import type { TranslatedFile } from '../../translate/runTranslation'
 import { displayName, type FieldMaps, slotPath } from '../board/board'
+import { coreSlotLabel, stageSlotLabel } from '../slotLabels'
 import {
   type CellName,
   type Change,
@@ -688,6 +690,7 @@ export function buildPaperdollModel(
   series: Series,
   fieldMaps: FieldMaps,
   missesByFile: ReadonlyMap<string, readonly MissEntry[]>,
+  locale: Locale = 'zh-CN',
 ): PaperdollModel {
   const { slices, isSingleFileInterval } = buildSlices(series.stages)
 
@@ -695,7 +698,7 @@ export function buildPaperdollModel(
   for (const slice of slices) {
     for (const [key, { slot, dupIndex }] of slice.slotMap) {
       if (CORE_SLOT_KEYS.has(key) || extMap.has(key)) continue
-      const baseLabel = slotLabel(slot)
+      const baseLabel = stageSlotLabel(slot, locale)
       extMap.set(key, {
         key,
         label: dupIndex > 0 ? `${baseLabel}（附加 ${dupIndex + 1}）` : baseLabel,
@@ -713,7 +716,10 @@ export function buildPaperdollModel(
   )
 
   const allSlotDefs: { key: string; label: string }[] = [
-    ...CORE_SLOTS.map((s) => ({ key: s.key, label: s.kind })),
+    ...CORE_SLOTS.map((s) => ({
+      key: s.key,
+      label: coreSlotLabel(s.inventoryId, locale) ?? s.kind,
+    })),
     ...extendedSlots.map((s) => ({ key: s.key, label: s.label })),
   ]
 
@@ -769,7 +775,7 @@ export function buildPaperdollModel(
       const identity = `${slot.uniqueName ?? ''}\u0000${original ?? ''}`
       // 基底身份剥离 <gold>{...} 等标记，避免纯改色被误判成“换装”
       const baseIdentity = `${slot.uniqueName ?? ''}\u0000${baseEn ?? strippedFirst}`
-      const name = slotCellName(slot, entry ?? undefined)
+      const name = slotCellName(slot, entry ?? undefined, locale)
       const variant =
         entry !== null
           ? slotVariant(slot, entry)

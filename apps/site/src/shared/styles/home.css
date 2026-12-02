@@ -4,19 +4,8 @@
    3. 下方单一两栏「CoE 真实词典中文搜索体验带」（.home-demo）
    所有字号与间距使用 @poe2-tools/ui-theme 的 --fs-* / --sp-* 令牌；动效仅限纯 GPU transform/opacity。 */
 
-/* 首页桌面顶栏：对齐原型三段均衡排布（品牌居左、主导航居中、GitHub 居右）与 1280px 展台对齐 */
-.home-page .pt-nav {
-  margin-left: auto;
-}
-
 .home-main {
-  padding-inline: var(--sp-5);
   padding-bottom: var(--sp-7);
-}
-
-/* 首页页脚与页头/祭坛严格共享 1280px 栅格左右内距（1232px 内容齐平） */
-.home-page .site-footer {
-  padding-inline: var(--sp-5);
 }
 
 .home-code {
@@ -146,21 +135,19 @@
   border: 0;
 }
 
-/* 雕塑斜切样本芯片（对齐 v3-sculpted-relief.css .preset-chip） */
+/* 雕塑斜切样本芯片（使用官网共享 --forge-chip-* 令牌，轻量化不与主 CTA 抢重） */
 .altar__preset-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 30px;
   padding: var(--sp-1) var(--sp-3);
-  border: 1.5px solid #3c4252;
-  border-top-color: #555e72;
-  border-bottom-color: #171a22;
+  border: 1px solid var(--line-2);
+  border-top-color: var(--forge-chip-edge);
+  border-bottom-color: var(--forge-chip-bot);
   border-radius: 0;
-  background: linear-gradient(180deg, #212530, #13161e);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 245, 220, 0.1),
-    0 2px 6px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(180deg, var(--forge-chip-bg-start), var(--forge-chip-bg-end));
+  box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.08);
   color: var(--ink-2);
   font-size: var(--fs-micro);
   font-weight: 500;
@@ -173,14 +160,18 @@
   color: var(--gold-pale);
 }
 
+.altar__preset-btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+
 .altar__preset-btn[aria-pressed="true"] {
-  border-color: #e4ba67;
-  border-top-color: #fff0bc;
-  border-bottom-color: #6b4b1b;
-  background: linear-gradient(180deg, #4b3617, #291d0c);
+  border-color: var(--forge-chip-active-edge);
+  border-top-color: var(--forge-chip-active-top);
+  border-bottom-color: var(--forge-chip-active-bot);
+  background: linear-gradient(180deg, var(--forge-chip-active-start), var(--forge-chip-active-end));
   box-shadow:
-    inset 0 1px 0 rgba(255, 242, 196, 0.4),
-    0 0 12px rgba(212, 162, 72, 0.26);
+    inset 0 1px 0 rgba(255, 242, 196, 0.36),
+    0 0 10px rgba(212, 162, 72, 0.22);
   color: var(--gold-pale);
   font-weight: 600;
 }
@@ -320,12 +311,10 @@
   align-items: start;
 }
 
-/* 左翼：Tier-1 锤纹金属重框装备圣物卡（正文保持纯黑干净底板） */
+/* 左翼：Tier-1 锤纹金属重框装备圣物卡（背景继承 forge-surfaces.css .pt-relic） */
 .altar-card {
   min-width: 0;
   overflow: hidden;
-  background-color: var(--item-bg);
-  background-image: linear-gradient(180deg, #0b0c10 0%, #050608 100%);
 }
 
 .altar-plate {
@@ -610,7 +599,7 @@
   font-size: var(--fs-micro);
 }
 
-/* 左侧想保锁钮：微浮雕暗铁方扣，不扁平 */
+/* 左侧想保锁钮：微浮雕暗铁方扣，复用官网共享 --forge-chip-* 令牌 */
 .altar-keep {
   display: inline-flex;
   align-items: center;
@@ -618,11 +607,11 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1.5px solid #3c4252;
-  border-top-color: #555e72;
-  border-bottom-color: #171a22;
+  border: 1.5px solid var(--forge-chip-edge);
+  border-top-color: var(--forge-chip-top);
+  border-bottom-color: var(--forge-chip-bot);
   border-radius: 0;
-  background: linear-gradient(180deg, #1c202b, #11131a);
+  background: linear-gradient(180deg, var(--forge-chip-bg-start), var(--forge-chip-bg-end));
   box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.1);
   color: var(--ink-3);
   cursor: pointer;
@@ -634,10 +623,14 @@
   color: var(--gold-bright);
 }
 
+.altar-keep:active {
+  transform: translateY(1px) scale(0.985);
+}
+
 .altar-keep[aria-pressed="true"] {
   border-color: var(--gold-bright);
-  border-top-color: #fff2be;
-  background: linear-gradient(180deg, #4b3617, #261b0b);
+  border-top-color: var(--forge-chip-active-top);
+  background: linear-gradient(180deg, var(--forge-chip-active-start), var(--forge-chip-active-end));
   box-shadow:
     inset 0 1px 0 rgba(255, 242, 196, 0.38),
     0 0 8px rgba(212, 162, 72, 0.25);
@@ -1491,39 +1484,6 @@
   .altar-stats__right,
   .altar-slots__req {
     margin-left: 0;
-  }
-}
-
-@media (max-width: 620px) {
-  .home-main,
-  .home-page .site-footer {
-    padding-inline: var(--sp-4);
-  }
-
-  /* 首页页头无业务工具组：390px/16px 下保持单行紧凑 55px 级；极窄屏(320px)或大字号(20px+)自然换行零溢出；
-     取消基础 .pt-nav a 的 -12px 负 margin 彻底避免链接命中区重叠或伸出容器。 */
-  .home-page .pt-header__inner {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    min-height: 52px;
-    padding: var(--sp-1) var(--sp-4);
-    gap: var(--sp-1) var(--sp-3);
-  }
-
-  .home-page .pt-nav {
-    order: 0;
-    width: auto;
-    margin-left: 0;
-    gap: var(--sp-2);
-  }
-
-  .home-page .pt-nav a {
-    margin: 0;
-    padding: 0 var(--sp-2);
-  }
-
-  .home-page .pt-header__end {
-    display: none;
   }
 }
 

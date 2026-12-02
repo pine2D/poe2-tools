@@ -65,14 +65,14 @@ describe('l1-demo.css（首页与扩展介绍页共用的搜索候选示意）',
     expect(reset?.declarations.get('color')).toBe('inherit')
   })
 
-  it('页面入口在 site.css 之后、本页样式之前引入 l1-demo.css', () => {
+  it('页面入口在共享底座（site-foundation）之后、本页样式之前引入 l1-demo.css', () => {
     for (const [entry, page] of ENTRIES) {
       const text = read(entry)
-      const site = text.indexOf("import '../../shared/styles/site.css'")
+      const foundation = text.indexOf("import '../../shared/styles/site-foundation'")
       const demo = text.indexOf("import '../../shared/styles/l1-demo.css'")
       const own = text.indexOf(`import '../../shared/styles/${page}'`)
-      expect(site, entry).toBeGreaterThanOrEqual(0)
-      expect(demo, entry).toBeGreaterThan(site)
+      expect(foundation, entry).toBeGreaterThanOrEqual(0)
+      expect(demo, entry).toBeGreaterThan(foundation)
       expect(own, entry).toBeGreaterThan(demo)
     }
   })

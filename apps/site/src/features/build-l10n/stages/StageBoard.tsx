@@ -42,6 +42,7 @@ import {
   pickDefaultTarget,
 } from './paperdoll/model'
 import { PaperdollBoard } from './paperdoll/PaperdollBoard'
+import { coreSlotLabel } from './slotLabels'
 import type { Series } from './stages'
 
 export interface StageBoardState {
@@ -118,8 +119,9 @@ function normalizeFocusForBoard(
     if (candidate.kind === 'slot') {
       const slotExists = stage.file.preview.slots.some((sl) => sl.rawIndex === candidate.rawIndex)
       if (!slotExists) return { focus: null, stageKey: null }
+      const coreDef = CORE_SLOTS.find((c) => c.key === candidate.rowKey)
       const rowLabel =
-        CORE_SLOTS.find((c) => c.key === candidate.rowKey)?.kind ??
+        (coreDef ? (matchedStage.slots.get(coreDef.key)?.label ?? coreDef.kind) : undefined) ??
         paperdollModel.extendedSlots.find((e) => e.key === candidate.rowKey)?.label
       return {
         stageKey: matchedStage.key,
@@ -235,10 +237,11 @@ export function StageBoard({
   const { gear, skills, fieldMaps, misses, prefixes, totalMisses } = useBoardData(
     stages,
     fieldsById,
+    locale,
   )
   const paperdollModel = useMemo(
-    () => buildPaperdollModel(series, fieldMaps, misses),
-    [series, fieldMaps, misses],
+    () => buildPaperdollModel(series, fieldMaps, misses, locale),
+    [series, fieldMaps, misses, locale],
   )
   const [focusStageKey, setFocusStageKey] = useState<string | null>(
     () =>
@@ -445,13 +448,16 @@ export function StageBoard({
   const intervalSlotDefs = useMemo(() => {
     if (!paperdollModel.isSingleFileInterval) return []
     const allDefs = [
-      ...CORE_SLOTS.map((s) => ({ key: s.key, label: s.kind })),
+      ...CORE_SLOTS.map((s) => ({
+        key: s.key,
+        label: coreSlotLabel(s.inventoryId, locale) ?? s.kind,
+      })),
       ...paperdollModel.extendedSlots.map((s) => ({ key: s.key, label: s.label })),
     ]
     return allDefs.filter((def) =>
       paperdollModel.stages.some((st) => st.slots.get(def.key)?.slot !== null),
     )
-  }, [paperdollModel])
+  }, [paperdollModel, locale])
 
   const renderIntervalTableBody = (intervalStages: readonly PaperdollStageView[]) => {
     const hasSkills = intervalStages.some((st) => st.skills.items.length > 0)

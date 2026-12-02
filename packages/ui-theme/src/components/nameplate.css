@@ -289,6 +289,10 @@
     padding-left: 12px;
     padding-right: 12px;
   }
+  .pt-nameplate:has(.pt-nameplate__wing) {
+    padding-left: 34px;
+    padding-right: 34px;
+  }
   .pt-nameplate__wing {
     width: 24px;
     height: 36px;

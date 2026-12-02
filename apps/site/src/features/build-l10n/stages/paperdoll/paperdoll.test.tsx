@@ -534,7 +534,7 @@ describe('I 键角色配装槽位盘（M4）', () => {
 
     // B12：外层配装盘界面词保持简体中文，不挂 lang="zh-TW"
     expect(document.querySelector('.paperdoll')?.getAttribute('lang')).toBeNull()
-    // 选中头盔：普通基底使用普通锤纹框（不借用稀有框），固定栏位名标 zh-CN，台服译名标 zh-TW
+    // 选中头盔：普通基底使用普通锤纹框（不借用稀有框），台服下栏位名与译名均使用台服繁体并标 lang="zh-TW"
     fireEvent.click(document.querySelector('[data-slot-id="Helm1#0"]') as HTMLButtonElement)
     const card = document.querySelector('.paperdoll__card') as HTMLElement
     expect(card.className).toContain('pt-relic')
@@ -542,8 +542,8 @@ describe('I 键角色配装槽位盘（M4）', () => {
     expect(card.className).not.toContain('pt-relic--unique')
     const heading = document.querySelector('.paperdoll__plate-name') as HTMLElement
     const spans = heading.querySelectorAll('span')
-    expect(spans[0]?.textContent).toBe('头盔')
-    expect(spans[0]?.getAttribute('lang')).toBe('zh-CN')
+    expect(spans[0]?.textContent).toBe('頭盔')
+    expect(spans[0]?.getAttribute('lang')).toBe('zh-TW')
     expect(spans[2]?.textContent).toBe('鍛鐵之冠')
     expect(spans[2]?.getAttribute('lang')).toBe('zh-TW')
 
@@ -1070,7 +1070,7 @@ describe('I 键角色配装槽位盘（M4）', () => {
       />,
     )
     fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
-    fireEvent.click(screen.getByRole('button', { name: /^终局 · 戒指 2/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^终局 · 右戒/ }))
     fireEvent.click(screen.getByRole('button', { name: '在配装盘查看' }))
     await waitFor(() => {
       expect(document.activeElement?.className).toContain('paperdoll__plate-name')

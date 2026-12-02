@@ -1,13 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HomePage } from './HomePage'
-// 样式顺序同构筑页入口：ui-theme 令牌（含尺寸阶梯）与组件 → 阶段名衬线 → 字体 → 骨架 → 共用示意 → 首页
-import '@poe2-tools/ui-theme/index.css'
+// 样式顺序：共享网站底座（ui-theme/字体/base/site/forge-surfaces）→ 阶段名衬线 → 共用示意 → 首页
+import '../../shared/styles/site-foundation'
 import '@poe2-tools/ui-theme/components/stagehead.css'
-import '@poe2-tools/ui-theme/fonts.css'
-import '../../shared/styles/base.css'
-import '../../shared/styles/site.css'
-import '../../shared/styles/forge-surfaces.css'
 import '../../shared/styles/l1-demo.css'
 import '../../shared/styles/home.css'
 
