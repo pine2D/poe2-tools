@@ -8,7 +8,9 @@
   margin: 0 auto;
   padding: var(--sp-6);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-5);
+  min-width: 0;
 }
 
 .craft-archive__eyebrow {
@@ -21,11 +23,13 @@
 .craft-archive__head {
   display: grid;
   gap: var(--sp-3);
+  min-width: 0;
 }
 
 .craft-archive__head .pt-hero-title {
   margin: 0;
   font-size: var(--fs-section);
+  overflow-wrap: anywhere;
 }
 
 .craft-archive__lead {
@@ -33,20 +37,35 @@
   color: var(--ink-2);
   font-size: var(--fs-lead);
   line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
 .craft-archive__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-3);
+  min-width: 0;
+}
+
+.craft-archive__actions .pt-btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 46px;
+  padding-block: var(--sp-2);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .craft-archive__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-3);
   margin: 0;
   padding: var(--sp-4);
   list-style: none;
+  min-width: 0;
 }
 
 .craft-archive__list li {
@@ -55,6 +74,8 @@
   color: var(--ink-2);
   font-size: var(--fs-body);
   line-height: 1.7;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .craft-archive__list strong {

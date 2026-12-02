@@ -8,8 +8,24 @@
   border-bottom-color: var(--line-2);
   box-shadow: none;
 }
-.app__build-frame {
+.app__build-frame,
+.stageboard--embedded {
   --slot-w: 112px;
+}
+.stageboard__shell {
+  padding: var(--sp-4) var(--sp-5);
+}
+.stageboard__shell-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-block-end: var(--sp-3);
+}
+.stageboard__shell-note {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
 }
 .stageboard__head {
   display: flex;
@@ -56,17 +72,33 @@
   max-width: min(100%, 20em);
   line-height: 1.5;
 }
-.stageboard__groupnote,
-.stageboard__order {
-  margin: 0 0 var(--sp-4);
+.stageboard__groupnote {
+  margin: 0 0 var(--sp-3);
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
+.stageboard__order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0 0 var(--sp-2);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.stageboard__order > p {
+  margin: 0;
+}
+.stageboard__order > details[open] {
+  flex: 1 1 100%;
+}
 .stageboard__order summary {
   box-sizing: border-box;
-  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 30px;
   width: fit-content;
-  padding-block: var(--sp-2);
+  color: var(--gold);
   cursor: pointer;
 }
 .stageboard__order summary:focus-visible {
@@ -92,6 +124,12 @@
   flex: 1 1 160px;
   overflow-wrap: anywhere;
 }
+@media (max-width: 600px) {
+  .stageboard__order summary {
+    min-block-size: 44px;
+  }
+}
+
 /* 阶段带滚出视口后，框顶吸附一条紧凑阶段名条（只读、aria-hidden），横向与表格同步；
    高度为 0 的吸附锚 + 绝对定位的条，不占版面。列宽、位移、显隐由组件量出写入 */
 .stageboard__ghost {
@@ -536,8 +574,12 @@
   font-size: var(--fs-lead);
 }
 @media (max-width: 620px) {
-  .app__build-frame {
+  .app__build-frame,
+  .stageboard--embedded {
     --slot-w: 88px;
+  }
+  .stageboard__order summary {
+    min-block-size: 44px;
   }
   .stageboard__table thead .stageboard__stage {
     min-width: 168px;

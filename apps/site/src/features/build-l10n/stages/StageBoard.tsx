@@ -59,11 +59,17 @@ export interface StageBoardProps {
   fieldsById: ReadonlyMap<string, readonly FieldWithRows[]>
   locale: Locale
   bilingual: boolean
+  /** 嵌入构筑页三切签工作区时去外层重复框与重复视图切换器，铺满 1232px 全宽 */
+  embedded?: boolean | undefined
+  /** 受控视图（嵌入模式下由顶排三切签驱动；独立挂载时回落内部 state） */
+  view?: 'paperdoll' | 'table' | undefined
+  onViewChange?: ((view: 'paperdoll' | 'table') => void) | undefined
   initialState?: StageBoardState | undefined
   onStateChange?: ((state: StageBoardState) => void) | undefined
   onSeries(key: string): void
+  onSelectFile?: ((fileId: string) => void) | undefined
   onDownload?: (() => void) | undefined
-  onReview(fileId: string): void
+  onReview(fileId: string, source?: 'timeline' | 'inspector' | 'board'): void
   onOrder(ids: readonly string[] | null): void
 }
 
@@ -197,9 +203,13 @@ export function StageBoard({
   fieldsById,
   locale,
   bilingual,
+  embedded = false,
+  view: controlledView,
+  onViewChange,
   initialState,
   onStateChange,
   onSeries,
+  onSelectFile,
   onDownload,
   onReview,
   onOrder,
@@ -212,7 +222,14 @@ export function StageBoard({
   const scrollLeftRef = useRef<number>(initialState?.scrollLeft ?? 0)
   const onStateChangeRef = useRef(onStateChange)
   onStateChangeRef.current = onStateChange
-  const [view, setView] = useState<'paperdoll' | 'table'>(() => initialState?.view ?? 'paperdoll')
+  const [innerView, setInnerView] = useState<'paperdoll' | 'table'>(
+    () => controlledView ?? initialState?.view ?? 'paperdoll',
+  )
+  const view = controlledView ?? innerView
+  const setView = (next: 'paperdoll' | 'table') => {
+    setInnerView(next)
+    onViewChange?.(next)
+  }
   const [pendingFocusInspector, setPendingFocusInspector] = useState(false)
   const [detailOpen, setDetailOpen] = useState(true)
   const { gear, skills, fieldMaps, misses, prefixes, totalMisses } = useBoardData(
@@ -300,8 +317,8 @@ export function StageBoard({
     })
   }, [view, resolvedStageKey, selectedTarget, focus, focusStageKey])
 
-  // 首次进入主区时滚到框顶部，尊重减动效设置；从核对返回或切服恢复时不强行拉滚
-  const initialMountHadState = useRef(initialState !== undefined)
+  // 首次进入独立看板时滚到框顶部，尊重减动效设置；嵌入顶栏下方或从核对返回时不强行拉滚
+  const initialMountHadState = useRef(initialState !== undefined || embedded)
   useEffect(() => {
     if (initialMountHadState.current) return
     const reduced =
@@ -781,83 +798,77 @@ export function StageBoard({
     )
   }
 
-  return (
-    <PtFrame
-      ref={frame}
-      className="app__build-frame app__build-frame--board"
-      aria-labelledby="board-title"
-      // 程序化焦点落点（重试加载词典成功后），不进 Tab 序列
-      titlebar={{
-        title: series.title,
-        id: 'board-title',
-        fullText: series.title,
-        userText: true,
-        tabIndex: -1,
-      }}
-    >
-      <BoardFacts
-        series={series}
-        locale={locale}
-        totalMisses={totalMisses}
-        view={view}
-        intervalCount={paperdollModel.isSingleFileInterval ? paperdollModel.stages.length : 0}
-        onDownload={onDownload}
-      />
-      {allSeries.length > 1 && (
-        <SeriesSwitch allSeries={allSeries} currentKey={series.key} onSeries={onSeries} />
+  const boardContent = (
+    <>
+      {!embedded && (
+        <>
+          <BoardFacts
+            series={series}
+            locale={locale}
+            totalMisses={totalMisses}
+            view={view}
+            intervalCount={paperdollModel.isSingleFileInterval ? paperdollModel.stages.length : 0}
+            onDownload={onDownload}
+          />
+          {allSeries.length > 1 && (
+            <SeriesSwitch allSeries={allSeries} currentKey={series.key} onSeries={onSeries} />
+          )}
+        </>
       )}
       {series.separated && (
         <p className="stageboard__groupnote">
           同一来源中作者或升华不同，已分开显示；信息不完整的文件单独保留。
         </p>
       )}
-      <div className="stageboard__toolbar">
-        <div className="pt-seg stageboard__view-switch" role="radiogroup" aria-label="阶段视图">
-          <label className="pt-seg__item">
-            <input
-              type="radio"
-              className="visually-hidden"
-              name="stage-view"
-              checked={view === 'paperdoll'}
-              onChange={() => {
-                setPendingFocusInspector(false)
-                setView('paperdoll')
-              }}
-            />
-            <span>角色配装盘</span>
-          </label>
-          <label className="pt-seg__item">
-            <input
-              type="radio"
-              className="visually-hidden"
-              name="stage-view"
-              checked={view === 'table'}
-              onChange={() => {
-                setPendingFocusInspector(false)
-                setView('table')
-              }}
-            />
-            <span>全局阶段表</span>
-          </label>
+      {!embedded && (
+        <div className="stageboard__toolbar">
+          <div className="pt-seg stageboard__view-switch" role="radiogroup" aria-label="阶段视图">
+            <label className="pt-seg__item">
+              <input
+                type="radio"
+                className="visually-hidden"
+                name="stage-view"
+                checked={view === 'paperdoll'}
+                onChange={() => {
+                  setPendingFocusInspector(false)
+                  setView('paperdoll')
+                }}
+              />
+              <span>角色配装盘</span>
+            </label>
+            <label className="pt-seg__item">
+              <input
+                type="radio"
+                className="visually-hidden"
+                name="stage-view"
+                checked={view === 'table'}
+                onChange={() => {
+                  setPendingFocusInspector(false)
+                  setView('table')
+                }}
+              />
+              <span>全局阶段表</span>
+            </label>
+          </div>
+          {view === 'table' &&
+            paperdollModel.isSingleFileInterval &&
+            stages[0] !== undefined &&
+            (() => {
+              const onlyStage = stages[0]
+              return (
+                <button
+                  type="button"
+                  className="pt-btn pt-btn--quiet pt-btn--xs"
+                  data-review-file-id={onlyStage.file.id}
+                  aria-label={`逐项核对 ${onlyStage.label}`}
+                  onClick={() => onReview(onlyStage.file.id)}
+                >
+                  逐项核对
+                </button>
+              )
+            })()}
         </div>
-        {view === 'table' &&
-          paperdollModel.isSingleFileInterval &&
-          stages[0] !== undefined &&
-          (() => {
-            const onlyStage = stages[0]
-            return (
-              <button
-                type="button"
-                className="pt-btn pt-btn--quiet pt-btn--xs"
-                data-review-file-id={onlyStage.file.id}
-                aria-label={`逐项核对 ${onlyStage.label}`}
-                onClick={() => onReview(onlyStage.file.id)}
-              >
-                逐项核对
-              </button>
-            )
-          })()}
-      </div>
+      )}
       {stages.length > 1 && (
         <StageOrder
           series={series}
@@ -879,16 +890,42 @@ export function StageBoard({
           selectedTarget={selectedTarget}
           focusInspector={pendingFocusInspector}
           onFocusInspectorHandled={() => setPendingFocusInspector(false)}
-          onSelectStage={(key) => {
+          onSelectStage={(key, reason = 'user') => {
             setActiveStageKey(key)
+            if (reason === 'user') {
+              const picked = paperdollModel.stages.find((stage) => stage.key === key)
+              if (picked !== undefined) onSelectFile?.(picked.file.id)
+            }
           }}
           onSelectTarget={(targetId) => {
             setSelectedTarget(targetId)
           }}
-          onReview={onReview}
+          onReview={(fileId, source) => onReview(fileId, source)}
         />
       ) : (
-        <>
+        <div className={embedded ? 'pt-altar stageboard__shell' : undefined}>
+          {embedded &&
+            paperdollModel.isSingleFileInterval &&
+            stages[0] !== undefined &&
+            (() => {
+              const onlyStage = stages[0]
+              return (
+                <div className="stageboard__shell-head">
+                  <span className="stageboard__shell-note">
+                    点格子看中英词缀；单文件多等级区间可点右侧逐项核对定位待核对条目
+                  </span>
+                  <button
+                    type="button"
+                    className="pt-btn pt-btn--sm"
+                    data-review-file-id={onlyStage.file.id}
+                    aria-label={`逐项核对 ${onlyStage.label}`}
+                    onClick={() => onReview(onlyStage.file.id)}
+                  >
+                    逐项核对
+                  </button>
+                </div>
+              )
+            })()}
           <div ref={ghost} className="stageboard__ghost" data-show="false" aria-hidden="true">
             <div className="stageboard__ghost-bar">
               <span className="stageboard__ghost-corner" />
@@ -969,8 +1006,34 @@ export function StageBoard({
               </table>
             </section>
           </div>
-        </>
+        </div>
       )}
+    </>
+  )
+
+  if (embedded) {
+    return (
+      <div className="stageboard stageboard--embedded" id="board-root">
+        {boardContent}
+      </div>
+    )
+  }
+
+  return (
+    <PtFrame
+      ref={frame}
+      className="app__build-frame app__build-frame--board"
+      aria-labelledby="board-title"
+      // 程序化焦点落点（重试加载词典成功后），不进 Tab 序列
+      titlebar={{
+        title: series.title,
+        id: 'board-title',
+        fullText: series.title,
+        userText: true,
+        tabIndex: -1,
+      }}
+    >
+      {boardContent}
     </PtFrame>
   )
 }

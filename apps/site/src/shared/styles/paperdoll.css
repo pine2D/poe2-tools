@@ -16,7 +16,7 @@
 
 .paperdoll {
   display: grid;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   min-width: 0;
 }
 .pd-fieldset {
@@ -26,18 +26,34 @@
   min-inline-size: 0;
 }
 
-/* 顶部时间轴与待核对一键跳槽 */
+/* 顶部时间轴与待核对一键跳槽（对齐 v45-03-build-paperdoll.png .level-timeline） */
 .paperdoll__bar {
   display: grid;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
   min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
 }
 .paperdoll__bar-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: var(--sp-2) var(--sp-4);
+}
+.paperdoll__bar-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-3);
+  min-width: 0;
+}
+.paperdoll__bar-title {
+  color: var(--gold-pale);
+  font-size: var(--fs-data);
+}
+.paperdoll__bar-hint {
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
 }
 .paperdoll__bar-meta {
   display: flex;
@@ -46,13 +62,7 @@
   gap: var(--sp-2);
 }
 .paperdoll__mode-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--sp-1) var(--sp-2);
-  border: 1px solid var(--gold-dim);
-  background: var(--well);
-  color: var(--gold);
-  font-size: var(--fs-micro);
+  color: var(--gold-bright);
 }
 
 .paperdoll__miss-jump {
@@ -61,8 +71,13 @@
   gap: var(--sp-1);
   min-height: 36px;
   padding: var(--sp-1) var(--sp-3);
-  border: 1px solid color-mix(in srgb, var(--miss) 60%, transparent);
-  background: color-mix(in srgb, var(--miss) 16%, var(--well));
+  border: 2px solid rgba(242, 143, 185, 0.65);
+  border-top-color: #ffc5de;
+  border-bottom-color: #6b1d3d;
+  background-image: linear-gradient(180deg, rgba(117, 35, 67, 0.72), rgba(58, 16, 33, 0.92));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 238, 0.24),
+    0 4px 12px rgba(0, 0, 0, 0.65);
   color: var(--label);
   font-size: var(--fs-small);
   font-weight: 600;
@@ -80,36 +95,44 @@
 
 .paperdoll__timeline {
   display: flex;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   padding-block-end: var(--sp-1);
   scrollbar-color: var(--control-edge) var(--bg);
 }
 .paperdoll__tl-item {
-  flex: 1 0 180px;
+  flex: 1 0 210px;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  padding: var(--sp-2);
-  border: 1px solid var(--line-2);
-  background: var(--surface);
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 2px solid #2e3340;
+  border-top-color: #464e62;
+  border-bottom-color: #13161e;
+  background-image: linear-gradient(180deg, rgba(26, 29, 38, 0.94), rgba(12, 14, 19, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.1),
+    0 4px 12px rgba(0, 0, 0, 0.62);
 }
 .paperdoll__tl-item.is-active {
-  border-color: var(--bronze);
-  border-top-color: var(--gold);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--bronze) 18%, var(--surface)),
-    var(--bg)
-  );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-pale) 22%, transparent);
+  border-color: #e5ba64;
+  border-top-color: #fff0ba;
+  border-bottom-color: #6c4a18;
+  background-image: linear-gradient(180deg, #433015 0%, #24190a 60%, #171007 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 204, 0.42),
+    0 0 18px rgba(212, 160, 68, 0.24),
+    0 6px 16px rgba(0, 0, 0, 0.75);
 }
 .paperdoll__tl-btn {
   display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: var(--sp-1);
-  width: 100%;
   min-height: 44px;
   padding: var(--sp-1);
   border: 0;
@@ -124,8 +147,8 @@
   outline-offset: 2px;
 }
 .paperdoll__tl-label {
-  font-size: var(--fs-lead);
-  color: var(--title-gold);
+  font-size: var(--fs-data);
+  color: var(--gold-pale);
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -137,7 +160,7 @@
   font-size: var(--fs-micro);
 }
 .paperdoll__tl-up {
-  color: var(--gold);
+  color: var(--gold-bright);
   font-weight: 600;
 }
 .paperdoll__tl-miss {
@@ -145,7 +168,8 @@
   font-weight: 600;
 }
 .paperdoll__tl-review {
-  align-self: flex-start;
+  flex: none;
+  align-self: center;
 }
 
 .paperdoll__jump-notice {
@@ -157,34 +181,72 @@
   font-size: var(--fs-small);
 }
 
-/* 2 栏主体：左 I 键祭坛槽位盘 + 右锤纹圣物检视卡与 Diff */
+/* 2 栏主体（精确对齐原型 5.4fr : 6.6fr）：左 I 键祭坛槽位盘 + 右锤纹圣物检视卡与 Diff */
 .paperdoll__body {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr);
   align-items: start;
-  gap: var(--sp-4);
+  gap: var(--sp-5);
   min-width: 0;
 }
 
 .paperdoll__altar {
+  position: relative;
   display: grid;
   gap: var(--sp-3);
   min-width: 0;
   padding: var(--sp-5);
+  overflow: visible;
 }
+
+/* 做旧锻铁顶部破框扣件（对齐 v3-sculpted-relief.css .slab-crest，z-index 严格 ≤2） */
+.paperdoll__crest {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 132px;
+  height: 28px;
+  transform: translate(-50%, -64%);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+}
+.paperdoll__crest svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .paperdoll__altar-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
+  border-bottom: 2px solid rgba(158, 119, 56, 0.34);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.85);
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
-.paperdoll__altar-stage {
+.paperdoll__altar-title {
   color: var(--gold-pale);
+  font-size: var(--fs-data);
+}
+.paperdoll__altar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+.paperdoll__altar-stage {
+  color: var(--gold-bright);
+  font-size: var(--fs-micro);
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.paperdoll__altar-divider {
+  margin-block: var(--sp-1);
 }
 .paperdoll__legend {
   display: inline-flex;
@@ -209,12 +271,17 @@
   opacity: 0.75;
 }
 
-/* PoE2 I 键 10 槽真实对称坐标 */
+/* PoE2 I 键 10 槽真实对称坐标 + 深凿祭坛内槽框（对齐 v3-sculpted-relief.css:568-575） */
 .pd-grid {
   display: grid;
-  grid-template-columns: 1.04fr 0.98fr 1.24fr 0.98fr 1.04fr;
-  grid-template-rows: 78px 86px 76px 76px;
+  grid-template-columns: 1.08fr 0.94fr 1.28fr 0.94fr 1.08fr;
+  grid-template-rows: minmax(78px, auto) minmax(86px, auto) minmax(76px, auto) minmax(76px, auto);
   gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 2px solid rgba(176, 132, 62, 0.26);
+  border-top-color: rgba(0, 0, 0, 0.78);
+  background: rgba(5, 6, 9, 0.16);
+  box-shadow: inset 0 6px 22px rgba(0, 0, 0, 0.68);
   min-width: 0;
 }
 
@@ -259,6 +326,7 @@
   grid-row: 3 / span 2;
 }
 
+/* 槽位卡片：2px 四面斜切物理凹槽 + 24×24 PoE2 暗刻方格 + 高辨识稀有度剪影（对齐 v3-sculpted-relief.css） */
 .pd-slot {
   position: relative;
   display: flex;
@@ -267,17 +335,29 @@
   gap: var(--sp-1);
   min-width: 0;
   padding: var(--sp-2);
-  border: 1px solid var(--line-2);
-  background: linear-gradient(180deg, rgba(20, 23, 32, 0.9), rgba(7, 8, 12, 0.96));
+  border: 2px solid #353948;
+  border-top-color: #0a0c11;
+  border-left-color: #10131a;
+  border-bottom-color: rgba(178, 142, 82, 0.42);
+  border-right-color: rgba(154, 122, 70, 0.32);
+  background-color: rgba(7, 8, 12, 0.68);
+  background-image:
+    linear-gradient(rgba(218, 178, 106, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(218, 178, 106, 0.065) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(16, 18, 24, 0.64), rgba(5, 6, 9, 0.82));
+  background-size:
+    24px 24px,
+    24px 24px,
+    100% 100%;
   color: var(--ink);
   font: inherit;
   text-align: start;
   cursor: pointer;
   overflow: hidden;
   box-shadow:
-    inset 0 6px 18px rgba(0, 0, 0, 0.88),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.78),
-    0 2px 8px rgba(0, 0, 0, 0.56);
+    inset 0 6px 18px rgba(0, 0, 0, 0.94),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.82),
+    0 2px 8px rgba(0, 0, 0, 0.62);
   transition:
     transform var(--dur-fast) var(--ease-out),
     opacity var(--dur-fast) var(--ease-out);
@@ -293,61 +373,79 @@
 }
 
 .pd-slot[data-rarity="base"] {
-  border-color: color-mix(in srgb, var(--bronze) 62%, var(--line-2));
-  background: linear-gradient(180deg, rgba(67, 50, 18, 0.42), rgba(7, 8, 12, 0.96));
+  border-color: #9e7532;
+  border-top-color: #5d4319;
+  border-bottom-color: #e2b862;
+  background-color: rgba(24, 18, 9, 0.82);
 }
 .pd-slot[data-rarity="unique"] {
-  border-color: color-mix(in srgb, var(--unique-name) 68%, var(--line-2));
-  background: linear-gradient(180deg, rgba(84, 39, 16, 0.48), rgba(7, 8, 12, 0.96));
+  border-color: #b85d26;
+  border-top-color: #632f11;
+  border-bottom-color: #f49b56;
+  background-color: rgba(34, 16, 8, 0.84);
 }
 .pd-slot[data-rarity="gem"] {
-  border-color: color-mix(in srgb, var(--gem) 52%, var(--line-2));
-  background: linear-gradient(180deg, rgba(20, 56, 54, 0.42), rgba(7, 8, 12, 0.96));
+  border-color: #2c7c75;
+  border-top-color: #15403d;
+  border-bottom-color: #52c6bc;
+  background-color: rgba(14, 34, 34, 0.82);
 }
 .pd-slot[data-rarity="passive"] {
-  border-color: color-mix(in srgb, var(--passive) 52%, var(--line-2));
-  background: linear-gradient(180deg, rgba(66, 54, 18, 0.42), rgba(7, 8, 12, 0.96));
+  border-color: #8f722c;
+  border-top-color: #4f3d14;
+  border-bottom-color: #d8b55d;
+  background-color: rgba(30, 24, 10, 0.82);
 }
 
 .pd-slot.is-empty {
   border-color: var(--line);
-  background: rgba(7, 8, 12, 0.78);
+  border-top-color: #08090d;
+  border-bottom-color: rgba(120, 128, 146, 0.24);
+  background-color: rgba(7, 8, 12, 0.72);
 }
 .pd-slot.is-inherited {
-  border-color: var(--line);
-  background: linear-gradient(180deg, rgba(14, 17, 24, 0.94), rgba(6, 7, 10, 0.98));
+  opacity: 0.84;
+  border-color: #323746;
+  border-top-color: #0a0c11;
+  border-bottom-color: rgba(142, 114, 68, 0.34);
+  background-color: rgba(8, 10, 14, 0.76);
 }
 .pd-slot.is-inherited:hover,
 .pd-slot.is-inherited:focus-visible,
 .pd-slot.is-inherited.is-selected {
+  opacity: 1;
   border-color: var(--bronze);
 }
 
 .pd-slot.is-upgraded {
-  border-color: var(--gold);
+  border: 2px solid #f2cc78;
   box-shadow:
-    inset 0 0 18px rgba(239, 208, 133, 0.2),
-    0 0 0 1px rgba(239, 208, 133, 0.42),
-    0 0 18px rgba(204, 158, 79, 0.22);
+    inset 0 0 22px rgba(236, 184, 72, 0.24),
+    inset 0 3px 10px rgba(0, 0, 0, 0.86),
+    0 0 0 1px #140d06,
+    0 0 20px rgba(224, 168, 66, 0.34);
 }
 .pd-slot.is-miss {
   border-color: color-mix(in srgb, var(--miss) 78%, var(--line-2));
 }
 .pd-slot.is-selected {
+  opacity: 1;
   outline: none;
-  border: 2px solid var(--gold-pale);
+  border: 2px solid #fae096;
   box-shadow:
-    inset 0 0 24px rgba(239, 208, 133, 0.3),
-    inset 0 0 0 1px rgba(251, 240, 207, 0.5),
-    0 0 20px rgba(204, 158, 79, 0.38);
+    inset 0 0 26px rgba(246, 206, 114, 0.34),
+    inset 0 0 0 1px rgba(255, 245, 208, 0.55),
+    0 0 22px rgba(226, 174, 72, 0.42);
 }
 .pd-slot.is-twohand-ghost {
+  opacity: 1;
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--bronze) 48%, transparent);
-  background: rgba(7, 8, 12, 0.88);
+  border-color: rgba(196, 154, 82, 0.45);
+  background-color: rgba(7, 8, 12, 0.9);
   cursor: default;
 }
 .pd-slot.is-twohand-ghost.is-removed {
+  opacity: 1;
   cursor: pointer;
 }
 
@@ -380,25 +478,44 @@
 
 .pd-slot__silhouette {
   position: absolute;
-  inset: 0;
+  inset: var(--sp-3) var(--sp-2);
   display: grid;
   place-items: center;
-  color: var(--bronze-lo);
-  opacity: 0.42;
+  color: #7b7365;
+  opacity: 0.72;
   pointer-events: none;
 }
 .pd-slot__silhouette > svg {
-  width: 68%;
-  height: 76%;
-  max-width: 56px;
-  max-height: 82px;
+  width: 76%;
+  height: 82%;
+  max-width: 60px;
+  max-height: 88px;
+}
+.pd-slot[data-rarity="base"] .pd-slot__silhouette {
+  color: #e6bf64;
+  opacity: 0.78;
+}
+.pd-slot[data-rarity="unique"] .pd-slot__silhouette {
+  color: #e88a46;
+  opacity: 0.82;
+}
+.pd-slot[data-rarity="gem"] .pd-slot__silhouette {
+  color: #49c9bd;
+  opacity: 0.74;
+}
+.pd-slot[data-rarity="passive"] .pd-slot__silhouette {
+  color: #e6c667;
+  opacity: 0.74;
+}
+.pd-slot.is-empty .pd-slot__silhouette {
+  opacity: 0.34;
 }
 .pd-slot.is-inherited .pd-slot__silhouette {
-  opacity: 0.28;
+  opacity: 0.44;
 }
 .pd-slot.is-twohand-ghost .pd-slot__silhouette {
-  opacity: 0.3;
-  color: var(--bronze);
+  opacity: 0.32;
+  color: #b58d47;
 }
 
 .pd-slot__top {
@@ -473,6 +590,11 @@
   font-weight: 500;
   font-size: var(--fs-micro);
 }
+.pd-slot__ghost-label {
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .pd-slot__sub {
   color: var(--ink-2);
   font-size: var(--fs-micro);
@@ -509,8 +631,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-2);
-  padding-block-start: var(--sp-2);
-  border-block-start: 1px solid var(--line);
 }
 .pd-slot--entry {
   min-height: 62px;
@@ -519,7 +639,7 @@
   grid-column: 1 / -1;
 }
 
-/* 右侧检视圣物卡与真 Diff */
+/* 右侧检视圣物卡与真 Diff（直接复用 .pt-nameplate 金属受光双翼与 .pt-inlaid-badge） */
 .paperdoll__inspector {
   position: relative;
   display: grid;
@@ -532,28 +652,18 @@
   overflow: hidden;
 }
 .paperdoll__plate {
-  display: grid;
   gap: var(--sp-2);
-  padding: var(--sp-4) var(--sp-4) var(--sp-3);
-  background: linear-gradient(180deg, rgba(36, 30, 18, 0.42), rgba(4, 4, 6, 0.92));
-  text-align: center;
-}
-.paperdoll__card[data-rarity="unique"] .paperdoll__plate {
-  background: linear-gradient(180deg, rgba(84, 39, 16, 0.56), rgba(4, 4, 6, 0.92));
-}
-.paperdoll__card[data-rarity="gem"] .paperdoll__plate {
-  background: linear-gradient(180deg, rgba(20, 60, 56, 0.52), rgba(4, 4, 6, 0.92));
 }
 .paperdoll__plate-top {
   display: grid;
   gap: var(--sp-1);
   min-width: 0;
+  max-width: 100%;
 }
 .paperdoll__plate-name {
   margin: 0;
-  color: var(--title-gold);
-  font-size: var(--fs-lead);
-  line-height: 1.35;
+  font-size: var(--fs-title);
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 .paperdoll__plate-name:focus {
@@ -563,21 +673,8 @@
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
-.paperdoll__card[data-rarity="base"] .paperdoll__plate-name {
-  color: var(--title-gold);
-}
-.paperdoll__card[data-rarity="unique"] .paperdoll__plate-name {
-  color: var(--unique-name);
-}
-.paperdoll__card[data-rarity="gem"] .paperdoll__plate-name {
-  color: var(--gem-en);
-}
-.paperdoll__card[data-rarity="passive"] .paperdoll__plate-name {
-  color: var(--passive);
-}
 .paperdoll__plate-en {
   margin: 0;
-  color: var(--ink-3);
   font-size: var(--fs-micro);
   overflow-wrap: anywhere;
 }
@@ -587,24 +684,9 @@
   justify-content: center;
   gap: var(--sp-1);
 }
-.paperdoll__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: 0 var(--sp-2);
-  border: 1px solid var(--line-2);
-  background: var(--well);
-  color: var(--ink-2);
-  font-size: var(--fs-micro);
-  line-height: 1.6;
-}
 .paperdoll__pill--unique {
   border-color: var(--unique-edge);
   color: var(--unique-name-2);
-}
-.paperdoll__pill--upgrade {
-  border-color: var(--bronze);
-  color: var(--gold-pale);
 }
 .paperdoll__pill--miss {
   border-color: color-mix(in srgb, var(--miss) 65%, transparent);
@@ -613,15 +695,7 @@
 }
 
 .paperdoll__divider {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--bronze-lo) 24%,
-    var(--gold) 50%,
-    var(--bronze-lo) 76%,
-    transparent
-  );
+  margin: var(--sp-2) var(--sp-4) 0;
 }
 
 .paperdoll__card-body {
@@ -764,6 +838,7 @@
   gap: var(--sp-2);
 }
 .paperdoll__diff-title {
+  margin: 0;
   color: var(--gold-pale);
   font-size: var(--fs-small);
   font-weight: 600;
@@ -775,23 +850,32 @@
 .paperdoll__diff-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-1);
+  gap: var(--sp-2);
 }
+/* 锻铁斜切同级换装快捷切签（告别纯平细框按钮，激活态切暖金浮雕块） */
 .paperdoll__diff-tab {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
   max-width: 100%;
-  min-height: 32px;
+  min-height: 34px;
   padding: var(--sp-1) var(--sp-2);
-  border: 1px solid var(--line-2);
-  background: var(--surface);
-  color: var(--ink-2);
+  border: 2px solid #495163;
+  border-top-color: #6a748b;
+  border-bottom-color: #1f232d;
+  background-color: #1b1f29;
+  background-image: linear-gradient(180deg, #2d3240 0%, #1d212b 52%, #151820 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 230, 0.16),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.72),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+  color: var(--ink);
   font-size: var(--fs-micro);
   cursor: pointer;
 }
 .paperdoll__diff-tab:hover {
   border-color: var(--bronze);
+  border-top-color: var(--gold-bright);
   color: var(--gold-pale);
 }
 .paperdoll__diff-tab:focus-visible {
@@ -801,7 +885,12 @@
 .paperdoll__diff-tab.is-active {
   border-color: var(--gold);
   border-top-color: var(--gold-pale);
-  background: linear-gradient(180deg, rgba(84, 60, 24, 0.72), rgba(34, 24, 10, 0.9));
+  border-bottom-color: #5a3e16;
+  background-image: linear-gradient(180deg, #543c18 0%, #34240d 55%, #201608 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 196, 0.36),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.75),
+    0 0 12px rgba(204, 158, 79, 0.22);
   color: var(--gold-pale);
   font-weight: 600;
 }
@@ -852,10 +941,13 @@
 .paperdoll__diff-list li.is-del {
   border-inline-start-color: var(--danger);
   background: linear-gradient(90deg, rgba(244, 126, 110, 0.16), rgba(244, 126, 110, 0.04));
+  color: #ffd5ce;
+  text-decoration: line-through;
 }
 .paperdoll__diff-list li.is-add {
   border-inline-start-color: var(--ok);
   background: linear-gradient(90deg, rgba(124, 212, 142, 0.16), rgba(124, 212, 142, 0.04));
+  color: #cef7d6;
 }
 .paperdoll__diff-list li.is-muted {
   color: var(--ink-3);
@@ -874,6 +966,12 @@
 }
 
 @media (max-width: 600px) {
+  .paperdoll__bar {
+    padding: var(--sp-4);
+  }
+  .paperdoll__crest {
+    display: none;
+  }
   .paperdoll__altar {
     padding: var(--sp-4);
   }
@@ -888,7 +986,7 @@
   }
   .pd-grid {
     grid-template-columns: 1.12fr 0.94fr 1.18fr 0.94fr 1.12fr;
-    grid-template-rows: 72px 76px 68px 68px;
+    grid-template-rows: minmax(72px, auto) minmax(76px, auto) minmax(68px, auto) minmax(68px, auto);
     gap: var(--sp-1);
   }
   .pd-slot {
@@ -898,16 +996,14 @@
   .pd-slot__sub {
     display: none;
   }
-  .pd-slot__ghost-label {
-    white-space: nowrap;
-  }
   .pd-extra-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ≤380px（含 360px / 320px 极窄屏）：5 列槽位宽度会跌破 44px，改为 2 列规整阵列保证全部触控目标 ≥44×44px 且零横向溢出 */
-@media (max-width: 380px) {
+/* ≤24.25em（16px 字号下 388px，20px 下 485px，24px 下 582px）：避免窄屏或大字号下 5 列裁掉槽位状态与触控目标，
+   自动切为 2 列自适应行高阵列，同时 390px/16px 仍完整保留 PoE2 I 键 5 列配装盘 */
+@media (max-width: 24.25em) {
   .pd-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
@@ -945,6 +1041,7 @@
 }
 
 @media (forced-colors: active) {
+  .paperdoll__crest,
   .pd-slot__silhouette,
   .paperdoll__divider,
   .pd-slot::after,
@@ -957,6 +1054,7 @@
   .paperdoll__miss-jump {
     border: 1px solid CanvasText;
     background: Canvas;
+    background-image: none;
     color: CanvasText;
     box-shadow: none;
   }

@@ -221,11 +221,11 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     expect(onNavigateBuild).toHaveBeenCalledWith('/build/')
     expect(window.sessionStorage.getItem(HANDOFF_BUILD_KEY)).toContain('Solo Levelling Act 1')
 
-    // 3) 构筑页挂载后自动消费该 handoff 并直接进入处理结果
+    // 3) 构筑页挂载后自动消费该 handoff 并直接进入角色配装盘工作区
     cleanup()
     render(<App fetchImpl={fakeDictFetch(realBundle)} />)
-    await screen.findByRole('heading', { name: '处理结果' })
-    expect(document.body.textContent).toContain('Solo Levelling Act 1')
+    await screen.findByRole('heading', { level: 2, name: /Solo Levelling Act 1/ })
+    expect(document.querySelector('.paperdoll')).not.toBeNull()
     expect(window.sessionStorage.getItem(HANDOFF_BUILD_KEY)).toBeNull()
   })
 

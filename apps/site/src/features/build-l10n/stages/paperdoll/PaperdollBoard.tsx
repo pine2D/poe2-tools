@@ -1,6 +1,7 @@
 // I 键 10 槽角色配装盘 + 全阶段时间轴 + 扩展槽 + 顶部待核对一键跳槽
 import type { Locale } from '@poe2-tools/build-core'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { SlabTopCrest } from '../../../../shared/components/ForgeOrnaments'
 import { Icon } from '../../../../shared/components/Icon'
 import { cx } from '../../../../shared/components/Motif'
 import type { FieldWithRows } from '../../preview/fields'
@@ -43,9 +44,9 @@ export interface PaperdollBoardProps {
   selectedTarget: string
   focusInspector?: boolean
   onFocusInspectorHandled?: (() => void) | undefined
-  onSelectStage(key: string): void
+  onSelectStage(key: string, reason?: 'user' | 'miss'): void
   onSelectTarget(targetId: string): void
-  onReview(fileId: string): void
+  onReview(fileId: string, source?: 'timeline' | 'inspector' | 'board'): void
 }
 
 export function PaperdollBoard({
@@ -142,7 +143,7 @@ export function PaperdollBoard({
     const target: MissJumpTarget | undefined = targets[nextIdx]
     if (target === undefined) return
     setMissCursor((nextIdx + 1) % targets.length)
-    onSelectStage(target.stageKey)
+    onSelectStage(target.stageKey, 'miss')
     onSelectTarget(target.targetId)
     setJumpNotice(
       `已定位至 ${target.stageLabel} · ${target.where}（第 ${nextIdx + 1}/${targets.length} 处）`,
@@ -186,6 +187,7 @@ export function PaperdollBoard({
           className={cx('pd-slot', areaClass, narrow && 'pd-slot--narrow', 'is-twohand-ghost')}
           data-slot-id={slotId}
           disabled
+          aria-label={`${activeStage.label} · ${state.label}：双手共占（由主手双手武器${state.ghostWeaponName ? ` ${state.ghostWeaponName} ` : ''}占用）`}
           title={`由主手双手武器占用：${state.ghostWeaponName ?? ''}`}
         >
           <span className="pd-slot__silhouette">
@@ -286,32 +288,39 @@ export function PaperdollBoard({
 
   return (
     <div className="paperdoll">
-      <div className="paperdoll__bar">
+      <div className="pt-altar paperdoll__bar">
         <div className="paperdoll__bar-top">
+          <div className="paperdoll__bar-title-wrap">
+            <span className="pt-stagehead paperdoll__bar-title">角色升级换装时间轴</span>
+            <span className="paperdoll__bar-hint">
+              点击阶段节点，下方角色装备盘自动亮出该等级换装部位
+            </span>
+          </div>
           <div className="paperdoll__bar-meta">
             {model.isSingleFileInterval && (
-              <span className="paperdoll__mode-tag">按单文件等级区间分段</span>
+              <span className="pt-inlaid-badge paperdoll__mode-tag">按单文件等级区间分段</span>
             )}
             {singleFileStage !== undefined && (
               <button
                 type="button"
-                className="pt-btn pt-btn--quiet pt-btn--xs"
+                className="pt-btn pt-btn--sm"
                 data-review-file-id={singleFileStage.file.id}
+                data-review-source="timeline"
                 aria-label={`逐项核对 ${singleFileStage.label}`}
-                onClick={() => onReview(singleFileStage.file.id)}
+                onClick={() => onReview(singleFileStage.file.id, 'timeline')}
               >
                 逐项核对
               </button>
             )}
+            {model.totalMisses > 0 && (
+              <button type="button" className="paperdoll__miss-jump" onClick={jumpToNextMiss}>
+                <Icon name="warning" size={14} />
+                <span>
+                  待核对 <b className="pt-num">{model.totalMisses}</b> 条 ↓
+                </span>
+              </button>
+            )}
           </div>
-          {model.totalMisses > 0 && (
-            <button type="button" className="paperdoll__miss-jump" onClick={jumpToNextMiss}>
-              <Icon name="warning" size={14} />
-              <span>
-                待核对 <b className="pt-num">{model.totalMisses}</b> 条 ↓
-              </span>
-            </button>
-          )}
         </div>
 
         <section ref={timelineRef} className="paperdoll__timeline" aria-label="阶段时间轴">
@@ -325,7 +334,7 @@ export function PaperdollBoard({
                   type="button"
                   className="paperdoll__tl-btn"
                   aria-pressed={active}
-                  onClick={() => onSelectStage(stage.key)}
+                  onClick={() => onSelectStage(stage.key, 'user')}
                 >
                   <span
                     className={cx(
@@ -358,8 +367,9 @@ export function PaperdollBoard({
                     type="button"
                     className="pt-btn pt-btn--quiet pt-btn--xs paperdoll__tl-review"
                     data-review-file-id={stage.file.id}
+                    data-review-source="timeline"
                     aria-label={`逐项核对 ${stage.label}`}
-                    onClick={() => onReview(stage.file.id)}
+                    onClick={() => onReview(stage.file.id, 'timeline')}
                   >
                     逐项核对
                   </button>
@@ -378,21 +388,25 @@ export function PaperdollBoard({
 
       <div className="paperdoll__body">
         <div className="paperdoll__altar pt-paperdoll-stage pt-relic pt-relic--weathered">
+          <SlabTopCrest className="paperdoll__crest" />
           <div className="paperdoll__altar-head">
-            <span className="paperdoll__altar-stage" data-user-text="">
-              {activeStage.label}
-              {activeStage.upgradedTargets.length > 0
-                ? ` · 更新 ${activeStage.upgradedTargets.length} 处`
-                : activeStage.stageIndex === 0
-                  ? ' · 初始配置'
-                  : ' · 无换装变动'}
-            </span>
-            <span className="paperdoll__legend" aria-hidden="true">
-              <span className="paperdoll__legend-dot paperdoll__legend-dot--up" />
-              换装
-              <span className="paperdoll__legend-dot paperdoll__legend-dot--same" />
-              沿用
-            </span>
+            <span className="pt-stagehead paperdoll__altar-title">角色装备槽位盘</span>
+            <div className="paperdoll__altar-right">
+              <span className="paperdoll__altar-stage" data-user-text="">
+                {activeStage.label}
+                {activeStage.upgradedTargets.length > 0
+                  ? ` · 更新 ${activeStage.upgradedTargets.length} 处`
+                  : activeStage.stageIndex === 0
+                    ? ' · 初始配置'
+                    : ' · 无换装变动'}
+              </span>
+              <span className="paperdoll__legend" aria-hidden="true">
+                <span className="paperdoll__legend-dot paperdoll__legend-dot--up" />
+                换装
+                <span className="paperdoll__legend-dot paperdoll__legend-dot--same" />
+                沿用
+              </span>
+            </div>
           </div>
 
           <fieldset className="pd-fieldset" aria-label="角色核心装备槽位">
@@ -415,6 +429,10 @@ export function PaperdollBoard({
               </fieldset>
             </div>
           )}
+
+          <div className="pt-filigree-divider paperdoll__altar-divider" aria-hidden="true">
+            <span className="pt-filigree-divider__gem" />
+          </div>
 
           <fieldset className="pd-fieldset" aria-label="技能与天赋入口">
             <div className="pd-extra-row">

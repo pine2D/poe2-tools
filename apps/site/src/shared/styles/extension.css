@@ -166,8 +166,13 @@
 }
 .ext-popup__panel {
   padding: var(--sp-5);
-  border: 1px solid var(--metal-line);
-  background: var(--bg);
+  border: 2px solid var(--bronze-lo);
+  border-top-color: var(--gold);
+  border-bottom-color: var(--bg);
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold-pale) 22%, transparent),
+    0 12px 28px color-mix(in srgb, var(--bg) 82%, transparent);
 }
 .ext-popup__brand {
   display: flex;
@@ -200,9 +205,10 @@
   margin: 0;
 }
 .ext-popup__rows > div {
-  border-inline-start: 1px solid var(--bronze-lo);
+  border: 1px solid var(--line);
+  border-inline-start: 2px solid var(--bronze);
   padding: var(--sp-3);
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--raised), var(--surface));
 }
 .ext-popup__rows dt {
   color: var(--label);
@@ -279,9 +285,9 @@
   border-block-start: 1px solid var(--line-2);
   counter-increment: step;
 }
-/* 步号：L0 平涂小方块，压在轨线上；不是金属、不是角饰 */
-.ext-step::before,
-.ext-verify__mark {
+/* 步号：嵌铜浮雕小方块，压在轨线上 */
+.ext-step::before {
+  content: counter(step);
   position: absolute;
   top: calc(var(--ext-rail) * -1);
   left: 0;
@@ -289,16 +295,15 @@
   place-items: center;
   width: var(--ext-mark);
   height: var(--ext-mark);
-  border: 1px solid var(--control-edge);
+  border: 1px solid var(--bronze-lo);
+  border-top-color: var(--gold);
   border-radius: 0;
-  background: var(--page);
-  color: var(--gold);
+  background: linear-gradient(180deg, var(--raised), var(--bg));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-pale) 22%, transparent);
+  color: var(--gold-bright);
   font-size: var(--fs-data);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-.ext-step::before {
-  content: counter(step);
 }
 .ext-step h3 {
   margin: var(--sp-2) 0;
@@ -320,10 +325,10 @@
 .ext-main code,
 .ext-main kbd {
   padding: 0 var(--sp-1);
-  border: 1px solid var(--line-2);
+  border: 0;
   border-radius: 0;
-  background: var(--bg);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--gold-pale);
   font-family: var(--font-code);
   font-size: var(--fs-small);
   overflow-wrap: anywhere;
@@ -338,17 +343,30 @@
 
 /* ---------- 确认生效：安装路线的最后一站 ---------- */
 .ext-verify {
-  position: relative;
   margin-block-start: var(--sp-7);
-  padding-block-start: var(--sp-5);
-  border-block-start: 1px solid var(--line-2);
   scroll-margin-top: var(--sp-5);
 }
+.ext-verify__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
 .ext-verify__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--ext-mark);
+  height: var(--ext-mark);
+  border: 1px solid color-mix(in srgb, var(--ok) 65%, var(--line-2));
+  border-top-color: var(--ok);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--raised), var(--bg));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ok) 25%, transparent);
   color: var(--ok);
 }
 .ext-verify h2 {
-  margin-block-start: var(--sp-2);
+  flex: 1;
+  min-width: 0;
 }
 .ext-verify__intro {
   margin: var(--sp-2) 0 0;
@@ -440,14 +458,16 @@
   margin: 0;
   color: var(--ink-2);
 }
-/* 未生效的三个原因：原因 | 怎么办，两列；窄屏上下排 */
+/* 未生效的三个原因：锻铁凹槽卡片（原因 | 怎么办，两列；窄屏上下排） */
 .ext-causes {
   margin: var(--sp-3) 0 0;
   padding: 0;
   list-style: none;
   border: 1px solid var(--line-2);
+  border-top-color: var(--bronze-lo);
   border-radius: 0;
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  box-shadow: inset 0 2px 10px color-mix(in srgb, var(--bg) 75%, transparent);
 }
 .ext-cause {
   display: grid;
@@ -547,12 +567,15 @@
   }
 }
 @media (forced-colors: active) {
+  .ext-popup__panel,
   .ext-step::before,
   .ext-verify__mark,
   .ext-causes,
   .ext-env dt,
   .ext-popup__rows > div {
     border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
   }
   .ext-see .icon {
     color: inherit;

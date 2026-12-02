@@ -1,6 +1,7 @@
 // I 键角色配装盘右侧检视圣物卡（装备 / 技能 / 天赋 / 说明）与左侧语义色条红绿真 Diff
 import type { Locale } from '@poe2-tools/build-core'
 import type { RefObject } from 'react'
+import { ItemPlateWing } from '../../../../shared/components/ForgeOrnaments'
 import { Icon } from '../../../../shared/components/Icon'
 import { cx } from '../../../../shared/components/Motif'
 import type { FieldWithRows } from '../../preview/fields'
@@ -64,7 +65,7 @@ export function DiffPanel({
   return (
     <section className="paperdoll__diff pt-forge-well" aria-label="阶段变化对照">
       <div className="paperdoll__diff-head">
-        <span className="paperdoll__diff-title">与上一阶段变化对照</span>
+        <h3 className="paperdoll__diff-title">与上一阶段变化对照</h3>
         {diff !== null && (
           <span className="paperdoll__diff-route pt-num" data-user-text="">
             {diff.prevStageLabel} → {diff.currStageLabel}
@@ -163,7 +164,7 @@ export function GearInspectorCard({
   locale: Locale
   bilingual: boolean
   headingRef: RefObject<HTMLHeadingElement | null>
-  onReview(fileId: string): void
+  onReview(fileId: string, source?: 'timeline' | 'inspector' | 'board'): void
 }) {
   // .build 不声明非传奇装备稀有度：普通基底用普通锤纹铁框（.pt-relic），仅确认传奇用传奇铜橙框（.pt-relic--unique）
   const relicClass = cx(
@@ -180,11 +181,16 @@ export function GearInspectorCard({
     baseRow !== null && entry !== null && isMissedRow(baseRow, entry.entry.baseName)
   const uniqueMissed = gear.slot?.uniqueName !== null && gear.slot?.uniqueText === null
 
+  const plateVariant =
+    gear.slot === null ? 'normal' : gear.frameKind === 'unique' ? 'unique' : 'base'
+
   return (
     <article className={relicClass} data-rarity={rarityAttr}>
-      <header className="paperdoll__plate">
+      <header className={cx('pt-nameplate', `pt-nameplate--${plateVariant}`, 'paperdoll__plate')}>
+        <ItemPlateWing rarity={plateVariant} side="left" />
+        <ItemPlateWing rarity={plateVariant} side="right" />
         <div className="paperdoll__plate-top">
-          <h3 ref={headingRef} tabIndex={-1} className="paperdoll__plate-name pt-stagehead">
+          <h3 ref={headingRef} tabIndex={-1} className="pt-nameplate__name paperdoll__plate-name">
             <span lang="zh-CN">{gear.label}</span>
             <span lang="zh-CN"> · </span>
             {gear.name !== null ? (
@@ -196,35 +202,41 @@ export function GearInspectorCard({
             )}
           </h3>
           {gear.name?.en !== null && gear.name?.en !== undefined && (
-            <p className="paperdoll__plate-en" lang="en">
+            <p className="pt-nameplate__en paperdoll__plate-en" lang="en">
               {gear.name.en}
             </p>
           )}
         </div>
         <div className="paperdoll__plate-meta pt-num">
-          <span className="paperdoll__pill" data-user-text="">
+          <span className="pt-inlaid-badge paperdoll__pill" data-user-text="">
             {stage.label}
           </span>
           {gear.slot !== null && gear.frameKind === 'unique' && (
-            <span className="paperdoll__pill paperdoll__pill--unique">传奇</span>
+            <span className="pt-inlaid-badge pt-inlaid-badge--t1 paperdoll__pill paperdoll__pill--unique">
+              传奇
+            </span>
           )}
-          {gear.level !== null && <span className="paperdoll__pill">适用等级 {gear.level}</span>}
+          {gear.level !== null && (
+            <span className="pt-inlaid-badge paperdoll__pill">适用等级 {gear.level}</span>
+          )}
           {(gear.change === 'added' ||
             gear.change === 'changed' ||
             gear.change === 'modded' ||
             gear.removedFromPrev) && (
-            <span className="paperdoll__pill paperdoll__pill--upgrade">
+            <span className="pt-inlaid-badge pt-inlaid-badge--t1 paperdoll__pill paperdoll__pill--upgrade">
               {gear.removedFromPrev ? '本阶段拆下' : '本阶段更新'}
             </span>
           )}
           {gear.missCount > 0 && (
-            <span className="paperdoll__pill paperdoll__pill--miss">
+            <span className="pt-inlaid-badge paperdoll__pill paperdoll__pill--miss">
               <Icon name="warning" size={14} />含 {gear.missCount} 条待核对
             </span>
           )}
         </div>
       </header>
-      <div className="paperdoll__divider" aria-hidden="true" />
+      <div className="pt-filigree-divider paperdoll__divider" aria-hidden="true">
+        <span className="pt-filigree-divider__gem" />
+      </div>
       <div className="paperdoll__card-body">
         {gear.slot === null ? (
           <p className="paperdoll__empty-slot">
@@ -325,7 +337,7 @@ export function GearInspectorCard({
             )}
             <div className="paperdoll__card-foot">
               <a
-                className="pt-btn pt-btn--sm"
+                className="pt-btn pt-btn--gold pt-btn--sm"
                 href={COE_BETA}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -334,8 +346,10 @@ export function GearInspectorCard({
               </a>
               <button
                 type="button"
-                className="pt-btn pt-btn--quiet pt-btn--sm"
-                onClick={() => onReview(stage.file.id)}
+                className="pt-btn pt-btn--sm"
+                data-review-file-id={stage.file.id}
+                data-review-source="inspector"
+                onClick={() => onReview(stage.file.id, 'inspector')}
               >
                 展开整份文件核对
               </button>
@@ -365,23 +379,31 @@ export function EntryInspectorCard({
   if (kind === 'skills') {
     return (
       <article className="paperdoll__card pt-relic" data-rarity="gem">
-        <header className="paperdoll__plate">
-          <h3 ref={headingRef} tabIndex={-1} className="paperdoll__plate-name pt-stagehead">
+        <header className="pt-nameplate pt-nameplate--gem paperdoll__plate">
+          <ItemPlateWing rarity="gem" side="left" />
+          <ItemPlateWing rarity="gem" side="right" />
+          <h3 ref={headingRef} tabIndex={-1} className="pt-nameplate__name paperdoll__plate-name">
             核心技能连法 · <span data-user-text="">{stage.label}</span>
           </h3>
           <div className="paperdoll__plate-meta pt-num">
-            <span className="paperdoll__pill">共 {stage.skills.items.length} 组</span>
+            <span className="pt-inlaid-badge paperdoll__pill">
+              共 {stage.skills.items.length} 组
+            </span>
             {stage.skills.upgraded && (
-              <span className="paperdoll__pill paperdoll__pill--upgrade">本阶段变动</span>
+              <span className="pt-inlaid-badge pt-inlaid-badge--t1 paperdoll__pill paperdoll__pill--upgrade">
+                本阶段变动
+              </span>
             )}
             {stage.skills.missCount > 0 && (
-              <span className="paperdoll__pill paperdoll__pill--miss">
+              <span className="pt-inlaid-badge paperdoll__pill paperdoll__pill--miss">
                 <Icon name="warning" size={14} />含 {stage.skills.missCount} 条待核对
               </span>
             )}
           </div>
         </header>
-        <div className="paperdoll__divider" aria-hidden="true" />
+        <div className="pt-filigree-divider paperdoll__divider" aria-hidden="true">
+          <span className="pt-filigree-divider__gem" />
+        </div>
         <div className="paperdoll__card-body paperdoll__skill-list">
           {stage.skills.items.length === 0 ? (
             <p className="paperdoll__empty-slot">本阶段未配置技能宝石。</p>
@@ -452,28 +474,34 @@ export function EntryInspectorCard({
   if (kind === 'passives') {
     return (
       <article className="paperdoll__card pt-relic" data-rarity="passive">
-        <header className="paperdoll__plate">
-          <h3 ref={headingRef} tabIndex={-1} className="paperdoll__plate-name pt-stagehead">
+        <header className="pt-nameplate pt-nameplate--base paperdoll__plate">
+          <ItemPlateWing rarity="passive" side="left" />
+          <ItemPlateWing rarity="passive" side="right" />
+          <h3 ref={headingRef} tabIndex={-1} className="pt-nameplate__name paperdoll__plate-name">
             天赋树构成 · <span data-user-text="">{stage.label}</span>
           </h3>
           <div className="paperdoll__plate-meta pt-num">
-            <span className="paperdoll__pill">
+            <span className="pt-inlaid-badge paperdoll__pill">
               共 {stage.passives.total} 点
               {stage.passives.delta !== null && stage.passives.delta !== 0
                 ? passiveDelta(stage.passives.delta)
                 : ''}
             </span>
             {stage.passives.upgraded && (
-              <span className="paperdoll__pill paperdoll__pill--upgrade">本阶段洗点/加点</span>
+              <span className="pt-inlaid-badge pt-inlaid-badge--t1 paperdoll__pill paperdoll__pill--upgrade">
+                本阶段洗点/加点
+              </span>
             )}
             {stage.passives.missCount > 0 && (
-              <span className="paperdoll__pill paperdoll__pill--miss">
+              <span className="pt-inlaid-badge paperdoll__pill paperdoll__pill--miss">
                 <Icon name="warning" size={14} />含 {stage.passives.missCount} 条待核对
               </span>
             )}
           </div>
         </header>
-        <div className="paperdoll__divider" aria-hidden="true" />
+        <div className="pt-filigree-divider paperdoll__divider" aria-hidden="true">
+          <span className="pt-filigree-divider__gem" />
+        </div>
         <div className="paperdoll__card-body">
           {stage.passives.summary.length === 0 ? (
             <p className="paperdoll__empty-slot">本阶段未记录天赋节点。</p>
@@ -533,19 +561,23 @@ export function EntryInspectorCard({
 
   return (
     <article className="paperdoll__card pt-relic" data-rarity="note">
-      <header className="paperdoll__plate">
-        <h3 ref={headingRef} tabIndex={-1} className="paperdoll__plate-name pt-stagehead">
+      <header className="pt-nameplate pt-nameplate--normal paperdoll__plate">
+        <ItemPlateWing rarity="normal" side="left" />
+        <ItemPlateWing rarity="normal" side="right" />
+        <h3 ref={headingRef} tabIndex={-1} className="pt-nameplate__name paperdoll__plate-name">
           构筑说明 · <span data-user-text="">{stage.label}</span>
         </h3>
         <div className="paperdoll__plate-meta pt-num">
           {stage.description.missCount > 0 && (
-            <span className="paperdoll__pill paperdoll__pill--miss">
+            <span className="pt-inlaid-badge paperdoll__pill paperdoll__pill--miss">
               <Icon name="warning" size={14} />含 {stage.description.missCount} 条待核对
             </span>
           )}
         </div>
       </header>
-      <div className="paperdoll__divider" aria-hidden="true" />
+      <div className="pt-filigree-divider paperdoll__divider" aria-hidden="true">
+        <span className="pt-filigree-divider__gem" />
+      </div>
       <div className="paperdoll__card-body">
         {stage.description.entry !== null ? (
           <PairTable

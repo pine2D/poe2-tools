@@ -201,12 +201,14 @@ export function ExtensionPage(): ReactElement {
         </section>
 
         <section id="verify" className="ext-verify" aria-labelledby="verify-title">
-          <span className="ext-verify__mark" aria-hidden="true">
-            <Icon name="check" />
-          </span>
-          <h2 className="pt-subhead pt-subhead--lg" id="verify-title">
-            确认 CoE 中文显示
-          </h2>
+          <div className="ext-verify__head">
+            <span className="ext-verify__mark" aria-hidden="true">
+              <Icon name="check" />
+            </span>
+            <h2 className="pt-subhead pt-subhead--lg" id="verify-title">
+              确认 CoE 中文显示
+            </h2>
+          </div>
           <p className="ext-verify__intro">装好后回到 CoE Beta 刷新页面，看下面两处。</p>
           <div className="ext-verify__grid">
             <div>

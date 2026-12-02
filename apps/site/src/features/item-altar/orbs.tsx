@@ -4,7 +4,9 @@
 // - OrbGlyph：5 颗 44×44 3D 体积光影雕塑通货宝珠（带顶光高光弧与暗部过渡）
 // - KeepLockIcon：想保词缀锁标
 import { type ReactElement, useId } from 'react'
-import type { AltarItemView, OrbId } from './inspect'
+import type { OrbId } from './inspect'
+
+export { ItemPlateWing } from '../../shared/components/ForgeOrnaments'
 
 export interface OrbMeta {
   id: OrbId
@@ -19,54 +21,6 @@ export const ALTAR_ORBS: readonly OrbMeta[] = [
   { id: 'divine', name: '神圣石', en: 'Divine Orb' },
   { id: 'fracture', name: '破裂石', en: 'Fracturing Orb' },
 ]
-
-interface WingPalette {
-  hi: string
-  mid: string
-  dark: string
-  gem: string
-  rim: string
-}
-
-const WING_PALETTES: Record<AltarItemView['rarity'], WingPalette> = {
-  rare: { hi: '#fff1b8', mid: '#c89742', dark: '#543912', gem: '#ffe77a', rim: '#160f05' },
-  magic: { hi: '#d6dcff', mid: '#6e79e0', dark: '#242b66', gem: '#9da5ff', rim: '#0a0d24' },
-  unique: { hi: '#ffd4a6', mid: '#cf6f32', dark: '#54250b', gem: '#ff9d57', rim: '#1a0a03' },
-  normal: { hi: '#e3dfd6', mid: '#8b8a87', dark: '#36383e', gem: '#d1cec6', rim: '#0d0e12' },
-}
-
-export function ItemPlateWing({
-  rarity,
-  side,
-}: {
-  rarity: AltarItemView['rarity']
-  side: 'left' | 'right'
-}): ReactElement {
-  const p = WING_PALETTES[rarity]
-  const cls =
-    side === 'left'
-      ? 'pt-nameplate__wing pt-nameplate__wing--l'
-      : 'pt-nameplate__wing pt-nameplate__wing--r'
-  return (
-    <span className={cls} aria-hidden="true">
-      <svg viewBox="0 0 40 58" fill="none" aria-hidden="true">
-        <path
-          d="M38,4 L18,9 L4,29 L18,49 L38,54 L30,42 L18,29 L30,16 Z"
-          fill={p.dark}
-          stroke={p.rim}
-          strokeWidth="1.8"
-        />
-        <path d="M36,6 L19,11 L8,29 L19,29 L29,16 Z" fill={p.mid} />
-        <path d="M36,6 L19,11 L11,24 L21,21 Z" fill={p.hi} opacity="0.88" />
-        <path d="M8,29 L19,47 L36,52 L29,42 L19,29 Z" fill={p.dark} />
-        <polygon points="16,29 24,20 32,29 24,38" fill={p.rim} stroke={p.mid} strokeWidth="1.4" />
-        <polygon points="19,29 24,23 29,29 24,35" fill={p.gem} />
-        <polygon points="24,23 29,29 24,29" fill={p.hi} opacity="0.9" />
-        <circle cx="7" cy="29" r="3" fill={p.hi} stroke={p.rim} strokeWidth="1.2" />
-      </svg>
-    </span>
-  )
-}
 
 export function OrbGlyph({ id }: { id: OrbId }): ReactElement {
   const uid = useId()

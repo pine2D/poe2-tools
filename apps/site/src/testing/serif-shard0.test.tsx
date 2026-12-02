@@ -69,11 +69,11 @@ describe('衬线文字只用 shard0 的字（spec §7.3、§8.5）', () => {
     fireEvent.change(screen.getByLabelText('选择 .build 文件'), {
       target: { files: [new File([rich], 'rich.build', { type: 'application/json' })] },
     })
-    await screen.findByRole('heading', { name: '处理结果' })
+    await screen.findByRole('radio', { name: '角色配装槽位盘' })
     text += collect(hits)
-    fireEvent.click(screen.getByRole('button', { name: /^阶段比较 / }))
+    fireEvent.click(screen.getByRole('radio', { name: '全阶段总览表' }))
     text += collect(hits)
-    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
+    fireEvent.click(screen.getByRole('radio', { name: /文件清单与逐项核对/ }))
     text += collect(hits)
 
     expect(text).toContain('装备工坊')

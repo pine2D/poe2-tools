@@ -12,9 +12,9 @@ export interface OptionsBarProps {
   onOptions(options: TranslateOptions): void
 }
 
-const LOCALES: readonly { value: Locale; label: string; short: string }[] = [
-  { value: 'zh-CN', label: '简体中文（国服）', short: '简体' },
-  { value: 'zh-TW', label: '繁体中文（台服）', short: '繁体' },
+const LOCALES: readonly { value: Locale; label: string; short: string; full: string }[] = [
+  { value: 'zh-CN', label: '简体中文（国服）', short: '简体', full: '国服简体' },
+  { value: 'zh-TW', label: '繁体中文（台服）', short: '繁体', full: '台服繁体' },
 ]
 
 // 复选框保留原生控件与 label / hint 结构：说明经 aria-describedby 关联，不进可访问名（spec §5.12）
@@ -43,7 +43,11 @@ function Toggle(props: {
   )
 }
 
-export function LocalePicker({ locale, onLocale }: Pick<OptionsBarProps, 'locale' | 'onLocale'>) {
+export function LocalePicker({
+  locale,
+  onLocale,
+  labels = 'short',
+}: Pick<OptionsBarProps, 'locale' | 'onLocale'> & { labels?: 'short' | 'full' }) {
   return (
     <div className="pt-seg" role="radiogroup" aria-label="目标语言">
       {LOCALES.map((item) => (
@@ -57,7 +61,7 @@ export function LocalePicker({ locale, onLocale }: Pick<OptionsBarProps, 'locale
             checked={locale === item.value}
             onChange={() => onLocale(item.value)}
           />
-          {item.short}
+          {labels === 'full' ? item.full : item.short}
         </label>
       ))}
     </div>
