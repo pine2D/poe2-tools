@@ -1,7 +1,7 @@
 // @vitest-environment node
 // 构筑页页面样式与 ui-theme 组件样式的结构门禁（spec §4.5、§6.4.2、§6.7；契约 §7.3）。
 // 页面样式按 main.tsx 的引入顺序拼接后解析，“最终取值”取后写的一条（与层叠顺序一致）。
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { type CssRule, parseRules, rootTokens } from '../../../../packages/ui-theme/src/testing/css'
 
@@ -222,17 +222,76 @@ describe('减少动态效果（spec §4.6、§8.4）', () => {
     const duration = rule.declarations.get('transition-duration') ?? '0s'
     return transition !== 'none' || duration.split(',').some((item) => !/^\s*0m?s\s*$/.test(item))
   }
-  it('声明了过渡的规则（含只写 transition-duration 的打开态），在减少动态效果规则里有同选择器的 transition: none', () => {
-    const reset = new Set(
-      rules
+  it('全站四路由、锻铁表层与共享底座声明的过渡与动画，在减少动态效果下均有同选择器复位（含 @keyframes）', () => {
+    const allSiteStyles = [
+      ...BUILD_STYLES,
+      'base',
+      'site',
+      'home',
+      'extension',
+      'craft-archive',
+      'forge-surfaces',
+      'l1-demo',
+    ]
+    const animated = (rule: CssRule): boolean => {
+      if (rule.selectors.some((s) => s.startsWith('@keyframes'))) return false
+      const anim = norm(rule.declarations.get('animation') ?? 'none')
+      const animName = norm(rule.declarations.get('animation-name') ?? 'none')
+      return anim !== 'none' || animName !== 'none'
+    }
+    const siteRules = parseRules(
+      allSiteStyles.map((name) => read(`apps/site/src/shared/styles/${name}.css`)).join('\n'),
+    )
+    const resetTrans = new Set(
+      siteRules
         .filter(
           (rule) => reduced(rule) && norm(rule.declarations.get('transition') ?? '') === 'none',
         )
         .flatMap((rule) => rule.selectors.map(flat)),
     )
-    for (const rule of rules) {
-      if (reduced(rule) || !moving(rule)) continue
-      for (const selector of rule.selectors) expect(reset.has(flat(selector)), selector).toBe(true)
+    const resetAnim = new Set(
+      siteRules
+        .filter(
+          (rule) =>
+            reduced(rule) &&
+            (norm(rule.declarations.get('animation') ?? '') === 'none' ||
+              norm(rule.declarations.get('animation-name') ?? '') === 'none'),
+        )
+        .flatMap((rule) => rule.selectors.map(flat)),
+    )
+    for (const rule of siteRules) {
+      if (reduced(rule)) continue
+      if (moving(rule)) {
+        for (const selector of rule.selectors) {
+          expect(resetTrans.has(flat(selector)), `transition: ${selector}`).toBe(true)
+        }
+      }
+      if (animated(rule)) {
+        for (const selector of rule.selectors) {
+          expect(resetAnim.has(flat(selector)), `animation: ${selector}`).toBe(true)
+        }
+      }
+    }
+    // 跨包守护 packages/ui-theme/src/components/*.css 的 animation 减动效复位（B12：零改共享包代码）
+    const uiCompDir = new URL('../../../../packages/ui-theme/src/components/', import.meta.url)
+    for (const file of readdirSync(uiCompDir).filter((name) => name.endsWith('.css'))) {
+      const uiRules = parseRules(read(`packages/ui-theme/src/components/${file}`))
+      const uiAnimReset = new Set(
+        uiRules
+          .filter(
+            (rule) =>
+              reduced(rule) &&
+              (norm(rule.declarations.get('animation') ?? '') === 'none' ||
+                norm(rule.declarations.get('animation-name') ?? '') === 'none'),
+          )
+          .flatMap((rule) => rule.selectors.map(flat)),
+      )
+      for (const rule of uiRules) {
+        if (reduced(rule) || !animated(rule)) continue
+        for (const selector of rule.selectors) {
+          expect(uiAnimReset.has(flat(selector)), `ui-theme/${file}: ${selector}`).toBe(true)
+        }
+      }
     }
   })
   it('减少动态效果规则里不再保留任何非零时长的过渡（Toast、设置弹层不再留 100ms 淡入淡出）', () => {
@@ -318,7 +377,16 @@ describe('改版前构筑页样式已清理（契约 §2.4、§4.2）', () => {
     }
   })
   it('站点 CSS 中 z-index ≥ 3 只剩阶段表吸顶层 3–5、跳转链接 20、设置弹层 30、Toast 40', () => {
-    const names = [...BUILD_STYLES, 'base', 'site', 'home', 'extension', 'craft-archive']
+    const names = [
+      ...BUILD_STYLES,
+      'base',
+      'site',
+      'home',
+      'extension',
+      'craft-archive',
+      'forge-surfaces',
+      'l1-demo',
+    ]
     const found = new Map<string, string>()
     for (const name of names) {
       for (const rule of parseRules(read(`apps/site/src/shared/styles/${name}.css`))) {

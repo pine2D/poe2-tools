@@ -16,6 +16,28 @@ export function ArchiveCraftPage(): ReactElement {
       <main id="main" tabIndex={-1} className="portal-main craft-archive">
         <section className="pt-altar craft-archive__panel" aria-labelledby="craft-archive-title">
           <header className="craft-archive__head">
+            <span className="craft-archive__crest" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+                <polygon
+                  points="21,3 38,21 21,39 4,21"
+                  fill="rgba(204,158,79,0.1)"
+                  stroke="#cc9e4f"
+                  strokeWidth="1.4"
+                />
+                <polygon
+                  points="21,9 32,21 21,33 10,21"
+                  fill="rgba(16,18,24,0.88)"
+                  stroke="#efd085"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M14,20 H28 L25,24 H17 Z M18,24 H24 L26,28 H16 Z"
+                  fill="#efd085"
+                  opacity="0.86"
+                />
+                <circle cx="21" cy="15.5" r="1.8" fill="#fff0be" />
+              </svg>
+            </span>
             <p className="craft-archive__eyebrow">PoE2 Tools · 入口归档</p>
             <h1 id="craft-archive-title" className="pt-hero-title">
               装备工坊

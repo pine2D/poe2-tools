@@ -4,13 +4,19 @@
 }
 
 .craft-archive__panel {
-  max-width: 760px;
+  max-width: 860px;
   margin: 0 auto;
   padding: var(--sp-6);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-5);
   min-width: 0;
+}
+
+.craft-archive__crest {
+  display: inline-grid;
+  place-items: center;
+  justify-self: center;
 }
 
 .craft-archive__eyebrow {
@@ -22,7 +28,9 @@
 
 .craft-archive__head {
   display: grid;
-  gap: var(--sp-3);
+  justify-items: center;
+  text-align: center;
+  gap: var(--sp-2);
   min-width: 0;
 }
 
@@ -43,7 +51,7 @@
 
 .craft-archive__cards {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-4);
   margin: 0;
   padding: 0;
@@ -52,10 +60,18 @@
 }
 
 .craft-archive__card {
+  position: relative;
   display: grid;
+  align-content: space-between;
   gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-5);
   min-width: 0;
+}
+
+.craft-archive__card:first-child {
+  grid-column: 1 / -1;
+  border-top-color: rgba(236, 196, 114, 0.52);
+  padding: var(--sp-5);
 }
 
 .craft-archive__card-body {
@@ -98,6 +114,9 @@
   }
   .craft-archive__panel {
     padding: var(--sp-5);
+  }
+  .craft-archive__cards {
+    grid-template-columns: minmax(0, 1fr);
   }
   .craft-archive__card {
     padding: var(--sp-4);

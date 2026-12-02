@@ -7,6 +7,7 @@ import { PtForgeButton } from '../../../shared/components/PtForgeButton'
 import { PtFrame } from '../../../shared/components/PtFrame'
 import { PtPanel } from '../../../shared/components/PtPanel'
 import { type PtTab, PtTabs, ptTabId } from '../../../shared/components/PtTabs'
+import { scrollRespectingMotion } from '../../../shared/motion/scroll'
 import type { TranslatedFile } from '../translate/runTranslation'
 import type { FieldWithRows } from './fields'
 import { collectMisses, jumpTo, type MissEntry, type PreviewSection } from './locate'
@@ -93,7 +94,7 @@ export function Preview({
   }, [pending])
   // 导入后自动滚到主区 pt-frame 顶部；scroll-margin-top 取 --main-pad-top，框顶角饰完整可见（spec §6.4.2）
   useEffect(() => {
-    frame.current?.scrollIntoView({ block: 'start' })
+    scrollRespectingMotion(frame.current, { block: 'start' })
   }, [])
   const locate = useCallback((issue: MissEntry) => {
     if (issue.path === 'description') setDetailsOpen(true)

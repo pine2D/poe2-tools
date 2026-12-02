@@ -14,6 +14,7 @@ import {
 } from 'react'
 import { cx } from '../../../shared/components/Motif'
 import { PtFrame } from '../../../shared/components/PtFrame'
+import { scrollRespectingMotion } from '../../../shared/motion/scroll'
 import { additionalTextAt, type FieldWithRows } from '../preview/fields'
 import { spanText } from '../preview/markup'
 import { BoardDetailRow } from './board/BoardDetailRow'
@@ -28,6 +29,7 @@ import {
   displayName,
   type Focus,
   modCount,
+  modPreviewLines,
   modsNote,
   PASSIVE_TOP,
   passiveDelta,
@@ -324,11 +326,7 @@ export function StageBoard({
   const initialMountHadState = useRef(initialState !== undefined || embedded)
   useEffect(() => {
     if (initialMountHadState.current) return
-    const reduced =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    frame.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'auto' })
+    scrollRespectingMotion(frame.current, { block: 'start', behavior: 'auto' })
   }, [])
   useEffect(() => {
     if (!interactiveFocus.current) return
@@ -532,6 +530,8 @@ export function StageBoard({
                   const note = modsNote(state.change, prevMods, mods)
                   const count =
                     note === null ? null : <span className={note.className}>{note.text}</span>
+                  const previewMods = modPreviewLines(state.entry ?? undefined)
+                  const rarity = slot.uniqueName !== null ? 'unique' : 'base'
                   const missed = state.missCount > 0
                   const id = `${stage.key}:slot:${slot.rawIndex}`
                   return (
@@ -539,6 +539,7 @@ export function StageBoard({
                       <button
                         type="button"
                         className={cellClass(state.change, missed)}
+                        data-rarity={rarity}
                         aria-expanded={focusId === id}
                         aria-controls={focusId === id ? 'stage-detail' : undefined}
                         aria-label={`${stage.label} · ${def.label}：${state.name.zh}${suffixOf(state.change, '（词缀有变化）')}${missed ? '，有待核对' : ''}`}
@@ -587,6 +588,20 @@ export function StageBoard({
                               {missed && '待核对'}
                             </span>
                           )
+                        )}
+                        {previewMods.length > 0 && (
+                          <span className="stageboard__affix-preview">
+                            {previewMods.map((line, idx) => (
+                              <span
+                                // biome-ignore lint/suspicious/noArrayIndexKey: 固定截断前两条词缀预览
+                                key={idx}
+                                className="stageboard__affix-line"
+                                lang={line.lang === 'en' ? 'en' : locale}
+                              >
+                                {line.text}
+                              </span>
+                            ))}
+                          </span>
                         )}
                       </button>
                     </td>

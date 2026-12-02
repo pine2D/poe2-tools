@@ -1,6 +1,6 @@
 // I 键角色配装盘右侧检视圣物卡（装备 / 技能 / 天赋 / 说明）与左侧语义色条红绿真 Diff
 import type { Locale } from '@poe2-tools/build-core'
-import type { RefObject } from 'react'
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { ItemPlateWing } from '../../../../shared/components/ForgeOrnaments'
 import { Icon } from '../../../../shared/components/Icon'
 import { cx } from '../../../../shared/components/Motif'
@@ -92,6 +92,15 @@ export function DiffPanel({
                     data-user-text=""
                   >
                     {item.name}
+                    {item.id === 'skills' && stage.skills.removedMainSkills[0] !== undefined && (
+                      <span
+                        className="paperdoll__diff-tab-del"
+                        lang={resolveLang(stage.skills.removedMainSkills[0].lang, locale)}
+                      >
+                        {' '}
+                        −{stage.skills.removedMainSkills[0].name}
+                      </span>
+                    )}
                   </span>
                 </button>
               )
@@ -183,6 +192,51 @@ export function GearInspectorCard({
 
   const plateVariant =
     gear.slot === null ? 'normal' : gear.frameKind === 'unique' ? 'unique' : 'base'
+
+  // 按可确认的结构化源字段生成纯英文文本（严禁拼接界面 DOM 文本或混入译名/备注，A5）
+  const copySourceText = useMemo(() => {
+    if (gear.slot === null) return ''
+    const lines: string[] = []
+    if (gear.slot.uniqueName) lines.push(gear.slot.uniqueName)
+    if (gear.baseEn) lines.push(gear.baseEn)
+    else if (gear.name?.en && !lines.includes(gear.name.en)) lines.push(gear.name.en)
+    if (entry !== null) {
+      for (const row of entry.rows) {
+        if (row.kind !== 'mod') continue
+        const en = spanText(row.en).trim()
+        if (en !== '') lines.push(en)
+      }
+    }
+    return lines.join('\n')
+  }, [gear.slot, gear.baseEn, gear.name, entry])
+
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const copyReqRef = useRef(0)
+
+  // 切槽位、切阶段或英文源文本变化时立即作废旧异步剪贴板写入并重置反馈（A5）
+  useEffect(() => {
+    void stage.key
+    void gear.key
+    void copySourceText
+    copyReqRef.current += 1
+    setCopyState('idle')
+  }, [stage.key, gear.key, copySourceText])
+
+  const handleCopyEnglish = async () => {
+    if (!copySourceText) return
+    const reqId = ++copyReqRef.current
+    setCopyState('idle')
+    try {
+      if (!navigator.clipboard?.writeText) {
+        if (copyReqRef.current === reqId) setCopyState('failed')
+        return
+      }
+      await navigator.clipboard.writeText(copySourceText)
+      if (copyReqRef.current === reqId) setCopyState('copied')
+    } catch {
+      if (copyReqRef.current === reqId) setCopyState('failed')
+    }
+  }
 
   return (
     <article className={relicClass} data-rarity={rarityAttr}>
@@ -338,14 +392,29 @@ export function GearInspectorCard({
               </p>
             )}
             <div className="paperdoll__card-foot">
-              <a
-                className="pt-btn pt-btn--gold pt-btn--sm"
-                href={COE_BETA}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                去 CoE 查看 ↗
-              </a>
+              <div className="paperdoll__card-foot-left">
+                <a
+                  className="pt-btn pt-btn--gold pt-btn--sm"
+                  href={COE_BETA}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  去 CoE 查看 ↗
+                </a>
+                {copySourceText !== '' && (
+                  <button
+                    type="button"
+                    className="pt-btn pt-btn--sm"
+                    onClick={() => void handleCopyEnglish()}
+                  >
+                    {copyState === 'copied'
+                      ? '已复制'
+                      : copyState === 'failed'
+                        ? '复制失败'
+                        : '复制英文'}
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 className="pt-btn pt-btn--sm"

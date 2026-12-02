@@ -29,7 +29,7 @@ a {
 .pt-header__inner .pt-nav {
   margin-left: auto;
 }
-@media (max-width: 53.18em) {
+@media (width < 53.1875em) {
   .pt-header__inner {
     flex-wrap: wrap;
     height: auto;
@@ -40,7 +40,7 @@ a {
     align-self: stretch;
   }
 }
-@media (min-width: 53.1875em) {
+@media (width >= 53.1875em) {
   .pt-header__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

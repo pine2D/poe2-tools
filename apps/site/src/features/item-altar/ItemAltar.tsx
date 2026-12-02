@@ -3,7 +3,16 @@
 // - 右翼（5.6fr）：3D 通货槽（混沌/崇高/剥离/神圣/破裂）+ 预兆开关 + 暗石读数槽 + 诚实 CoE 移交区
 // - 零摩擦输入：全页 Ctrl+V 自动识别装备或官方 .build（不劫持输入框/文本域），另提供可折叠手工粘贴抽屉。
 import type { DictBundle } from '@poe2-tools/build-core'
-import { type ReactElement, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Icon } from '../../shared/components/Icon'
 import { Motif } from '../../shared/components/Motif'
 import {
@@ -24,7 +33,14 @@ import {
   type OrbId,
   orbEligibilityHint,
 } from './inspect'
-import { ALTAR_ORBS, ItemPlateWing, KeepLockIcon, OrbGlyph, RuneSocketGlyph } from './orbs'
+import {
+  ALTAR_ORBS,
+  FractureSealIcon,
+  ItemPlateWing,
+  KeepLockIcon,
+  OrbGlyph,
+  RuneSocketGlyph,
+} from './orbs'
 import { ALTAR_PRESETS, type AltarPreset, DEFAULT_PRESET_ID } from './presets'
 
 export interface ItemAltarProps {
@@ -112,6 +128,15 @@ export function ItemAltar({
 
   const copyReqRef = useRef(0)
   const filePasteRef = useRef(0)
+  const omenRadioRefs = useRef<Partial<Record<OmenId, HTMLInputElement | null>>>({})
+
+  const applyRecommendedOmen = (id: 'prefix' | 'suffix') => {
+    setActiveOmen(id)
+    // 推荐按钮随预警转为“安全保底”后卸载，立刻将键盘焦点交回刚选中的原生预兆单选框（A1）
+    requestAnimationFrame(() => {
+      omenRadioRefs.current[id]?.focus()
+    })
+  }
 
   const dictionary = useMemo(() => itemDictionaryFromBundle(bundle), [bundle])
   const classification: PastedClassification = useMemo(() => classifyPastedText(rawText), [rawText])
@@ -335,11 +360,13 @@ export function ItemAltar({
         </div>
         <ul className="altar-affix-list">
           {list.map((af) => {
-            const kept = lockable && keptAffixes.has(af.key)
+            const isFractured = af.states.includes('fractured')
+            const kept = lockable && !isFractured && keptAffixes.has(af.key)
             const hasIssue = af.stats.some((s) => s.english === null)
             const eff = lens?.rowEffects.get(af.key)
             const rowClasses = [
               'altar-affix',
+              isFractured ? 'altar-affix--fractured' : '',
               kept ? 'altar-affix--kept' : '',
               hasIssue ? 'altar-affix--issue' : '',
               eff ? `altar-affix--${eff.tone}` : '',
@@ -350,20 +377,30 @@ export function ItemAltar({
             return (
               <li key={af.key} className={rowClasses}>
                 {lockable ? (
-                  <button
-                    type="button"
-                    className="altar-keep"
-                    aria-pressed={kept}
-                    aria-label={
-                      kept
-                        ? `取消想保住：${af.stats[0]?.chinese ?? af.stats[0]?.raw ?? '该词缀'}`
-                        : `标记想保住：${af.stats[0]?.chinese ?? af.stats[0]?.raw ?? '该词缀'}`
-                    }
-                    title={kept ? '取消想保住标记' : '标记为想保住的词缀'}
-                    onClick={() => toggleKeep(af.key)}
-                  >
-                    <KeepLockIcon locked={kept} />
-                  </button>
+                  isFractured ? (
+                    <span
+                      className="altar-fracture-seal"
+                      title="破裂词缀永久锁定，免疫混沌与剥离重洗"
+                      aria-hidden="true"
+                    >
+                      <FractureSealIcon />
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="altar-keep"
+                      aria-pressed={kept}
+                      aria-label={
+                        kept
+                          ? `取消想保住：${af.stats[0]?.chinese ?? af.stats[0]?.raw ?? '该词缀'}`
+                          : `标记想保住：${af.stats[0]?.chinese ?? af.stats[0]?.raw ?? '该词缀'}`
+                      }
+                      title={kept ? '取消想保住标记' : '标记为想保住的词缀'}
+                      onClick={() => toggleKeep(af.key)}
+                    >
+                      <KeepLockIcon locked={kept} />
+                    </button>
+                  )
                 ) : (
                   <span className="altar-affix__diamond" aria-hidden="true">
                     ◆
@@ -439,7 +476,11 @@ export function ItemAltar({
                                 <span className="altar-roll__track" aria-hidden="true">
                                   <span
                                     className="altar-roll__fill"
-                                    style={{ width: `${rollSummary.pct}%` }}
+                                    style={
+                                      {
+                                        '--roll-scale': String(rollSummary.pct / 100),
+                                      } as CSSProperties
+                                    }
                                   />
                                 </span>
                                 <strong
@@ -476,7 +517,9 @@ export function ItemAltar({
                       {STATE_LABELS[st]}
                     </span>
                   ))}
-                  {eff && <span className={`altar-badge altar-badge--${eff.tone}`}>{eff.tag}</span>}
+                  {eff && !(isFractured && eff.tag === '破裂免疫') && (
+                    <span className={`altar-badge altar-badge--${eff.tone}`}>{eff.tag}</span>
+                  )}
                   {kept && <span className="altar-badge altar-badge--kept">想保住</span>}
                 </div>
               </li>
@@ -522,8 +565,13 @@ export function ItemAltar({
 
       <div className="altar__paste-bar">
         <span className="altar__paste-hint">
-          全页任意处直接按 <strong>Ctrl+V</strong> 贴入游戏内 <strong>Ctrl+Alt+C</strong> 装备（或{' '}
-          <code className="home-code">.build</code>），即刻算 DPS 与通货预兆风险
+          <span className="altar__paste-hint-kbd">
+            全页任意处直接按 <strong>Ctrl+V</strong> 贴入游戏内 <strong>Ctrl+Alt+C</strong> 装备（或{' '}
+            <code className="home-code">.build</code>），即刻算 DPS 与通货预兆风险
+          </span>
+          <span className="altar__paste-hint-touch">
+            粘贴装备文本或 <code className="home-code">.build</code> 即刻算 DPS 与通货预兆风险
+          </span>
         </span>
         <button
           type="button"
@@ -923,6 +971,9 @@ export function ItemAltar({
                   ).map(([id, label]) => (
                     <label key={id} className="pt-seg__item">
                       <input
+                        ref={(el) => {
+                          omenRadioRefs.current[id] = el
+                        }}
                         className="visually-hidden"
                         type="radio"
                         name={omenGroupName}
@@ -953,7 +1004,20 @@ export function ItemAltar({
               </div>
               <p className="altar-readout__rule">{lens.ruleText}</p>
               {lens.alertText && (
-                <p className={`altar-alert altar-alert--${lens.alertKind}`}>{lens.alertText}</p>
+                <div className={`altar-alert altar-alert--${lens.alertKind}`}>
+                  <p className="altar-alert__text">{lens.alertText}</p>
+                  {lens.recommendedOmen !== null && (
+                    <button
+                      type="button"
+                      className="pt-btn pt-btn--gold pt-btn--xs altar-alert__quick-omen"
+                      onClick={() => {
+                        if (lens.recommendedOmen) applyRecommendedOmen(lens.recommendedOmen.id)
+                      }}
+                    >
+                      一键启用 {lens.recommendedOmen.zhName}（{lens.recommendedOmen.actionLabel}）
+                    </button>
+                  )}
+                </div>
               )}
               {lens.operable && (
                 <p className="altar-readout__kept">

@@ -153,9 +153,16 @@ export interface PaperdollSkillItem {
   missCount: number
 }
 
+export interface RemovedMainSkill {
+  name: string
+  lang: 'en' | 'locale'
+}
+
 export interface PaperdollSkillsState {
   items: PaperdollSkillItem[]
   inactiveSupports: readonly InactiveSupportRef[]
+  /** 仅按主技能宝石键多重集计数严格减少时记录，避免仅换辅助或改备注时误报“已移除”（B5） */
+  removedMainSkills: readonly RemovedMainSkill[]
   change: Change | null
   upgraded: boolean
   missCount: number
@@ -904,6 +911,7 @@ export function buildPaperdollModel(
     const currSkillSigs = skillSignatureItems(slice.skills, fields)
     let skillChange: Change | null = null
     let skillDiff: SlotDiff | null = null
+    const removedMainSkills: RemovedMainSkill[] = []
     if (prevStage !== null) {
       const prevSlice = slices[stageIndex - 1]
       const prevFields =
@@ -913,6 +921,26 @@ export function buildPaperdollModel(
       const prevSkillSigs =
         prevSlice === undefined ? [] : skillSignatureItems(prevSlice.skills, prevFields)
       const d = multisetDiff(prevSkillSigs, currSkillSigs)
+      // 按主技能宝石键多重集比对：仅计数严格减少的主技能记入 removedMainSkills，不把辅助/备注改动误判为移除（B5）
+      const currGemCounts = new Map<string, number>()
+      for (const item of skillItems) {
+        const key = gemKey(item.skill.id)
+        currGemCounts.set(key, (currGemCounts.get(key) ?? 0) + 1)
+      }
+      const seenRemoved = new Set<string>()
+      for (const prevItem of prevStage.skills.items) {
+        const key = gemKey(prevItem.skill.id)
+        const remain = currGemCounts.get(key) ?? 0
+        if (remain > 0) {
+          currGemCounts.set(key, remain - 1)
+        } else if (!seenRemoved.has(key)) {
+          seenRemoved.add(key)
+          removedMainSkills.push({
+            name: displayName(prevItem.skill),
+            lang: prevItem.skill.text === null ? 'en' : 'locale',
+          })
+        }
+      }
       if (d.removed.length === 0 && d.added.length === 0) {
         skillChange = 'same'
       } else {
@@ -1155,6 +1183,7 @@ export function buildPaperdollModel(
       skills: {
         items: skillItems,
         inactiveSupports: slice.inactiveSupports,
+        removedMainSkills,
         change: skillChange,
         upgraded: hasSkillChange,
         missCount: skillMissCount,

@@ -1073,4 +1073,55 @@ describe('内置样本与真实词典、三态通货规则引擎', () => {
       expect(orbEligibilityHint('divine', frOnlyRes.view)).toBe('无可重掷词缀')
     }
   })
+
+  it('B3：一键预兆推荐严格校验目标侧存在未破裂词缀，对侧为空或全破裂时绝不错误推荐', () => {
+    // 1. 默认双弦弓锁住火焰点伤前缀：后缀有 2 条未破裂词缀，推荐右旋消抹预兆且切换后必为安全保底
+    const bowRes = inspectAltarItem(ALTAR_PRESETS[0]?.text ?? '', realDict)
+    expect(bowRes.ok).toBe(true)
+    if (bowRes.ok) {
+      const firePrefix = bowRes.view.prefixes.find((p) => !p.states.includes('fractured'))
+      expect(firePrefix).toBeDefined()
+      const kept = new Set([firePrefix?.key ?? ''])
+      const chaosWarn = evaluateCurrencyLens('chaos', 'none', bowRes.view, kept)
+      expect(chaosWarn.recommendedOmen).toEqual({
+        id: 'suffix',
+        zhName: '右旋消抹预兆',
+        enName: 'Omen of Dextral Erasure',
+        actionLabel: '仅移除后缀',
+      })
+      const afterSwitch = evaluateCurrencyLens('chaos', 'suffix', bowRes.view, kept)
+      expect(afterSwitch.operable).toBe(true)
+      expect(afterSwitch.alertKind).toBe('safe')
+
+      const annulWarn = evaluateCurrencyLens('annul', 'none', bowRes.view, kept)
+      expect(annulWarn.recommendedOmen?.zhName).toBe('右旋剥离预兆')
+    }
+
+    // 2. 删除全部后缀仅留破裂前缀 + 火焰前缀：对侧无未破裂后缀，绝不能推荐仅移除后缀（避免切后变成不可用）
+    const prefixOnlyBow = [
+      '物品类别: 弓',
+      '稀有度: 稀有',
+      '烬羽之弦',
+      '双弦弓',
+      '--------',
+      '物品等级: 82',
+      '--------',
+      '{ 破裂 前缀词缀 "残酷" (阶级: 1) — 伤害, 物理, 攻击 }',
+      '物理伤害提高 142(135-154)% (fractured)',
+      '{ 前缀词缀 "焚烧" (阶级: 2) — 伤害, 元素, 火焰, 攻击 }',
+      '附加 28(25-33) - 56(49-62) 火焰伤害',
+      '--------',
+      'Fractured Item',
+    ].join('\n')
+    const pOnlyRes = inspectAltarItem(prefixOnlyBow, realDict)
+    expect(pOnlyRes.ok).toBe(true)
+    if (pOnlyRes.ok) {
+      const firePrefix = pOnlyRes.view.prefixes.find((p) => !p.states.includes('fractured'))
+      const kept = new Set([firePrefix?.key ?? ''])
+      const chaosWarn = evaluateCurrencyLens('chaos', 'none', pOnlyRes.view, kept)
+      expect(chaosWarn.alertKind).toBe('warn')
+      expect(chaosWarn.recommendedOmen).toBeNull()
+      expect(chaosWarn.alertText).not.toContain('仅移除后缀')
+    }
+  })
 })

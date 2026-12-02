@@ -302,8 +302,28 @@ export function KeepLockIcon({ locked }: { locked: boolean }): ReactElement {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <rect x="5" y="11" width="14" height="10" rx="1" />
-      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      <path d="M12 3 5 6v6c0 4.6 3 7.8 7 9 4-1.2 7-4.4 7-9V6l-7-3Z" />
+      {locked && <path d="m9.2 12 2 2 3.8-4" fill="none" stroke="#161006" strokeWidth="2.2" />}
+    </svg>
+  )
+}
+
+/** 破裂词缀永久金印（与可点击“想保住”护盾语义区分，传达游戏内不可移除属性） */
+export function FractureSealIcon(): ReactElement {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polygon points="12,2.5 20.5,12 12,21.5 3.5,12" fill="rgba(236,196,114,0.18)" />
+      <path d="M12 6.5 9.8 11.2h4.4L11.5 17.5" stroke="#fff0be" strokeWidth="1.8" />
     </svg>
   )
 }

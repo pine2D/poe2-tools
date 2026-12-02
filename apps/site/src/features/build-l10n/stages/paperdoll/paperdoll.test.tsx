@@ -1717,4 +1717,75 @@ describe('I 键角色配装槽位盘（M4）', () => {
     expect(within(flameblastRow).getAllByRole('cell')[0]?.textContent).toBe('—本阶段无')
     expect(within(firestormRow).getAllByRole('cell')[2]?.textContent).toBe('已移除本阶段移除')
   })
+
+  it('B5：仅主技能宝石计数减少时记入 removedMainSkills，换辅助或改备注不误标为已移除', () => {
+    const data = makeTranslated([
+      {
+        id: 's1',
+        name: 's1.build',
+        build: {
+          name: '1–30 级 - 火焰',
+          link: 'https://example.invalid/b5',
+          passives: [{ id: 'Strength' }],
+          skills: [
+            {
+              id: 'Metadata/Items/Gems/SkillGemFirestorm',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+              additional_text: '前期开荒',
+            },
+            { id: 'Metadata/Items/Gems/SkillGemFlameblast', support_skills: [] },
+          ],
+        },
+      },
+      {
+        id: 's2',
+        name: 's2.build',
+        build: {
+          name: '31–60 级 - 火焰',
+          link: 'https://example.invalid/b5',
+          passives: [{ id: 'Strength' }, { id: 'Strength' }],
+          skills: [
+            // 保留同一主技能，仅修改备注与辅助
+            {
+              id: 'Metadata/Items/Gems/SkillGemFirestorm',
+              support_skills: [],
+              additional_text: '中期换辅',
+            },
+            {
+              id: 'Metadata/Items/Gems/SkillGemFlameblast',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+            },
+          ],
+        },
+      },
+      {
+        id: 's3',
+        name: 's3.build',
+        build: {
+          name: '终局 - 火焰',
+          link: 'https://example.invalid/b5',
+          passives: [{ id: 'Strength' }, { id: 'Strength' }, { id: 'Strength' }],
+          skills: [
+            // 真正移除 SkillGemFirestorm
+            {
+              id: 'Metadata/Items/Gems/SkillGemFlameblast',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+            },
+          ],
+        },
+      },
+    ])
+    const fMap = new Map(
+      data.first.stages.map(({ file }) => [
+        file.id,
+        new Map((data.fieldsById.get(file.id) ?? []).map((f) => [f.entry.path, f])),
+      ]),
+    )
+    const model = buildPaperdollModel(data.first, fMap, new Map(), 'zh-CN')
+    expect(model.stages[1]?.skills.upgraded).toBe(true)
+    expect(model.stages[1]?.skills.removedMainSkills).toEqual([])
+    expect(model.stages[2]?.skills.removedMainSkills).toEqual([
+      { name: '火焰风暴', lang: 'locale' },
+    ])
+  })
 })

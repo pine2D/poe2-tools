@@ -1,6 +1,7 @@
 // 未命中的「人话定位」与跳转。审计 P1-6：现状把 inventory_slots[4].additional_text
 // 这种 JSON 路径直接甩给玩家，既不易读也不可点。
 
+import { scrollRespectingMotion } from '../../../shared/motion/scroll'
 import type { TranslatedFile } from '../translate/runTranslation'
 import type { FieldWithRows } from './fields'
 import { slotLabel } from './fields'
@@ -80,6 +81,6 @@ export function collectMisses(
 export function jumpTo(domId: string): void {
   const node = document.getElementById(domId)
   if (node === null) return
-  node.scrollIntoView({ block: 'center' })
+  scrollRespectingMotion(node, { block: 'center' })
   node.focus()
 }

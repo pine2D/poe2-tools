@@ -105,7 +105,7 @@ components:
 | **B · 三级视觉层级** | 拆套娃、定主次，一眼分清主角与工具 | **Tier 1 主角游戏器物**（装备圣物卡、角色配装槽位盘）：穿实感锤纹金属 9-slice 浮雕重框与稀有度受光顶冠；<br>**Tier 2 展台底盘**（首页外工作台）：退为哑光暗石底盘与顶部暖金微边，不套第二层铆钉重框；<br>**Tier 3 次级工具与阅读区**（导出栏、时间轴、Diff、搜索演示、CoE 浮层、扩展全表面）：净暗克制，优先用色调凹槽与左侧语义色条替代密布灰细框。 |
 | **A · 锻铁嵌石与炉火顶光** | 告别冷蓝扁平网页盒子，建立 PoE2 游戏自然延伸的器物感 | 页面底盘为暗黑玄武岩纹理 + 顶部暖金/暗红炉火渐变顶光（`body::before` 固定层，不阻塞滚动画布）；标签采用嵌铜铭牌与渐隐铁线；但**装备正文词缀流、表格与长文阅读区坚持纯净深黑底板**，绝不铺设干扰读字的脏纹。 |
 | **C · PoE2 玩家肌肉记忆** | 围绕真实刷图、做装、抄 BD 动线重构交互 | 首页合回 **PoE2 Alt 合一鉴装圣物卡**（中文类别/白字/总秒伤/符文孔/前后缀槽位/双值均伤条）+ **3D 通货槽与预兆开关**（混沌/崇高/剥离/神圣/破裂 + 前后缀预兆 + 不可操作前置拦截与破裂门槛提示 + 想保锁预警，零伪造权重）；构筑页还原 **I 键 10 格对称角色配装盘**（双手副手虚影 + 额外合法槽位扩展行 + 全阶段时间轴与总览表 + 同级换装快捷切签 + 真 Diff）；CoE 2–3 候选改为**横排平铺一击消歧并高亮差异词**；攻略侧栏提供**离线零 Key 游戏原版迷你提示卡**与**单击译名即复制**。 |
-| **D · 跨端零位图精工与微触感** | 大屏有游戏厚重感，窄窗/扩展与手机轻薄锐利 | **扩展全部视觉表面（360px 弹窗、390px 侧栏、设置页、CoE Shadow DOM、浅/深划词气泡）坚持 100% 零位图**（仅 Chrome manifest 工具栏图标使用 4 张 PNG，界面内部品牌徽标统一用纯内联 SVG/CSS）；动效仅限纯 GPU `transform`/`opacity`（单向一次性 `@keyframes sheenPass`，零鼠标移出倒播，严格服从 `prefers-reduced-motion`）；390px 移动端隐藏外凸菱形铆钉与装饰顶冠，保证装备圣物卡高位进入首屏且零横向溢出。 |
+| **D · 跨端零位图精工与双轨动效** | 网站具客户端锻炉仪式感，扩展与手机轻薄锐利 | **扩展全部视觉表面（360px 弹窗、390px 侧栏、设置页、CoE Shadow DOM、浅/深划词气泡）坚持 100% 零位图、零 Canvas 与零常驻循环**（仅 Chrome manifest 工具栏图标使用 4 张 PNG，界面内部品牌徽标统一用纯内联 SVG/CSS）；`packages/ui-theme` 共享底座仅限纯 GPU `transform`/`opacity` 微过渡与单向扫光；**官网独享沉浸 VFX 轨**（严格隔离于 `apps/site/src/shared/vfx/`，零污染扩展包）允许单实例 2D Canvas 炉火余烬、预绘光片 `translate3d` 火炬追光、通货落槌冲击与切阶段锻印仪式，全部纯 GPU 叠层且严格遵守 60fps、0ms 数据瞬出、390px/低配降级与 `prefers-reduced-motion`/`forced-colors` 退化红线。 |
 
 ## 二、品牌图标规范（已正式锁定：`1A · 悬星白金芯`）
 
@@ -217,7 +217,10 @@ components:
 
 ## 八、动效、无障碍与生产实现边界
 
-- **动效节制**：仅允许纯 GPU `transform`/`opacity` 过渡与单向一次性扫光（`sheenPass` / `forgeSweep`），禁用鼠标移出倒播、逐帧改变 `box-shadow` 的脉冲动画、常驻循环粒子或视差（疑点跳转提示须改用独立伪元素的 `opacity` 淡入淡出）。`@media (prefers-reduced-motion: reduce)` 下不仅禁用全部 CSS 动画/过渡，**脚本发起的 `scrollIntoView` 也必须降级为 `behavior: 'instant'`**；`@media (forced-colors: active)` 隐藏装饰伪元素并保留边框与选中态。
+- **双轨动效与 VFX 工程边界**：
+  - **共享底座与 Chrome 扩展轨（`packages/ui-theme`、`apps/poe2-extension`）**：仅允许纯 GPU `transform`/`opacity` 过渡与单向一次性扫光（`ptSheenPass` / `ptForgeSheen`），严禁 Canvas、位图、常驻循环粒子、鼠标移出倒播或逐帧动画 `box-shadow`；任何共享组件动效均须受 `reduced-motion` 自动化单测保护。
+  - **官网沉浸 VFX 轨（`apps/site/src/shared/vfx/`，零引入扩展包）**：允许挂载于 `.pt-backdrop` 之前的单实例 2D Canvas 活炉余烬（≤32 粒子、DPR≤1.5、`visibilitychange` 后台即刻停帧、单帧 JS <2ms）、精细指针单 rAF 预绘光片 `translate3d` 火炬追光（0 Paint/0 Layout，仅扫主面板与槽位，禁扫细碎嵌套框）、通货落槌冲击波/微震/词缀扫光、稀有度独立伪层低频 `opacity` 呼吸、Roll 条 `scaleX` 灌注、I 键入盘错峰落位与切阶段锻印仪式；严禁逐帧改 `radial-gradient` 中心、`box-shadow` 或 `grid-template-rows` 触发布局抖动，数据更新保持 0ms 瞬出且动效随时可打断。
+  - **退化与无障碍硬底线**：`≤720px`、`(hover: none)`、`hardwareConcurrency ≤ 4` 或 `saveData` 自动关闭 Canvas 余烬与光标追光、震颤减半；`@media (prefers-reduced-motion: reduce)` 下立刻停帧卸载 Canvas 动画循环、禁用全部 CSS 动画/过渡（保留表达数值长度的 `scaleX` 静态结果），**全部脚本 `scrollIntoView` 强制降级为 `behavior: 'instant'`**；`@media (forced-colors: active)` 隐藏 Canvas、全部 `.vfx-*` 叠层与装饰伪元素，保留清晰系统边框与选中态。
 - **窄屏触控**：600px 及以下全部独立交互控件至少 44px 点击区；嵌在连续正文行内的术语词条遵循 WCAG 2.5.8 行内例外，保持自然行高且不得纵向重叠遮挡相邻行文字，展开后的迷你术语卡内复制/关闭按钮维持 ≥ 44px 点击区；720px 及以下隐藏主按钮外凸菱形铆钉、紧凑折叠顶栏与副导航，保证零横向溢出。
 - **生产令牌与打包纪律**：`packages/ui-theme/src/tokens.css` 是唯一生产令牌源；任何扩展产物变化均须按 [发版步骤](docs/chrome-extension/development.md#发版步骤) 同步版本、`CHANGELOG.md` 与 `release.json`（已发布版本如 `0.12.1` 不得原地改包）；文案严格遵循 [文案规则](docs/ui-copy.md) 并全部以真实词典核对译名。
 

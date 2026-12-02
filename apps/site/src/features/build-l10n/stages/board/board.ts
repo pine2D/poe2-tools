@@ -2,6 +2,8 @@
 import type { PreviewName } from '@poe2-tools/build-core'
 import { cx } from '../../../../shared/components/Motif'
 import type { FieldWithRows } from '../../preview/fields'
+import { spanText } from '../../preview/markup'
+import { isMissedRow } from '../../preview/rows'
 import type { InactiveSupportRef } from '../paperdoll/slices'
 import type { Change } from '../stages'
 
@@ -42,6 +44,29 @@ export function suffixOf(change: Change | null, modded: string): string {
 
 export function modCount(entry: FieldWithRows | undefined): number {
   return entry?.rows.filter((row) => row.kind === 'mod').length ?? 0
+}
+
+export interface ModPreviewLine {
+  text: string
+  lang: 'en' | 'locale'
+}
+
+/** 仅提取真正词缀行（row.kind === 'mod'）的简短摘要，跳过小节标题、分隔线与作者说明（A4） */
+export function modPreviewLines(
+  entry: FieldWithRows | undefined,
+  maxLines = 2,
+): readonly ModPreviewLine[] {
+  if (entry === undefined) return []
+  const out: ModPreviewLine[] = []
+  for (const row of entry.rows) {
+    if (row.kind !== 'mod') continue
+    const fallback = row.zh === null || isMissedRow(row, entry.entry.baseName)
+    const text = spanText(fallback ? row.en : (row.zh ?? row.en)).trim()
+    if (text === '') continue
+    out.push({ text, lang: fallback ? 'en' : 'locale' })
+    if (out.length >= maxLines) break
+  }
+  return out
 }
 
 export function slotPath(rawIndex: number): string {

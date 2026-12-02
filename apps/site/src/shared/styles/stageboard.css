@@ -464,6 +464,25 @@
   color: var(--ink);
   font-weight: 600;
 }
+.stageboard__cell[data-rarity="unique"] .stageboard__zh {
+  color: var(--unique-name);
+}
+.stageboard__affix-preview {
+  display: grid;
+  gap: 0;
+  margin-top: var(--sp-1);
+  color: var(--mod);
+  font-size: var(--fs-micro);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.stageboard__affix-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
 .stageboard__en,
 .stageboard__meta {
   color: var(--ink-3);

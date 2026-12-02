@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { SlabTopCrest } from '../../../../shared/components/ForgeOrnaments'
 import { Icon } from '../../../../shared/components/Icon'
 import { cx } from '../../../../shared/components/Motif'
+import { scrollRespectingMotion as scrollNodeRespectingMotion } from '../../../../shared/motion/scroll'
 import type { FieldWithRows } from '../../preview/fields'
 import { spanText } from '../../preview/markup'
 import { type FieldMaps, passiveDelta } from '../board/board'
@@ -26,12 +27,7 @@ function changeBadgeText(change: Change | null, narrow: boolean): string | null 
 }
 
 function scrollRespectingMotion(el: HTMLElement | null): void {
-  if (el === null || typeof el.scrollIntoView !== 'function') return
-  const reduced =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'center' })
+  scrollNodeRespectingMotion(el, { behavior: 'smooth', block: 'center' })
 }
 
 export interface PaperdollBoardProps {
@@ -495,6 +491,20 @@ export function PaperdollBoard({
                       </span>
                     ))}
                   </span>
+                  {activeStage.skills.removedMainSkills.length > 0 && (
+                    <span className="pd-slot__sub pd-slot__sub--removed">
+                      {activeStage.skills.removedMainSkills.map((rm, idx) => (
+                        <span
+                          // biome-ignore lint/suspicious/noArrayIndexKey: 移除列表顺序稳定
+                          key={idx}
+                          lang={resolveLang(rm.lang, locale)}
+                          data-user-text=""
+                        >
+                          {idx > 0 ? ' · ' : ''}−{rm.name}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </div>
               </button>
 
@@ -593,6 +603,17 @@ export function PaperdollBoard({
               )}
             </div>
           </fieldset>
+
+          <button
+            type="button"
+            className="pt-btn pt-btn--quiet pt-btn--sm paperdoll__mobile-jump"
+            onClick={() => {
+              scrollRespectingMotion(inspectorHeadingRef.current ?? inspectorRef.current)
+              inspectorHeadingRef.current?.focus({ preventScroll: true })
+            }}
+          >
+            查看检视详情 ↓
+          </button>
         </div>
 
         <div

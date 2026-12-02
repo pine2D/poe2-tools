@@ -15,6 +15,7 @@ import {
 import { Icon } from '../../shared/components/Icon'
 import type { DictTable } from '../../shared/dict/loadDict'
 import { L1_DEMO_CANDIDATES } from '../../shared/l1Demo'
+import { scrollRespectingMotion } from '../../shared/motion/scroll'
 
 export interface SearchCandidate {
   id: string
@@ -159,9 +160,7 @@ export function CoeSearchBand({
     if (!keyboardNavRef.current || safeIndex < 0) return
     keyboardNavRef.current = false
     const el = optionRefs.current[safeIndex]
-    if (el && typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ block: 'nearest' })
-    }
+    scrollRespectingMotion(el, { block: 'nearest' })
   }, [safeIndex])
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

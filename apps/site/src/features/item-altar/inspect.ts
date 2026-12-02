@@ -124,6 +124,15 @@ export interface AffixLensEffect {
   tag: string
 }
 
+export interface RecommendedOmen {
+  id: 'prefix' | 'suffix'
+  /** 官方国服预兆译名（逐字取自 data/craft/catalog.json localizedNames['zh-CN']） */
+  zhName: string
+  enName: string
+  /** 对应预兆开关的可访问操作描述（仅移除前缀 / 仅移除后缀） */
+  actionLabel: string
+}
+
 export interface CurrencyLensResult {
   orbId: OrbId
   operable: boolean
@@ -131,6 +140,8 @@ export interface CurrencyLensResult {
   ruleText: string
   alertKind: 'none' | 'warn' | 'safe' | 'blocked'
   alertText: string
+  /** 仅在目标侧存在可移除未破裂词缀且切换后可令全部想保词缀安全脱险时才推荐，杜绝推向不可用态 */
+  recommendedOmen: RecommendedOmen | null
   supportsOmen: boolean
   effectiveOmen: OmenId
   highlightOpenP: boolean
@@ -1001,6 +1012,7 @@ function blockedLens(
     ruleText: reason,
     alertKind: 'blocked',
     alertText,
+    recommendedOmen: null,
     supportsOmen,
     effectiveOmen,
     highlightOpenP: false,
@@ -1180,16 +1192,42 @@ export function evaluateCurrencyLens(
     const keptProtected = keptList.filter((a) => !targetPool.includes(a))
     let alertKind: CurrencyLensResult['alertKind'] = 'none'
     let alertText = ''
+    let recommendedOmen: RecommendedOmen | null = null
     if (keptAtRisk.length > 0) {
       const names = keptAtRisk
         .map((a) => `「${a.stats[0]?.chinese ?? a.stats[0]?.raw ?? '词缀'}」`)
         .join('、')
+      // 先按同一规则引擎实算候选定向预兆：仅当对侧确有可移除的未破裂词缀且切换后想保词缀零风险时才推荐（B3）
+      const candidateSide: 'prefix' | 'suffix' | null =
+        effectiveOmen !== 'none'
+          ? null
+          : keptAtRisk.every((a) => a.kind === 'prefix')
+            ? 'suffix'
+            : keptAtRisk.every((a) => a.kind === 'suffix')
+              ? 'prefix'
+              : null
+      if (candidateSide !== null) {
+        const candidatePool = allMutable.filter((a) => a.kind === candidateSide)
+        const candidateKeptAtRisk = keptList.filter((a) => candidatePool.includes(a))
+        if (candidatePool.length > 0 && candidateKeptAtRisk.length === 0) {
+          recommendedOmen =
+            candidateSide === 'suffix'
+              ? {
+                  id: 'suffix',
+                  zhName: isChaos ? '右旋消抹预兆' : '右旋剥离预兆',
+                  enName: isChaos ? 'Omen of Dextral Erasure' : 'Omen of Dextral Annulment',
+                  actionLabel: '仅移除后缀',
+                }
+              : {
+                  id: 'prefix',
+                  zhName: isChaos ? '左旋消抹预兆' : '左旋剥离预兆',
+                  enName: isChaos ? 'Omen of Sinistral Erasure' : 'Omen of Sinistral Annulment',
+                  actionLabel: '仅移除前缀',
+                }
+        }
+      }
       const tip =
-        effectiveOmen === 'none' && keptAtRisk.every((a) => a.kind === 'prefix')
-          ? ' 可切换「仅移除后缀」预兆规避。'
-          : effectiveOmen === 'none' && keptAtRisk.every((a) => a.kind === 'suffix')
-            ? ' 可切换「仅移除前缀」预兆规避。'
-            : ''
+        recommendedOmen !== null ? ` 可切换「${recommendedOmen.actionLabel}」预兆规避。` : ''
       alertKind = 'warn'
       alertText = `想保词缀预警：你锁定的 ${names} 在命中池内，有 ${keptAtRisk.length}/${targetPool.length}（${Math.round(
         (keptAtRisk.length / targetPool.length) * 100,
@@ -1208,6 +1246,7 @@ export function evaluateCurrencyLens(
       ruleText,
       alertKind,
       alertText,
+      recommendedOmen,
       supportsOmen,
       effectiveOmen,
       highlightOpenP: false,
@@ -1290,6 +1329,7 @@ export function evaluateCurrencyLens(
       ruleText: `将随机填入 ${targetText}，完全不改动任何已有词缀；具体词缀池出率请带进 CoE 测算。`,
       alertKind: 'safe',
       alertText: '已有词缀全部保留，左侧装备卡已点亮目标空槽。',
+      recommendedOmen: null,
       supportsOmen,
       effectiveOmen,
       highlightOpenP,
@@ -1365,6 +1405,7 @@ export function evaluateCurrencyLens(
       }${fixedMods.length ? `；${fixedMods.length} 条固定数值词缀不受影响` : ''}。`,
       alertKind: 'safe',
       alertText: '可对照左侧每条词缀的数值进度条，再决定是否值得追高 Roll。',
+      recommendedOmen: null,
       supportsOmen: false,
       effectiveOmen: 'none',
       highlightOpenP: false,
@@ -1442,6 +1483,7 @@ export function evaluateCurrencyLens(
         : `满足 4 词缀门槛，随机永久锁定 1 条显式词缀（单条均匀占比 1/${fractureCandidates.length} ≈ ${pct}%）。`,
     alertKind,
     alertText,
+    recommendedOmen: null,
     supportsOmen: false,
     effectiveOmen: 'none',
     highlightOpenP: false,
