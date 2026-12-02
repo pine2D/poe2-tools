@@ -78,8 +78,9 @@ describe('StageBoard', () => {
       'stageboard__cell--miss',
     )
     expect(
-      cell(/^31–60 级 · 主手：炎种长杖（词缀有变化）$/).querySelector('.stageboard__mark'),
-    ).toBeNull()
+      cell(/^31–60 级 · 主手：炎种长杖（词缀有变化）$/).querySelector('.stageboard__mark--modded')
+        ?.textContent,
+    ).toBe('改')
     expect(cell(/^31–60 级 · 主手/).closest('td')?.dataset.change).toBe('modded')
     const belt = screen.getByRole('rowheader', { name: '腰带' }).closest('tr') as HTMLElement
     expect(within(belt).getAllByRole('cell')[0]?.textContent).toBe('—本阶段无')

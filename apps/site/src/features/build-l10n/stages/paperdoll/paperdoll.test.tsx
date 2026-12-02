@@ -1626,4 +1626,95 @@ describe('I 键角色配装槽位盘（M4）', () => {
     expect(threeRows[1]?.textContent).toContain('Sapphire Ring')
     expect(threeRows[2]?.textContent).toContain('红宝石戒指')
   })
+
+  it('B11：纯加点与仅改备注不误标“洗点”；真正退节点才标“洗点”；总览表区分未配置与刚移除技能', () => {
+    const data = makeTranslated([
+      {
+        id: 'p1',
+        name: 'p1.build',
+        build: {
+          name: '一阶 - B11',
+          link: 'https://example.invalid/b11',
+          passives: [{ id: 'strength16', additional_text: 'keep' }],
+          skills: [
+            {
+              id: 'Metadata/Items/Gems/SkillGemFirestorm',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+            },
+          ],
+        },
+      },
+      {
+        id: 'p2',
+        name: 'p2.build',
+        build: {
+          name: '二阶 - B11',
+          link: 'https://example.invalid/b11',
+          passives: [{ id: 'strength16', additional_text: 'note changed' }, { id: 'strength16' }],
+          skills: [
+            {
+              id: 'Metadata/Items/Gems/SkillGemFirestorm',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+            },
+            { id: 'Metadata/Items/Gems/SkillGemFlameblast' },
+          ],
+        },
+      },
+      {
+        id: 'p3',
+        name: 'p3.build',
+        build: {
+          name: '三阶 - B11',
+          link: 'https://example.invalid/b11',
+          passives: [
+            { id: 'AscendancyWitch1Notable4' },
+            { id: 'AscendancyWitch1Notable4' },
+            { id: 'AscendancyWitch1Notable4' },
+          ],
+          skills: [{ id: 'Metadata/Items/Gems/SkillGemFlameblast' }],
+        },
+      },
+    ])
+    render(
+      <StageBoard
+        series={data.first}
+        allSeries={data.seriesList}
+        fieldsById={data.fieldsById}
+        locale="zh-CN"
+        bilingual={false}
+        onSeries={vi.fn()}
+        onReview={vi.fn()}
+        onOrder={vi.fn()}
+      />,
+    )
+    const timeline = screen.getByRole('region', { name: '阶段时间轴' })
+    // 三阶退掉了力量节点 → 真正洗点
+    expect(document.querySelector('[data-slot-id="passives"] .pd-slot__kind')?.textContent).toBe(
+      '天赋树洗点',
+    )
+    // 切二阶（仅新增 1 点力量 + 改备注，0 节点被移除）→ 标“天赋树加点”，不误报“洗点”
+    fireEvent.click(within(timeline).getByRole('button', { name: /^二阶/ }))
+    expect(document.querySelector('[data-slot-id="passives"] .pd-slot__kind')?.textContent).toBe(
+      '天赋树加点',
+    )
+    // 切一阶（首阶段基线 + 单技能带辅助）→ 天赋标“天赋树配置”，技能摘要带辅助宝石名
+    fireEvent.click(within(timeline).getByRole('button', { name: /^一阶/ }))
+    expect(document.querySelector('[data-slot-id="passives"] .pd-slot__kind')?.textContent).toBe(
+      '天赋树配置',
+    )
+    expect(document.querySelector('[data-slot-id="skills"] .pd-slot__name')?.textContent).toBe(
+      '火焰风暴 + 深思施法',
+    )
+
+    // 切总览表：烈焰冲击一阶未出现为“本阶段无”，火焰风暴三阶从二阶移除为“本阶段移除”
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
+    const firestormRow = screen
+      .getByRole('rowheader', { name: '火焰风暴' })
+      .closest('tr') as HTMLElement
+    const flameblastRow = screen
+      .getByRole('rowheader', { name: '烈焰冲击' })
+      .closest('tr') as HTMLElement
+    expect(within(flameblastRow).getAllByRole('cell')[0]?.textContent).toBe('—本阶段无')
+    expect(within(firestormRow).getAllByRole('cell')[2]?.textContent).toBe('已移除本阶段移除')
+  })
 })

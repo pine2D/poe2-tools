@@ -168,6 +168,12 @@ export function App({ fetchImpl }: AppProps) {
   const [addOpen, setAddOpen] = useState(false)
   const [pasteDraft, setPasteDraft] = useState('')
   const [readFailures, setReadFailures] = useState<FileReadFailure[]>([])
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [mobileOptsOpen, setMobileOptsOpen] = useState(false)
+  const [pendingUserReads, setPendingUserReads] = useState(0)
+  const pendingUserReadsRef = useRef(0)
+  const workspaceGenRef = useRef(0)
+  const clearTriggerRef = useRef<HTMLButtonElement>(null)
   const readBatchSeq = useRef(0)
   // 按文件名记录最新批次的读取结果，既防止较早失败晚归误报已补传文件，也防止无关文件成功吞掉未补传失读
   const latestReadByName = useRef<Map<string, { batchId: number; ok: boolean }>>(new Map())
@@ -411,48 +417,104 @@ export function App({ fetchImpl }: AppProps) {
     setSources((previous) => [...previous, ...added])
     setSelectedId((current) => current ?? added[0]?.id ?? null)
   }
-  const onFiles = (files: File[]) => {
+  const onFiles = (files: File[], origin: 'example' | 'user' = 'user') => {
+    const gen = workspaceGenRef.current
     const batchId = readBatchSeq.current + 1
     readBatchSeq.current = batchId
-    void readFilesSettled(files).then(({ sources: loaded, failures }) => {
-      if (loaded.length > 0) addSources(loaded)
-      const outcomeMap = latestReadByName.current
-      const succeededNames = new Set<string>()
-      for (const item of loaded) {
-        const prev = outcomeMap.get(item.name)
-        if (prev === undefined || prev.batchId <= batchId) {
-          outcomeMap.set(item.name, { batchId, ok: true })
-          succeededNames.add(item.name)
-        }
-      }
-      const activeFailures: FileReadFailure[] = []
-      const batchFailureNames = new Set<string>()
-      for (const item of failures) {
-        if (batchFailureNames.has(item.name)) continue
-        const prev = outcomeMap.get(item.name)
-        // 若同名文件已在更晚的批次中补传成功，则忽略过期的旧失读，避免诱导重复导入
-        if (prev?.ok && prev.batchId > batchId) continue
-        if (prev === undefined || prev.batchId <= batchId) {
-          outcomeMap.set(item.name, { batchId, ok: false })
-        }
-        batchFailureNames.add(item.name)
-        activeFailures.push(item)
-      }
-      if (succeededNames.size > 0 || activeFailures.length > 0) {
-        setReadFailures((previous) => {
-          // 仅清除本批次已成功补传的同名失读，绝不因无关文件成功吞掉尚未补传的失读提示
-          const kept = previous.filter((item) => !succeededNames.has(item.name))
-          const seen = new Set(kept.map((item) => item.name))
-          const next = [...kept]
-          for (const item of activeFailures) {
-            if (seen.has(item.name)) continue
-            seen.add(item.name)
-            next.push(item)
+    if (origin === 'user') {
+      pendingUserReadsRef.current += 1
+      setPendingUserReads(pendingUserReadsRef.current)
+    }
+    void readFilesSettled(files, origin)
+      .then(({ sources: loaded, failures }) => {
+        // 若用户在异步读取期间已清空工作区，整批丢弃过期结果与过期失读；同代并发批次仍正常累加
+        if (gen !== workspaceGenRef.current) return
+        if (loaded.length > 0) addSources(loaded)
+        const outcomeMap = latestReadByName.current
+        const succeededNames = new Set<string>()
+        for (const item of loaded) {
+          const prev = outcomeMap.get(item.name)
+          if (prev === undefined || prev.batchId <= batchId) {
+            outcomeMap.set(item.name, { batchId, ok: true })
+            succeededNames.add(item.name)
           }
-          return next
-        })
-      }
+        }
+        const activeFailures: FileReadFailure[] = []
+        const batchFailureNames = new Set<string>()
+        for (const item of failures) {
+          if (batchFailureNames.has(item.name)) continue
+          const prev = outcomeMap.get(item.name)
+          // 若同名文件已在更晚的批次中补传成功，则忽略过期的旧失读，避免诱导重复导入
+          if (prev?.ok && prev.batchId > batchId) continue
+          if (prev === undefined || prev.batchId <= batchId) {
+            outcomeMap.set(item.name, { batchId, ok: false })
+          }
+          batchFailureNames.add(item.name)
+          activeFailures.push(item)
+        }
+        if (succeededNames.size > 0 || activeFailures.length > 0) {
+          setReadFailures((previous) => {
+            // 仅清除本批次已成功补传的同名失读，绝不因无关文件成功吞掉尚未补传的失读提示
+            const kept = previous.filter((item) => !succeededNames.has(item.name))
+            const seen = new Set(kept.map((item) => item.name))
+            const next = [...kept]
+            for (const item of activeFailures) {
+              if (seen.has(item.name)) continue
+              seen.add(item.name)
+              next.push(item)
+            }
+            return next
+          })
+        }
+      })
+      .finally(() => {
+        if (origin === 'user') {
+          pendingUserReadsRef.current = Math.max(0, pendingUserReadsRef.current - 1)
+          setPendingUserReads(pendingUserReadsRef.current)
+        }
+      })
+  }
+  const performClear = () => {
+    workspaceGenRef.current += 1
+    readBatchSeq.current += 1
+    hasSourcesRef.current = false
+    latestReadByName.current.clear()
+    boardStates.current.clear()
+    detailReturnSource.current = undefined
+    handoff.current = null
+    seriesHandoff.current = null
+    seriesMissCursor.current = 0
+    otherMissCursor.current = 0
+    setSources([])
+    setSelectedId(null)
+    setMode('paperdoll')
+    setReturnTab('paperdoll')
+    setReviewId(null)
+    setDetailId(null)
+    setDownloadScope('series')
+    setAddOpen(false)
+    setPasteDraft('')
+    setReadFailures([])
+    setOpenPanel(null)
+    setStageOrders(new Map())
+    setOutputId(null)
+    setExportError(false)
+    setToast(null)
+    setPasteCount(0)
+    setConfirmClear(false)
+    setMobileOptsOpen(false)
+    requestAnimationFrame(() => {
+      document.getElementById('file-input')?.focus()
     })
+  }
+  const needsClearConfirm =
+    sources.some((s) => s.origin !== 'example') || pendingUserReads > 0 || pasteDraft.trim() !== ''
+  const requestClear = () => {
+    if (!needsClearConfirm) {
+      performClear()
+      return
+    }
+    setConfirmClear((open) => !open)
   }
   const dismissReadFailures = () => {
     setReadFailures([])
@@ -861,6 +923,7 @@ export function App({ fetchImpl }: AppProps) {
               EXAMPLE_SERIES.map(
                 (item) => new File([item.text], item.name, { type: 'application/json' }),
               ),
+              'example',
             )
           }
         />
@@ -935,25 +998,30 @@ export function App({ fetchImpl }: AppProps) {
           ? `${activeSeries.title}（${translated.length} 份构筑文件已就绪）`
           : `构筑文件待核查（${sources.length} 份）`
 
+  const mobileOptsEffective =
+    mobileOptsOpen || dictState.status === 'error' || openPanel !== null || confirmClear
+
   return (
     <div className="pt-backdrop app">
       <a className="skip-link" href="#build-main">
         跳到主要内容
       </a>
-      <SiteHeader active="build">
-        {empty ? (
-          <OptionsBar
-            locale={locale}
-            options={options}
-            onLocale={setLocale}
-            onOptions={setOptions}
-          />
-        ) : null}
-      </SiteHeader>
-      <DictBadge state={dictState} onRetry={retryDict} />
+      <SiteHeader active="build" />
       <div className="app__body">
         <main id="build-main" tabIndex={-1} className="app__main">
           <h1 className="visually-hidden">PoE2 构筑汉化</h1>
+
+          <div className={cx('app__status-strip', empty && 'app__status-strip--empty')}>
+            <DictBadge state={dictState} onRetry={retryDict} />
+            {empty && (
+              <OptionsBar
+                locale={locale}
+                options={options}
+                onLocale={setLocale}
+                onOptions={setOptions}
+              />
+            )}
+          </div>
 
           {readFailures.length > 0 && (
             <div className="pt-panel pt-panel--card app__read-error" role="alert">
@@ -980,7 +1048,13 @@ export function App({ fetchImpl }: AppProps) {
           {!empty && (
             <>
               {/* 一体化紧凑锻铁交付条（对齐 v45-03-build-paperdoll.png，零裸 <select>） */}
-              <section className="pt-altar build-bar" aria-label="导出构筑">
+              <section
+                className={cx(
+                  'pt-altar build-bar',
+                  !mobileOptsEffective && 'build-bar--compact-mobile',
+                )}
+                aria-label="导出构筑"
+              >
                 <div className="build-bar__top">
                   <div className="build-bar__heading">
                     <h2
@@ -1135,6 +1209,14 @@ export function App({ fetchImpl }: AppProps) {
                     >
                       <span>{addOpen ? '收起追加面板' : '追加 / 粘贴 .build'}</span>
                     </button>
+                    <button
+                      type="button"
+                      className="pt-btn pt-btn--quiet pt-btn--xs build-bar__mobile-toggle"
+                      aria-expanded={mobileOptsEffective}
+                      onClick={() => setMobileOptsOpen((v) => !v)}
+                    >
+                      {mobileOptsEffective ? '收起设置' : '语言与导出设置'}
+                    </button>
                   </div>
                 </div>
 
@@ -1156,6 +1238,15 @@ export function App({ fetchImpl }: AppProps) {
                   <div className="build-bar__toggles">
                     <button
                       type="button"
+                      className="pt-btn pt-btn--quiet pt-btn--xs build-bar__toggle build-bar__toggle--gold"
+                      aria-expanded={openPanel === 'help'}
+                      aria-controls={openPanel === 'help' ? 'build-panel-help' : undefined}
+                      onClick={() => togglePanel('help')}
+                    >
+                      下载后怎么使用？
+                    </button>
+                    <button
+                      type="button"
                       className="pt-btn pt-btn--quiet pt-btn--xs build-bar__toggle"
                       aria-expanded={openPanel === 'options'}
                       aria-controls={openPanel === 'options' ? 'build-panel-options' : undefined}
@@ -1163,19 +1254,10 @@ export function App({ fetchImpl }: AppProps) {
                     >
                       导出选项
                     </button>
-                    <button
-                      type="button"
-                      className="pt-btn pt-btn--quiet pt-btn--xs build-bar__toggle"
-                      aria-expanded={openPanel === 'help'}
-                      aria-controls={openPanel === 'help' ? 'build-panel-help' : undefined}
-                      onClick={() => togglePanel('help')}
-                    >
-                      下载后怎么使用？
-                    </button>
                     {shown !== undefined && (
                       <button
                         type="button"
-                        className="pt-btn pt-btn--quiet pt-btn--xs build-bar__toggle build-bar__toggle--gold"
+                        className="pt-btn pt-btn--quiet pt-btn--xs build-bar__toggle"
                         aria-expanded={openPanel === 'output'}
                         aria-controls={openPanel === 'output' ? 'build-panel-output' : undefined}
                         onClick={() => togglePanel('output')}
@@ -1183,8 +1265,52 @@ export function App({ fetchImpl }: AppProps) {
                         查看实际导出内容
                       </button>
                     )}
+                    <button
+                      ref={clearTriggerRef}
+                      type="button"
+                      className="pt-btn pt-btn--quiet pt-btn--xs build-bar__toggle build-bar__toggle--clear"
+                      aria-expanded={needsClearConfirm ? confirmClear : undefined}
+                      aria-controls={confirmClear ? 'build-clear-confirm' : undefined}
+                      onClick={requestClear}
+                    >
+                      清空 / 换新构筑
+                    </button>
                   </div>
                 </div>
+
+                {confirmClear && (
+                  <section
+                    id="build-clear-confirm"
+                    className="pt-forge-well build-bar__confirm"
+                    aria-label="确认清空构筑"
+                  >
+                    <p className="build-bar__confirm-text">
+                      当前共有 <b className="pt-num">{sources.length}</b> 份文件
+                      {pasteDraft.trim() !== '' ? '与未提交粘贴草稿' : ''}
+                      {pendingUserReads > 0 ? '（另有文件读取中）' : ''}
+                      ，清空后将回到导入页。
+                    </p>
+                    <div className="build-bar__confirm-actions">
+                      <button
+                        type="button"
+                        className="pt-btn pt-btn--sm build-bar__confirm-yes"
+                        onClick={performClear}
+                      >
+                        确认清空
+                      </button>
+                      <button
+                        type="button"
+                        className="pt-btn pt-btn--quiet pt-btn--sm"
+                        onClick={() => {
+                          setConfirmClear(false)
+                          clearTriggerRef.current?.focus()
+                        }}
+                      >
+                        取消
+                      </button>
+                    </div>
+                  </section>
+                )}
 
                 {openPanel === 'options' && (
                   <div id="build-panel-options" className="pt-forge-well build-bar__subpanel">

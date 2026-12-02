@@ -35,7 +35,8 @@ export function EmptyState({ onFiles, onPaste, onExample }: EmptyStateProps) {
         <span className="pt-hero-title__gold">中文读懂。</span>
       </h2>
       <p className="app__empty-lede">
-        导入攻略网站或作者提供的 .build 文件，按国服或台服术语翻译装备名与编号词缀，核对后直接下载。
+        导入攻略网站或作者提供的官方 .build 文件（不支持 PoB
+        代码），按国服或台服术语翻译装备名与编号词缀，核对后直接下载。
       </p>
       <DropZone variant="hero" forge onFiles={onFiles} onPaste={onPaste} />
       <div className="app__example-action">

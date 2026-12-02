@@ -4,15 +4,32 @@ import { markOf } from './board'
 
 export function MarkTag({ change }: { change: Change | null }) {
   const mark = markOf(change)
-  if (mark === null) return null
-  return (
-    <span className="stageboard__mark" aria-hidden="true">
-      {mark.text}
-    </span>
-  )
+  if (mark !== null) {
+    return (
+      <span className="stageboard__mark" aria-hidden="true">
+        {mark.text}
+      </span>
+    )
+  }
+  if (change === 'modded') {
+    return (
+      <span className="stageboard__mark stageboard__mark--modded" aria-hidden="true">
+        改
+      </span>
+    )
+  }
+  return null
 }
 
-export function NoneCell() {
+export function NoneCell({ removed = false }: { removed?: boolean }) {
+  if (removed) {
+    return (
+      <span className="stageboard__removed">
+        <span aria-hidden="true">已移除</span>
+        <span className="visually-hidden">本阶段移除</span>
+      </span>
+    )
+  }
   return (
     <span className="stageboard__none">
       <span aria-hidden="true">—</span>

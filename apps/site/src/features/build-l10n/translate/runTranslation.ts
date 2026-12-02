@@ -20,6 +20,8 @@ export interface SourceFile {
   id: string
   name: string
   text: string
+  /** 来源标记：区分内置自造示例与用户主动导入/粘贴，杜绝按文件名误判为示例 */
+  origin?: 'example' | 'user'
 }
 
 export interface TranslatedFile {

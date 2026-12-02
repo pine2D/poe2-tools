@@ -33,10 +33,11 @@ export function BoardSkillRow({
       {row.cells.map((cell, column) => {
         const stage = stages[column]
         if (cell === null || stage === undefined) {
+          const removedFromPrev = column > 0 && row.cells[column - 1] !== null
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: 列位置就是阶段身份
             <td key={column}>
-              <NoneCell />
+              <NoneCell removed={removedFromPrev} />
             </td>
           )
         }

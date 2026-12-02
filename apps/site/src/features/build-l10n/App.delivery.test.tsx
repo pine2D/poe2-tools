@@ -549,4 +549,55 @@ describe('构筑页一体化交付与三切签工作区（DESIGN §6.2）', () =
       'Same.build、Third.build',
     )
   })
+
+  it('M5/B9：纯内置示例一键清空并重置下载范围；有未提交草稿或在途用户读取时必须二次确认且清空后丢弃过期待归结果', async () => {
+    render(<App fetchImpl={fakeDictFetch(miniBundle)} />)
+    await screen.findByText('词典就绪')
+
+    // 1. 纯内置示例：切为“当前文件”后点清空，直接回空态并复位下载范围回默认“当前构筑”
+    fireEvent.click(screen.getByRole('button', { name: '试用示例构筑' }))
+    await screen.findByText('3 份可下载')
+    selectScope('当前文件')
+    fireEvent.click(screen.getByRole('button', { name: '清空 / 换新构筑' }))
+    await screen.findByText('试用示例构筑')
+    await waitFor(() => expect(document.activeElement?.id).toBe('file-input'))
+
+    // 重新导入多阶段示例，确认下载范围已复位为“当前构筑”
+    fireEvent.click(screen.getByRole('button', { name: '试用示例构筑' }))
+    await screen.findByText('3 份可下载')
+    expect((screen.getByRole('radio', { name: /当前构筑/ }) as HTMLInputElement).checked).toBe(true)
+
+    // 2. 仅加载示例但追加抽屉留有未提交草稿：必须弹二次确认，点取消保留草稿且焦点回触发钮
+    fireEvent.click(screen.getByRole('button', { name: '追加 / 粘贴 .build' }))
+    fireEvent.change(screen.getByLabelText('粘贴 .build 内容'), {
+      target: { value: '{"draft":1}' },
+    })
+    const clearBtn = screen.getByRole('button', { name: '清空 / 换新构筑' })
+    fireEvent.click(clearBtn)
+    const confirmRegion = screen.getByRole('region', { name: '确认清空构筑' })
+    expect(confirmRegion.textContent).toContain('未提交粘贴草稿')
+    fireEvent.click(within(confirmRegion).getByRole('button', { name: '取消' }))
+    expect(document.activeElement).toBe(clearBtn)
+    expect((screen.getByLabelText('粘贴 .build 内容') as HTMLTextAreaElement).value).toBe(
+      '{"draft":1}',
+    )
+
+    // 3. 发起慢速用户文件读取 → 确认清空后工作区代际递增，旧读取随后完成不得回填已清空工作区
+    let resolveLateUser!: (value: string) => void
+    const lateUser = new File([rich], 'example-1.build', { type: 'application/json' })
+    Object.defineProperty(lateUser, 'text', {
+      value: () => new Promise<string>((resolve) => (resolveLateUser = resolve)),
+    })
+    fireEvent.change(screen.getByLabelText('选择 .build 文件'), { target: { files: [lateUser] } })
+    fireEvent.click(clearBtn)
+    const confirm2 = screen.getByRole('region', { name: '确认清空构筑' })
+    expect(confirm2.textContent).toContain('另有文件读取中')
+    fireEvent.click(within(confirm2).getByRole('button', { name: '确认清空' }))
+    await screen.findByText('试用示例构筑')
+    // 慢速旧用户文件此刻才 resolve，必须被工作区代际守卫丢弃
+    resolveLateUser(rich)
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.getByText('试用示例构筑')).toBeTruthy()
+    expect(screen.queryByText(/份可下载/)).toBeNull()
+  })
 })

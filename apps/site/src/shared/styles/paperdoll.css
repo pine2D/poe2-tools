@@ -24,6 +24,7 @@
   padding: 0;
   border: 0;
   min-inline-size: 0;
+  container-type: inline-size;
 }
 
 /* 顶部时间轴与待核对一键跳槽（对齐 v45-03-build-paperdoll.png .level-timeline） */
@@ -93,17 +94,34 @@
   outline-offset: 2px;
 }
 
+.paperdoll__timeline-wrap {
+  position: relative;
+  min-width: 0;
+}
+.paperdoll__timeline-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: var(--sp-1);
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(8, 9, 13, 0.72));
+  opacity: 0;
+}
 .paperdoll__timeline {
   display: flex;
   gap: var(--sp-3);
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
   padding-block-end: var(--sp-1);
   scrollbar-color: var(--control-edge) var(--bg);
 }
 .paperdoll__tl-item {
   flex: 1 0 210px;
   min-width: 0;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -117,6 +135,9 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 240, 200, 0.1),
     0 4px 12px rgba(0, 0, 0, 0.62);
+}
+.paperdoll__tl-item:hover:not(.is-active) {
+  border-top-color: var(--bronze);
 }
 .paperdoll__tl-item.is-active {
   border-color: #e5ba64;
@@ -170,6 +191,15 @@
 .paperdoll__tl-review {
   flex: none;
   align-self: center;
+}
+.paperdoll__tl-review.is-quiet {
+  opacity: 0.62;
+  color: var(--ink-3);
+}
+.paperdoll__tl-review.is-quiet:hover,
+.paperdoll__tl-review.is-quiet:focus-visible {
+  opacity: 1;
+  color: var(--gold-pale);
 }
 
 .paperdoll__jump-notice {
@@ -326,7 +356,7 @@
   grid-row: 3 / span 2;
 }
 
-/* 槽位卡片：2px 四面斜切物理凹槽 + 24×24 PoE2 暗刻方格 + 高辨识稀有度剪影（对齐 v3-sculpted-relief.css） */
+/* 槽位卡片：2px 四面斜切物理凹槽 + 按 PoE2 槽位真占格比例暗刻方格 + 高辨识四态正交编码 */
 .pd-slot {
   position: relative;
   display: flex;
@@ -342,12 +372,12 @@
   border-right-color: rgba(154, 122, 70, 0.32);
   background-color: rgba(7, 8, 12, 0.68);
   background-image:
-    linear-gradient(rgba(218, 178, 106, 0.065) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(218, 178, 106, 0.065) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(16, 18, 24, 0.64), rgba(5, 6, 9, 0.82));
+    linear-gradient(rgba(218, 178, 106, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(218, 178, 106, 0.05) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(16, 18, 24, 0.64), rgba(5, 6, 9, 0.84));
   background-size:
-    24px 24px,
-    24px 24px,
+    50% 50%,
+    50% 50%,
     100% 100%;
   color: var(--ink);
   font: inherit;
@@ -361,6 +391,41 @@
   transition:
     transform var(--dur-fast) var(--ease-out),
     opacity var(--dur-fast) var(--ease-out);
+}
+/* 按 PoE2 槽位示意占格绘制暗刻粗格（主副手 2×4、胸甲 2×3、头手鞋 2×2、腰带 2×1、戒链 1×1 单格暗槽）；
+   第三层底色渐变显式保持 100% 100%，杜绝平铺错位 */
+.pd-slot.pd-weapon,
+.pd-slot.pd-offhand {
+  background-size:
+    50% 25%,
+    50% 25%,
+    100% 100%;
+}
+.pd-slot.pd-body {
+  background-size:
+    50% 33.333%,
+    50% 33.333%,
+    100% 100%;
+}
+.pd-slot.pd-helmet,
+.pd-slot.pd-gloves,
+.pd-slot.pd-boots {
+  background-size:
+    50% 50%,
+    50% 50%,
+    100% 100%;
+}
+.pd-slot.pd-belt {
+  background-size:
+    50% 100%,
+    50% 100%,
+    100% 100%;
+}
+.pd-slot.pd-ring1,
+.pd-slot.pd-ring2,
+.pd-slot.pd-amulet {
+  background-image: linear-gradient(180deg, rgba(16, 18, 24, 0.64), rgba(5, 6, 9, 0.86));
+  background-size: 100% 100%;
 }
 .pd-slot:hover:not(:disabled) {
   border-color: var(--bronze);
@@ -397,53 +462,78 @@
   background-color: rgba(30, 24, 10, 0.82);
 }
 
+/* 通道 1 · 占用与沿用：空槽极简退隐；沿用槽给铸铁实框；沿用暗金不用亮橙外框（防与“变动”亮金撞色），改以柔和暗橙内晕与暗金文字标识 */
 .pd-slot.is-empty {
-  border-color: var(--line);
-  border-top-color: #08090d;
-  border-bottom-color: rgba(120, 128, 146, 0.24);
-  background-color: rgba(7, 8, 12, 0.72);
+  border-color: #232632;
+  border-top-color: #07080c;
+  border-bottom-color: rgba(110, 118, 136, 0.2);
+  background-color: rgba(6, 7, 11, 0.78);
 }
 .pd-slot.is-inherited {
-  opacity: 0.86;
-  border-color: #323746;
-  border-top-color: #0a0c11;
-  border-bottom-color: rgba(142, 114, 68, 0.34);
-  background-color: rgba(8, 10, 14, 0.76);
+  opacity: 0.94;
+  border-color: #4a5164;
+  border-top-color: #1e222e;
+  border-bottom-color: rgba(162, 134, 86, 0.42);
+  background-color: rgba(12, 14, 20, 0.84);
 }
 .pd-slot.is-inherited[data-rarity="base"] {
-  border-color: rgba(158, 117, 50, 0.52);
-  border-bottom-color: rgba(226, 184, 98, 0.52);
+  border-color: #575248;
+  border-bottom-color: rgba(176, 144, 92, 0.46);
+  box-shadow:
+    inset 0 0 18px rgba(202, 162, 86, 0.1),
+    inset 0 6px 18px rgba(0, 0, 0, 0.9),
+    0 2px 8px rgba(0, 0, 0, 0.62);
 }
 .pd-slot.is-inherited[data-rarity="unique"] {
-  border-color: rgba(184, 93, 38, 0.62);
-  border-bottom-color: rgba(244, 155, 86, 0.6);
+  border-color: #5b483d;
+  border-top-color: #271d18;
+  border-bottom-color: rgba(186, 120, 74, 0.48);
+  background-color: rgba(20, 13, 10, 0.86);
+  box-shadow:
+    inset 0 0 24px rgba(214, 114, 48, 0.2),
+    inset 0 6px 18px rgba(0, 0, 0, 0.88),
+    0 2px 8px rgba(0, 0, 0, 0.62);
 }
 .pd-slot.is-inherited:hover,
-.pd-slot.is-inherited:focus-visible,
-.pd-slot.is-inherited.is-selected {
+.pd-slot.is-inherited:focus-visible {
   opacity: 1;
   border-color: var(--bronze);
 }
 
+/* 通道 2 · 本阶段变动（未选中态）：仅用铜金实框 + 温和内晕 + 右上红章标识，不带外发光，避免与当前选中槽抢焦点 */
 .pd-slot.is-upgraded {
-  border: 2px solid #f2cc78;
+  border: 2px solid #c99a44;
+  border-top-color: #e6be6c;
+  border-bottom-color: #8c6422;
   box-shadow:
-    inset 0 0 22px rgba(236, 184, 72, 0.24),
-    inset 0 3px 10px rgba(0, 0, 0, 0.86),
-    0 0 0 1px #140d06,
-    0 0 20px rgba(224, 168, 66, 0.34);
+    inset 0 0 16px rgba(226, 174, 68, 0.16),
+    inset 0 3px 10px rgba(0, 0, 0, 0.88),
+    0 2px 8px rgba(0, 0, 0, 0.68);
+}
+/* 底部技能/天赋/说明入口卡在未选中时进一步收敛边框亮度，让当前选中的装备槽成为盘面唯一主高光 */
+.pd-slot.pd-slot--entry.is-upgraded:not(.is-selected) {
+  border-color: #7d6232;
+  border-top-color: #a68242;
+  border-bottom-color: #4d3917;
+  box-shadow:
+    inset 0 0 12px rgba(202, 152, 62, 0.1),
+    inset 0 3px 10px rgba(0, 0, 0, 0.88),
+    0 2px 8px rgba(0, 0, 0, 0.65);
 }
 .pd-slot.is-miss {
   border-color: color-mix(in srgb, var(--miss) 78%, var(--line-2));
 }
-.pd-slot.is-selected {
+/* 通道 3 · 唯一当前选中焦点：全盘仅选中槽/卡享有亮淡金外晕与双层内高光 */
+.pd-slot.is-selected,
+.pd-slot.is-inherited.is-selected {
   opacity: 1;
   outline: none;
-  border: 2px solid #fae096;
+  border: 2px solid #fbe39c;
   box-shadow:
-    inset 0 0 26px rgba(246, 206, 114, 0.34),
-    inset 0 0 0 1px rgba(255, 245, 208, 0.55),
-    0 0 22px rgba(226, 174, 72, 0.42);
+    inset 0 0 26px rgba(246, 206, 114, 0.3),
+    inset 0 0 0 1px rgba(255, 246, 212, 0.56),
+    0 0 0 1px #140d06,
+    0 0 22px rgba(236, 184, 78, 0.46);
 }
 .pd-slot.is-twohand-ghost {
   opacity: 1;
@@ -522,10 +612,10 @@
   opacity: 0.74;
 }
 .pd-slot.is-empty .pd-slot__silhouette {
-  opacity: 0.34;
+  opacity: 0.28;
 }
 .pd-slot.is-inherited .pd-slot__silhouette {
-  opacity: 0.64;
+  opacity: 0.72;
 }
 .pd-slot.is-twohand-ghost .pd-slot__silhouette {
   opacity: 0.32;
@@ -539,7 +629,7 @@
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.2em;
+  gap: 0.16em;
   min-width: 0;
 }
 .pd-slot__kind {
@@ -552,23 +642,22 @@
   line-height: 1.25;
   white-space: nowrap;
 }
-.pd-slot--narrow .pd-slot__kind {
-  font-size: 0.88em;
+.pd-slot.is-empty .pd-slot__kind {
+  color: #8f8a82;
 }
 .pd-slot__badge {
   flex: none;
-  padding: 0.08em 0.32em;
+  padding: 0 0.26em;
   border: 1px solid var(--gold);
   background: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot));
   color: var(--gold-pale);
-  font-size: 0.8em;
+  font-size: var(--fs-micro);
   font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
 }
 .pd-slot--narrow .pd-slot__badge {
-  padding: 0.06em 0.24em;
-  font-size: 0.76em;
+  padding: 0 0.2em;
 }
 .pd-slot__badge--issue {
   border-color: var(--miss);
@@ -596,6 +685,12 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* 未装配弱化字重与字阶（#8d8880 叠暗底对比度 >5.2:1，既满足正文可读又不抢已装配装备视线） */
+.pd-slot.is-empty .pd-slot__name {
+  color: #8d8880;
+  font-size: var(--fs-micro);
+  font-weight: 400;
 }
 .pd-slot[data-rarity="base"] .pd-slot__name {
   color: var(--title-gold);
@@ -780,6 +875,8 @@
 .paperdoll__mod-num {
   margin-inline-end: var(--sp-1);
   color: var(--ink-3);
+  font-size: var(--fs-micro);
+  opacity: 0.76;
 }
 .paperdoll__mod-en {
   color: var(--ink-3);
@@ -992,13 +1089,20 @@
 
 @media (max-width: 600px) {
   .paperdoll__bar {
-    padding: var(--sp-4);
+    padding: var(--sp-3);
+  }
+  .paperdoll__timeline-wrap::after {
+    opacity: 1;
+  }
+  .paperdoll__tl-item {
+    flex: 0 0 184px;
+    padding: var(--sp-2);
   }
   .paperdoll__crest {
     display: none;
   }
   .paperdoll__altar {
-    padding: var(--sp-4);
+    padding: var(--sp-3);
   }
   .paperdoll__miss-jump,
   .paperdoll__diff-tab,
@@ -1009,22 +1113,6 @@
   .paperdoll__diff-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pd-grid {
-    grid-template-columns: 1.12fr 0.94fr 1.18fr 0.94fr 1.12fr;
-    grid-template-rows: minmax(72px, auto) minmax(76px, auto) minmax(68px, auto) minmax(68px, auto);
-    gap: var(--sp-1);
-  }
-  .pd-slot {
-    padding: var(--sp-1);
-    min-height: 44px;
-  }
-  .pd-slot .pd-slot__kind {
-    font-size: 0.8em;
-  }
-  .pd-slot .pd-slot__badge {
-    padding: 0.04em 0.18em;
-    font-size: 0.72em;
-  }
   .pd-slot__sub {
     display: none;
   }
@@ -1033,9 +1121,11 @@
   }
 }
 
-/* ≤24.25em（16px 字号下 388px，20px 下 485px，24px 下 582px）：避免窄屏或大字号下 5 列裁掉槽位状态与触控目标，
-   自动切为 2 列自适应行高阵列，同时 390px/16px 仍完整保留 PoE2 I 键 5 列配装盘 */
-@media (max-width: 24.25em) {
+/* 容器查询（按根字号 26.5rem = 16px 下 424px）：
+   1280px/16px（容器 ~476px）与 600px 单栏（~520px）保持完整 5 列 PoE I 键盘；
+   1024px 偏窄双栏（~370px）、960px、390px 手机（~334px）与 20/24px 大字号自动切 2 列，
+   彻底消除单字截断与 <12px 徽标，全宽保持 var(--fs-micro) 可读字阶。 */
+@container (max-width: 26.5rem) {
   .pd-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
@@ -1056,7 +1146,10 @@
   }
   .pd-slot {
     padding: var(--sp-2);
-    min-height: 54px;
+    min-height: 58px;
+  }
+  .pd-slot--narrow .pd-slot__silhouette {
+    inset: var(--sp-3) var(--sp-2);
   }
 }
 
@@ -1064,6 +1157,10 @@
   .pd-slot,
   .paperdoll__miss-jump {
     transition: none;
+  }
+  .pd-slot:hover:not(:disabled),
+  .paperdoll__miss-jump:hover {
+    transform: none;
   }
   .pd-slot[data-pulse="true"]::after,
   .paperdoll__inspector[data-pulse="true"]::after {
@@ -1076,6 +1173,7 @@
   .paperdoll__crest,
   .pd-slot__silhouette,
   .paperdoll__divider,
+  .paperdoll__timeline-wrap::after,
   .pd-slot::after,
   .paperdoll__inspector::after {
     display: none;
@@ -1090,9 +1188,21 @@
     color: CanvasText;
     box-shadow: none;
   }
+  .pd-slot.is-upgraded {
+    border: 2px solid ButtonText;
+  }
+  .pd-slot.is-twohand-ghost {
+    border-style: dashed;
+  }
   .pd-slot.is-selected,
+  .pd-slot.is-inherited.is-selected {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
   .paperdoll__tl-item.is-active,
   .paperdoll__diff-tab.is-active {
     border: 2px solid Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
   }
 }

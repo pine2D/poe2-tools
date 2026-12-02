@@ -606,9 +606,14 @@ export function StageBoard({
                 {intervalStages.map((stage, col) => {
                   const found = stage.skills.items.find((item) => `skill:${item.index}` === row.key)
                   if (found === undefined) {
+                    const prevHasSkill =
+                      col > 0 &&
+                      intervalStages[col - 1]?.skills.items.some(
+                        (item) => `skill:${item.index}` === row.key,
+                      ) === true
                     return (
                       <td key={stage.key}>
-                        <NoneCell />
+                        <NoneCell removed={prevHasSkill} />
                       </td>
                     )
                   }
@@ -875,16 +880,6 @@ export function StageBoard({
             })()}
         </div>
       )}
-      {stages.length > 1 && (
-        <StageOrder
-          series={series}
-          onOrder={(ids) => {
-            setFocus(null)
-            onOrder(ids)
-          }}
-        />
-      )}
-
       {view === 'paperdoll' ? (
         <PaperdollBoard
           series={series}
@@ -896,6 +891,17 @@ export function StageBoard({
           selectedTarget={selectedTarget}
           focusInspector={pendingFocusInspector}
           onFocusInspectorHandled={() => setPendingFocusInspector(false)}
+          stageOrder={
+            stages.length > 1 ? (
+              <StageOrder
+                series={series}
+                onOrder={(ids) => {
+                  setFocus(null)
+                  onOrder(ids)
+                }}
+              />
+            ) : null
+          }
           onSelectStage={(key, reason = 'user') => {
             setActiveStageKey(key)
             if (reason === 'user') {
@@ -910,6 +916,17 @@ export function StageBoard({
         />
       ) : (
         <div className={embedded ? 'pt-altar stageboard__shell' : undefined}>
+          {stages.length > 1 && (
+            <div className="stageboard__shell-head">
+              <StageOrder
+                series={series}
+                onOrder={(ids) => {
+                  setFocus(null)
+                  onOrder(ids)
+                }}
+              />
+            </div>
+          )}
           {embedded &&
             paperdollModel.isSingleFileInterval &&
             stages[0] !== undefined &&
