@@ -198,7 +198,15 @@ const server = http.createServer((req, res) => {
   if (u === '/__vf__/harness') {
     res.writeHead(200, { 'Content-Type': MIME['.html'] })
     res.end(
-      `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VF Harness</title><link rel="stylesheet" href="/__vf__/${harnessCss}"></head><body style="margin:0;background:#0a0b0f;color:#e7decb"><script src="/__vf__/bundle.js"></script></body></html>`,
+      `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VF Harness</title><link rel="stylesheet" href="/__vf__/${harnessCss}"></head><body style="margin:0;background:#0b0a0a;color:#e7decb"><script src="/__vf__/bundle.js"></script></body></html>`,
+    )
+    return
+  }
+  if (u === '/__vf__/harness-isolated') {
+    // 独立纯净宿主页：绝不注入 guide.css / tokens.css，真实检验 Shadow DOM（CoE / 划词气泡）零宿主变量依赖
+    res.writeHead(200, { 'Content-Type': MIME['.html'] })
+    res.end(
+      `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VF Isolated Host</title></head><body style="margin:0;background:#0b0a0a;color:#e7decb;font:15px/1.6 system-ui,sans-serif"><script src="/__vf__/bundle.js"></script></body></html>`,
     )
     return
   }
@@ -506,14 +514,30 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
       }
 
       // 4. 实体按钮扁平退化检测（含 button / a.pt-btn / a.pt-forge-btn / label.pt-btn / label.pt-forge-btn / [role="button"] 与 Shadow DOM）
-      const isQuietButton = (el) =>
-        el.classList.contains('pt-btn--quiet') ||
-        el.classList.contains('pt-textbtn') ||
-        el.classList.contains('pt-file__pick') ||
-        el.classList.contains('pt-file__remove') ||
-        el.classList.contains('pt-seg__item') ||
-        el.hasAttribute('data-tertiary') ||
-        Boolean(el.closest?.('[data-quiet]'));
+      // 严禁挂 pt-btn--quiet 伪装绕过：若同时存在可见边框与非透明底色，照常纳入立体度检测
+      const isQuietButton = (el, cs) => {
+        if (
+          el.classList.contains('pt-textbtn') ||
+          el.classList.contains('pt-file__pick') ||
+          el.classList.contains('pt-file__remove') ||
+          el.classList.contains('pt-seg__item') ||
+          el.hasAttribute('data-tertiary') ||
+          Boolean(el.closest?.('[data-quiet]'))
+        ) {
+          return true;
+        }
+        if (el.classList.contains('pt-btn--quiet')) {
+          const hasBorder =
+            cs.borderTopWidth !== '0px' &&
+            cs.borderTopStyle !== 'none' &&
+            cs.borderTopColor !== 'rgba(0, 0, 0, 0)';
+          const hasFill =
+            cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+          if (hasBorder && hasFill) return false;
+          return true;
+        }
+        return false;
+      };
 
       const solidButtons = [];
       for (const { el, scope } of allElements) {
@@ -524,8 +548,9 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
         ) {
           continue;
         }
-        if (!isVisible(el) || isQuietButton(el)) continue;
+        if (!isVisible(el)) continue;
         const cs = getComputedStyle(el);
+        if (isQuietButton(el, cs)) continue;
         const explicitSolidRole =
           el.classList.contains('pt-btn') ||
           el.classList.contains('pt-forge-btn') ||
@@ -551,8 +576,9 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
       }
       const flatButtons = solidButtons.filter((b) => b.flat);
 
-      // 5. Tier 1/2 卡片与工作台容器材质检测（防止主容器退化成 1px 扁平线框）
-      const cardSelectors = '.pt-frame, .pt-altar, .pt-relic, .pt-panel--card, .pt-popover, .pt-toast';
+      // 5. Tier 1/2/2.5 卡片与工作台容器材质检测（含官网 .pt-forge-card* 与扩展 .page/.sites-settings/.term-card）
+      const cardSelectors =
+        '.pt-frame, .pt-altar, .pt-relic, .pt-forge-card, .pt-forge-card--featured, .pt-panel--card, .pt-popover, .pt-toast, .page, .sites-settings, .term-card';
       const solidCards = [];
       for (const { el, scope } of allElements) {
         if (!el.matches(cardSelectors) || !isVisible(el)) continue;
@@ -824,13 +850,13 @@ async function buildSideBySide(name, title, leftUrl, leftLabel, rightUrl, rightL
   )
   const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 24px; background: #07080c; color: #f8eed8; font: 600 16px/1.4 system-ui, sans-serif; }
+    body { margin: 0; padding: 24px; background: #080807; color: #f8eed8; font: 600 16px/1.4 system-ui, sans-serif; }
     h1 { margin: 0 0 18px; font-size: 24px; color: #efd085; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-    .col { border: 1px solid #3c3428; background: #111319; padding: 14px; }
+    .col { border: 1px solid #3c3428; background: #121110; padding: 14px; }
     .cap { margin: 0 0 12px; font-size: 16px; color: #b8b2a6; display: flex; justify-content: space-between; }
     .cap b { color: #fbf0cf; }
-    img { display: block; max-width: 100%; width: auto; height: auto; margin: 0 auto; border: 1px solid #262934; }
+    img { display: block; max-width: 100%; width: auto; height: auto; margin: 0 auto; border: 1px solid #2c2926; }
   </style></head><body>
     <h1>${title}</h1>
     <div class="grid">
@@ -882,13 +908,28 @@ try {
       width: 1280,
       height: 900,
       fullPage: true,
-      verify: async (sid) =>
-        (await waitForCondition(
+      verify: async (sid) => {
+        const ready = await waitForCondition(
           sid,
           'Boolean(document.querySelector("h1") && document.querySelector(".pt-relic"))',
-        ))
+        )
+        if (!ready) return '首页未渲染主标题或装备圣物卡 (.pt-relic)'
+        const eq = await evalJs(
+          sid,
+          `(() => {
+            const p = document.querySelector('.home-hero__primary');
+            const s = document.querySelector('.home-hero__secondary');
+            if (!p || !s) return { ok: false, reason: 'missing-hero-ctas' };
+            const pr = p.getBoundingClientRect();
+            const sr = s.getBoundingClientRect();
+            const diff = Math.abs(pr.height - sr.height);
+            return { ok: diff <= 1.5, primaryH: Math.round(pr.height * 10) / 10, secondaryH: Math.round(sr.height * 10) / 10 };
+          })()`,
+        )
+        return eq?.ok
           ? null
-          : '首页未渲染主标题或装备圣物卡 (.pt-relic)',
+          : `首页主/次 CTA 高度不等: primary=${eq?.primaryH}px, secondary=${eq?.secondaryH}px (${eq?.reason ?? 'delta>1.5px'})`
+      },
     }),
   )
   results.push(
@@ -991,6 +1032,23 @@ try {
       height: 900,
       fullPage: true,
       setup: loadBuildSample,
+      verify: async (sid) => {
+        const eq = await evalJs(
+          sid,
+          `(() => {
+            const dl = document.querySelector('.build-bar__actions .pt-forge-btn');
+            const add = document.querySelector('.build-bar__add-btn');
+            if (!dl || !add) return { ok: false, reason: 'missing-bar-ctas' };
+            const dr = dl.getBoundingClientRect();
+            const ar = add.getBoundingClientRect();
+            const diff = Math.abs(dr.height - ar.height);
+            return { ok: diff <= 1.5, dlH: Math.round(dr.height * 10) / 10, addH: Math.round(ar.height * 10) / 10 };
+          })()`,
+        )
+        return eq?.ok
+          ? null
+          : `构筑交付栏下载/追加按钮高度不等: dl=${eq?.dlH}px, add=${eq?.addH}px (${eq?.reason ?? 'delta>1.5px'})`
+      },
     }),
   )
   results.push(
@@ -1129,8 +1187,10 @@ try {
           sid,
           `(() => {
             ${IS_VISIBLE_FN}
+            const matrix = document.querySelector('.stageboard__matrix');
             const tbl = document.querySelector('.stageboard__table');
-            if (!isVis(tbl)) return false;
+            const reviewBtns = [...document.querySelectorAll('.stageboard__review-btn')].filter(isVis);
+            if (!isVis(matrix) || !isVis(tbl) || reviewBtns.length === 0) return false;
             const active = [...document.querySelectorAll('[role="radio"][aria-checked="true"], [role="tab"][aria-selected="true"], label:has(input:checked)')]
               .some((el) => el.textContent?.includes('全局阶段表') || el.textContent?.includes('全阶段总览表'));
             return active;
@@ -1138,7 +1198,44 @@ try {
           3000,
         ))
           ? null
-          : '未切换到可见全阶段总览表 (.stageboard__table) 且对应开关未选中'
+          : '未切换到可见全阶段总览表 (.stageboard__matrix / .stageboard__table / .stageboard__review-btn) 且对应开关未选中'
+      },
+    }),
+  )
+  results.push(
+    await runSurface({
+      id: 'site-build-files-1280',
+      label: '构筑页 · 文件清单与逐项核对（1280px）',
+      url: `${base}/build/`,
+      width: 1280,
+      height: 900,
+      fullPage: true,
+      setup: async (sid) => {
+        const err = await loadBuildSample(sid)
+        if (err) return err
+        await evalJs(
+          sid,
+          `(() => {
+            const ctl = [...document.querySelectorAll('.build-tabs label, .build-tabs input')].find((el) =>
+              el.textContent?.includes('文件清单'),
+            );
+            ctl?.click();
+          })()`,
+        )
+        return (await waitForCondition(
+          sid,
+          `(() => {
+            ${IS_VISIBLE_FN}
+            const active = [...document.querySelectorAll('.build-tabs label:has(input:checked)')]
+              .some((el) => el.textContent?.includes('文件清单'));
+            const panel = document.querySelector('.build-files-panel');
+            const rows = [...document.querySelectorAll('.build-files-panel .delivery__file')].filter(isVis);
+            return active && isVis(panel) && rows.length > 0;
+          })()`,
+          3000,
+        ))
+          ? null
+          : '未切换到可见文件清单视图或未渲染文件项'
       },
     }),
   )
@@ -1160,6 +1257,102 @@ try {
         ))
           ? null
           : '构筑页 390px 未渲染全部 10 个可见核心装备槽 (.pd-grid .pd-slot)',
+    }),
+  )
+  results.push(
+    await runSurface({
+      id: 'site-build-overview-390',
+      label: '构筑页 · 全阶段总览表窄屏（390px）',
+      url: `${base}/build/`,
+      width: 390,
+      height: 844,
+      mobile: true,
+      fullPage: true,
+      setup: async (sid) => {
+        const err = await loadBuildSample(sid)
+        if (err) return err
+        await evalJs(
+          sid,
+          `(() => {
+            const ctl = [...document.querySelectorAll('.build-tabs label, label')].find((el) =>
+              el.textContent?.includes('全阶段总览表'),
+            );
+            ctl?.click();
+          })()`,
+        )
+        return (await waitForCondition(
+          sid,
+          `(() => {
+            ${IS_VISIBLE_FN}
+            return isVis(document.querySelector('.stageboard__matrix')) && isVis(document.querySelector('.stageboard__table'));
+          })()`,
+          3000,
+        ))
+          ? null
+          : '390px 未切换到可见全阶段总览表 (.stageboard__matrix / .stageboard__table)'
+      },
+    }),
+  )
+  results.push(
+    await runSurface({
+      id: 'site-build-4tabs-390',
+      label: '构筑页 · 四切签窄屏 2×2 等高网格（390px）',
+      url: `${base}/build/`,
+      width: 390,
+      height: 844,
+      mobile: true,
+      fullPage: true,
+      setup: async (sid) => {
+        const err = await loadBuildSample(sid)
+        if (err) return err
+        await evalJs(
+          sid,
+          `(() => {
+            const ov = [...document.querySelectorAll('.build-tabs label')].find((el) =>
+              el.textContent?.includes('全阶段总览表'),
+            );
+            ov?.click();
+          })()`,
+        )
+        const ovReady = await waitForCondition(
+          sid,
+          `(() => { ${IS_VISIBLE_FN} return isVis(document.querySelector('.stageboard__review-btn')); })()`,
+          3000,
+        )
+        if (!ovReady) return '390px 未找到总览表列头逐项核对按钮 (.stageboard__review-btn)'
+        await evalJs(
+          sid,
+          `(() => { document.querySelector('.stageboard__review-btn')?.click(); })()`,
+        )
+        const tabsOk = await waitForCondition(
+          sid,
+          `(() => {
+            ${IS_VISIBLE_FN}
+            const tabs = [...document.querySelectorAll('.build-tabs > .pt-tab')].filter(isVis);
+            return tabs.length === 4;
+          })()`,
+          3000,
+        )
+        if (!tabsOk) return '390px 点击逐项核对后未展开全部 4 个可见顶排切签'
+        const gridCheck = await evalJs(
+          sid,
+          `(() => {
+            const tabs = [...document.querySelectorAll('.build-tabs > .pt-tab')];
+            const rects = tabs.map((t) => t.getBoundingClientRect());
+            const heights = rects.map((r) => Math.round(r.height));
+            const maxDiff = Math.max(...heights) - Math.min(...heights);
+            const row1Equal =
+              Math.abs(rects[0].top - rects[1].top) <= 1 &&
+              Math.abs(rects[0].bottom - rects[1].bottom) <= 1;
+            const row2Equal =
+              Math.abs(rects[2].top - rects[3].top) <= 1 &&
+              Math.abs(rects[2].bottom - rects[3].bottom) <= 1;
+            const stackedTwoRows = rects[2].top > rects[0].bottom - 2;
+            return { ok: maxDiff <= 1 && row1Equal && row2Equal && stackedTwoRows, heights };
+          })()`,
+        )
+        return gridCheck?.ok ? null : `390px 四切签 2×2 等高网格异常: ${JSON.stringify(gridCheck)}`
+      },
     }),
   )
 
@@ -1336,7 +1529,7 @@ try {
               stages: [], blocks,
             };
             const handlers = { onStage(){}, onRetryBlock(){}, onStop(){}, onReload(){}, onSettings(){}, onScope(){}, onSelection(){}, onBegin(){}, onMode(){}, onLocate(){}, onRestore(){}, onIntroSeen(){} };
-            const v = createReadingView(document, handlers, '0.13.0');
+            const v = createReadingView(document, handlers, '0.13.1');
             document.body.append(v.root);
             v.showDocument(doc, blocks.map((b) => prepareBlock(b, matcher)), null);
             document.querySelector('.reading-mode [data-mode="sidebar"]')?.click();
@@ -1407,7 +1600,7 @@ try {
     await runSurface({
       id: 'ext-coe-900',
       label: '扩展 · CoE Shadow DOM 横排候选（900px）',
-      url: `${base}/__vf__/harness`,
+      url: `${base}/__vf__/harness-isolated`,
       width: 900,
       height: 460,
       setup: async (sid) => {
@@ -1430,10 +1623,16 @@ try {
         )
         return (await waitForCondition(
           sid,
-          'Boolean(document.querySelector("[data-poe2-l10n=\\"search\\"]"))',
+          `(() => {
+            ${IS_VISIBLE_FN}
+            const host = document.querySelector('[data-poe2-l10n="search"]');
+            if (!host || !isVis(host)) return false;
+            const btns = [...host.querySelectorAll('button[data-flat]')].filter(isVis);
+            return btns.length >= 2;
+          })()`,
         ))
           ? null
-          : 'CoE Shadow DOM 候选浮层未弹出'
+          : 'CoE Shadow DOM 候选浮层不可见或可见横排候选按钮不足 2 枚'
       },
     }),
   )
@@ -1442,7 +1641,7 @@ try {
     runSurface({
       id,
       label,
-      url: `${base}/__vf__/harness`,
+      url: `${base}/__vf__/harness-isolated`,
       width: 640,
       height: 360,
       setup: async (sid) => {
@@ -1509,7 +1708,7 @@ try {
     await runSelectionBubble(
       'ext-selection-dark-640',
       '扩展 · 深色宿主页划词气泡（640px）',
-      '#14161d',
+      '#141312',
       '#e7decb',
       true,
     ),
