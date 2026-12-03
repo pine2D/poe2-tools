@@ -21,7 +21,29 @@ export function MarkTag({ change }: { change: Change | null }) {
   return null
 }
 
-export function NoneCell({ removed = false }: { removed?: boolean }) {
+export function NoneCell({
+  removed = false,
+  twoHand = false,
+}: {
+  removed?: boolean
+  twoHand?: boolean
+}) {
+  if (twoHand && removed) {
+    return (
+      <span className="stageboard__removed">
+        <span aria-hidden="true">双手占拆</span>
+        <span className="visually-hidden">本阶段双手武器占拆</span>
+      </span>
+    )
+  }
+  if (twoHand) {
+    return (
+      <span className="stageboard__twohand">
+        <span aria-hidden="true">双手共占</span>
+        <span className="visually-hidden">本阶段由双手武器占用</span>
+      </span>
+    )
+  }
   if (removed) {
     return (
       <span className="stageboard__removed">

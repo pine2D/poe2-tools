@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
-import { cleanup, render } from '@testing-library/react'
+import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readVfxCapabilities } from './capabilities'
 import { ForgeAtmosphere } from './ForgeAtmosphere'
@@ -194,6 +194,96 @@ describe('官网独占 VFX 能力守卫与挂载契约', () => {
 
     unmount()
     expect(document.getElementById('poe2-vfx-host')).toBeNull()
+  })
+
+  it('ForgeAtmosphere 活跃态启动单 rAF 循环，页面隐藏时立即停帧、恢复可见时重连，卸载彻底撤回 rAF', () => {
+    const origCores = Object.getOwnPropertyDescriptor(navigator, 'hardwareConcurrency')
+    const origHidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden')
+    const origVis = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState')
+    Object.defineProperty(navigator, 'hardwareConcurrency', { configurable: true, value: 8 })
+    let hidden = false
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => (hidden ? 'hidden' : 'visible'),
+    })
+
+    const ctxMock = {
+      setTransform: vi.fn(),
+      clearRect: vi.fn(),
+      fillRect: vi.fn(),
+      drawImage: vi.fn(),
+      createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      fillStyle: '',
+      globalAlpha: 1,
+      globalCompositeOperation: 'source-over',
+    }
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      ctxMock as unknown as CanvasRenderingContext2D,
+    )
+    let nextId = 1
+    const pending = new Map<number, FrameRequestCallback>()
+    const raf = vi.fn((cb: FrameRequestCallback) => {
+      const id = nextId++
+      pending.set(id, cb)
+      return id
+    })
+    const caf = vi.fn((id: number) => {
+      pending.delete(id)
+    })
+    vi.stubGlobal('requestAnimationFrame', raf)
+    vi.stubGlobal('cancelAnimationFrame', caf)
+    mockMatchMedia()
+
+    try {
+      const { unmount } = render(<ForgeAtmosphere />)
+      expect(window.__POE2_VFX__?.running).toBe(true)
+      expect(window.__POE2_VFX__?.activeLoops).toBe(1)
+      expect(pending.size).toBe(1)
+
+      // 跑一帧验证绘制不报错且维持单循环
+      const firstId = [...pending.keys()][0]
+      if (firstId !== undefined) {
+        const cb = pending.get(firstId)
+        pending.delete(firstId)
+        cb?.(100)
+      }
+      expect(pending.size).toBe(1)
+      expect(ctxMock.clearRect).toHaveBeenCalled()
+
+      // 后台隐藏立即停帧
+      hidden = true
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(window.__POE2_VFX__?.running).toBe(false)
+      expect(window.__POE2_VFX__?.activeLoops).toBe(0)
+      expect(pending.size).toBe(0)
+
+      // 切回前台恢复单循环
+      hidden = false
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(window.__POE2_VFX__?.running).toBe(true)
+      expect(window.__POE2_VFX__?.activeLoops).toBe(1)
+      expect(pending.size).toBe(1)
+
+      // 卸载清理 rAF 与宿主容器
+      unmount()
+      expect(pending.size).toBe(0)
+      expect(caf).toHaveBeenCalled()
+      expect(document.getElementById('poe2-vfx-host')).toBeNull()
+    } finally {
+      if (origCores) Object.defineProperty(navigator, 'hardwareConcurrency', origCores)
+      if (origHidden) Object.defineProperty(document, 'hidden', origHidden)
+      else Reflect.deleteProperty(document, 'hidden')
+      if (origVis) Object.defineProperty(document, 'visibilityState', origVis)
+      else Reflect.deleteProperty(document, 'visibilityState')
+    }
   })
 
   it('扩展与共享 ui-theme 源码对 shared/vfx 保持绝对零引用', () => {

@@ -74,6 +74,12 @@
     0 24px 56px rgba(0, 0, 0, 0.84);
   text-align: center;
 }
+.app__empty > .pt-titlebar {
+  border-bottom-color: rgba(196, 154, 82, 0.3);
+  background:
+    radial-gradient(ellipse 72% 130% at 50% 0%, rgba(224, 162, 62, 0.16), transparent 72%),
+    linear-gradient(180deg, rgba(24, 21, 20, 0.72) 0%, rgba(12, 13, 18, 0.84) 100%);
+}
 .app__empty-lede {
   max-width: 58ch;
   margin: var(--sp-3) auto 0;
@@ -142,4 +148,10 @@
   margin: var(--sp-2) 0 0;
   color: var(--ink-2);
   font-size: var(--fs-small);
+}
+@media (forced-colors: active) {
+  .app__empty > .pt-titlebar {
+    border-bottom-color: CanvasText;
+    background: Canvas;
+  }
 }

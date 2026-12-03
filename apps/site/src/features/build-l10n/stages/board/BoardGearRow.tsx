@@ -2,6 +2,7 @@
 import type { Locale } from '@poe2-tools/build-core'
 import type { MouseEvent } from 'react'
 import { cx } from '../../../../shared/components/Motif'
+import type { PaperdollStageView } from '../paperdoll/model'
 import { type GearRow, type Stage, slotCellName } from '../stages'
 import { MarkTag, NoneCell } from './BoardParts'
 import {
@@ -18,6 +19,7 @@ import {
 export interface BoardGearRowProps {
   row: GearRow
   stages: readonly Stage[]
+  paperdollStages?: readonly PaperdollStageView[] | undefined
   fieldMaps: FieldMaps
   prefixes: ReadonlyMap<string, ReadonlySet<string>>
   locale: Locale
@@ -29,6 +31,7 @@ export interface BoardGearRowProps {
 export function BoardGearRow({
   row,
   stages,
+  paperdollStages,
   fieldMaps,
   prefixes,
   locale,
@@ -41,10 +44,14 @@ export function BoardGearRow({
       {row.cells.map((cell, column) => {
         const stage = stages[column]
         if (cell === null || stage === undefined) {
+          const pdState = paperdollStages?.[column]?.slots.get(row.key)
+          const removedFromPrev =
+            (column > 0 && row.cells[column - 1] !== null) || pdState?.removedFromPrev === true
+          const twoHand = pdState?.twoHandGhost === true
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: 列位置就是阶段身份
             <td key={column}>
-              <NoneCell />
+              <NoneCell removed={removedFromPrev} twoHand={twoHand} />
             </td>
           )
         }

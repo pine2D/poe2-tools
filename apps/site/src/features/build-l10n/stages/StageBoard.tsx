@@ -515,9 +515,13 @@ export function StageBoard({
                 {intervalStages.map((stage, col) => {
                   const state = stage.slots.get(def.key)
                   if (state === undefined || state.slot === null || state.name === null) {
+                    const removedFromPrev =
+                      state?.removedFromPrev === true ||
+                      (col > 0 && intervalStages[col - 1]?.slots.get(def.key)?.slot != null)
+                    const twoHand = state?.twoHandGhost === true
                     return (
                       <td key={stage.key}>
-                        <NoneCell />
+                        <NoneCell removed={removedFromPrev} twoHand={twoHand} />
                       </td>
                     )
                   }
@@ -1016,6 +1020,7 @@ export function StageBoard({
                           <BoardGearRow
                             row={row}
                             stages={stages}
+                            paperdollStages={paperdollModel.stages}
                             fieldMaps={fieldMaps}
                             prefixes={prefixes}
                             locale={locale}

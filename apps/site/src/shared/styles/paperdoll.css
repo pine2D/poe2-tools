@@ -559,11 +559,26 @@
   opacity: 0;
   pointer-events: none;
 }
-.pd-slot[data-pulse="true"]::after,
-.paperdoll__inspector[data-pulse="true"]::after {
-  animation: pdPulse 860ms var(--ease-out) 1;
+.pd-slot[data-pulse="a"]::after,
+.paperdoll__inspector[data-pulse="a"]::after {
+  animation: pdPulseA 860ms var(--ease-out) 1;
 }
-@keyframes pdPulse {
+.pd-slot[data-pulse="b"]::after,
+.paperdoll__inspector[data-pulse="b"]::after {
+  animation: pdPulseB 860ms var(--ease-out) 1;
+}
+@keyframes pdPulseA {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pdPulseB {
   0% {
     opacity: 0;
   }
@@ -1210,8 +1225,10 @@
   .paperdoll__miss-jump:hover {
     transform: none;
   }
-  .pd-slot[data-pulse="true"]::after,
-  .paperdoll__inspector[data-pulse="true"]::after {
+  .pd-slot[data-pulse="a"]::after,
+  .pd-slot[data-pulse="b"]::after,
+  .paperdoll__inspector[data-pulse="a"]::after,
+  .paperdoll__inspector[data-pulse="b"]::after {
     animation: none;
     opacity: 0.7;
   }

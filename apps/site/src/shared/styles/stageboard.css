@@ -536,6 +536,17 @@
   font-weight: 600;
   line-height: 1.5;
 }
+.stageboard__twohand {
+  display: inline-block;
+  margin: var(--sp-2) var(--sp-3);
+  padding: 0 var(--sp-2);
+  border: 1px dashed var(--line-2);
+  background: var(--well);
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.5;
+}
 
 /* 签名动作：悬停或聚焦某行时整行提亮，上下各一道细线；行底铜线贯穿全行，在“新／换”格下转亮、“改”格下半亮 */
 .stageboard__row:is(:hover, :focus-within) > th[scope="row"] {
@@ -655,7 +666,9 @@
     box-shadow: none;
     border-inline-start: 3px solid CanvasText;
   }
-  .stageboard__mark {
+  .stageboard__mark,
+  .stageboard__removed,
+  .stageboard__twohand {
     border-color: CanvasText;
   }
   .stageboard__table thead .stageboard__stage-info,

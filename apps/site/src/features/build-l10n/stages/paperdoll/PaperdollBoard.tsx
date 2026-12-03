@@ -198,8 +198,12 @@ export function PaperdollBoard({
           ? activeStage.description.diff
           : (activeGear?.diff ?? null)
 
-  const isPulsing = (targetId: string) =>
+  const pulsePhase = (targetId: string): 'a' | 'b' | undefined =>
     pulseTarget !== null && pulseTarget.key === `${activeStage.key}:${targetId}`
+      ? pulseTarget.seq % 2 === 1
+        ? 'a'
+        : 'b'
+      : undefined
 
   const renderSlotButton = (
     slotId: string,
@@ -287,7 +291,7 @@ export function PaperdollBoard({
         data-vfx-torch=""
         data-slot-id={slotId}
         data-rarity={rarity}
-        data-pulse={isPulsing(slotId) ? 'true' : undefined}
+        data-pulse={pulsePhase(slotId)}
         aria-pressed={selected}
         aria-label={ariaParts.join('，')}
         onClick={() => onSelectTarget(slotId)}
@@ -516,7 +520,7 @@ export function PaperdollBoard({
                 data-vfx-torch=""
                 data-slot-id="skills"
                 data-rarity="gem"
-                data-pulse={isPulsing('skills') ? 'true' : undefined}
+                data-pulse={pulsePhase('skills')}
                 aria-pressed={effectiveTarget === 'skills'}
                 onClick={() => onSelectTarget('skills')}
               >
@@ -582,7 +586,7 @@ export function PaperdollBoard({
                 data-vfx-torch=""
                 data-slot-id="passives"
                 data-rarity="passive"
-                data-pulse={isPulsing('passives') ? 'true' : undefined}
+                data-pulse={pulsePhase('passives')}
                 aria-pressed={effectiveTarget === 'passives'}
                 onClick={() => onSelectTarget('passives')}
               >
@@ -637,7 +641,7 @@ export function PaperdollBoard({
                   data-vfx-torch=""
                   data-slot-id="description"
                   data-rarity="note"
-                  data-pulse={isPulsing('description') ? 'true' : undefined}
+                  data-pulse={pulsePhase('description')}
                   aria-pressed={effectiveTarget === 'description'}
                   onClick={() => onSelectTarget('description')}
                 >
@@ -703,7 +707,7 @@ export function PaperdollBoard({
         <div
           ref={inspectorRef}
           className="paperdoll__inspector"
-          data-pulse={isPulsing(effectiveTarget) ? 'true' : undefined}
+          data-pulse={pulsePhase(effectiveTarget)}
         >
           {effectiveTarget === 'skills' ||
           effectiveTarget === 'passives' ||

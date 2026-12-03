@@ -1788,4 +1788,76 @@ describe('I 键角色配装槽位盘（M4）', () => {
       { name: '火焰风暴', lang: 'locale' },
     ])
   })
+
+  it('P1 回归：总览表区分双手占拆/移除与从未装配，Diff 多组移除技能补“等 N 组”，疑点连点交替 data-pulse a/b', () => {
+    const data = makeTranslated([
+      {
+        id: 'p1-s1',
+        name: 'p1-s1.build',
+        build: {
+          name: '1–30 级 - 回归',
+          link: 'https://example.invalid/p1',
+          passives: [{ id: 'Strength' }],
+          inventory_slots: [
+            { inventory_id: 'Weapon1', slot_x: 0, additional_text: 'Attuned Wand\nUnknown Stat' },
+            { inventory_id: 'Offhand1', slot_x: 0, additional_text: 'Crystal Focus' },
+            { inventory_id: 'Ring1', slot_x: 0, additional_text: 'Iron Ring' },
+          ],
+          skills: [
+            { id: 'Metadata/Items/Gems/SkillGemFirestorm', support_skills: [] },
+            { id: 'Metadata/Items/Gems/SkillGemFlameblast', support_skills: [] },
+            { id: 'Metadata/Items/Gems/SkillGemSpark', support_skills: [] },
+          ],
+        },
+      },
+      {
+        id: 'p1-s2',
+        name: 'p1-s2.build',
+        build: {
+          name: '终局 - 回归',
+          link: 'https://example.invalid/p1',
+          passives: [{ id: 'Strength' }, { id: 'Strength' }],
+          inventory_slots: [
+            { inventory_id: 'Weapon1', slot_x: 0, additional_text: 'Pyrophyte Staff' },
+          ],
+          skills: [{ id: 'Metadata/Items/Gems/SkillGemSpark', support_skills: [] }],
+        },
+      },
+    ])
+
+    render(
+      <StageBoard
+        series={data.first}
+        allSeries={[data.first]}
+        fieldsById={data.fieldsById}
+        locale="zh-CN"
+        bilingual
+        onSeries={() => {}}
+        onReview={() => {}}
+        onOrder={() => {}}
+      />,
+    )
+
+    // 1. 终局切签显示移除多个主技能“等 2 组”
+    const skillTab = document.querySelector('.paperdoll__diff-tab-del')
+    expect(skillTab?.textContent).toContain('等 2 组')
+
+    // 2. 连点“待核对”交替写入 data-pulse="a" -> "b" 重启脉冲动画
+    const jumpBtn = document.querySelector('.paperdoll__miss-jump') as HTMLButtonElement
+    expect(jumpBtn).not.toBeNull()
+    fireEvent.click(jumpBtn)
+    const inspector = document.querySelector('.paperdoll__inspector') as HTMLElement
+    expect(inspector.getAttribute('data-pulse')).toBe('a')
+    fireEvent.click(jumpBtn)
+    expect(inspector.getAttribute('data-pulse')).toBe('b')
+
+    // 3. 切总览表：副手因切双手杖标记“双手占拆”，左戒卸载标记“已移除”
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
+    const offhandRow = screen.getByRole('rowheader', { name: '副手' }).closest('tr') as HTMLElement
+    const ringRow = screen.getByRole('rowheader', { name: '左戒' }).closest('tr') as HTMLElement
+    expect(within(offhandRow).getAllByRole('cell')[1]?.textContent).toBe(
+      '双手占拆本阶段双手武器占拆',
+    )
+    expect(within(ringRow).getAllByRole('cell')[1]?.textContent).toBe('已移除本阶段移除')
+  })
 })

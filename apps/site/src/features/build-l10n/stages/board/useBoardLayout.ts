@@ -1,5 +1,6 @@
 // 阶段看板的版面测量：吸顶阶段名条的列宽与位移、左右缘阴影、滚动提示、备注截断判定
 import { type RefObject, useLayoutEffect, useRef, useState } from 'react'
+import { scrollRespectingMotion } from '../../../../shared/motion/scroll'
 import type { Stage } from '../stages'
 
 export interface BoardLayout {
@@ -58,15 +59,8 @@ export function useBoardLayout(stages: readonly Stage[], active = true): BoardLa
     }
     // 浏览器对“部分可见”的焦点目标不滚动；按 scroll-padding / scroll-margin 滚到完整可见（WCAG 2.4.11）
     const onFocus = (event: FocusEvent) => {
-      const reduced =
-        typeof window !== 'undefined' &&
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ;(event.target as Element).closest('.stageboard__cell, .pt-btn')?.scrollIntoView({
-        block: 'nearest',
-        inline: 'nearest',
-        behavior: reduced ? 'instant' : 'auto',
-      })
+      const target = (event.target as Element).closest<HTMLElement>('.stageboard__cell, .pt-btn')
+      scrollRespectingMotion(target, { block: 'nearest', inline: 'nearest', behavior: 'auto' })
     }
     // 表格与滚动容器都要观察：容器变宽而表格因 min-width 不变时，溢出状态也要更新
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)

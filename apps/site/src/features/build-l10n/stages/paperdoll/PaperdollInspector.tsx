@@ -95,12 +95,15 @@ export function DiffPanel({
                   >
                     {item.name}
                     {item.id === 'skills' && stage.skills.removedMainSkills[0] !== undefined && (
-                      <span
-                        className="paperdoll__diff-tab-del"
-                        lang={resolveLang(stage.skills.removedMainSkills[0].lang, locale)}
-                      >
+                      <span className="paperdoll__diff-tab-del">
                         {' '}
-                        −{stage.skills.removedMainSkills[0].name}
+                        −
+                        <span lang={resolveLang(stage.skills.removedMainSkills[0].lang, locale)}>
+                          {stage.skills.removedMainSkills[0].name}
+                        </span>
+                        {stage.skills.removedMainSkills.length > 1 && (
+                          <span lang="zh-CN"> 等 {stage.skills.removedMainSkills.length} 组</span>
+                        )}
                       </span>
                     )}
                   </span>

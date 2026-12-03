@@ -181,8 +181,9 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
                   安装中文助手
                   <Icon name="arrow-right" />
                 </a>
-                <a className="pt-btn pt-btn--quiet" href="/build/">
+                <a className="pt-btn" href="/build/">
                   打开构筑汉化
+                  <Icon name="arrow-right" />
                 </a>
               </div>
               <p className="home-demo__meta pt-num">{dictMetaText}</p>

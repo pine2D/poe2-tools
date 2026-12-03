@@ -92,6 +92,11 @@
   .build-bar__output-seg .pt-seg__item {
     min-height: 44px;
   }
+  .build-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
   .build-bar__segs .pt-seg__item,
   .build-tabs .pt-seg__item {
     min-width: 0;
@@ -99,6 +104,10 @@
     white-space: normal;
     line-height: 1.3;
     text-align: center;
+  }
+  .build-tabs .pt-seg__item {
+    padding-inline: var(--sp-1);
+    font-size: var(--fs-small);
   }
   .build-bar__actions {
     width: 100%;

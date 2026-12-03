@@ -940,7 +940,19 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
+.altar-orb__socket::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sp-1) * -1);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235, 184, 78, 0.34) 0%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
 .altar-orb__socket svg {
+  position: relative;
   display: block;
   width: 38px;
   height: 38px;
@@ -969,13 +981,15 @@
   background: radial-gradient(circle at 50% 45%, rgba(226, 174, 72, 0.3), #120d06 78%);
   box-shadow:
     inset 0 0 16px rgba(255, 224, 136, 0.38),
-    0 0 0 2px #140e07,
-    0 0 22px rgba(235, 184, 78, 0.52);
+    0 0 0 2px #140e07;
+}
+
+.altar-orb--active .altar-orb__socket::before {
+  opacity: 1;
 }
 
 .altar-orb--active .altar-orb__socket svg {
   transform: scale(1.09) translateY(-1px);
-  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.95));
 }
 
 .altar-orb--active .altar-orb__name {
@@ -1585,6 +1599,7 @@
   .altar-keep,
   .altar-fracture-seal,
   .altar-orb__socket,
+  .altar-orb__socket::before,
   .altar-orb__socket svg {
     transition: none;
   }
@@ -1647,6 +1662,10 @@
   .coe-live__opt--selected {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+
+  .altar-orb__socket::before {
+    display: none;
   }
 
   .altar-orb__socket svg {
