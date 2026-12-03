@@ -55,13 +55,16 @@ export function ArchiveCraftPage(): ReactElement {
             </p>
           </header>
           <ul className="craft-archive__cards">
-            <li className="pt-forge-well craft-archive__card" data-vfx-torch="">
+            <li
+              className="pt-forge-card pt-forge-card--featured craft-archive__card"
+              data-vfx-torch=""
+            >
               <TorchLayer />
               <div className="craft-archive__card-body">
                 <strong>装备鉴装与通货预兆透视</strong>
                 <span>
                   在首页按 Ctrl+V 粘贴游戏内 Ctrl+Alt+C 装备文本，查看中英对照、总秒伤、Roll
-                  进度条与混沌／崇高／剥离／神圣／破裂预兆规则。
+                  进度条与常用通货及预兆规则。
                 </span>
               </div>
               <div className="craft-archive__card-actions">
@@ -71,7 +74,7 @@ export function ArchiveCraftPage(): ReactElement {
                 </a>
               </div>
             </li>
-            <li className="pt-forge-well craft-archive__card" data-vfx-torch="">
+            <li className="pt-forge-card craft-archive__card" data-vfx-torch="">
               <TorchLayer />
               <div className="craft-archive__card-body">
                 <strong>完整词缀池权重与做装模拟</strong>
@@ -91,7 +94,7 @@ export function ArchiveCraftPage(): ReactElement {
                 </a>
               </div>
             </li>
-            <li className="pt-forge-well craft-archive__card" data-vfx-torch="">
+            <li className="pt-forge-card craft-archive__card" data-vfx-torch="">
               <TorchLayer />
               <div className="craft-archive__card-body">
                 <strong>.build 构筑汉化与阶段比较</strong>

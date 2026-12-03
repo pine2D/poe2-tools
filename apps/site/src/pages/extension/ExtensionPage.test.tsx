@@ -168,6 +168,8 @@ describe('下载区：标准主操作与真实下载信息', () => {
     )
     const coe = within(env).getByRole('link', { name: /打开 CoE Beta/ })
     expect(coe.getAttribute('href')).toBe(COE_BETA)
+    expect(coe.getAttribute('target')).toBe('_blank')
+    expect(coe.getAttribute('rel')).toBe('noopener noreferrer')
     expect(coe.className).toBe('text-link ext-env__link')
     // 外链箭头是 Icon external（aria-hidden 的 SVG），不用 Unicode 字形“↗”
     expect(coe.textContent?.trim()).toBe('打开 CoE Beta')
@@ -412,27 +414,41 @@ describe('安装与确认生效（L0）', () => {
 })
 
 describe('参考信息与删除项', () => {
-  it('更新、隐私、攻略翻译、划词翻译、装备文本转换、支持范围、反馈七节，各自带 aria-labelledby；章节标题用衬线', () => {
+  it('按核心功能（装备文本转换、攻略翻译、划词翻译）与维护隐私支持（更新、隐私、范围、反馈）两组呈现，各自带 aria-labelledby；章节标题用衬线', () => {
     const { container } = setup()
-    const details = [...container.querySelectorAll('.ext-details > section')]
-    expect(details.map((section) => labelOf(container, section))).toEqual([
-      '更新与恢复',
-      '文本处理与隐私',
+    const core = [...container.querySelectorAll('.ext-details__grid--core > section')]
+    const support = [...container.querySelectorAll('.ext-details__grid--support > section')]
+    const details = [...core, ...support]
+    expect(core.map((section) => labelOf(container, section))).toEqual([
+      '装备文本转换',
       '攻略翻译',
       '划词翻译',
-      '装备文本转换',
+    ])
+    expect(support.map((section) => labelOf(container, section))).toEqual([
+      '更新与恢复',
+      '文本处理与隐私',
       '支持范围与已知限制',
       '遇到问题？',
     ])
     expect(details.map((section) => section.id)).toEqual([
-      'update',
-      'privacy',
+      'convert',
       'guide',
       'selection',
-      'convert',
+      'update',
+      'privacy',
       '',
       '',
     ])
+    for (const section of core) {
+      expect(section.classList.contains('pt-forge-card')).toBe(true)
+      expect(section.classList.contains('pt-forge-card--featured')).toBe(true)
+      expect(section.classList.contains('pt-forge-well')).toBe(false)
+    }
+    for (const section of support) {
+      expect(section.classList.contains('pt-forge-card')).toBe(true)
+      expect(section.classList.contains('pt-forge-card--featured')).toBe(false)
+      expect(section.classList.contains('pt-forge-well')).toBe(false)
+    }
     expect(texts(container.querySelectorAll('#update p'))).toEqual([
       '下载新版 zip，解压覆盖原文件夹里的文件，在扩展页点该扩展的“重新加载”（圆形箭头），再刷新 CoE 页面；弹窗里的“检查更新”会打开本页对比版本。',
       '关闭汉化可恢复原文。禁用或卸载扩展后，也请刷新原站页面。',
@@ -457,14 +473,14 @@ describe('参考信息与删除项', () => {
     expect(screen.getByRole('link', { name: '查看权限与隐私说明' }).getAttribute('href')).toBe(
       'https://github.com/pine2D/poe2-tools/blob/main/docs/chrome-extension/privacy.md',
     )
-    expect((details[5] as Element).querySelector('p')?.textContent).toBe(
+    expect((support[2] as Element).querySelector('p')?.textContent).toBe(
       '未收录、有歧义或损坏的数值会保留原文并提示核对。使用 Windows 自带中文输入法在搜索框连续输入时，如遇候选出错，可先切英文或提交反馈。',
     )
-    expect((details[6] as Element).querySelector('p')?.textContent).toBe(
+    expect((support[3] as Element).querySelector('p')?.textContent).toBe(
       '可以先关闭扩展，看看原站是否也有同样的问题。反馈时请说明页面、操作步骤和扩展版本；如果附上装备样本，请先删去私人信息。',
     )
     expect(
-      within(details[6] as HTMLElement)
+      within(support[3] as HTMLElement)
         .getByRole('link', { name: '反馈问题' })
         .getAttribute('href'),
     ).toBe('https://github.com/pine2D/poe2-tools/issues')

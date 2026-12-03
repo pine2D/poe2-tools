@@ -141,24 +141,46 @@ body::before {
     0 24px 56px rgba(0, 0, 0, 0.78);
 }
 
-/* Tier 3 2px 四面斜切物理深凿玄武岩石槽（对齐 v3-sculpted-relief.css .wing-box） */
-.pt-forge-well {
-  border: 2px solid #20232d;
-  border-top-color: #06070a;
-  border-left-color: #090a0e;
-  border-bottom-color: rgba(196, 149, 72, 0.34);
-  border-right-color: rgba(164, 122, 56, 0.24);
+/* Tier 2.5 独立凸面锻铁卡片（四边闭合 1px 暗铁框 + 顶棱微高光，用于页面功能/说明/引导卡） */
+.pt-forge-card {
+  position: relative;
+  border: 1px solid #2b303d;
+  border-top-color: #3e4557;
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, rgba(18, 20, 28, 0.94) 0%, rgba(10, 11, 16, 0.97) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 12px 28px rgba(0, 0, 0, 0.56);
+}
+.pt-forge-card--featured {
+  border-color: #323746;
+  border-top: 2px solid rgba(208, 164, 84, 0.58);
+  background-image:
+    radial-gradient(ellipse 72% 48% at 50% 0%, rgba(212, 156, 62, 0.08), transparent 68%),
+    linear-gradient(180deg, rgba(20, 22, 30, 0.96) 0%, rgba(11, 12, 17, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 224, 156, 0.2),
+    0 14px 32px rgba(0, 0, 0, 0.64);
+}
+
+/* Tier 3 嵌内物理深凿玄武岩石槽（仅限展台/卡片内部嵌套使用：粘贴井、拖放区、Diff、示例槽；
+   四边 1px 闭合对称，左右同色不缺边，同步收敛网站侧 .pt-panel--inset 外观且零触碰共享包） */
+.pt-forge-well,
+.pt-panel--inset {
+  border: 1px solid #262a36;
+  border-top-color: #151821;
+  border-bottom-color: #36322d;
   background-color: var(--abyss);
   background-image:
-    linear-gradient(180deg, rgba(6, 7, 10, 0.86), rgba(11, 12, 17, 0.84)),
+    linear-gradient(180deg, rgba(6, 7, 10, 0.92), rgba(10, 12, 17, 0.88)),
     url("/textures/basalt-stone.jpg");
   background-position: center;
   background-size: auto, 340px;
   background-repeat: no-repeat, repeat;
   box-shadow:
-    inset 0 6px 20px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(0, 0, 0, 0.95),
-    0 1px 0 rgba(242, 206, 130, 0.14);
+    inset 0 4px 16px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(226, 186, 114, 0.08);
 }
 
 /* 嵌铜立体铭牌（对齐 v4-reliquary.css .inlaid-badge） */
@@ -234,9 +256,12 @@ body::before {
   }
   .pt-relic,
   .pt-altar,
+  .pt-forge-card,
+  .pt-forge-card--featured,
   .pt-paperdoll-stage,
   .pt-relic.pt-paperdoll-stage,
   .pt-forge-well,
+  .pt-panel--inset,
   .pt-inlaid-badge {
     border: 2px solid CanvasText;
     border-image: none;
