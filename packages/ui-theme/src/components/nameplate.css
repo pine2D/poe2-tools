@@ -86,17 +86,17 @@
   --gem-3: #6e2405;
   --gem-4: #b44f19;
 }
-/* normal（普通铁）：冷灰锻铁顶光，顶光合成峰值对比度 ≥5.16:1 */
+/* normal（普通铁）：暖灰锻铁顶光，顶光合成峰值对比度 ≥5.16:1 */
 .pt-nameplate--normal {
-  --np-p1: #2b2e36;
-  --np-p2: #181a20;
-  --np-p3: #0e1014;
+  --np-p1: #2f2c28;
+  --np-p2: #1c1a18;
+  --np-p3: #100f0e;
   --np-glow: rgba(232, 227, 216, 0.12);
-  --np-edge: #7b859a;
+  --np-edge: #867e72;
   --np-name: #e8e3d8;
   --np-base: #e8e3d8;
   --np-name-2: #c2bcb0;
-  --np-tag-edge: rgba(123, 133, 154, 0.65);
+  --np-tag-edge: rgba(134, 126, 114, 0.65);
 }
 /* gem（技能）：三段底比 base 暗一档，顶光合成峰值对比度 ≥6.46:1；扣保持琥珀（B7） */
 .pt-nameplate--gem {

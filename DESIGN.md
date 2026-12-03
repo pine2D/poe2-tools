@@ -2,20 +2,25 @@
 name: PoE2 Tools · 锻铁展台（Obsidian Forge）
 description: PoE2 Tools 全端设计规范（黄金组合 B+C+A+D）：暗黑玄武岩与做旧锻铁浮雕、PoE2 玩家肌肉记忆交互、扩展全表面零位图精工与 1A 白金芯图标
 colors:
-  abyss: "#040507"
-  void: "#07080c"
-  page: "#0a0b0f"
-  surface: "#111319"
-  panel: "#161921"
-  raised: "#1e222c"
-  hover: "#272c38"
-  item: "#040406"
-  iron-line: "#232732"
-  iron-edge: "#353c4a"
-  iron-bevel: "#586378"
-  control-edge: "#596274"
-  bevel-top: "#7b859a"
-  bevel-bot: "#272c36"
+  abyss: "#050505"
+  void: "#080807"
+  page: "#0b0a0a"
+  surface: "#121110"
+  panel: "#181716"
+  raised: "#22201e"
+  hover: "#2b2825"
+  item: "#050404"
+  iron-line: "#2a2826"
+  iron-edge: "#3e3b37"
+  iron-bevel: "#635d54"
+  control-edge: "#666159"
+  bevel-top: "#8a8276"
+  bevel-bot: "#262421"
+  card-edge: "#302d29"
+  card-top-edge: "#48433c"
+  well-edge: "#2b2926"
+  well-top-edge: "#171615"
+  well-bot-edge: "#3d362c"
   gold-dim: "#684d23"
   gold-edge: "#9e7738"
   gold-main: "#cc9e4f"
@@ -125,8 +130,8 @@ components:
 
 | 分组 | 语义用途 | 目标色值 |
 | --- | --- | --- |
-| **黑曜石底盘** | 深渊 / 页底 / 展台 / 工具面板 / 抬起控件 / 悬停 / 纯黑物品底 | `#040507` / `#0a0b0f` / `#111319` / `#161921` / `#1e222c` / `#272c38` / `#040406` |
-| **锻铁与古金** | 铁线 / 铁边 / 装饰铁斜切 / **暗铁斜切侧边 `--control-edge`** / **顶棱受光 `--bevel-top`** / **底棱暗影 `--bevel-bot`** / 暗金 / 金边 / 主古金 / 亮金 / 浅金高光 | `#232732` / `#353c4a` / `#586378` / **`#596274`** / **`#7b859a`** / **`#272c36`** / `#684d23` / `#9e7738` / `#cc9e4f` / `#efd085` / `#fbf0cf` |
+| **暖黑曜石底盘（零偏蓝 `R ≥ B`）** | 深渊 / 凹槽 / 页底 / 展台 / 工具面板 / 抬起控件 / 悬停 / 纯黑物品底 | `#050505` / `#080807` / `#0b0a0a` / `#121110` / `#181716` / `#22201e` / `#2b2825` / `#050404` |
+| **暖锻铁与古金** | 铁线 / 铁边 / 装饰铁斜切 / **暗铁斜切侧边 `--control-edge`** / **顶棱受光 `--bevel-top`** / **底棱暗影 `--bevel-bot`** / 卡片边 `--card-edge`/`--card-top-edge` / 凹槽边 `--well-edge`/`--well-top-edge`/`--well-bot-edge` / 暗金 / 金边 / 主古金 / 亮金 / 浅金高光 | `#2a2826` / `#3e3b37` / `#635d54` / **`#666159`** / **`#8a8276`** / **`#262421`** / `#302d29` / `#48433c` / `#2b2926` / `#171615` / `#3d362c` / `#684d23` / `#9e7738` / `#cc9e4f` / `#efd085` / `#fbf0cf` |
 | **主操作（绯红锻金）** | 正常四段渐变（顶→中上→中下→底）/ 悬停四段渐变 / **主操作铸金斜切棱（顶/侧/底）** / 外边 `--action-edge` / 象牙白字 | `#aa2e25 → #7f1914 → #580f0c → #721712` / 悬停 `#c2372c → #96201a → #6c1410 → #871c16` / 铸金斜切 `#fbe3a2 / #cfa04b / #6a4919` / `--action-edge: #e4bf6c` / 字 `#fff6e0` |
 | **文字阶梯** | 标题 / 正文 / 次要说明 / 弱化辅助（对全部暗底均 ≥ 4.5:1） | `#f8eed8` / `#e7decb` / `#b8b2a6` / `#979287` |
 | **游戏原色** | 普通 / 魔法 / 稀有 / 传奇 / 宝石 / 天赋与升华 / 词缀蓝 | `#e8e3d8` / `#8888ff` / `#f6e776` / `#e48b48` / `#49c9bd` / `#e6c667` / `#9698ff` |
@@ -134,12 +139,12 @@ components:
 | **状态语义** | 安全就绪 / 预警 / 待核对玫红 / 风险危险 | `#7cd48e` / `#f0b95b` / `#f28fb9` / `#f47e6e` |
 | **浅色宿主页气泡** | 羊皮暖白底 / 古金细框 / 绯红主钮 / 深绿复制反馈 | 底 `#faf6ec → #f1e9d8` / 框边 `#826128`（按下 `#6e4d1b`） / 钮 `#aa2e25 → #580f0c`（亮金边 `#e4bf6c`） / 反馈字 `#14532d` 于 `#dff4e5`（7.9:1） |
 
-### 3.2 对比度、暗铁立体辨识度与无障碍硬门禁（已锁定方案 B）
+### 3.2 对比度、暗铁立体辨识度与无障碍硬门禁（暖中性零偏蓝统一）
 
-- **正文与按钮文字硬门禁**：全部正文与交互文字对所在底色与四段渐变全部色标 **严格 ≥ 4.5:1**（`#fff6e0` 对绯红正常顶 `#aa2e25` 为 `6.24:1`、对悬停顶 `#c2372c` 为 `5.03:1`；`#fbf0cf` 对鎏金钮顶 `#59401a` 为 `8.50:1`；`#f8eed8` 对锻铁钮顶 `#323745` 为 `10.30:1`；全部 21 组暗底文字色对 12 级黑曜暗面均 ≥ 4.5:1；CoE `--ext-ink` 对 8 种实测 CoE 底色均 ≥ 4.5:1）。
-- **深沉暗铁立体边界策略（方案 B，严禁再套冷蓝灰 1px 亮框）**：
-  - 废除旧版“未悬停静态四周必须套冷蓝灰 3:1 亮线 `#828ca1`”的机械约束；静止态次要按钮、分段槽与输入井采用 `v4.5` 原型暗铁侧边（`--control-edge: #596274`）配**上沿受光亮棱**（`--bevel-top: #7b859a`，对 `#0a0b0f`–`#272c38` 为 `3.77:1–5.30:1`）、下沿压暗底影（`--bevel-bot: #272c36`）、四段金属折光表面渐变与黑缝外投影，靠物理纵深自然浮出黑曜石底盘。
-  - **交互高亮与焦点硬门禁**：主操作铸金边（`--action-edge: #e4bf6c`）、悬停/选中态暖金边（`#c89a48` / `#cc9e4f` / `#efd085`）与键盘焦点环（`:focus-visible` 亮金 `2px solid #efd085`，`outline-offset: 2px–3px`，不被父容器裁切）对全部 12 级暗底均保持 **≥ 3:1（焦点环 ≥ 9.33:1）**。
+- **正文与按钮文字硬门禁**：全部正文与交互文字对所在底色与四段渐变全部色标 **严格 ≥ 4.5:1**（`#fff6e0` 对绯红正常顶 `#aa2e25` 为 `6.24:1`、对悬停顶 `#c2372c` 为 `5.03:1`；`#fbf0cf` 对鎏金钮顶 `#59401a` 为 `8.50:1`；`#f8eed8` 对暖锻铁钮顶 `#322f2b` 为 `11.55:1`、对按钮全部渐变色标 ≥ `9.72:1`；全部暗底文字色对 12 级暖黑曜暗面最低 `4.73:1`；全部 12 级黑曜暗面与锻铁中性色满足零冷蓝偏约束 `R ≥ B`；CoE `--ext-ink` 对 8 种实测 CoE 底色均 ≥ 4.5:1）。
+- **暖黑曜锻铁立体边界策略（严禁冷蓝钢灰底色与 1px 亮灰细框）**：
+  - 全站与扩展共享 `packages/ui-theme/src/tokens.css` 语义令牌：静止态次要按钮、下拉触发器与输入井采用暖锻铁侧边（`--control-edge: #666159`，对暗底 ≥ `3.07:1`）配**上沿受光亮棱**（`--bevel-top: #8a8276`，对暗底 ≥ `3.86:1`）、下沿压暗底影（`--bevel-bot: #262421`）、暖炭四段金属折光渐变（`--btn-iron-1..4: #322f2b → #23211e → #181715 → #1f1d1b`）与黑缝外投影，靠物理纵深自然浮出暖黑曜石底盘。
+  - **交互高亮与焦点硬门禁**：主操作铸金边（`--action-edge: #e4bf6c`）、悬停/选中态暖金边（`--hover-edge: #c89a48` / `--hover-bevel-top: #f3d58c` / `--gold: #cc9e4f` / `--gold-bright: #efd085`）与键盘焦点环（`:focus-visible` 亮金 `2px solid #efd085`，`outline-offset: 2px–3px`，不被父容器裁切）对全部 12 级暗底均保持 **≥ 3:1（焦点环 ≥ 9.20:1）**。
 - 状态与稀有度绝不只靠颜色区分，必须同时提供文字标签、图标形状或左侧语义色条；`@media (forced-colors: active)` 一律清除阴影与渐变，保留清晰 `ButtonText` / `CanvasText` / `Highlight` 边界。
 
 ## 四、材质、实感 9-slice 边框与零位图降级边界
@@ -157,17 +162,17 @@ components:
 
 | 组件原语 | 生产类 | 精确可执行配方（零位图纯 CSS，网站与扩展均可复用） | 基准图锚点 |
 |---|---|---|---|
-| **锻铁立体普通钮** | `.pt-btn` / `.pt-trigger` | `border: 2px solid #596274; border-top-color: #7b859a; border-bottom-color: #272c36; background-image: linear-gradient(180deg, #323745 0%, #20242e 49%, #161922 52%, #1d212c 100%); box-shadow: inset 0 1px 0 rgba(255,248,230,0.22), inset 0 -2px 5px rgba(0,0,0,0.72), 0 0 0 1.5px #090a0e, 0 5px 14px rgba(0,0,0,0.65); text-shadow: 0 1px 3px rgba(0,0,0,0.85);` 悬停切暖金斜切（`#c89a48 / #f3d58c / #5e4219`）与暖金微光；按下 `transform: translateY(1.5px) scale(0.985)`。 | `v45-01b-home-full.png` |
-| **绯红铸金主操作钮** | `.pt-btn--primary` / `.pt-forge-btn` | `border: 2px solid #cfa04b; border-top-color: #fbe3a2; border-bottom-color: #6a4919; background-image: linear-gradient(180deg, #aa2e25 0%, #7f1914 48%, #580f0c 52%, #721712 100%); box-shadow: inset 0 2px 0 rgba(255,232,174,0.44), inset 0 -3px 7px rgba(28,3,2,0.85), 0 0 0 2px #140c07, 0 0 0 3px rgba(154,112,46,0.65), 0 8px 24px rgba(0,0,0,0.78);` 网站仪式大钮（`.pt-forge-btn`）在桌面端带左右外凸 `8×8` 45° 菱形铸金铆钉（`≤720px` 隐藏）。悬停单向一次性 `ptSheenPass` GPU 扫光。 | `v45-01b-home-full.png`、`v45-03-build-paperdoll.png` |
+| **锻铁立体普通钮** | `.pt-btn` / `.pt-trigger` | `border: 2px solid var(--control-edge); border-top-color: var(--bevel-top); border-bottom-color: var(--bevel-bot); background-image: linear-gradient(180deg, var(--btn-iron-1) 0%, var(--btn-iron-2) 49%, var(--btn-iron-3) 52%, var(--btn-iron-4) 100%);`（`#322f2b → #23211e → #181715 → #1f1d1b`，单行与 `.pt-forge-btn` 严格等高 `46px`）；悬停切暖金斜切（`--hover-edge` / `--hover-bevel-top` / `--hover-bevel-bot`）与暖金微光；按下 `transform: translateY(1.5px) scale(0.985)`。 | `v45-01b-home-full.png` |
+| **绯红铸金主操作钮** | `.pt-btn--primary` / `.pt-forge-btn` | `border: 2px solid #cfa04b; border-top-color: #fbe3a2; border-bottom-color: #6a4919; background-image: linear-gradient(180deg, #aa2e25 0%, #7f1914 48%, #580f0c 52%, #721712 100%); box-shadow: inset 0 1px 0 rgba(255,232,174,0.36), inset 0 -3px 7px rgba(28,3,2,0.85), 0 0 0 1px #140c07, 0 0 0 2px rgba(154,112,46,0.52), 0 8px 22px rgba(0,0,0,0.74);` 网站仪式大钮（`.pt-forge-btn`）单行严格 `46px`（与同排 `.pt-btn` 随字号同速缩放齐平），桌面端带左右外凸 `8×8` 45° 菱形铸金铆钉（`≤720px` 隐藏），悬停单向一次性 `ptSheenPass` GPU 扫光。 | `v45-01b-home-full.png`、`v45-03-build-paperdoll.png` |
 | **鎏金重点次操作钮** | `.pt-btn--gold` | `border: 2px solid #c59643; border-top-color: #f6dc96; border-bottom-color: #5b3e15; background-image: linear-gradient(180deg, #59401a 0%, #3a2910 49%, #261b0a 52%, #36250f 100%); color: #fbf0cf; box-shadow: inset 0 1px 0 rgba(255,242,198,0.36), inset 0 -2px 5px rgba(0,0,0,0.78), 0 0 0 1.5px #120c06, 0 6px 16px rgba(0,0,0,0.65);` 用于「一键带进 CoE」「查看扩展全表面」等次主 CTA。 | `v45-01b-home-full.png` |
-| **Tier 2 暗石展台底盘** | `.pt-altar` / `.pt-frame` | `border: 1px solid #262934; border-top: 2px solid rgba(196,154,82,0.42); background-image: radial-gradient(ellipse 75% 42% at 50% 0%, rgba(212,156,62,0.08), transparent 66%), linear-gradient(180deg, rgba(16,18,24,0.94), rgba(10,11,15,0.97)); box-shadow: inset 0 1px 0 rgba(248,220,152,0.16), 0 20px 48px rgba(0,0,0,0.72);` | `v45-01b-home-full.png`、`v45-03-build-paperdoll.png` |
-| **Tier 2.5 独立凸面锻铁卡片** | `.pt-forge-card` / `.pt-forge-card--featured` / `.pt-panel--card` | 四边闭合 `1px solid #2b303d; border-top-color: #3e4557;` + 顶棱微高光（`inset 0 1px 0 rgba(255,244,214,0.08)`）与轻投影，用于直接落在页底或大展台内的功能/步骤/说明卡；重点功能卡加 `--featured`（`border-top: 2px solid rgba(208,164,84,0.58)` + 顶部微暖光），**严禁把凹槽类 `.pt-forge-well` 铺作独立卡片，严禁在凹槽上硬叠顶金边造成四边光源冲突**。 | `/extension/`、`/craft/` |
-| **Tier 3 嵌内深凿凹槽 / 输入井 / 分段槽** | `.pt-forge-well` / `.pt-panel--inset` / `.pt-seg` / `.pt-textarea` | **仅限嵌在展台或卡片内部的小凹坑**（粘贴井、拖放区、Diff 槽、搜索/词缀示例槽）：四边闭合对称 `border: 1px solid #262a36; border-top-color: #151821; border-bottom-color: #36322d;` + 深黑内阴影（`inset 0 4px 16px rgba(0,0,0,0.88)`）+ 极淡底沿微光（`0 1px 0 rgba(226,186,114,0.08)`），左右对称不缺边；分段选中态为鎏金立体块（`linear-gradient(180deg, #4b3616, #24190a)` + `inset 0 1px 0 rgba(251,240,207,0.3)` + `color: #fbf0cf`）。 | `v45-01b-home-full.png`、`v45-03-build-paperdoll.png` |
-| **嵌铜立体铭牌** | `.pt-chip` / `.pt-inlaid-badge` | `border-radius: 0; border: 1px solid #3c3730; border-top-color: rgba(212,174,102,0.45); border-bottom-color: #14120f; background: linear-gradient(180deg, #24211e, #121114); box-shadow: inset 0 1px 0 rgba(255,238,196,0.12), 0 2px 4px rgba(0,0,0,0.65);` T1 鎏金变体：`border-color: #b88a3b; border-top-color: #fae19a; background: linear-gradient(180deg, #4b3616, #24190a); color: #fff2c6;` | `v45-01b-home-full.png` |
+| **Tier 2 暗石展台底盘** | `.pt-altar` / `.pt-frame` | `border: 1px solid var(--card-edge); border-top: 2px solid rgba(196,154,82,0.42); background-color: var(--bg); background-image: radial-gradient(ellipse 75% 42% at 50% 0%, rgba(212,156,62,0.09), transparent 66%), linear-gradient(180deg, rgba(20,18,17,0.92), rgba(12,11,10,0.96)); box-shadow: inset 0 1px 0 rgba(248,220,152,0.18), 0 24px 56px rgba(0,0,0,0.78);` | `v45-01b-home-full.png`、`v45-03-build-paperdoll.png` |
+| **Tier 2.5 独立凸面锻铁卡片** | `.pt-forge-card` / `.pt-forge-card--featured` / `.pt-panel--card` | 四边闭合 `1px solid var(--card-edge); border-top-color: var(--card-top-edge);`（`#302d29` / `#48433c`）+ 顶棱微高光（`inset 0 1px 0 rgba(255,244,214,0.08)`）与轻投影，用于直接落在页底或大展台内的功能/步骤/说明卡；重点功能卡加 `--featured`（`border-top: 2px solid rgba(208,164,84,0.58)` + 顶部微暖光），**严禁把凹槽类 `.pt-forge-well` 铺作独立卡片，严禁在凹槽上硬叠顶金边造成四边光源冲突**。 | `/extension/`、`/craft/` |
+| **Tier 3 嵌内深凿凹槽 / 输入井 / 分段槽** | `.pt-forge-well` / `.pt-panel--inset` / `.pt-seg` / `.pt-textarea` | **仅限嵌在展台或卡片内部的小凹坑与参数开关**（粘贴井、拖放区、Diff 槽、简繁/下载范围分段开关）：四边闭合对称 `border: 1px solid var(--well-edge); border-top-color: var(--well-top-edge); border-bottom-color: var(--well-bot-edge);`（`#2b2926` / `#171615` / `#3d362c`）+ 深黑内阴影（`inset 0 4px 16px rgba(0,0,0,0.88)`）+ 极淡底沿微光（`0 1px 0 rgba(226,186,114,0.08)`），左右对称不缺边；分段选中态为鎏金立体块（`linear-gradient(180deg, #4b3616, #24190a)` + `inset 0 1px 0 rgba(251,240,207,0.3)` + `color: #fbf0cf`）。页面主工作区视图切换（如 `/build/` 顶排切签）使用 `.pt-tabs-row` / `.pt-tabs` / `.pt-tab` 与参数开关形成清晰层次。 | `v45-01b-home-full.png`、`v45-03-build-paperdoll.png` |
+| **嵌铜立体铭牌** | `.pt-chip` / `.pt-inlaid-badge` | `border-radius: 0; border: 1px solid #3c3730; border-top-color: rgba(212,174,102,0.45); border-bottom-color: #14120f; background: linear-gradient(180deg, var(--raised), var(--bg)); box-shadow: inset 0 1px 0 rgba(255,238,196,0.12), 0 2px 4px rgba(0,0,0,0.65);` T1 鎏金变体：`border-color: #b88a3b; border-top-color: #fae19a; background: linear-gradient(180deg, var(--tab-start), var(--tab-end)); color: #fff2c6;` | `v45-01b-home-full.png` |
 | **装备头牌受光渐变与金属双翼** | `.altar-plate` / `.paperdoll__plate` | 稀有金底 `radial-gradient(ellipse 70% 90% at 50% 0%, rgba(242,196,86,0.26), transparent 72%), linear-gradient(180deg, #543e16 0%, #2c200b 58%, #140e06 100%)`；魔法蓝底 `#24306e → #131a42 → #090c1e`；传奇橙底 `#682e12 → #371809 → #180a04`；左右两侧配实体金属受光双翼 SVG + 2px 铜金底棱 + 标题金光投影。 | `v45-01b-home-full.png`、`v45-03-build-paperdoll.png` |
-| **48px 深凿圆形 3D 通货石槽** | `.altar-orbs` / `.altar-orb__socket` | 整排通货置于深凿凹槽 `.orb-grid` 内；每枚通货为 `48×48` `border-radius: 50%` 深凿圆石槽（`radial-gradient(circle, #151720 0%, #06070a 80%)` + `inset 0 4px 12px rgba(0,0,0,0.96)`），内嵌 38px 体积光影通货图标，选中态燃暖金外环与内光晕；**禁止退化为 5 个扁平方格按钮**。 | `v45-01b-home-full.png` |
-| **去套盒纯黑游戏词缀流 + 渐隐菱钉分隔** | `.altar-affix` / `.pt-divider` | 词缀行默认透明底 + 极微 `rgba(255,255,255,0.045)` 底线透出 `#040406` 纯黑圣物底板；仅当被当前通货命中时点亮红/金/蓝立体警报带（`1.5px` 亮边 + 左侧 `4px` 实色条 + 水平淡出渐变）；分隔线带居中 `7×7` 旋转铜金菱钉。 | `v45-01b-home-full.png` |
-| **扩展零位图精工边界** | 扩展 `popup` / `guide` / `sites` / `bubble` | 外框 `border: 2px solid #594320; border-top-color: #caa052; border-bottom-color: #2b2112; background: linear-gradient(180deg, #101218, #090b0f)`；迷你术语卡带按宝石青/传奇橙/天赋金着色的渐变顶冠；划词气泡支持离线零 Key 术语秒查条（单击即复制）+ 绯红整句翻译主钮。 | `v45-04-extension-v45.png` |
+| **48px 深凿圆形 3D 通货石槽** | `.altar-orbs` / `.altar-orb__socket` | 整排通货置于深凿凹槽 `.orb-grid` 内；每枚通货为 `48×48` `border-radius: 50%` 深凿圆石槽（`radial-gradient(circle, var(--bg-2) 0%, var(--abyss) 80%)` + `inset 0 4px 12px rgba(0,0,0,0.96)`），内嵌 38px 体积光影通货图标，选中态燃暖金外环与内光晕；**禁止退化为 5 个扁平方格按钮**。 | `v45-01b-home-full.png` |
+| **去套盒纯黑游戏词缀流 + 渐隐菱钉分隔** | `.altar-affix` / `.pt-divider` | 词缀行默认透明底 + 极微 `rgba(255,255,255,0.045)` 底线透出 `#050404` 纯黑圣物底板；仅当被当前通货命中时点亮红/金/蓝立体警报带（`1.5px` 亮边 + 左侧 `4px` 实色条 + 水平淡出渐变）；分隔线带居中 `7×7` 旋转铜金菱钉。 | `v45-01b-home-full.png` |
+| **扩展零位图精工边界** | 扩展 `popup` / `guide` / `sites` / `bubble` | 外框 `border: 2px solid #594320; border-top-color: #caa052; border-bottom-color: #2b2112; background: linear-gradient(180deg, var(--bg), var(--page))`；迷你术语卡带按宝石青/传奇橙/天赋金着色的渐变顶冠；划词气泡支持离线零 Key 术语秒查条（单击即复制）+ 绯红整句翻译主钮；CoE 页内浮层 `data-flat` 动作钮与侧栏禁用主钮均保锻铁立体斜面，零纯平退化。 | `v45-04-extension-v45.png` |
 
 - **自动化防穿帮门禁**：每次批交付须运行 `node scripts/visual-fidelity-audit.mjs`，验证 0 裸 `<select>`、0 桌面窄 `<textarea>`（`<260px`）、0 同行 flex 基线错位（`>4px`）、0 纯平实体按钮退化、0 水平溢出、0 ARIA 断链，并输出 `compare-*.png` 左右并排对比图交用户目视拍板。
 

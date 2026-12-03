@@ -30,7 +30,7 @@ const COE_BACKGROUNDS = [
   '#101010',
   '#2d2d2d',
 ]
-const PANEL = '#111319'
+const PANEL = '#121110'
 const L1_ONLY = [
   '--ext-ink',
   '--l1-panel',
@@ -73,18 +73,45 @@ describe('L1 禁用项（spec §4.2）', () => {
     expect(current?.declarations.get('box-shadow')).toBe('inset 0 -2px 0 var(--bronze)')
     expect(contrastRatio(token('--bronze'), token('--tab-start'))).toBeGreaterThanOrEqual(3)
   })
-  it('渐变只用于当前候选、当前步骤或绯红主操作，不加载网站字体栈或外部资源', () => {
+  it('渐变只用于当前候选、横排锻铁候选、当前步骤或绯红主操作，不加载网站字体栈或外部资源', () => {
     for (const rule of rules.filter((r) =>
       [...r.declarations.values()].some((v) => /gradient\(/.test(v)),
     ))
       for (const selector of rule.selectors)
         expect([
+          '::slotted(button[data-flat])',
+          '::slotted(button[data-flat]:hover:not([aria-selected="true"]))',
           '::slotted(button[aria-selected="true"])',
           '::slotted(button:focus-visible)',
           '.steps [aria-current="step"]',
           'button[data-primary]',
           'button[data-primary]:hover:not(:disabled)',
         ]).toContain(selector)
+    // 直接解析横排锻铁候选常态与悬停规则的实际渐变色标，验证 --ink / --ink-2 / --label 均 ≥4.5:1 且高亮边框 ≥3:1
+    const flatRule = rules.find(
+      (r) => r.atRules.length === 0 && r.selectors.includes('::slotted(button[data-flat])'),
+    )
+    const flatHoverRule = rules.find((r) =>
+      r.selectors.includes('::slotted(button[data-flat]:hover:not([aria-selected="true"]))'),
+    )
+    const flatBg = flatRule?.declarations.get('background-image') ?? ''
+    const flatHoverBg = flatHoverRule?.declarations.get('background-image') ?? ''
+    const extractStops = (bg: string): string[] =>
+      [...bg.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((m) => m[1] ?? '').filter(Boolean)
+    const normalStops = extractStops(flatBg)
+    const hoverStops = extractStops(flatHoverBg)
+    expect(normalStops).toEqual(['--btn-iron-1', '--btn-iron-2', '--btn-iron-3'])
+    expect(hoverStops).toEqual(['--btn-iron-hover-1', '--btn-iron-hover-2', '--btn-iron-hover-3'])
+    for (const stopName of [...normalStops, ...hoverStops]) {
+      for (const fg of ['--ink', '--ink-2', '--label']) {
+        expect(
+          contrastRatio(token(fg), token(stopName)),
+          `${fg} on ${stopName}`,
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    expect(contrastRatio(token('--hover-edge'), PANEL)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(token('--hover-bevel-top'), PANEL)).toBeGreaterThanOrEqual(3)
     const primary = rules.find((r) => r.selectors.includes('button[data-primary]'))
     const primaryHover = rules.find((r) =>
       r.selectors.includes('button[data-primary]:hover:not(:disabled)'),

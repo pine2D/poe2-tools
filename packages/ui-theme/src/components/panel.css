@@ -1,17 +1,17 @@
-/* pt-panel（DESIGN §4.5）：暗石凸面卡片 / 纯黑物品底板 / 物理深凿凹槽 */
+/* pt-panel（DESIGN §4.5）：暖黑曜暗石凸面卡片 / 纯黑物品底板 / 对称 1px 物理深凿凹槽 */
 .pt-panel {
   position: relative;
 }
 .pt-panel--card {
-  border: 1px solid #252834;
-  border-top-color: rgba(162, 132, 82, 0.36);
-  background: linear-gradient(180deg, rgba(18, 20, 27, 0.94), rgba(11, 12, 17, 0.97));
+  border: 1px solid var(--card-edge);
+  border-top-color: var(--card-top-edge);
+  background: linear-gradient(180deg, rgba(24, 23, 22, 0.95), rgba(15, 14, 13, 0.98));
   box-shadow:
-    inset 0 1px 0 rgba(255, 240, 200, 0.07),
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
     0 10px 28px rgba(0, 0, 0, 0.52);
 }
 .pt-panel--item {
-  --edge: #353846;
+  --edge: var(--metal-edge);
   background: var(--item-bg);
   border: 1px solid var(--edge);
   box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
@@ -23,16 +23,15 @@
   --edge: #1ba29b;
 }
 .pt-panel--inset {
-  border: 2px solid #20232d;
-  border-top-color: #06070a;
-  border-left-color: #090a0e;
-  border-bottom-color: rgba(196, 149, 72, 0.34);
-  border-right-color: rgba(164, 122, 56, 0.24);
+  border: 1px solid var(--well-edge);
+  border-top-color: var(--well-top-edge);
+  border-bottom-color: var(--well-bot-edge);
   background: var(--well);
-  background-image: linear-gradient(180deg, #06070a, #0c0e15);
+  background-image: linear-gradient(180deg, var(--abyss), var(--bg));
   box-shadow:
-    inset 0 6px 20px rgba(0, 0, 0, 0.92),
-    0 1px 0 rgba(242, 206, 130, 0.14);
+    inset 0 4px 16px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(226, 186, 114, 0.08);
 }
 .pt-panel--titled {
   container-type: inline-size;

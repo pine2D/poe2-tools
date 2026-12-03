@@ -125,22 +125,31 @@
 .pt-pairs--translated .pt-pair__en {
   display: none;
 }
-/* ≤600px 沿用改版前的对照行规则：收窄内边距与列距，编号 11px，标签独占一行（M0 self-decided K4） */
+/* ≤600px：改为两行堆叠布局（左列 18px 编号，右列上英下中），释放 PoE2 长词缀水平宽度防窄列折碎 */
 @media (max-width: 600px) {
   .pt-pair {
-    grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 12px;
-    padding: 8px 12px 8px 4px;
+    grid-template-columns: 18px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 4px;
+    padding: 8px 12px 8px 6px;
+  }
+  .pt-pair__no {
+    grid-row: 1 / span 2;
+    font-size: var(--fs-micro);
+  }
+  .pt-pair__en,
+  .pt-pair__zh {
+    grid-column: 2;
   }
   .pt-pairs--translated .pt-pair {
     grid-template-columns: 18px minmax(0, 1fr);
   }
+  .pt-pairs--translated .pt-pair__no {
+    grid-row: 1;
+  }
   .pt-pair--solo {
     grid-template-columns: minmax(0, 1fr);
     padding-left: 12px;
-  }
-  .pt-pair__no {
-    font-size: 0.6875rem;
   }
   .pt-pair-tag {
     display: block;

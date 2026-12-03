@@ -3,35 +3,54 @@
 :root {
   color-scheme: dark;
 
-  /* 黑曜石底盘阶梯（深渊 → 页底 → 展台 → 工具面板 → 抬起控件 → 悬停 → 纯黑物品底） */
-  --abyss: #040507;
-  --page: #0a0b0f;
-  --bg: #111319;
-  --bg-2: #141720;
-  --surface: #161921;
-  --raised: #1e222c;
-  --raised-2: #272c38;
-  --frame-bg: #111319;
-  --well: #07080c;
-  --card: #161921;
-  --item-bg: #040406;
-  --bar: #0a0b0f;
+  /* 黑曜石底盘阶梯（深渊 → 页底 → 展台 → 工具面板 → 抬起控件 → 悬停 → 纯黑物品底；中性偏暖零蓝偏） */
+  --abyss: #050505;
+  --page: #0b0a0a;
+  --bg: #121110;
+  --bg-2: #161514;
+  --surface: #181716;
+  --raised: #22201e;
+  --raised-2: #2b2825;
+  --frame-bg: #121110;
+  --well: #080807;
+  --card: #181716;
+  --item-bg: #050404;
+  --bar: #0b0a0a;
   --miss-bg: rgba(242, 143, 185, 0.08);
 
-  /* 锻铁与古金线条（方案 B）：暗铁斜切侧边 --control-edge、受光顶棱 --bevel-top（≥3.77:1）、暗底棱 --bevel-bot；主操作与悬停/焦点均燃亮金（≥4:1） */
-  --line: #232732;
-  --line-2: #353c4a;
-  --control-edge: #596274;
-  --bevel-top: #7b859a;
-  --bevel-bot: #272c36;
+  /* 锻铁与古金线条（方案 B）：中性偏暖暗铁斜切侧边 --control-edge、受光顶棱 --bevel-top（≥3.86:1）、暗底棱 --bevel-bot；主操作与悬停/焦点均燃亮金（≥4:1） */
+  --line: #2a2826;
+  --line-2: #3e3b37;
+  --control-edge: #666159;
+  --bevel-top: #8a8276;
+  --bevel-bot: #262421;
   --action-edge: #e4bf6c;
-  --metal-line: #586378;
-  --metal-edge: #353c4a;
+  --metal-line: #635d54;
+  --metal-edge: #403c36;
   --metal-bright: #cc9e4f;
+
+  /* 共享语义表面、四级边框与锻铁按钮斜切令牌（唯一真理源：收编全端重复硬编码） */
+  --btn-iron-1: #322f2b;
+  --btn-iron-2: #23211e;
+  --btn-iron-3: #181715;
+  --btn-iron-4: #1f1d1b;
+  --btn-iron-hover-1: #413a31;
+  --btn-iron-hover-2: #2c2722;
+  --btn-iron-hover-3: #201c19;
+  --hover-edge: #c89a48;
+  --hover-bevel-top: #f3d58c;
+  --hover-bevel-bot: #5e4219;
+  --card-edge: #302d29;
+  --card-top-edge: #48433c;
+  --well-edge: #2b2926;
+  --well-top-edge: #171615;
+  --well-bot-edge: #3d362c;
+  --tab-idle-start: #252320;
+  --tab-idle-end: #161513;
 
   /* 绯红锻金主操作（保留 --steel* 兼容别名，对齐 v4.5 四段绯红珐琅色标） */
   --label: #fff6e0;
-  --plaque-bg: #07080c;
+  --plaque-bg: #080807;
   --plaque-ink: #fbf0cf;
   --steel: #aa2e25;
   --steel-hi: #c2372c;
@@ -43,7 +62,7 @@
   --tab-start: #4b3616;
   --tab-end: #24190a;
 
-  /* 文字与古金阶梯（--bronze-lo 仅作边界装饰，不作正文色；全部文字对最亮暗面 #272c38 ≥4.5:1） */
+  /* 文字与古金阶梯（--bronze-lo 仅作边界装饰，不作正文色；全部文字对最亮暗面 #2b2825 ≥4.5:1） */
   --ink: #e7decb;
   --ink-2: #b8b2a6;
   --ink-3: #979287;
@@ -90,7 +109,7 @@
   --focus: #efd085;
   --focus-ring: 2px solid var(--focus);
   --selection-bg: #efd085;
-  --selection-fg: #0a0b0f;
+  --selection-fg: #0b0a0a;
 
   /* 游戏标记色：14 个，沿用深色值（渲染 .build 标记语法） */
   --mk-red: #e8695c;

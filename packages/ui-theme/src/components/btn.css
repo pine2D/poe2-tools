@@ -19,25 +19,33 @@
 
 .pt-btn {
   position: relative;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 46px;
-  padding: 0 22px;
+  min-height: 46px;
+  padding: 12px 22px;
   border: 2px solid var(--control-edge);
   border-top-color: var(--bevel-top);
   border-bottom-color: var(--bevel-bot);
   border-radius: 0;
   background-color: var(--raised);
-  background-image: linear-gradient(180deg, #323745 0%, #20242e 49%, #161922 52%, #1d212c 100%);
+  background-image: linear-gradient(
+    180deg,
+    var(--btn-iron-1) 0%,
+    var(--btn-iron-2) 49%,
+    var(--btn-iron-3) 52%,
+    var(--btn-iron-4) 100%
+  );
   box-shadow:
-    inset 0 1px 0 rgba(255, 248, 230, 0.22),
+    inset 0 1px 0 rgba(255, 248, 230, 0.2),
     inset 0 -2px 5px rgba(0, 0, 0, 0.72),
-    0 0 0 1.5px #090a0e,
+    0 1px 0 rgba(255, 240, 200, 0.06),
+    0 0 0 1px #0a0908,
     0 5px 14px rgba(0, 0, 0, 0.65);
   color: var(--title-gold);
-  font: 600 0.96875rem / 1 var(--font-zh-cn);
+  font: 600 var(--fs-data) / 1.2 var(--font-zh-cn);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
   text-decoration: none;
   white-space: nowrap;
@@ -45,24 +53,29 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 .pt-btn:hover {
-  border-color: #c89a48;
-  border-top-color: #f3d58c;
-  border-bottom-color: #5e4219;
+  border-color: var(--hover-edge);
+  border-top-color: var(--hover-bevel-top);
+  border-bottom-color: var(--hover-bevel-bot);
   background-color: var(--raised-2);
-  background-image: linear-gradient(180deg, #3e3a38 0%, #282528 50%, #1c1a1f 100%);
+  background-image: linear-gradient(
+    180deg,
+    var(--btn-iron-hover-1) 0%,
+    var(--btn-iron-hover-2) 50%,
+    var(--btn-iron-hover-3) 100%
+  );
   box-shadow:
-    inset 0 1px 0 rgba(255, 242, 198, 0.36),
+    inset 0 1px 0 rgba(255, 242, 198, 0.34),
     inset 0 -2px 5px rgba(0, 0, 0, 0.72),
-    0 0 0 1.5px #0b0907,
+    0 0 0 1px #0c0a07,
     0 6px 18px rgba(0, 0, 0, 0.72),
-    0 0 14px rgba(212, 162, 72, 0.2);
+    0 0 14px rgba(212, 162, 72, 0.18);
   color: var(--gold-pale);
 }
 .pt-btn:active:not(:disabled) {
   transform: translateY(1.5px) scale(0.985);
   box-shadow:
     inset 0 3px 8px rgba(0, 0, 0, 0.85),
-    0 0 0 1.5px #090a0e,
+    0 0 0 1px #0a0908,
     0 2px 6px rgba(0, 0, 0, 0.7);
 }
 .pt-btn:focus-visible {
@@ -136,11 +149,11 @@
     #721712 100%
   );
   box-shadow:
-    inset 0 2px 0 rgba(255, 232, 174, 0.44),
+    inset 0 1px 0 rgba(255, 232, 174, 0.36),
     inset 0 -3px 7px rgba(28, 3, 2, 0.85),
-    0 0 0 2px #140c07,
-    0 0 0 3px rgba(154, 112, 46, 0.65),
-    0 8px 24px rgba(0, 0, 0, 0.78);
+    0 0 0 1px #140c07,
+    0 0 0 2px rgba(154, 112, 46, 0.52),
+    0 8px 22px rgba(0, 0, 0, 0.76);
   color: var(--label);
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92);
 }
@@ -204,11 +217,13 @@
 
 /* 尺寸不覆盖操作角色：小号主操作仍为绯红，鎏金仍为鎏金，文字操作仍为透明底 */
 .pt-btn--sm {
+  min-height: 38px;
   height: 38px;
   padding: 0 12px;
   font-size: 0.84375rem;
 }
 .pt-btn--xs {
+  min-height: 28px;
   height: 28px;
   padding: 0 10px;
   border-radius: 0;
@@ -241,13 +256,13 @@
   font-weight: 600;
 }
 
-/* 禁用态：保留暗铁轮廓但不发光、不下沉 */
+/* 禁用态：保留暖黑曜暗铁轮廓但不发光、不下沉 */
 .pt-btn:disabled {
   border-color: var(--line-2);
   border-top-color: var(--line-2);
   border-bottom-color: var(--line);
   background-color: var(--surface);
-  background-image: linear-gradient(180deg, #1b1e27, #12141b);
+  background-image: linear-gradient(180deg, var(--btn-iron-2), var(--btn-iron-3));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color: var(--ink-2);
   text-shadow: none;
@@ -258,7 +273,7 @@
   border-top-color: var(--line-2);
   border-bottom-color: var(--line);
   background-color: var(--surface);
-  background-image: linear-gradient(180deg, #1b1e27, #12141b);
+  background-image: linear-gradient(180deg, var(--btn-iron-2), var(--btn-iron-3));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color: var(--ink-2);
 }
@@ -278,7 +293,7 @@
   border-top-color: var(--line-2);
   border-bottom-color: var(--line);
   background-color: var(--surface);
-  background-image: linear-gradient(180deg, #1b1e27, #12141b);
+  background-image: linear-gradient(180deg, var(--btn-iron-2), var(--btn-iron-3));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color: var(--ink-2);
   text-shadow: none;
@@ -317,7 +332,14 @@
 /* 强制色彩：去渐变与投影，统一 2px 系统色边框（常态与按下聚焦等宽，零位移） */
 @media (forced-colors: active) {
   .pt-btn,
-  .pt-btn:hover {
+  .pt-btn:hover,
+  .pt-btn:active:not(:disabled),
+  .pt-btn--primary,
+  .pt-btn--primary:hover,
+  .pt-btn--gold,
+  .pt-btn--gold:hover,
+  .pt-btn--danger,
+  .pt-btn--danger:hover {
     border: 2px solid ButtonText;
     background-image: none;
     box-shadow: none;
@@ -328,22 +350,27 @@
     border-width: 1px;
     border-color: transparent;
   }
-  .pt-btn--primary,
-  .pt-btn--primary:hover,
-  .pt-btn--gold,
-  .pt-btn--gold:hover {
-    background-image: none;
-  }
   .pt-btn--primary::after {
     display: none;
   }
   .pt-btn:disabled,
+  .pt-btn:disabled:hover,
+  .pt-btn--primary:disabled,
+  .pt-btn--primary:disabled:hover,
+  .pt-btn--gold:disabled,
+  .pt-btn--gold:disabled:hover,
   .pt-btn--quiet:disabled,
   .pt-btn--quiet:disabled:hover {
     border-color: GrayText;
+    background-image: none;
+    box-shadow: none;
     color: GrayText;
   }
-  .pt-btn[aria-pressed="true"] {
+  .pt-btn[aria-pressed="true"],
+  .pt-btn[aria-pressed="true"]:hover {
+    border-color: ButtonText;
+    background-image: none;
+    box-shadow: none;
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
@@ -353,6 +380,9 @@
     border-width: 2px;
     border-color: Highlight;
     padding-inline: 22px;
+  }
+  .pt-btn--quiet[aria-pressed="true"]:focus-visible {
+    padding-inline: 21px;
   }
   .pt-btn--sm[aria-pressed="true"]:focus-visible {
     padding-inline: 12px;

@@ -193,6 +193,85 @@ describe('通用门禁（全部组件文件）', () => {
       }
     }
   })
+
+  it('共享组件结构化零冷蓝中性门禁、对称凹槽门禁与跨字号等高按钮门禁', () => {
+    const isCoolNeutral = (r: number, g: number, b: number): boolean => {
+      if (b <= r) return false
+      const max = Math.max(r, g, b)
+      const min = Math.min(r, g, b)
+      // 过滤高饱和游戏语义蓝/紫/青（如魔法蓝 #8888ff、宝石青 #49c9bd）；拦截全部低饱和冷蓝灰中性底色与边框
+      const chroma = max - min
+      return chroma <= 42
+    }
+    const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const file of files) {
+      const rules = parseRules(stripComments(readFileSync(`${dir}${file}`, 'utf8')))
+      for (const rule of rules) {
+        // nameplate.css 仅豁免魔法蓝/宝石青语义规则，普通铁 --normal 与其他全部共享规则照常纳入零冷蓝检查
+        if (
+          file === 'nameplate.css' &&
+          rule.selectors.some((s) => s.includes('--magic') || s.includes('--gem'))
+        ) {
+          continue
+        }
+        for (const [prop, raw] of rule.declarations) {
+          for (const m of raw.matchAll(/#([0-9a-f]{6})\b/gi)) {
+            const hex = m[1] ?? ''
+            const n = Number.parseInt(hex, 16)
+            const r = (n >> 16) & 255
+            const g = (n >> 8) & 255
+            const b = n & 255
+            expect(
+              isCoolNeutral(r, g, b),
+              `${file} (${rule.selectors.join(', ')}) ${prop}: #${hex} 偏冷蓝灰`,
+            ).toBe(false)
+          }
+          for (const m of raw.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/gi)) {
+            const r = Number(m[1])
+            const g = Number(m[2])
+            const b = Number(m[3])
+            expect(
+              isCoolNeutral(r, g, b),
+              `${file} (${rule.selectors.join(', ')}) ${prop}: rgb(${r},${g},${b}) 偏冷蓝灰`,
+            ).toBe(false)
+          }
+        }
+      }
+    }
+    for (const [file, sel] of [
+      ['controls.css', '.pt-seg'],
+      ['controls.css', '.pt-textarea'],
+      ['panel.css', '.pt-panel--inset'],
+    ] as const) {
+      expect(declared(file, sel, 'border'), `${file} ${sel}`).toBe('1px solid var(--well-edge)')
+      expect(declared(file, sel, 'border-top-color'), `${file} ${sel}`).toBe('var(--well-top-edge)')
+      expect(declared(file, sel, 'border-bottom-color'), `${file} ${sel}`).toBe(
+        'var(--well-bot-edge)',
+      )
+      for (const side of [
+        'border-left',
+        'border-right',
+        'border-left-color',
+        'border-right-color',
+        'border-inline',
+        'border-inline-start',
+        'border-inline-end',
+      ]) {
+        expect(declared(file, sel, side), `${file} ${sel} ${side}`).toBeUndefined()
+      }
+    }
+    // 桌面主次按钮采用同构弹性等高公式（box-sizing: border-box + 2px 边 + 12px 上下留白 + --fs-data / 1.2），16px/20px/24px 根字号均等高
+    for (const [file, sel] of [
+      ['btn.css', '.pt-btn'],
+      ['forge-btn.css', '.pt-forge-btn'],
+    ] as const) {
+      expect(declared(file, sel, 'box-sizing'), `${file} ${sel}`).toBe('border-box')
+      expect(declared(file, sel, 'min-height'), `${file} ${sel}`).toBe('46px')
+      expect(declared(file, sel, 'border'), `${file} ${sel}`).toMatch(/^2px solid /)
+      expect(declared(file, sel, 'padding'), `${file} ${sel}`).toMatch(/^12px /)
+      expect(declared(file, sel, 'font'), `${file} ${sel}`).toContain('var(--fs-data) / 1.2 ')
+    }
+  })
 })
 
 describe('pt-header（spec §5.2）', () => {
@@ -344,11 +423,12 @@ describe('pt-forge-btn（锻铁展台绯红主操作）', () => {
 
 describe('pt-btn（DESIGN §4.5、spec §5.6）', () => {
   it('默认锻铁、--gold、--primary、--quiet、--sm、--xs 的立体配方与尺寸；≤600 时 --sm、--xs 最小高 44px', () => {
-    expect(declared('btn.css', '.pt-btn', 'height')).toBe('46px')
+    expect(declared('btn.css', '.pt-btn', 'min-height')).toBe('46px')
+    expect(declared('btn.css', '.pt-btn', 'box-sizing')).toBe('border-box')
     expect(declared('btn.css', '.pt-btn', 'border')).toBe('2px solid var(--control-edge)')
     expect(declared('btn.css', '.pt-btn', 'border-top-color')).toBe('var(--bevel-top)')
     expect(declared('btn.css', '.pt-btn', 'border-bottom-color')).toBe('var(--bevel-bot)')
-    expect(declared('btn.css', '.pt-btn', 'background-image')).toContain('linear-gradient(180deg')
+    expect(declared('btn.css', '.pt-btn', 'background-image')).toMatch(/linear-gradient\(\s*180deg/)
     expect(declared('btn.css', '.pt-btn', 'border-radius')).toBe('0')
     expect(declared('btn.css', '.pt-btn--gold', 'background-image')).toContain('#59401a')
     expect(declared('btn.css', '.pt-btn--gold', 'color')).toBe('var(--gold-pale)')
@@ -665,9 +745,11 @@ describe('controls.css（spec §5.12、§6.4.1、§6.7）', () => {
       at('.pt-seg__item:has(input:checked)'),
     )
   })
-  it('弹层与 Toast：暗石浮雕纵深渐变、顶部 2px --bronze 金棱', () => {
+  it('弹层与 Toast：暖黑曜暗石浮雕纵深渐变、顶部 2px --bronze 金棱', () => {
     for (const selector of ['.pt-popover', '.pt-toast']) {
-      expect(m2Value(rules, selector, 'background')).toContain('linear-gradient(180deg,#1b1e28')
+      expect(m2Value(rules, selector, 'background')).toContain(
+        'linear-gradient(180deg,var(--raised)0%,var(--bg)100%)',
+      )
       expect(m2Value(rules, selector, 'border-top')).toBe(m2Norm('2px solid var(--bronze)'))
     }
     expect(m2Value(rules, '.pt-popover h2', 'font')).toContain('var(--font-zh-cn)')
@@ -817,7 +899,7 @@ describe('tabs.css（spec §5.7、§6.4.2；M0 Ruling 11-1）', () => {
     }
     const width = (value: string): number =>
       len(value.split(' ').find((part) => /^-?[\d.]+px$/.test(part)) ?? '0')
-    const geometry = (selected: boolean, narrow: boolean, forced: boolean) => {
+    const geometry = (selectedSelector: string | null, narrow: boolean, forced: boolean) => {
       // 内边距、边宽按 上、右、下、左
       const pad = [0, 0, 0, 0]
       const edge = [0, 0, 0, 0]
@@ -829,7 +911,7 @@ describe('tabs.css（spec §5.7、§6.4.2；M0 Ruling 11-1）', () => {
           if (media.includes('max-width:600px') && !narrow) return false
           return !(media.includes('forced-colors:active') && !forced)
         })
-      const layers = selected ? ['.pt-tab', '.pt-tab[aria-selected="true"]'] : ['.pt-tab']
+      const layers = selectedSelector === null ? ['.pt-tab'] : ['.pt-tab', selectedSelector]
       for (const selector of layers) {
         for (const rule of rules) {
           if (!rule.selectors.includes(selector) || !applies(rule)) continue
@@ -859,11 +941,17 @@ describe('tabs.css（spec §5.7、§6.4.2；M0 Ruling 11-1）', () => {
         textLeft: pl + bl,
       }
     }
-    for (const narrow of [false, true]) {
-      for (const forced of [false, true]) {
-        expect(geometry(true, narrow, forced), `narrow=${narrow} forced=${forced}`).toEqual(
-          geometry(false, narrow, forced),
-        )
+    for (const selectedSelector of [
+      '.pt-tab[aria-selected="true"]',
+      '.pt-tab:has(input:checked)',
+    ]) {
+      for (const narrow of [false, true]) {
+        for (const forced of [false, true]) {
+          expect(
+            geometry(selectedSelector, narrow, forced),
+            `${selectedSelector} narrow=${narrow} forced=${forced}`,
+          ).toEqual(geometry(null, narrow, forced))
+        }
       }
     }
   })
@@ -1076,12 +1164,12 @@ describe('pairs.css（spec §5.11）', () => {
       m2Norm('20px minmax(0, 1fr)'),
     )
   })
-  it('≤600px 沿用改版前的收窄规则：18px 编号列、列距 12px、solo 左缘 12px', () => {
+  it('≤600px 改为两行堆叠布局：18px 编号列 + 右列上英下中，solo 左缘 12px', () => {
     const narrow = 'max-width: 600px'
     expect(m2Value(rules, '.pt-pair', 'grid-template-columns', narrow)).toBe(
-      m2Norm('18px minmax(0, 1fr) minmax(0, 1fr)'),
+      m2Norm('18px minmax(0, 1fr)'),
     )
-    expect(m2Value(rules, '.pt-pair', 'column-gap', narrow)).toBe('12px')
+    expect(m2Value(rules, '.pt-pair', 'column-gap', narrow)).toBe('10px')
     expect(m2Value(rules, '.pt-pair--solo', 'padding-left', narrow)).toBe('12px')
   })
   it('强制色彩下未命中行改用左边框保留线索', () => {

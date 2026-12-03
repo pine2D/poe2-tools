@@ -31,9 +31,9 @@ export const NAMEPLATE_VARIANTS = {
     name2: '#e8c1a4',
   },
   normal: {
-    p: ['#2b2e36', '#181a20', '#0e1014'],
+    p: ['#2f2c28', '#1c1a18', '#100f0e'],
     glow: ['#e8e3d8', 0.12] as const,
-    edge: '#7b859a',
+    edge: '#867e72',
     name: '#e8e3d8',
     name2: '#c2bcb0',
   },
@@ -54,7 +54,7 @@ export const NAMEPLATE_VARIANTS = {
 } as const
 
 export const TAB_COLORS = {
-  idleStops: ['#232733', '#151821'],
+  idleStops: ['#252320', '#161513'],
   selectedStops: ['#4b3616', '#24190a'],
   selectedText: '#fff6e0',
 } as const

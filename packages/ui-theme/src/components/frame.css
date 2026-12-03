@@ -2,9 +2,9 @@
 .pt-frame {
   position: relative;
   container-type: inline-size;
-  border: 1px solid #262934;
+  border: 1px solid var(--card-edge);
   border-top: 2px solid rgba(196, 154, 82, 0.42);
-  background: linear-gradient(180deg, rgba(16, 18, 24, 0.94) 0%, rgba(10, 11, 15, 0.97) 100%);
+  background: linear-gradient(180deg, rgba(22, 21, 19, 0.95) 0%, rgba(13, 12, 11, 0.98) 100%);
   box-shadow:
     inset 0 1px 0 rgba(248, 220, 152, 0.14),
     0 18px 44px rgba(0, 0, 0, 0.62);
@@ -12,7 +12,7 @@
 .pt-frame--hero {
   background:
     radial-gradient(ellipse 75% 42% at 50% 0%, rgba(212, 156, 62, 0.08), transparent 66%),
-    linear-gradient(180deg, rgba(16, 18, 24, 0.94) 0%, rgba(9, 10, 14, 0.98) 100%);
+    linear-gradient(180deg, rgba(22, 21, 19, 0.95) 0%, rgba(12, 11, 10, 0.98) 100%);
 }
 /* 没有标题栏的 hero 框：内边距加在框自身 */
 .pt-frame--hero:not(:has(> .pt-titlebar)) {
@@ -49,7 +49,7 @@
   min-height: 46px;
   padding: var(--sp-3) var(--sp-4);
   border-bottom: 1px solid rgba(196, 154, 82, 0.34);
-  background: linear-gradient(180deg, #1b1d26 0%, #101218 100%);
+  background: linear-gradient(180deg, var(--raised) 0%, var(--bg) 100%);
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.65);
 }
 .pt-titlebar__title {

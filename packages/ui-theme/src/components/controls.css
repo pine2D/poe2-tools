@@ -1,17 +1,19 @@
 /* 锻铁展台控件体系（DESIGN §4.5）：物理深凿石槽分段器/输入井 + 2px 锻铁斜切触发器 + 暗石凸面弹层与文件卡；
    严格保留键盘焦点环、≤600px 44px 触控区、reduced-motion 与 forced-colors 契约。 */
 
-/* 分段控件（简繁、下载范围、预兆开关）：2px 深凿黑石槽底座 + 鎏金立体选中块 */
+/* 分段控件（简繁、下载范围、预兆开关）：对称 1px 闭合深凿石槽底座 + 鎏金立体选中块 */
 .pt-seg {
   display: inline-flex;
   padding: 3px;
-  border: 2px solid #2b2f3d;
-  border-top-color: #090a0e;
-  border-bottom-color: rgba(178, 136, 66, 0.34);
+  border: 1px solid var(--well-edge);
+  border-top-color: var(--well-top-edge);
+  border-bottom-color: var(--well-bot-edge);
   border-radius: 0;
   background: var(--bar);
-  background-image: linear-gradient(180deg, #06070a, #0e1017);
-  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.92);
+  background-image: linear-gradient(180deg, var(--abyss), var(--bg));
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.88),
+    0 1px 0 rgba(226, 186, 114, 0.06);
 }
 .pt-seg__item {
   display: inline-flex;
@@ -58,11 +60,17 @@
   border-bottom-color: var(--bevel-bot);
   border-radius: 0;
   background: var(--bar);
-  background-image: linear-gradient(180deg, #323745 0%, #20242e 49%, #161922 52%, #1d212c 100%);
+  background-image: linear-gradient(
+    180deg,
+    var(--btn-iron-1) 0%,
+    var(--btn-iron-2) 49%,
+    var(--btn-iron-3) 52%,
+    var(--btn-iron-4) 100%
+  );
   box-shadow:
-    inset 0 1px 0 rgba(255, 248, 230, 0.22),
+    inset 0 1px 0 rgba(255, 248, 230, 0.2),
     inset 0 -2px 5px rgba(0, 0, 0, 0.72),
-    0 0 0 1px #090a0e;
+    0 0 0 1px #0a0908;
   color: var(--title-gold);
   font: 600 0.84375rem / 1 var(--font-zh-cn);
   white-space: nowrap;
@@ -70,10 +78,15 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 .pt-trigger:hover {
-  border-color: #c89a48;
-  border-top-color: #f3d58c;
-  border-bottom-color: #5e4219;
-  background-image: linear-gradient(180deg, #3e3a38 0%, #282528 50%, #1c1a1f 100%);
+  border-color: var(--hover-edge);
+  border-top-color: var(--hover-bevel-top);
+  border-bottom-color: var(--hover-bevel-bot);
+  background-image: linear-gradient(
+    180deg,
+    var(--btn-iron-hover-1) 0%,
+    var(--btn-iron-hover-2) 50%,
+    var(--btn-iron-hover-3) 100%
+  );
   color: var(--gold-pale);
 }
 .pt-trigger:active:not(:disabled) {
@@ -137,20 +150,21 @@
   font-size: var(--fs-small);
 }
 
-/* 2px 四面斜切物理深凿输入井（DESIGN §4.5，对齐 v3-sculpted-relief.css .bench__textarea） */
+/* 对称 1px 闭合深凿输入井（DESIGN §4.5） */
 .pt-textarea {
   display: block;
   width: 100%;
   min-height: 90px;
   padding: 10px 12px;
-  border: 2px solid #262934;
-  border-top-color: #050608;
-  border-left-color: #08090d;
-  border-bottom-color: rgba(182, 138, 66, 0.34);
+  border: 1px solid var(--well-edge);
+  border-top-color: var(--well-top-edge);
+  border-bottom-color: var(--well-bot-edge);
   border-radius: 0;
   background: var(--well);
-  background-image: linear-gradient(180deg, #040507, #0b0d13);
-  box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.95);
+  background-image: linear-gradient(180deg, var(--abyss), var(--bg));
+  box-shadow:
+    inset 0 4px 14px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(226, 186, 114, 0.06);
   color: var(--ink);
   caret-color: var(--gold);
   font: var(--fs-small) / 1.6 var(--font-code);
@@ -169,12 +183,12 @@
 .pt-dropzone {
   border: 1px dashed rgba(204, 158, 79, 0.45);
   border-radius: 0;
-  background: linear-gradient(180deg, rgba(8, 9, 14, 0.85), rgba(14, 16, 23, 0.92));
+  background: linear-gradient(180deg, rgba(10, 9, 9, 0.85), rgba(18, 17, 16, 0.92));
   box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.72);
 }
 .pt-dropzone--over {
   border-color: var(--bronze-hi);
-  background: linear-gradient(180deg, rgba(64, 46, 18, 0.25), rgba(14, 16, 23, 0.95));
+  background: linear-gradient(180deg, rgba(64, 46, 18, 0.25), rgba(18, 17, 16, 0.95));
 }
 .pt-droprail {
   display: flex;
@@ -187,21 +201,21 @@
   outline-offset: 3px;
 }
 
-/* 文件项：暗石浮雕卡，当前项左侧 3px 鎏金亮条 */
+/* 文件项：暖黑曜暗石浮雕卡，当前项左侧 3px 鎏金亮条 */
 .pt-file {
   position: relative;
   padding: 12px 38px 12px 13px;
-  border: 1px solid #262934;
-  border-top-color: rgba(162, 132, 82, 0.26);
+  border: 1px solid var(--card-edge);
+  border-top-color: var(--card-top-edge);
   border-radius: 0;
-  background: linear-gradient(180deg, #171a23 0%, #101219 100%);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 240, 200, 0.05),
+    inset 0 1px 0 rgba(255, 240, 200, 0.06),
     0 4px 12px rgba(0, 0, 0, 0.45);
 }
 .pt-file:has(> [aria-current="true"]) {
   border-color: var(--bronze);
-  background: linear-gradient(90deg, rgba(204, 158, 79, 0.14), rgba(18, 20, 27, 0.96) 55%);
+  background: linear-gradient(90deg, rgba(204, 158, 79, 0.14), rgba(22, 21, 20, 0.96) 55%);
   box-shadow:
     inset 3px 0 0 var(--bronze),
     inset 0 1px 0 rgba(251, 240, 207, 0.14);
@@ -299,17 +313,17 @@
   text-underline-offset: 4px;
 }
 
-/* 弹层与 Toast：锻铁暗石浮雕面板 */
+/* 弹层与 Toast：暖黑曜锻铁暗石浮雕面板 */
 .pt-popover {
   display: grid;
   gap: 20px;
   width: 330px;
   max-width: calc(100vw - 24px);
   padding: 20px;
-  border: 1px solid #3c3428;
+  border: 1px solid var(--card-edge);
   border-top: 2px solid var(--bronze);
   border-radius: 0;
-  background: linear-gradient(180deg, #1b1e28 0%, #101219 100%);
+  background: linear-gradient(180deg, var(--raised) 0%, var(--bg) 100%);
   box-shadow:
     inset 0 1px 0 rgba(251, 240, 207, 0.16),
     0 16px 42px rgba(0, 0, 0, 0.78);
@@ -331,10 +345,10 @@
   width: fit-content;
   max-width: calc(100% - 32px);
   padding: 12px 16px;
-  border: 1px solid #3c3428;
+  border: 1px solid var(--card-edge);
   border-top: 2px solid var(--bronze);
   border-radius: 0;
-  background: linear-gradient(180deg, #1b1e28 0%, #101219 100%);
+  background: linear-gradient(180deg, var(--raised) 0%, var(--bg) 100%);
   box-shadow:
     inset 0 1px 0 rgba(251, 240, 207, 0.16),
     0 12px 32px rgba(0, 0, 0, 0.72);
@@ -345,11 +359,11 @@
 
 /* 工具凹槽面板：待核对清单 */
 .pt-l0-panel {
-  border: 1px solid #252834;
-  border-top-color: rgba(162, 132, 82, 0.3);
+  border: 1px solid var(--card-edge);
+  border-top-color: var(--card-top-edge);
   border-radius: 0;
-  background: linear-gradient(180deg, rgba(16, 18, 24, 0.92), rgba(10, 11, 15, 0.96));
-  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.05);
+  background: linear-gradient(180deg, rgba(22, 21, 20, 0.94), rgba(14, 13, 12, 0.97));
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.06);
 }
 
 /* ≤1099px 侧栏折叠条 */
@@ -362,7 +376,7 @@
   padding: 0 16px;
   border: 0;
   border-bottom: 1px solid var(--bronze-lo);
-  background: linear-gradient(180deg, #161821, #0c0e14);
+  background: linear-gradient(180deg, var(--surface), var(--page));
   color: var(--ink);
   font-size: var(--fs-body);
   text-align: left;
@@ -408,7 +422,7 @@
   border-top-color: rgba(212, 174, 102, 0.35);
   border-bottom-color: #110f0d;
   border-radius: 0;
-  background: linear-gradient(180deg, #22201f, #131215);
+  background: linear-gradient(180deg, var(--btn-iron-2), var(--bg));
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
   color: var(--ink-2);
   font: 600 0.6875rem / 1 var(--font-zh-cn);
@@ -485,10 +499,15 @@ details[open] > .pt-textbtn svg {
 @media (forced-colors: active) {
   .pt-seg,
   .pt-trigger,
+  .pt-trigger:hover,
   .pt-textarea,
   .pt-file,
   .pt-popover,
-  .pt-toast {
+  .pt-toast,
+  .pt-dropzone,
+  .pt-dropzone--over,
+  .pt-l0-panel,
+  .pt-kbd {
     border-color: CanvasText;
     background-image: none;
     box-shadow: none;
@@ -496,6 +515,8 @@ details[open] > .pt-textbtn svg {
   .pt-seg__item[aria-checked="true"],
   .pt-seg__item:has(input:checked),
   .pt-file:has(> [aria-current="true"]) {
+    background-image: none;
+    box-shadow: none;
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
