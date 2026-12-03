@@ -122,7 +122,7 @@ const fallbackNote = (siteId: GuideDocument['source']['siteId']) =>
     : '站点可能改版，可检查扩展更新'
 
 export function createReadingView(doc: Document, h: ReadingHandlers, version: string): ReadingView {
-  const title = el(doc, 'p', { class: 'guide-title' })
+  const title = el(doc, 'h1', { class: 'guide-title' })
   const site = el(doc, 'p', { class: 'guide-site' })
   const btn = (label: string, on: () => void) => {
     const b = el(doc, 'button', { class: 'pt-btn pt-btn--quiet', type: 'button' }, label)
@@ -258,8 +258,13 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
     value: '0',
     'aria-label': '翻译进度',
   })
-  const doubtJump = btn('待核对 0 段 ↓', () => jumpNextDoubt())
-  doubtJump.classList.add('guide-doubt-jump')
+  const doubtJump = el(
+    doc,
+    'button',
+    { class: 'pt-btn guide-doubt-jump', type: 'button' },
+    '待核对 0 段 ↓',
+  )
+  doubtJump.addEventListener('click', () => jumpNextDoubt())
   doubtJump.hidden = true
   // 侧栏译文出现着色术语后才显示；颜色只区分术语类别，不表示译文准确。
   const termLegend = el(
@@ -571,7 +576,7 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
       doc,
       'button',
       {
-        class: 'pt-btn pt-btn--quiet term-card__copy',
+        class: 'pt-btn term-card__copy',
         type: 'button',
         title: '单击复制译名',
         'aria-label': `复制译名 ${zh}`,
@@ -653,8 +658,14 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
       const maxH = Math.max(120, Math.round(vh - headerBottom - 16))
       card.style.maxHeight = `${maxH}px`
       const tr = trigger.getBoundingClientRect()
+      const dst = trigger.closest('.dst')
+      const dstRect = dst?.getBoundingClientRect()
+      const anchorBottom =
+        dstRect && dstRect.bottom > tr.bottom + 4 && dstRect.height < vh * 0.45
+          ? dstRect.bottom
+          : tr.bottom
       const cardH = Math.min(card.getBoundingClientRect().height || 180, maxH)
-      const belowTop = tr.bottom + 8
+      const belowTop = anchorBottom + 8
       const aboveTop = tr.top - cardH - 8
       const preferred =
         belowTop + cardH <= vh - 8 ? belowTop : aboveTop >= headerBottom + 8 ? aboveTop : belowTop

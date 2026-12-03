@@ -390,7 +390,7 @@ describe('M5 浅/深划词气泡锻铁视觉与可靠复制防乱序', () => {
     const bubbleSource = readFileSync('apps/poe2-extension/src/selection/bubble.ts', 'utf8')
     expect(bubbleSource).not.toMatch(/url\(/i)
     expect(bubbleSource).toContain('#faf6ec')
-    expect(bubbleSource).toContain('#161921')
+    expect(bubbleSource).toContain('#181716')
     expect(bubbleSource).toContain('#14532d')
     expect(bubbleSource).toContain('#7cd48e')
 

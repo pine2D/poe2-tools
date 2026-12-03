@@ -234,7 +234,7 @@ describe('B2-12 禁用主操作写明原因', () => {
     expect(begin.textContent).toBe('先重新读取')
     withCss(() => {
       const style = getComputedStyle(begin)
-      expect(style.backgroundColor).toBe('#1e222c')
+      expect(style.backgroundColor).toBe('#22201e')
       expect(style.opacity).toBe('1')
     })
   })

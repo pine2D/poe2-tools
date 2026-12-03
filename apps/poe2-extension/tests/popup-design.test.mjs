@@ -175,11 +175,11 @@ it('状态块是 polite 的 status 区域；唯一动作是默认隐藏的安静
   expect(css.replace(/\s+/g, '')).toContain('.page__action[hidden]{display:none')
 })
 
-it('主操作仅翻译此页使用钢蓝，其余保留次操作入口', () => {
+it('主操作仅翻译此页使用绯红锻金，划词使用锻铁次操作，其余保留安静次入口', () => {
   const buttons = [...html.matchAll(/<button\b[^>]*class="([^"]*)"/g)].map((m) => m[1])
   expect(buttons).toHaveLength(4)
   expect(buttons.filter((cls) => cls.includes('pt-btn--primary'))).toHaveLength(1)
-  expect(buttons.filter((cls) => cls.includes('pt-btn--quiet'))).toHaveLength(3)
+  expect(buttons.filter((cls) => cls.includes('pt-btn--quiet'))).toHaveLength(2)
   expect(html).not.toContain('pt-motif--logo')
   expect(html).not.toContain('pt-motif--knot')
 })
