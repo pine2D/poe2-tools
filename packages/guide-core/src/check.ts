@@ -1,8 +1,9 @@
 // acceptCachedTranslation 会用当前规则重新核对旧缓存中的译文。
-export const CHECK_VERSION = 'guide-check-v3'
+export const CHECK_VERSION = 'guide-check-v4'
 
 import { unexpectedPercentCounts } from './percent-count'
 import type { PreparedBlock } from './prepare'
+import { semanticGuardIssues } from './semantic-guards'
 import type { Issue } from './types'
 import type { Restored } from './verbatim'
 
@@ -59,6 +60,8 @@ export function checkTranslation(
   if (counted.length) {
     issues.push({ kind: 'number-unit', detail: `请核对 ${counted.join('、')} 是否被译成了次数。` })
   }
+
+  issues.push(...semanticGuardIssues(block, output))
 
   const need = new Map<string, number>()
   for (const m of block.modifiers) need.set(m.zh, (need.get(m.zh) ?? 0) + 1)
