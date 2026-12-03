@@ -9,6 +9,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -148,6 +149,7 @@ export function ItemAltar({
   const copyReqRef = useRef(0)
   const filePasteRef = useRef(0)
   const omenRadioRefs = useRef<Partial<Record<OmenId, HTMLInputElement | null>>>({})
+  const prevExportTextRef = useRef<string | null>(null)
 
   const dictionary = useMemo(() => itemDictionaryFromBundle(bundle), [bundle])
   const twDictionary = useMemo(
@@ -203,9 +205,11 @@ export function ItemAltar({
   }
   const currentExportText = itemView?.exportText ?? null
 
-  // 任何装备或消歧切换导致导出英文变化时，立刻作废旧剪贴板请求并重置复制提示
-  useEffect(() => {
-    void currentExportText
+  // 任何装备或消歧切换导致导出英文变化时，在提交阶段同步作废旧剪贴板请求并重置复制提示，
+  // 避免异步 passive effect 滞后冲刷、误杀用户在词典就绪瞬间触发的新复制请求
+  useLayoutEffect(() => {
+    if (prevExportTextRef.current === currentExportText) return
+    prevExportTextRef.current = currentExportText
     copyReqRef.current += 1
     setCopyState('idle')
   }, [currentExportText])
