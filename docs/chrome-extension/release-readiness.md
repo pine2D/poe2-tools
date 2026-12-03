@@ -1,17 +1,16 @@
 # 核心覆盖与发布验收
 
-## 0.13.1 候选（2026-12-03）
+## 0.13.1 开发预览版（2026-12-03，已随 PR #7 合入 main 并公开发布）
 
-分支 `feat/obsidian-forge-fidelity`（基于已合入 `main` 的 PR #6 `17dbe67`，准备经 PR 合入）将网站更新为 `0.15.0`、扩展更新为 `0.13.1`：统一 `packages/ui-theme/`、全站四路由（含 4 张纹理位图去冷偏暖）与 Chrome 扩展全表面的暖黑曜锻铁色温，落地官网独占纯 GPU 客户端级 VFX 引擎与退化门禁、全站四级边框与 46px 弹性等高按钮体系、构筑「全阶段总览表」暖黑曜锻铁矩阵（`新`/`换`/`改` 语义色分流、390px 纵排阶段头与四切签 2×2 等高网格），并修复扩展侧栏多行译文术语卡遮挡、「待核对」悬空偏右、弹窗贴底与划词气泡铸金斜面等交互细节。
+PR #7（`feat/obsidian-forge-fidelity` → `main`，合并提交 `10b8bc6`）将网站更新为 `0.15.0`、扩展更新为 `0.13.1`：统一 `packages/ui-theme/`、全站四路由（含 4 张纹理位图去冷偏暖）与 Chrome 扩展全表面的暖黑曜锻铁色温，落地官网独占纯 GPU 客户端级 VFX 引擎与退化门禁、全站四级边框与 46px 弹性等高按钮体系、构筑「全阶段总览表」暖黑曜锻铁矩阵（`新`/`换`/`改` 语义色分流、390px 纵排阶段头与四切签 2×2 等高网格），并修复扩展侧栏多行译文术语卡遮挡、「待核对」悬空偏右、弹窗贴底与划词气泡铸金斜面等交互细节。
 
-`apps/poe2-extension/release.json` 记录 `poe2-extension-0.13.1.zip`（日期 `2026-12-03`）：`7,453,177` 字节，SHA-256 `4c06cd2dce76143b6ba93bc0dbae7e2bcfd17774e58607c0325c5cadabdd2be2`。ZIP 内共 28 个文件，位图仅限 4 枚 manifest PNG 图标（界面内部保持零位图）；网站首屏字体分片（`67,772 + 13,840 = 81,612 ≤ 122,880` 字节）、侧栏子集（`69,740 ≤ 98,304` 字节）与 CoE L1 子集（`104,044 ≤ 131,072` 字节）均满足字节预算，弹窗单一子集（`44,888` 字节）通过覆盖率与 `coverage.json` 摘要校验。
+生产 `main` CI 运行 [47053696220](https://github.com/pine2D/poe2-tools/actions/runs/47053696220) 全绿通过（`verify` 19m15s → `deploy / pages` 33s → `release-extension` 12s）。网站 `0.15.0` 已部署至 <https://poe2-tools.pine2d.com>，扩展安装包已通过网站 `/downloads/poe2-extension-0.13.1.zip` 与 [GitHub Release ext-v0.13.1](https://github.com/pine2D/poe2-tools/releases/tag/ext-v0.13.1)（发布于 `2026-12-03T07:14:59Z`，非草稿）公开分发，独立核验两处产物均为 `7,453,177` 字节，与 `apps/poe2-extension/release.json`（SHA-256 `4c06cd2dce76143b6ba93bc0dbae7e2bcfd17774e58607c0325c5cadabdd2be2`）一致。ZIP 内共 28 个文件，位图仅限 4 枚 manifest PNG 图标（界面内部保持零位图）；网站首屏字体分片（`67,772 + 13,840 = 81,612 ≤ 122,880` 字节）、侧栏子集（`69,740 ≤ 98,304` 字节）与 CoE L1 子集（`104,044 ≤ 131,072` 字节）均满足字节预算，弹窗单一子集（`44,888` 字节）通过覆盖率与 `coverage.json` 摘要校验。
 
 工程与视觉门禁实测：
-- 活跃门禁全绿：7 包 `tsc --noEmit` 0 错、`biome check --error-on-warnings .`（1,538 文件 0 错 0 警）、`test:active`（199 个测试文件通过、1 个既有跳过；2,292 项通过、2 项既有跳过）、扩展 `0.13.1` 打包与 `release.mjs check` / `release-notes.mjs` 预览校验、网站构建与 `check-site.mjs`、`dict:check`、`craft:check` 全部通过；
-- 24 面真实 Chromium 严格视觉审计（`node scripts/visual-fidelity-audit.mjs --strict`，含零宿主污染隔离沙盒审计 CoE 与划词气泡及 VFX 运行时退化探针）：24/24 表面全部 12 项告警计数清零，终版 1:1 截图已经五角色分区独立盲审收敛并获用户目视确认；
-- 含冻结归档旧工坊在内的完整 `pnpm verify` 与 `github-release.mjs guard` 交由远端 PR CI 与合并提交 CI 作为最终放行依据。
+- 远端完整 CI（PR #7 与 `main` `47053696220`）通过含归档旧工坊在内的完整 `pnpm verify` 与 `github-release.mjs guard`；合并前本机活跃门禁亦全绿（7 包 `tsc --noEmit` 0 错、`biome check --error-on-warnings .` 1,538 文件 0 错 0 警、`test:active` 199 文件通过 / 1 文件既有跳过、2,292 项通过 / 2 项既有跳过）；
+- 24 面真实 Chromium 严格视觉审计（`node scripts/visual-fidelity-audit.mjs --strict`，含零宿主污染隔离沙盒审计 CoE 与划词气泡及 VFX 运行时退化探针）：24/24 表面全部 12 项告警计数清零，终版 1:1 截图已经五角色分区独立盲审收敛并获用户目视确认。
 
-本轮真实外部翻译请求为 0；既有未验收边界保持：整段译文语义质量未达标结论、Windows 日常 Chrome 完整流程、Windows 中文输入法、读屏、任意真实装备导入及 `.build` 游戏内真机加载均未完成验证。实际公开发行状态以合入 `main` 后的 CI、[下载页](https://poe2-tools.pine2d.com/extension/)与 [GitHub Releases](https://github.com/pine2D/poe2-tools/releases) 为准。
+本轮真实外部翻译请求为 0；既有未验收边界保持：整段译文语义质量未达标结论、Windows 日常 Chrome 完整流程、Windows 中文输入法、读屏、任意真实装备导入及 `.build` 游戏内真机加载均未完成验证。已发布包不可替换，后续改包须升版本。
 
 ## 0.13.0 本地候选（2026-12-01，已随 PR #6 合入 main）
 

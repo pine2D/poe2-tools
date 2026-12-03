@@ -6,9 +6,9 @@
 
 当前主线为 Chrome 扩展：在 `beta.craftofexile.com` 新版 PoE2 英文界面映射国服简体术语，支持中文搜索与高级装备文本转换；另提供攻略范围预览、离线零 Key 术语对照卡、原文旁／侧栏对照及主动划词翻译。整段翻译由用户自备 Key（默认 DeepSeek，支持 OpenAI 兼容接口），扩展不内置 Key。
 
-`main`（PR #6，合并提交 `17dbe67`）已合入《锻铁展台》Phase 1（网站 `0.14.0` / 扩展 `0.13.0`）。当前分支 `feat/obsidian-forge-fidelity` 为网站 `0.15.0` 与扩展 `0.13.1` 收口候选（待 PR CI 完整放行与合入 `main`）：完成全仓暖黑曜锻铁零偏蓝色盘与 4 张站点纹理图统一、官网独占纯 GPU 客户端级 VFX 引擎与退化门禁、全站四级边框与弹性等高按钮体系、构筑「全阶段总览表」暖黑曜锻铁矩阵重塑、以及扩展全表面精工与侧栏术语卡锚定修复。扩展通过网站与 GitHub Release 分发开发预览，未上架 Chrome 应用商店。实际发行以合入 `main` 后的对应提交 CI、网站下载和 GitHub Release 为准，见 `docs/chrome-extension/release-readiness.md`。整段语义质量仍未通过，离线预案见 `docs/chrome-extension/quality-reassessment-2026-11-14.md`。
+`main`（PR #7，合并提交 `10b8bc6`）已合入并经生产 CI `47053696220` 发布网站 `0.15.0` 与扩展 `0.13.1`（官网 `/downloads/poe2-extension-0.13.1.zip` 与 GitHub Release `ext-v0.13.1`，`7,453,177` 字节，SHA-256 `4c06cd2d...`）：完成全仓暖黑曜锻铁零偏蓝色盘与 4 张站点纹理图统一、官网独占纯 GPU 客户端级 VFX 引擎与退化门禁、全站四级边框与弹性等高按钮体系、构筑「全阶段总览表」暖黑曜锻铁矩阵重塑，以及扩展全表面零位图精工与侧栏术语卡锚定修复。扩展目前通过网站与 GitHub Release 分发开发预览，未上架 Chrome 应用商店；当前开发分支 `feat/cws-launch-014` 正围绕扩展 `0.14.0` Chrome 应用商店首次公开发布做收口（`guide-v9` 定向语义补强与 16 条小账本复测、全套真机闭环验收与商店材料刷新；`0.5.5` 词典暂不动，留待 12 月 11 日 PoE2 `1.0.0` 开服后单开 `0.14.1` 刷新）。发布与验收状态见 `docs/chrome-extension/release-readiness.md`，语义复核预案见 `docs/chrome-extension/quality-reassessment-2026-11-14.md`。
 
-网站 `0.15.0` 候选在 `0.14.0` 首页装备检视台、构筑 I 键 10 槽配装盘与 `/craft/` 轻量化归档基础上，进一步落地暖黑曜锻铁全站统合、客户端级纯 GPU VFX 演出与构筑全阶段总览矩阵（保留既有 `data/craft/catalog.json`、`pnpm craft:check` 与历史回归测试）。独立简体中文做装网站／自研完整制作模拟器计划仍然搁置；不自动推进权重、品质、特殊制作或路线研究，此决定不等于原目标完成。
+网站 `0.15.0` 在 `0.14.0` 首页装备检视台、构筑 I 键 10 槽配装盘与 `/craft/` 轻量化归档基础上，进一步落地暖黑曜锻铁全站统合、客户端级纯 GPU VFX 演出与构筑全阶段总览矩阵（保留既有 `data/craft/catalog.json`、`pnpm craft:check` 与历史回归测试）。独立简体中文做装网站／自研完整制作模拟器计划仍然搁置；不自动推进权重、品质、特殊制作或路线研究，此决定不等于原目标完成。
 
 面向用户的入口为根 `README.md`、`docs/chrome-extension/README.md` 与 `docs/chrome-extension/install.md`；构建、发版和验收索引放在 `docs/development.md`、`docs/chrome-extension/development.md`。不要把新用户 README 写成施工日志。具体已测／未测范围见 `docs/chrome-extension/compatibility.md`，未经实际浏览器验收不得扩大兼容性声明。
 
@@ -30,7 +30,7 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
 
 ## 当前代码与验收
 
-- 分支 `feat/obsidian-forge-fidelity`（本地候选网站 `0.15.0` / 扩展 `0.13.1`，基于已合入 `main` 的 PR #6 `17dbe67`）完成全仓暖黑曜锻铁统一、官网纯 GPU VFX 引擎、构筑总览矩阵重塑与多轮分屏 Codex／五角色盲审收敛；本机活跃门禁 `verify:active` 等效校验全绿（7 包 `tsc` 0 错、`biome check --error-on-warnings` 1538 文件 0 错 0 警、`test:active` 199 文件通过 / 1 文件既有跳过、2292 项通过 / 2 项既有跳过、扩展 `0.13.1` 打包与发布闸门、网站构建与资源白名单、词典与制作目录校验全过），24 面 Chromium 严格视觉审计全部 12 项告警归零；含归档旧工坊在内的完整 `pnpm verify` 放行以 PR 与合并提交的远端 CI 为准。详见 `docs/chrome-extension/release-readiness.md`。
+- `main`（PR #7，`10b8bc6`）已发布网站 `0.15.0` 与扩展 `0.13.1`：生产 CI 运行 `47053696220` 全绿（`verify` 19m15s → `deploy / pages` 33s → `release-extension` 12s），线上下载包与 GitHub Release `ext-v0.13.1` 逐字节一致（`7,453,177` 字节）；24 面 Chromium 严格视觉审计全部 12 项告警归零。详见 `docs/chrome-extension/release-readiness.md`。
 
 - `main`（PR #6，`17dbe67`）已合入《锻铁展台》Phase 1（网站 `0.14.0` / 扩展 `0.13.0`）；原 `feat/obsidian-forge-redesign` 分支的 `pnpm verify:active` 198 文件／2270 项通过记录保留在 `docs/chrome-extension/release-readiness.md`。
 
