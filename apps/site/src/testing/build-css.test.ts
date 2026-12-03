@@ -574,31 +574,118 @@ describe('锻铁展台实感层叠（Batch 1 回归门禁）', () => {
     expect(forced?.declarations.get('background-image')).toBe('none')
   })
 
-  it('四级边框分层门禁：独立卡采用闭合 .pt-forge-card / --featured，凹槽 .pt-forge-well 左右对称且零顶金覆写冲突', () => {
+  it('四级边框分层与全站结构化零冷蓝门禁：独立卡采用闭合 .pt-forge-card / --featured，凹槽左右对称且全站零冷蓝灰残余', () => {
     const forge = parseRules(read('apps/site/src/shared/styles/forge-surfaces.css'))
     const card = forge.find((r) => r.atRules.length === 0 && r.selectors.includes('.pt-forge-card'))
     const featured = forge.find(
       (r) => r.atRules.length === 0 && r.selectors.includes('.pt-forge-card--featured'),
     )
-    const well = forge.find((r) => r.atRules.length === 0 && r.selectors.includes('.pt-forge-well'))
-    expect(card?.declarations.get('border')).toBe('1px solid #2b303d')
+    const wellBorder = forge.find(
+      (r) =>
+        r.atRules.length === 0 &&
+        r.selectors.includes('.pt-forge-well') &&
+        r.declarations.has('border'),
+    )
+    const wellTexture = forge.find(
+      (r) =>
+        r.atRules.length === 0 &&
+        r.selectors.includes('.pt-forge-well') &&
+        r.selectors.includes('.pt-panel--inset'),
+    )
+    expect(card?.declarations.get('border')).toBe('1px solid var(--card-edge)')
+    expect(card?.declarations.get('border-top-color')).toBe('var(--card-top-edge)')
     expect(featured?.declarations.get('border-top')).toContain('2px solid')
-    // 凹槽必须左右对称，禁止只给右/底上不对称金边
-    expect(well?.declarations.get('border')).toBe('1px solid #262a36')
-    expect(well?.declarations.has('border-left-color')).toBe(false)
-    expect(well?.declarations.has('border-right-color')).toBe(false)
-    expect(well?.selectors).toContain('.pt-panel--inset')
-    // 强制色彩下卡片与凹槽均回退 Canvas / CanvasText
+    // 凹槽边框走共享暖黑曜令牌且左右对称；官网层只叠玄武岩纹理而不重复声明 .pt-panel--inset 边框
+    expect(wellBorder?.declarations.get('border')).toBe('1px solid var(--well-edge)')
+    expect(wellBorder?.declarations.get('border-top-color')).toBe('var(--well-top-edge)')
+    expect(wellBorder?.declarations.get('border-bottom-color')).toBe('var(--well-bot-edge)')
+    for (const side of [
+      'border-left',
+      'border-right',
+      'border-left-color',
+      'border-right-color',
+      'border-inline',
+      'border-inline-start',
+      'border-inline-end',
+    ]) {
+      expect(wellBorder?.declarations.has(side), side).toBe(false)
+    }
+    expect(wellTexture?.declarations.get('background-image')).toContain(
+      '/textures/basalt-stone.jpg',
+    )
+    expect(wellTexture?.declarations.has('border')).toBe(false)
+    expect(wellTexture?.declarations.has('border-top-color')).toBe(false)
+    // 强制色彩下卡片退回 Canvas/CanvasText；.pt-panel--inset 仅清底纹不覆写共享 1px 边框
     const forced = forge.find(
       (r) =>
         r.atRules.some((a) => a.includes('forced-colors: active')) &&
         r.selectors.includes('.pt-forge-card') &&
         r.selectors.includes('.pt-forge-card--featured') &&
-        r.selectors.includes('.pt-panel--inset'),
+        r.selectors.includes('.pt-forge-well'),
     )
     expect(forced).toBeDefined()
-    // 严禁在 vfx.css 或 craft-archive.css 对凹槽或卡片强叠零散 border-top-color
-    expect(read('apps/site/src/shared/vfx/vfx.css')).not.toContain('border-top-color')
-    expect(read('apps/site/src/shared/styles/craft-archive.css')).not.toContain('border-top-color')
+    const forcedInset = forge.find(
+      (r) =>
+        r.atRules.some((a) => a.includes('forced-colors: active')) &&
+        r.selectors.includes('.pt-panel--inset'),
+    )
+    expect(forcedInset?.declarations.get('background-image')).toBe('none')
+    expect(forcedInset?.declarations.has('border')).toBe(false)
+    // 严禁任何页面 CSS 覆写 .pt-forge-well / .pt-panel--inset 的 border-top-color；全站结构化零冷蓝中性检测
+    const siteStyleFiles = [
+      'apps/site/src/shared/styles/forge-surfaces.css',
+      'apps/site/src/shared/styles/home.css',
+      'apps/site/src/shared/styles/layout.css',
+      'apps/site/src/shared/styles/responsive.css',
+      'apps/site/src/shared/styles/stageboard.css',
+      'apps/site/src/shared/styles/paperdoll.css',
+      'apps/site/src/shared/styles/empty.css',
+      'apps/site/src/shared/styles/extension.css',
+      'apps/site/src/shared/styles/craft-archive.css',
+      'apps/site/src/shared/vfx/vfx.css',
+    ]
+    const isCoolNeutral = (r: number, g: number, b: number): boolean =>
+      b > r && b >= g && Math.max(r, g, b) - Math.min(r, g, b) <= 42
+    for (const file of siteStyleFiles) {
+      const rules = parseRules(read(file).replace(/\/\*[\s\S]*?\*\//g, ''))
+      for (const rule of rules) {
+        if (
+          file !== 'apps/site/src/shared/styles/forge-surfaces.css' &&
+          rule.selectors.some((s) => s.includes('.pt-forge-well') || s.includes('.pt-panel--inset'))
+        ) {
+          expect(rule.declarations.has('border-top-color'), `${file} ${rule.selectors}`).toBe(false)
+        }
+        if (
+          rule.selectors.some(
+            (s) =>
+              s.includes('data-rarity="gem"') ||
+              s.includes('data-rarity="magic"') ||
+              s.includes('--gem') ||
+              s.includes('--magic'),
+          )
+        ) {
+          continue
+        }
+        for (const [prop, raw] of rule.declarations) {
+          for (const m of raw.matchAll(/#([0-9a-f]{6})\b/gi)) {
+            const hex = m[1] ?? ''
+            const n = Number.parseInt(hex, 16)
+            expect(
+              isCoolNeutral((n >> 16) & 255, (n >> 8) & 255, n & 255),
+              `${file} (${rule.selectors.join(', ')}) ${prop}: #${hex} 偏冷蓝灰`,
+            ).toBe(false)
+          }
+          for (const m of raw.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/gi)) {
+            const r = Number(m[1])
+            const g = Number(m[2])
+            const b = Number(m[3])
+            expect(
+              isCoolNeutral(r, g, b),
+              `${file} (${rule.selectors.join(', ')}) ${prop}: rgb(${r},${g},${b}) 偏冷蓝灰`,
+            ).toBe(false)
+          }
+        }
+      }
+    }
   })
 })

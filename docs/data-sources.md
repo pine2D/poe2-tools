@@ -51,14 +51,14 @@
 | `apps/poe2-extension/public/icons/icon-32.png` | `c27961200ff388b68e721c57ef0800c792c3f4c64eb18c6b83df1aa505abd98c` |
 | `apps/poe2-extension/public/icons/icon-48.png` | `238c782ccb239ee44beef772d7839cdacb678fd0061318c9aff1917ba040294b` |
 | `apps/poe2-extension/public/icons/icon-128.png` | `e4ea8e559e61eb1da2b52826bd8c2612db74df5718f2b7ff87b580a971fe3d87` |
-| `apps/site/public/textures/basalt-stone.jpg` | `b22c83eb57a8cacac282e26418c48a6623d05b1ab9638ccb5a602087f873f13d` |
+| `apps/site/public/textures/basalt-stone.jpg` | `cd39a1eb751ca70dbe9aaef8b614a912a7fca06499169c17c915cd4f4deab2d4` |
 | `apps/site/public/textures/forged-iron.jpg` | `5736fee04b4dfb968dbc2ec96fd7dd0af983d6105f894e4eab0ed73ac323d3b9` |
-| `apps/site/public/textures/paperdoll-altar.jpg` | `bf131e663f9a5685a7016de5e5774153304519577b3a1b27a367e472a4d856e5` |
-| `apps/site/public/textures/forged-iron-frame.png` | `bf7b860132000ebdccfb55751bb7db69197269d0adc75c435247a215ad1433e9` |
+| `apps/site/public/textures/paperdoll-altar.jpg` | `971f83708eaef1ce036bf219083691f41cfef7445078acef7d9d112bdbb48ff2` |
+| `apps/site/public/textures/forged-iron-frame.png` | `784e37658682e1608c891d70d88c04b70af747d06665c45d966084920fc81d3c` |
 | `apps/site/public/textures/rarity-magic-frame.png` | `509965e086dda95c3bed05133b43928a92dd24ca0be07c04be7f2327a029633d` |
 | `apps/site/public/textures/rarity-rare-frame.png` | `98f2139290c8bebad12a75ddb526b52edd6e7dda5b3aef66918e927a8737420c` |
 | `apps/site/public/textures/rarity-unique-frame.png` | `c211df53d81c559c6ee4ba51d3a396fb7c01c219c86a2695259300e5e0e24ec1` |
-| `apps/site/public/textures/weathered-iron-frame.png` | `d20316a62306ad545e504fb2e1422ad6837b3cad40a685c50c0e3ec3e7d14d0c` |
+| `apps/site/public/textures/weathered-iron-frame.png` | `249c5dc78bdfbb5eb351c3ac1ae1108724379e6c5caad6454587fac662b2a159` |
 
 # 2026-09-18 副手雕像与格挡核对（实施前登记）
 

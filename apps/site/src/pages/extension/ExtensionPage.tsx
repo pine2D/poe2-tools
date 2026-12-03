@@ -246,7 +246,7 @@ export function ExtensionPage(): ReactElement {
               {/* 自绘示意，不是 CoE 截图；不可交互。样式来自共用的 l1-demo.css，部件来自 shared/components/L1Demo.tsx，
                   标签、输入与候选来自 shared/l1Demo.ts（与首页对照带同一套部件与示例数据；标签是扩展对原站搜索框标签的译名，
                   候选名逐字取自正式词典，l1Demo.test.ts 核对）。这里用整框，选中项只靠类名 l1demo__opt--selected 表示外观 */}
-              <PtPanel as="figure" variant="inset" className="ext-demo" aria-labelledby="demo-cap">
+              <PtPanel as="figure" variant="card" className="ext-demo" aria-labelledby="demo-cap">
                 <L1DemoCaption id="demo-cap">{L1_DEMO_CAPTION}</L1DemoCaption>
                 <L1DemoSearch />
                 <div className="l1demo__box">

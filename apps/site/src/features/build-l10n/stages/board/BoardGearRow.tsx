@@ -23,6 +23,7 @@ export interface BoardGearRowProps {
   fieldMaps: FieldMaps
   prefixes: ReadonlyMap<string, ReadonlySet<string>>
   locale: Locale
+  stripe?: boolean | undefined
   /** 当前展开格子的 id，没有则 null */
   focusId: string | null
   onToggle(event: MouseEvent<HTMLButtonElement>, next: Focus): void
@@ -35,11 +36,12 @@ export function BoardGearRow({
   fieldMaps,
   prefixes,
   locale,
+  stripe,
   focusId,
   onToggle,
 }: BoardGearRowProps) {
   return (
-    <tr className="stageboard__row">
+    <tr className="stageboard__row" data-stripe={stripe ? 'alt' : undefined}>
       <th scope="row">{row.label}</th>
       {row.cells.map((cell, column) => {
         const stage = stages[column]
@@ -104,10 +106,19 @@ export function BoardGearRow({
               {name.en !== null ? (
                 <span className="stageboard__en">
                   <span lang="en">{name.en}</span>
-                  {count !== null && <> · {count}</>}
+                  {count !== null && (
+                    <>
+                      <span className="stageboard__en-sep" aria-hidden="true">
+                        {' · '}
+                      </span>
+                      {count}
+                    </>
+                  )}
                   {missed && (
                     <>
-                      {' · '}
+                      <span className="stageboard__en-sep" aria-hidden="true">
+                        {' · '}
+                      </span>
                       <span className="stageboard__meta--miss">待核对</span>
                     </>
                   )}

@@ -273,7 +273,7 @@ describe('安装与确认生效（L0）', () => {
       ],
     ])
     const demo = verify.querySelector('figure') as HTMLElement
-    expect(demo.className).toBe('pt-panel pt-panel--inset ext-demo')
+    expect(demo.className).toBe('pt-panel pt-panel--card ext-demo')
     const caption = demo.querySelector('figcaption') as HTMLElement
     expect(caption.className).toBe('l1demo__cap')
     expect(demo.getAttribute('aria-labelledby')).toBe(caption.id)
@@ -629,10 +629,13 @@ describe('extension.css（二期样稿，令牌化）', () => {
   })
 
   // B4-07：章节标题下方一条板岩色细线（--metal-line）
-  it('章节标题下方是板岩色细线', () => {
-    for (const selector of ['.ext-guide h2', '.ext-verify h2', '.ext-details h2']) {
+  it('章节标题下方使用分层细线（页级 --metal-line，卡内 --line-2 不喧宾夺主）', () => {
+    for (const selector of ['.ext-guide h2', '.ext-verify h2']) {
       expect(decls(selector).get('border-block-end'), selector).toBe('1px solid var(--metal-line)')
     }
+    expect(decls('.ext-details h2').get('border-block-end'), '.ext-details h2').toBe(
+      '1px solid var(--line-2)',
+    )
   })
 
   it('状态色写在 dt 上、图标随文字色；写了颜色的图标在强制色彩下改为 inherit', () => {

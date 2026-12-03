@@ -366,10 +366,6 @@
   gap: var(--sp-3);
 }
 
-.build-bar__add-btn {
-  min-height: 44px;
-}
-
 .build-bar__add-btn.is-active {
   border-color: var(--gold);
   border-top-color: var(--gold-pale);
@@ -380,12 +376,11 @@
   display: none;
 }
 
-.build-bar__toggle--clear {
-  color: var(--ink-3);
-}
-.build-bar__toggle--clear:hover,
-.build-bar__toggle--clear:focus-visible {
-  color: var(--danger);
+.build-bar__foot-sep {
+  width: 1px;
+  height: 16px;
+  margin-inline: var(--sp-1);
+  background: var(--line-2);
 }
 
 .build-bar__confirm {
@@ -409,12 +404,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
-}
-
-.build-bar__confirm-yes {
-  border-color: var(--danger-edge);
-  background: var(--danger-bg);
-  color: var(--danger-ink);
 }
 
 .build-bar__foot {
@@ -455,15 +444,49 @@
 
 .build-bar__toggle {
   min-height: 30px;
+  border-color: var(--card-edge);
+  border-top-color: var(--card-top-edge);
+  background-color: rgba(24, 23, 22, 0.82);
+  background-image: linear-gradient(180deg, rgba(34, 32, 30, 0.85), rgba(18, 17, 16, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.08);
+  color: var(--ink-2);
 }
 
 .build-bar__toggle--gold {
-  color: var(--gold-bright);
+  border-color: rgba(204, 158, 79, 0.3);
+  border-top-color: rgba(239, 208, 133, 0.44);
+  background-color: rgba(54, 38, 15, 0.36);
+  background-image: linear-gradient(180deg, rgba(75, 54, 22, 0.36), rgba(30, 22, 10, 0.44));
+  box-shadow: inset 0 1px 0 rgba(251, 240, 207, 0.14);
+  color: var(--ink);
+}
+
+.build-bar__toggle--clear {
+  border-color: rgba(192, 96, 82, 0.56);
+  border-top-color: rgba(224, 130, 116, 0.65);
+  background-color: rgba(90, 29, 23, 0.32);
+  background-image: linear-gradient(180deg, rgba(110, 35, 28, 0.42), rgba(61, 18, 14, 0.48));
+  box-shadow: inset 0 1px 0 rgba(255, 217, 210, 0.16);
+  color: var(--danger-ink);
+}
+
+.build-bar__toggle--clear:hover,
+.build-bar__toggle--clear:focus-visible {
+  border-color: var(--danger-edge);
+  background-color: rgba(90, 29, 23, 0.52);
+  background-image: linear-gradient(180deg, rgba(130, 42, 34, 0.62), rgba(74, 21, 16, 0.68));
+  color: var(--danger-ink);
 }
 
 .build-bar__toggle[aria-expanded="true"] {
   border-color: var(--bronze);
+  background-color: rgba(75, 54, 22, 0.32);
   color: var(--gold-pale);
+}
+
+#build-title:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .build-bar__subpanel {
@@ -530,17 +553,8 @@
 }
 
 .app__output textarea {
-  width: 100%;
   max-height: 280px;
-  border: 1px solid #262a36;
-  border-top-color: #151821;
-  border-bottom-color: #36322d;
-  resize: vertical;
   overflow: auto;
-  padding: var(--sp-3);
-  background: var(--well);
-  color: var(--ink);
-  font: var(--fs-small) / 1.7 var(--font-code);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -560,7 +574,7 @@
   display: grid;
   grid-template-columns: minmax(240px, 0.42fr) minmax(0, 1fr);
   gap: var(--sp-5);
-  align-items: start;
+  align-items: stretch;
   padding: var(--sp-4) var(--sp-5);
 }
 
@@ -573,11 +587,12 @@
 
 .build-drawer__file-col {
   display: grid;
+  align-content: space-between;
   gap: var(--sp-3);
   min-width: 0;
   padding: var(--sp-3);
   border: 1px dashed rgba(196, 154, 82, 0.36);
-  background: rgba(5, 6, 9, 0.32);
+  background: rgba(8, 8, 7, 0.32);
 }
 
 .build-drawer__paste-col {
@@ -629,13 +644,9 @@
   gap: var(--sp-2);
 }
 
-/* ---------- 顶排三切签全宽工作区控制带 ---------- */
+/* ---------- 顶排一级锻铁卡舌页签（消费底座 .pt-tabs-row / .pt-tabs / .pt-tab） ---------- */
 .build-tabs-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-2);
   margin-bottom: var(--sp-3);
   min-width: 0;
 }
@@ -644,14 +655,15 @@
   min-width: 0;
   max-width: 100%;
   flex-wrap: wrap;
+  align-items: stretch;
 }
 
-.build-tabs .pt-seg__item {
-  min-height: 38px;
-  gap: var(--sp-2);
+.build-tabs .pt-tab {
+  align-items: center;
+  justify-content: center;
 }
 
-.build-tabs .pt-seg__item.is-disabled {
+.build-tabs .pt-tab.is-disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -662,10 +674,14 @@
   justify-content: center;
   min-width: 20px;
   padding: 0 var(--sp-1);
-  border: 1px solid rgba(196, 154, 82, 0.4);
-  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(196, 154, 82, 0.36);
+  background: rgba(0, 0, 0, 0.32);
   color: var(--gold-pale);
   font-size: var(--fs-micro);
+}
+
+.build-tabs-row__tools {
+  padding-bottom: var(--sp-2);
 }
 
 .build-tabs-row .stageboard__switch {
@@ -721,9 +737,9 @@
 
 .delivery__file {
   min-width: 0;
-  border: 1px solid #262934;
-  border-top-color: rgba(162, 132, 82, 0.28);
-  background: linear-gradient(180deg, rgba(20, 23, 30, 0.92), rgba(10, 12, 16, 0.96));
+  border: 1px solid var(--card-edge);
+  border-top-color: var(--card-top-edge);
+  background: linear-gradient(180deg, rgba(25, 23, 22, 0.94), rgba(14, 13, 12, 0.97));
   box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.05);
 }
 
@@ -801,14 +817,14 @@
 
 /* ≤600px：首屏仅留标题、猩红下载钮与追加入口，将语言/范围与次级导出链接收进单组可展开区（零重复单选） */
 @media (max-width: 600px) {
+  .build-bar__actions {
+    align-items: stretch;
+  }
   .build-bar__mobile-toggle {
     display: inline-flex;
-    min-height: 44px;
-    padding-inline: var(--sp-3);
-    border: 1px solid var(--line-2);
-    border-top-color: var(--bronze-lo);
-    background: linear-gradient(180deg, rgba(30, 34, 44, 0.9), rgba(16, 18, 25, 0.94));
-    color: var(--ink);
+    flex: 1 1 132px;
+    padding: var(--sp-3);
+    font-size: var(--fs-small);
   }
   .build-bar--compact-mobile .build-bar__segs,
   .build-bar--compact-mobile .build-bar__foot {
@@ -826,6 +842,28 @@
     background: Canvas;
     color: CanvasText;
     box-shadow: none;
+  }
+  .build-bar__toggle,
+  .build-bar__toggle--gold,
+  .build-bar__toggle--clear,
+  .build-bar__toggle--clear:hover,
+  .build-bar__toggle[aria-expanded="true"],
+  .build-bar__mobile-toggle {
+    border-color: ButtonText;
+    background-image: none;
+    background-color: ButtonFace;
+    box-shadow: none;
+    color: ButtonText;
+  }
+  .build-bar__toggle[aria-expanded="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .build-bar__segs .pt-seg__item.is-disabled,
+  .build-tabs .pt-tab.is-disabled {
+    opacity: 1;
+    border-color: GrayText;
+    color: GrayText;
   }
   .build-bar__add-btn.is-active {
     outline: 2px solid Highlight;

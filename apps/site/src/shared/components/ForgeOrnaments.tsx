@@ -20,7 +20,7 @@ const WING_PALETTES: Record<WingRarity, WingPalette> = {
   magic: { hi: '#d6dcff', mid: '#6e79e0', dark: '#242b66', gem: '#9da5ff', rim: '#0a0d24' },
   unique: { hi: '#ffd4a6', mid: '#cf6f32', dark: '#54250b', gem: '#ff9d57', rim: '#1a0a03' },
   gem: { hi: '#bdf7f0', mid: '#3fa99e', dark: '#13403d', gem: '#49c9bd', rim: '#061918' },
-  normal: { hi: '#e3dfd6', mid: '#8b8a87', dark: '#36383e', gem: '#d1cec6', rim: '#0d0e12' },
+  normal: { hi: '#e3dfd6', mid: '#8b857c', dark: '#36322d', gem: '#d1ccc2', rim: '#0e0d0c' },
 }
 
 export function ItemPlateWing({
@@ -67,8 +67,8 @@ export function SlabTopCrest({ className }: { className?: string }): ReactElemen
           <linearGradient id={ironId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#e3c07c" />
             <stop offset="32%" stopColor="#6d5d46" />
-            <stop offset="72%" stopColor="#2c2f38" />
-            <stop offset="100%" stopColor="#101218" />
+            <stop offset="72%" stopColor="#312e2a" />
+            <stop offset="100%" stopColor="#121110" />
           </linearGradient>
           <radialGradient id={rubyId} cx="35%" cy="30%" r="65%">
             <stop offset="0%" stopColor="#ff9988" />
@@ -79,12 +79,12 @@ export function SlabTopCrest({ className }: { className?: string }): ReactElemen
         <path
           d="M4,19 L36,13 L52,5 L66,1.5 L80,5 L96,13 L128,19 L96,22 L66,26.5 L36,22 Z"
           fill={`url(#${ironId})`}
-          stroke="#060709"
+          stroke="#080706"
           strokeWidth="1.8"
         />
         <path
           d="M22,18 L48,13 L66,6 L84,13 L110,18 L84,20 L66,23 L48,20 Z"
-          fill="#14151c"
+          fill="#161513"
           stroke="#c8a25f"
           strokeOpacity="0.58"
           strokeWidth="0.9"

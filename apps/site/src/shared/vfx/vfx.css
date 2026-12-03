@@ -313,8 +313,8 @@
 
 .vfx-relic-aura--base {
   box-shadow:
-    inset 0 0 14px rgba(176, 186, 206, 0.14),
-    inset 0 1px 0 rgba(226, 232, 244, 0.2);
+    inset 0 0 14px rgba(202, 186, 156, 0.14),
+    inset 0 1px 0 rgba(244, 232, 204, 0.18);
 }
 
 .vfx-relic-aura--gem {
@@ -589,11 +589,5 @@
   .vfx-relic-aura,
   .vfx-forge-flash {
     display: none;
-  }
-  #guide.ext-detail-card,
-  #selection.ext-detail-card,
-  #convert.ext-detail-card {
-    border-color: CanvasText;
-    box-shadow: none;
   }
 }

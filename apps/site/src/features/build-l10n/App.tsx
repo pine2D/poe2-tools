@@ -1221,7 +1221,7 @@ export function App({ fetchImpl }: AppProps) {
                     </button>
                     <button
                       type="button"
-                      className="pt-btn pt-btn--quiet pt-btn--xs build-bar__mobile-toggle"
+                      className="pt-btn build-bar__mobile-toggle"
                       aria-expanded={mobileOptsEffective}
                       onClick={() => setMobileOptsOpen((v) => !v)}
                     >
@@ -1275,6 +1275,7 @@ export function App({ fetchImpl }: AppProps) {
                         查看实际导出内容
                       </button>
                     )}
+                    <span className="build-bar__foot-sep" aria-hidden="true" />
                     <button
                       ref={clearTriggerRef}
                       type="button"
@@ -1303,7 +1304,7 @@ export function App({ fetchImpl }: AppProps) {
                     <div className="build-bar__confirm-actions">
                       <button
                         type="button"
-                        className="pt-btn pt-btn--sm build-bar__confirm-yes"
+                        className="pt-btn pt-btn--danger pt-btn--sm"
                         onClick={performClear}
                       >
                         确认清空
@@ -1380,6 +1381,7 @@ export function App({ fetchImpl }: AppProps) {
                     )}
                     <p className="app__output-name">{entryNames[shownIndex]}</p>
                     <textarea
+                      className="pt-textarea"
                       readOnly
                       rows={12}
                       aria-label="下载文件内容"
@@ -1402,11 +1404,11 @@ export function App({ fetchImpl }: AppProps) {
                 </div>
               )}
 
-              {/* 三切签全宽工作区顶排 + 多构筑切换 */}
+              {/* 一级工作区锻铁卡舌页签（底座 .pt-tabs，保留 radiogroup 语义与键盘交互）+ 多构筑切换 */}
               {dictState.status === 'ready' && (
-                <div className="build-tabs-row">
-                  <div className="pt-seg build-tabs" role="radiogroup" aria-label="构筑视图">
-                    <label className={cx('pt-seg__item', activeSeries === null && 'is-disabled')}>
+                <div className="pt-tabs-row build-tabs-row">
+                  <div className="pt-tabs build-tabs" role="radiogroup" aria-label="构筑视图">
+                    <label className={cx('pt-tab', activeSeries === null && 'is-disabled')}>
                       <input
                         type="radio"
                         name="build-workspace-tab"
@@ -1418,7 +1420,7 @@ export function App({ fetchImpl }: AppProps) {
                       />
                       <span>角色配装槽位盘</span>
                     </label>
-                    <label className={cx('pt-seg__item', activeSeries === null && 'is-disabled')}>
+                    <label className={cx('pt-tab', activeSeries === null && 'is-disabled')}>
                       <input
                         type="radio"
                         name="build-workspace-tab"
@@ -1430,7 +1432,7 @@ export function App({ fetchImpl }: AppProps) {
                       />
                       <span>全阶段总览表</span>
                     </label>
-                    <label className="pt-seg__item">
+                    <label className="pt-tab">
                       <input
                         type="radio"
                         name="build-workspace-tab"
@@ -1439,13 +1441,17 @@ export function App({ fetchImpl }: AppProps) {
                         checked={effectiveMode === 'files'}
                         onChange={() => setMode('files')}
                       />
-                      <span>
-                        文件清单与逐项核对{' '}
-                        <span className="build-tabs__count pt-num">{sources.length}</span>
+                      <span className="visually-hidden">文件清单与逐项核对</span>
+                      <span aria-hidden="true">
+                        文件<span className="pt-wide-only">清单</span>与
+                        <span className="pt-wide-only">逐项</span>核对
+                      </span>
+                      <span className="pt-tab__count build-tabs__count pt-num">
+                        {sources.length}
                       </span>
                     </label>
                     {effectiveMode === 'detail' && (
-                      <label className="pt-seg__item">
+                      <label className="pt-tab">
                         <input
                           type="radio"
                           name="build-workspace-tab"
@@ -1459,11 +1465,13 @@ export function App({ fetchImpl }: AppProps) {
                     )}
                   </div>
                   {seriesList.length > 1 && activeSeries !== null && (
-                    <SeriesSwitch
-                      allSeries={seriesList}
-                      currentKey={activeSeries.key}
-                      onSeries={selectSeries}
-                    />
+                    <div className="pt-tabs-row__tools build-tabs-row__tools">
+                      <SeriesSwitch
+                        allSeries={seriesList}
+                        currentKey={activeSeries.key}
+                        onSeries={selectSeries}
+                      />
+                    </div>
                   )}
                 </div>
               )}

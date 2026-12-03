@@ -65,7 +65,7 @@ export function DiffPanel({
   onPickTarget(id: string): void
 }) {
   return (
-    <section className="paperdoll__diff pt-forge-well" aria-label="阶段变化对照">
+    <section className="paperdoll__diff pt-forge-card" aria-label="阶段变化对照">
       <div className="paperdoll__diff-head">
         <h3 className="paperdoll__diff-title">与上一阶段变化对照</h3>
         {diff !== null && (

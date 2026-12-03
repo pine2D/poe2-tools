@@ -412,7 +412,7 @@ export function PaperdollBoard({
                       {stage.upgradedTargets.length > 0 && (
                         <span className="paperdoll__tl-up">
                           {stage.gearChangeCount > 0
-                            ? `装备 ${stage.gearChangeCount}`
+                            ? `换装 ${stage.gearChangeCount}`
                             : `变动 ${stage.upgradedTargets.length}`}
                         </span>
                       )}
@@ -462,7 +462,7 @@ export function PaperdollBoard({
                   if (activeStage.upgradedTargets.length === 0) return ' · 无变动'
                   const parts: string[] = []
                   if (activeStage.gearChangeCount > 0) {
-                    parts.push(`装备 ${activeStage.gearChangeCount}`)
+                    parts.push(`换装 ${activeStage.gearChangeCount}`)
                   }
                   const otherParts: string[] = []
                   if (activeStage.hasSkillChange) otherParts.push('技能')

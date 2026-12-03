@@ -142,12 +142,12 @@ export function OrbGlyph({ id }: { id: OrbId }): ReactElement {
           <radialGradient id={bodyId} cx="34%" cy="26%" r="70%">
             <stop offset="0%" stopColor="#e8e2d5" />
             <stop offset="34%" stopColor="#8c8378" />
-            <stop offset="74%" stopColor="#38343a" />
-            <stop offset="100%" stopColor="#100f14" />
+            <stop offset="74%" stopColor="#383430" />
+            <stop offset="100%" stopColor="#121110" />
           </radialGradient>
         </defs>
-        <circle cx="22" cy="22" r="19" fill={`url(#${bodyId})`} stroke="#08080c" strokeWidth="2" />
-        <circle cx="22" cy="22" r="13.5" fill="#15121a" stroke="#c8b498" strokeWidth="1.3" />
+        <circle cx="22" cy="22" r="19" fill={`url(#${bodyId})`} stroke="#0a0908" strokeWidth="2" />
+        <circle cx="22" cy="22" r="13.5" fill="#171513" stroke="#c8b498" strokeWidth="1.3" />
         <g className="altar-orb__core">
           <circle
             cx="22"
@@ -193,7 +193,7 @@ export function OrbGlyph({ id }: { id: OrbId }): ReactElement {
             <stop offset="0%" stopColor="#fff8e2" />
             <stop offset="36%" stopColor="#d8c18b" />
             <stop offset="72%" stopColor="#5d5244" />
-            <stop offset="100%" stopColor="#18171c" />
+            <stop offset="100%" stopColor="#1a1816" />
           </radialGradient>
           <radialGradient id={auraId} cx="50%" cy="50%" r="55%">
             <stop offset="0%" stopColor="#9ad8ff" />
@@ -201,7 +201,7 @@ export function OrbGlyph({ id }: { id: OrbId }): ReactElement {
             <stop offset="100%" stopColor="#0b1526" />
           </radialGradient>
         </defs>
-        <circle cx="22" cy="22" r="19" fill={`url(#${bodyId})`} stroke="#09090d" strokeWidth="2" />
+        <circle cx="22" cy="22" r="19" fill={`url(#${bodyId})`} stroke="#0b0a09" strokeWidth="2" />
         <circle
           cx="22"
           cy="22"
@@ -277,7 +277,7 @@ export function RuneSocketGlyph(): ReactElement {
   return (
     <span className="altar-rune-glyph" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-        <circle cx="11" cy="11" r="9.2" fill="#07080c" stroke="#b99047" strokeWidth="1.5" />
+        <circle cx="11" cy="11" r="9.2" fill="#080807" stroke="#b99047" strokeWidth="1.5" />
         <circle
           cx="11"
           cy="11"

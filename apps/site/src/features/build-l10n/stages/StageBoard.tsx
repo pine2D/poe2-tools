@@ -508,9 +508,9 @@ export function StageBoard({
         </thead>
         <tbody>
           {intervalSlotDefs.length > 0 && <SectionRow label="装备" colSpan={columns} />}
-          {intervalSlotDefs.map((def) => (
+          {intervalSlotDefs.map((def, idx) => (
             <Fragment key={def.key}>
-              <tr className="stageboard__row">
+              <tr className="stageboard__row" data-stripe={idx % 2 === 1 ? 'alt' : undefined}>
                 <th scope="row">{def.label}</th>
                 {intervalStages.map((stage, col) => {
                   const state = stage.slots.get(def.key)
@@ -574,10 +574,19 @@ export function StageBoard({
                         {state.name.en !== null ? (
                           <span className="stageboard__en">
                             <span lang="en">{state.name.en}</span>
-                            {count !== null && <> · {count}</>}
+                            {count !== null && (
+                              <>
+                                <span className="stageboard__en-sep" aria-hidden="true">
+                                  {' · '}
+                                </span>
+                                {count}
+                              </>
+                            )}
                             {missed && (
                               <>
-                                {' · '}
+                                <span className="stageboard__en-sep" aria-hidden="true">
+                                  {' · '}
+                                </span>
                                 <span className="stageboard__meta--miss">待核对</span>
                               </>
                             )}
@@ -616,9 +625,12 @@ export function StageBoard({
             </Fragment>
           ))}
           {hasSkills && <SectionRow label="技能" colSpan={columns} />}
-          {[...skillRowsByKey.values()].map((row) => (
+          {[...skillRowsByKey.values()].map((row, idx) => (
             <Fragment key={row.key}>
-              <tr className="stageboard__row stageboard__row--skill">
+              <tr
+                className="stageboard__row stageboard__row--skill"
+                data-stripe={idx % 2 === 1 ? 'alt' : undefined}
+              >
                 <th scope="row" lang={row.translated ? locale : 'en'}>
                   {row.label}
                 </th>
@@ -888,7 +900,7 @@ export function StageBoard({
               return (
                 <button
                   type="button"
-                  className="pt-btn pt-btn--quiet pt-btn--xs"
+                  className="pt-btn pt-btn--xs"
                   data-review-file-id={onlyStage.file.id}
                   aria-label={`逐项核对 ${onlyStage.label}`}
                   onClick={() => onReview(onlyStage.file.id)}
@@ -970,86 +982,98 @@ export function StageBoard({
                 </div>
               )
             })()}
-          <div ref={ghost} className="stageboard__ghost" data-show="false" aria-hidden="true">
-            <div className="stageboard__ghost-bar">
-              <span className="stageboard__ghost-corner" />
-              <div className="stageboard__ghost-clip">
-                <div
-                  className="stageboard__ghost-track pt-stagehead"
-                  lang={locale}
-                  data-user-text=""
-                >
-                  {layoutStages.map((stage, i) => (
-                    <span key={`${stage.file.id}-${stage.label}`} style={{ inlineSize: widths[i] }}>
-                      {stage.label}
-                    </span>
-                  ))}
+          <div className="stageboard__matrix">
+            <div ref={ghost} className="stageboard__ghost" data-show="false" aria-hidden="true">
+              <div className="stageboard__ghost-bar">
+                <span className="stageboard__ghost-corner" />
+                <div className="stageboard__ghost-clip">
+                  <div
+                    className="stageboard__ghost-track pt-stagehead"
+                    lang={locale}
+                    data-user-text=""
+                  >
+                    {layoutStages.map((stage, i) => (
+                      <span
+                        key={`${stage.file.id}-${stage.label}`}
+                        style={{ inlineSize: widths[i] }}
+                      >
+                        {stage.label}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <p className="stageboard__scrollhint" hidden={!overflow}>
-            共 <span className="pt-num">{columnCount}</span> 个阶段 · 左右滑动查看
-          </p>
-          <div ref={viewport} className="stageboard__viewport" data-start="false" data-end="false">
-            <section
-              ref={scroller}
-              className="stageboard__scroll"
-              aria-label="阶段对照表"
-              // biome-ignore lint/a11y/noNoninteractiveTabindex: 横向可滚动区域要能用键盘滚动
-              tabIndex={0}
+            <p className="stageboard__scrollhint" hidden={!overflow}>
+              共 <span className="pt-num">{columnCount}</span> 个阶段 · 左右滑动查看
+            </p>
+            <div
+              ref={viewport}
+              className="stageboard__viewport"
+              data-start="false"
+              data-end="false"
             >
-              <table ref={table} className="stageboard__table" style={style} lang={locale}>
-                <caption className="visually-hidden">
-                  各阶段的装备、技能与天赋对照；“新”表示本阶段新增，“换”表示换了另一件，“改”表示同一件改了词缀
-                </caption>
-                {paperdollModel.isSingleFileInterval ? (
-                  renderIntervalTableBody(paperdollModel.stages)
-                ) : (
-                  <>
-                    <BoardTableHead
-                      stages={stages}
-                      fieldMaps={fieldMaps}
-                      misses={misses}
-                      onReview={onReview}
-                    />
-                    <tbody>
-                      {gear.length > 0 && <SectionRow label="装备" colSpan={columns} />}
-                      {gear.map((row) => (
-                        <Fragment key={row.key}>
-                          <BoardGearRow
-                            row={row}
-                            stages={stages}
-                            paperdollStages={paperdollModel.stages}
-                            fieldMaps={fieldMaps}
-                            prefixes={prefixes}
-                            locale={locale}
-                            focusId={focusId}
-                            onToggle={toggle}
-                          />
-                          {detailRow(row.key)}
-                        </Fragment>
-                      ))}
-                      {skills.length > 0 && <SectionRow label="技能" colSpan={columns} />}
-                      {skills.map((row) => (
-                        <Fragment key={row.key}>
-                          <BoardSkillRow
-                            row={row}
-                            stages={stages}
-                            prefixes={prefixes}
-                            locale={locale}
-                            focusId={focusId}
-                            onToggle={toggle}
-                          />
-                          {detailRow(row.key)}
-                        </Fragment>
-                      ))}
-                      <BoardPassiveRows stages={stages} locale={locale} />
-                    </tbody>
-                  </>
-                )}
-              </table>
-            </section>
+              <section
+                ref={scroller}
+                className="stageboard__scroll"
+                aria-label="阶段对照表"
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: 横向可滚动区域要能用键盘滚动
+                tabIndex={0}
+              >
+                <table ref={table} className="stageboard__table" style={style} lang={locale}>
+                  <caption className="visually-hidden">
+                    各阶段的装备、技能与天赋对照；“新”表示本阶段新增，“换”表示换了另一件，“改”表示同一件改了词缀
+                  </caption>
+                  {paperdollModel.isSingleFileInterval ? (
+                    renderIntervalTableBody(paperdollModel.stages)
+                  ) : (
+                    <>
+                      <BoardTableHead
+                        stages={stages}
+                        fieldMaps={fieldMaps}
+                        misses={misses}
+                        onReview={onReview}
+                      />
+                      <tbody>
+                        {gear.length > 0 && <SectionRow label="装备" colSpan={columns} />}
+                        {gear.map((row, idx) => (
+                          <Fragment key={row.key}>
+                            <BoardGearRow
+                              row={row}
+                              stages={stages}
+                              paperdollStages={paperdollModel.stages}
+                              fieldMaps={fieldMaps}
+                              prefixes={prefixes}
+                              locale={locale}
+                              focusId={focusId}
+                              stripe={idx % 2 === 1}
+                              onToggle={toggle}
+                            />
+                            {detailRow(row.key)}
+                          </Fragment>
+                        ))}
+                        {skills.length > 0 && <SectionRow label="技能" colSpan={columns} />}
+                        {skills.map((row, idx) => (
+                          <Fragment key={row.key}>
+                            <BoardSkillRow
+                              row={row}
+                              stages={stages}
+                              prefixes={prefixes}
+                              locale={locale}
+                              focusId={focusId}
+                              stripe={idx % 2 === 1}
+                              onToggle={toggle}
+                            />
+                            {detailRow(row.key)}
+                          </Fragment>
+                        ))}
+                        <BoardPassiveRows stages={stages} locale={locale} />
+                      </tbody>
+                    </>
+                  )}
+                </table>
+              </section>
+            </div>
           </div>
         </div>
       )}

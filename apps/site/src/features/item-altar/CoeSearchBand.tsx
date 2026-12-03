@@ -231,7 +231,10 @@ export function CoeSearchBand({
   )
 
   return (
-    <section className="pt-panel pt-panel--card coe-live" aria-label="CoE 中文术语检索体验">
+    <section
+      className="pt-forge-card pt-forge-card--featured coe-live"
+      aria-label="CoE 中文术语检索体验"
+    >
       <div className="coe-live__input-wrap">
         <Icon name="search" size={16} className="coe-live__icon" />
         <label className="visually-hidden" htmlFor={inputId}>

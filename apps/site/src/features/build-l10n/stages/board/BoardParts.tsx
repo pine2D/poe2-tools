@@ -5,8 +5,17 @@ import { markOf } from './board'
 export function MarkTag({ change }: { change: Change | null }) {
   const mark = markOf(change)
   if (mark !== null) {
+    const modClass =
+      change === 'added'
+        ? 'stageboard__mark--added'
+        : change === 'changed'
+          ? 'stageboard__mark--changed'
+          : undefined
     return (
-      <span className="stageboard__mark" aria-hidden="true">
+      <span
+        className={modClass ? `stageboard__mark ${modClass}` : 'stageboard__mark'}
+        aria-hidden="true"
+      >
         {mark.text}
       </span>
     )

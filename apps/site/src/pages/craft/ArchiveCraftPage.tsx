@@ -34,7 +34,7 @@ export function ArchiveCraftPage(): ReactElement {
                 />
                 <polygon
                   points="21,9 32,21 21,33 10,21"
-                  fill="rgba(16,18,24,0.88)"
+                  fill="rgba(18,17,16,0.88)"
                   stroke="#efd085"
                   strokeWidth="1.2"
                 />

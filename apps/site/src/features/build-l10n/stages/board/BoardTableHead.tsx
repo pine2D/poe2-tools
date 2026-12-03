@@ -57,22 +57,24 @@ export function BoardTableHead({ stages, fieldMaps, misses, onReview }: BoardTab
           const note = description?.rows.map((row) => spanText(row.zh ?? row.en)).join(' ') ?? ''
           return (
             <td key={stage.file.id} className="stageboard__stage-info">
-              <span className="stageboard__stage-meta">
-                <span>
-                  天赋 {count} 点{previous === undefined ? '' : passiveDelta(count - previous)}
+              <div className="stageboard__stage-bar">
+                <span className="stageboard__stage-meta">
+                  <span>
+                    天赋 {count} 点{previous === undefined ? '' : passiveDelta(count - previous)}
+                  </span>
+                  {missCount > 0 && <span className="stageboard__miss">待核对 {missCount}</span>}
                 </span>
-                {missCount > 0 && <span className="stageboard__miss">待核对 {missCount}</span>}
-              </span>
+                <button
+                  type="button"
+                  className="pt-btn pt-btn--xs stageboard__review-btn"
+                  data-review-file-id={stage.file.id}
+                  aria-label={`逐项核对 ${stage.label}`}
+                  onClick={() => onReview(stage.file.id)}
+                >
+                  逐项核对
+                </button>
+              </div>
               {note !== '' && <StageNote note={note} />}
-              <button
-                type="button"
-                className="pt-btn pt-btn--quiet pt-btn--xs"
-                data-review-file-id={stage.file.id}
-                aria-label={`逐项核对 ${stage.label}`}
-                onClick={() => onReview(stage.file.id)}
-              >
-                逐项核对
-              </button>
             </td>
           )
         })}

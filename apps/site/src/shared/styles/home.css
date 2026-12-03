@@ -31,7 +31,7 @@
 }
 
 .home-lead {
-  max-width: 58ch;
+  max-width: 64ch;
   margin: 0;
   color: var(--ink);
   font-size: var(--fs-data);
@@ -49,8 +49,7 @@
 }
 
 .home-hero__primary {
-  min-height: 48px;
-  padding: 0 var(--sp-5);
+  min-height: 46px;
   font-size: var(--fs-data);
 }
 
@@ -312,7 +311,7 @@
   display: grid;
   grid-template-columns: minmax(0, 6.4fr) minmax(0, 5.6fr);
   gap: var(--sp-5);
-  align-items: stretch;
+  align-items: start;
 }
 
 /* 左翼：Tier-1 锤纹金属重框装备圣物卡（背景继承 forge-surfaces.css .pt-relic） */
@@ -351,7 +350,7 @@
   gap: var(--sp-2) var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   border-bottom: 1px solid rgba(196, 154, 82, 0.2);
-  background: linear-gradient(180deg, rgba(16, 15, 18, 0.94), rgba(9, 10, 14, 0.96));
+  background: linear-gradient(180deg, rgba(18, 17, 15, 0.94), rgba(10, 9, 8, 0.96));
 }
 
 .altar-stats__props {
@@ -440,7 +439,7 @@
   gap: var(--sp-2) var(--sp-3);
   padding: var(--sp-2) var(--sp-4);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(6, 7, 10, 0.9);
+  background: rgba(8, 7, 7, 0.9);
   font-size: var(--fs-small);
 }
 
@@ -456,7 +455,7 @@
   padding: var(--sp-1) var(--sp-2);
   border: 0;
   border-bottom: 1px solid rgba(196, 154, 82, 0.24);
-  background: rgba(16, 18, 25, 0.56);
+  background: rgba(24, 22, 19, 0.62);
   color: var(--ink);
 }
 
@@ -743,7 +742,7 @@
   align-items: center;
   padding: var(--sp-1) var(--sp-2);
   border: 1px solid var(--line-2);
-  background: rgba(18, 20, 27, 0.85);
+  background: rgba(22, 20, 18, 0.85);
   color: var(--ink);
   font-size: var(--fs-micro);
   font-weight: 600;
@@ -849,7 +848,7 @@
   font-size: var(--fs-small);
 }
 
-/* ---------- 4. 右翼：暗石工艺台与 3D 通货预兆工作台 ---------- */
+/* ---------- 4. 右翼：Tier 2.5 凸面暖暗石工艺台（四边闭合顶光，凹槽留给内部通货槽与分段器） ---------- */
 .altar-console {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -857,13 +856,12 @@
   min-width: 0;
   gap: var(--sp-3);
   padding: var(--sp-4);
-  border: 2px solid #262934;
-  border-top-color: rgba(196, 154, 82, 0.42);
-  border-bottom-color: #0e1017;
-  background: linear-gradient(180deg, rgba(13, 14, 20, 0.96), rgba(7, 8, 12, 0.99));
+  border: 1px solid var(--card-edge);
+  border-top: 2px solid rgba(196, 154, 82, 0.42);
+  background: linear-gradient(180deg, rgba(22, 20, 19, 0.95), rgba(12, 11, 10, 0.98));
   box-shadow:
-    inset 0 6px 22px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(248, 220, 152, 0.14);
+    inset 0 1px 0 rgba(248, 220, 152, 0.14),
+    0 12px 28px rgba(0, 0, 0, 0.56);
 }
 
 .altar-console__head {
@@ -896,11 +894,11 @@
   gap: var(--sp-2);
   margin: 0;
   padding: var(--sp-3) var(--sp-2);
-  border: 2px solid #232530;
-  border-top-color: #040507;
+  border: 2px solid var(--well-edge);
+  border-top-color: var(--well-top-edge);
   border-bottom-color: rgba(182, 138, 66, 0.34);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(204, 158, 79, 0.08), transparent 70%), #050608;
+    radial-gradient(ellipse at 50% 0%, rgba(204, 158, 79, 0.08), transparent 70%), var(--abyss);
   box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.95);
 }
 
@@ -929,11 +927,11 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border: 2px solid #353846;
-  border-top-color: #090a0e;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--well-top-edge);
   border-bottom-color: rgba(196, 150, 74, 0.36);
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #151720 0%, #06070a 80%);
+  background: radial-gradient(circle at 50% 50%, var(--bg-2) 0%, var(--abyss) 80%);
   box-shadow:
     inset 0 4px 12px rgba(0, 0, 0, 0.96),
     0 2px 6px rgba(0, 0, 0, 0.8);
@@ -1026,7 +1024,7 @@
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(6, 7, 10, 0.44);
+  background: rgba(8, 7, 7, 0.44);
 }
 
 .altar-omen--disabled {
@@ -1070,7 +1068,7 @@
   padding: var(--sp-3) var(--sp-3) var(--sp-2);
   border: 0;
   border-top: 1px solid rgba(196, 154, 82, 0.28);
-  background: rgba(6, 7, 11, 0.62);
+  background: rgba(8, 8, 7, 0.62);
 }
 
 .altar-readout__head {
@@ -1316,7 +1314,7 @@
 
 .coe-live__input-wrap {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--sp-1) var(--sp-2);
   min-height: 44px;
@@ -1338,7 +1336,7 @@
 }
 
 .coe-live__input {
-  flex: 1 1 180px;
+  flex: 1 1 110px;
   min-width: 0;
   min-height: 44px;
   border: 0;
@@ -1358,6 +1356,7 @@
   color: var(--ink-3);
   font-size: var(--fs-micro);
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .coe-live__offline-note {
@@ -1376,7 +1375,7 @@
 
 .coe-live__list {
   border: 1px solid var(--line-2);
-  background: #0b0d12;
+  background: var(--well);
   max-height: 248px;
   overflow-y: auto;
 }
@@ -1478,7 +1477,7 @@
 
   .home-actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     gap: var(--sp-2);
   }

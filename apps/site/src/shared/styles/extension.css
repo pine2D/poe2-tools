@@ -169,13 +169,13 @@
 }
 .ext-popup__panel {
   padding: var(--sp-5);
-  border: 2px solid var(--bronze-lo);
-  border-top-color: var(--gold);
-  border-bottom-color: var(--bg);
+  border: 2px solid var(--gold-dim);
+  border-top-color: var(--bronze);
+  border-bottom-color: color-mix(in srgb, var(--gold-dim) 72%, var(--abyss));
   background: linear-gradient(180deg, var(--surface), var(--bg));
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--gold-pale) 22%, transparent),
-    0 12px 28px color-mix(in srgb, var(--bg) 82%, transparent);
+    0 16px 36px color-mix(in srgb, var(--abyss) 85%, transparent);
 }
 .ext-popup__brand {
   display: flex;
@@ -530,7 +530,7 @@
 .ext-details h2 {
   margin: 0 0 var(--sp-3);
   padding-block-end: var(--sp-2);
-  border-block-end: 1px solid var(--metal-line);
+  border-block-end: 1px solid var(--line-2);
   line-height: 1.4;
 }
 .ext-details section p {

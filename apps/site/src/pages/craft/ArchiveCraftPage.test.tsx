@@ -34,7 +34,7 @@ describe('/craft/ 轻量归档引导页（DESIGN §6.1）', () => {
     )
     expect(html).toContain('装备工坊')
     expect(html).toContain('<meta name="color-scheme" content="dark" />')
-    expect(html).toContain('<meta name="theme-color" content="#0a0b0f" />')
+    expect(html).toContain('<meta name="theme-color" content="#0b0a0a" />')
     expect(html).toContain('/src/pages/craft/main.tsx')
   })
 })

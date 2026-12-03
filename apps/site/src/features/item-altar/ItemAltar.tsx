@@ -701,7 +701,7 @@ export function ItemAltar({
       )}
 
       {drawerOpen && (
-        <div id="altar-paste-drawer" className="pt-forge-well altar-drawer vfx-drawer-enter">
+        <div id="altar-paste-drawer" className="pt-forge-card altar-drawer vfx-drawer-enter">
           <label className="altar-drawer__label" htmlFor="altar-manual-textarea">
             粘贴游戏内按 Ctrl+Alt+C 复制的装备文本，或官方 .build JSON：
           </label>

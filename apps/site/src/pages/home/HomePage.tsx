@@ -126,8 +126,8 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
             <em className="pt-hero-title__gold hero-clause">多研究构筑与做装。</em>
           </h1>
           <p className="home-lead">
-            在 <span lang="en">Craft of Exile</span> 原地用国服术语搜索、预览与导入
-            <span className="nw">装备</span>；粘贴半成品透视通货风险并核对英文导入{' '}
+            在 <span lang="en">Craft of Exile</span> 原地用国服术语搜索、预览与
+            <span className="nw">导入装备</span>；粘贴半成品透视通货风险并核对英文导入{' '}
             <span lang="en">CoE</span>，或把英文 <code className="home-code">.build</code>{' '}
             转为角色配装盘与中文文件。
           </p>

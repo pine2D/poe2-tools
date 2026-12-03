@@ -106,7 +106,7 @@
   bottom: var(--sp-1);
   width: 28px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(8, 9, 13, 0.72));
+  background: linear-gradient(90deg, transparent, rgba(11, 10, 10, 0.72));
   opacity: 0;
 }
 .paperdoll__timeline {
@@ -128,10 +128,10 @@
   justify-content: space-between;
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
-  border: 2px solid #2e3340;
-  border-top-color: #464e62;
-  border-bottom-color: #13161e;
-  background-image: linear-gradient(180deg, rgba(26, 29, 38, 0.94), rgba(12, 14, 19, 0.98));
+  border: 2px solid var(--card-edge);
+  border-top-color: var(--card-top-edge);
+  border-bottom-color: var(--bevel-bot);
+  background-image: linear-gradient(180deg, rgba(28, 26, 24, 0.94), rgba(14, 13, 12, 0.98));
   box-shadow:
     inset 0 1px 0 rgba(255, 240, 200, 0.1),
     0 4px 12px rgba(0, 0, 0, 0.62);
@@ -191,15 +191,23 @@
 .paperdoll__tl-review {
   flex: none;
   align-self: center;
+  border: 1px solid var(--card-edge);
+  border-top-color: var(--card-top-edge);
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, var(--btn-iron-2), var(--btn-iron-3));
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.1);
+  color: var(--ink-2);
 }
 .paperdoll__tl-review.is-quiet {
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 .paperdoll__tl-item.is-active .paperdoll__tl-review.is-quiet {
-  color: var(--ink-2);
+  border-color: var(--bronze-lo);
+  color: var(--gold-pale);
 }
 .paperdoll__tl-review.is-quiet:hover,
 .paperdoll__tl-review.is-quiet:focus-visible {
+  border-color: var(--bronze);
   color: var(--gold-pale);
 }
 
@@ -218,6 +226,7 @@
   grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr);
   align-items: start;
   gap: var(--sp-5);
+  margin-top: var(--sp-3);
   min-width: 0;
 }
 
@@ -311,7 +320,7 @@
   padding: var(--sp-2);
   border: 2px solid rgba(176, 132, 62, 0.26);
   border-top-color: rgba(0, 0, 0, 0.78);
-  background: rgba(5, 6, 9, 0.16);
+  background: rgba(8, 8, 7, 0.16);
   box-shadow: inset 0 6px 22px rgba(0, 0, 0, 0.68);
   min-width: 0;
 }
@@ -366,16 +375,16 @@
   gap: var(--sp-1);
   min-width: 0;
   padding: var(--sp-2);
-  border: 2px solid #353948;
-  border-top-color: #0a0c11;
-  border-left-color: #10131a;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--well-top-edge);
+  border-left-color: var(--bg);
   border-bottom-color: rgba(178, 142, 82, 0.42);
   border-right-color: rgba(154, 122, 70, 0.32);
-  background-color: rgba(7, 8, 12, 0.68);
+  background-color: rgba(8, 8, 7, 0.68);
   background-image:
     linear-gradient(rgba(218, 178, 106, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(218, 178, 106, 0.05) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(16, 18, 24, 0.64), rgba(5, 6, 9, 0.84));
+    linear-gradient(180deg, rgba(18, 17, 16, 0.64), rgba(6, 6, 5, 0.84));
   background-size:
     50% 50%,
     50% 50%,
@@ -425,7 +434,7 @@
 .pd-slot.pd-ring1,
 .pd-slot.pd-ring2,
 .pd-slot.pd-amulet {
-  background-image: linear-gradient(180deg, rgba(16, 18, 24, 0.64), rgba(5, 6, 9, 0.86));
+  background-image: linear-gradient(180deg, rgba(18, 17, 16, 0.64), rgba(6, 6, 5, 0.86));
   background-size: 100% 100%;
 }
 .pd-slot:hover:not(:disabled) {
@@ -465,17 +474,17 @@
 
 /* 通道 1 · 占用与沿用：空槽极简退隐；沿用槽给铸铁实框；沿用暗金不用亮橙外框（防与“变动”亮金撞色），改以柔和暗橙内晕与暗金文字标识 */
 .pd-slot.is-empty {
-  border-color: #232632;
-  border-top-color: #07080c;
-  border-bottom-color: rgba(110, 118, 136, 0.2);
-  background-color: rgba(6, 7, 11, 0.78);
+  border-color: var(--well-edge);
+  border-top-color: var(--well-top-edge);
+  border-bottom-color: rgba(138, 130, 118, 0.2);
+  background-color: rgba(8, 8, 7, 0.78);
 }
 .pd-slot.is-inherited {
   opacity: 0.94;
-  border-color: #4a5164;
-  border-top-color: #1e222e;
+  border-color: var(--metal-line);
+  border-top-color: var(--line);
   border-bottom-color: rgba(162, 134, 86, 0.42);
-  background-color: rgba(12, 14, 20, 0.84);
+  background-color: rgba(16, 15, 14, 0.84);
 }
 .pd-slot.is-inherited[data-rarity="base"] {
   border-color: #575248;
@@ -539,8 +548,8 @@
 .pd-slot.is-twohand-ghost {
   opacity: 1;
   border-style: dashed;
-  border-color: rgba(128, 134, 150, 0.34);
-  background-color: rgba(7, 8, 12, 0.9);
+  border-color: rgba(138, 130, 118, 0.34);
+  background-color: rgba(10, 9, 8, 0.9);
   cursor: default;
 }
 .pd-slot.is-twohand-ghost.is-removed {
@@ -635,7 +644,7 @@
 }
 .pd-slot.is-twohand-ghost .pd-slot__silhouette {
   opacity: 0.26;
-  color: #787e8d;
+  color: var(--ink-3);
 }
 
 .pd-slot__top {
@@ -1003,24 +1012,23 @@
   flex-wrap: wrap;
   gap: var(--sp-2);
 }
-/* 锻铁斜切同级换装快捷切签（告别纯平细框按钮，激活态切暖金浮雕块） */
+/* 暖锻铁 1px 同级换装快捷切签（轻巧克制不抢上方圣物主钮，激活态切暖金浮雕块） */
 .paperdoll__diff-tab {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
   max-width: 100%;
-  min-height: 34px;
+  min-height: 32px;
   padding: var(--sp-1) var(--sp-2);
-  border: 2px solid #495163;
-  border-top-color: #6a748b;
-  border-bottom-color: #1f232d;
-  background-color: #1b1f29;
-  background-image: linear-gradient(180deg, #2d3240 0%, #1d212b 52%, #151820 100%);
+  border: 1px solid var(--line-2);
+  border-top-color: var(--control-edge);
+  border-bottom-color: var(--bevel-bot);
+  background-color: var(--btn-iron-2);
+  background-image: linear-gradient(180deg, var(--btn-iron-2) 0%, var(--btn-iron-3) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 248, 230, 0.16),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.72),
-    0 2px 6px rgba(0, 0, 0, 0.55);
-  color: var(--ink);
+    inset 0 1px 0 rgba(255, 248, 230, 0.1),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+  color: var(--ink-2);
   font-size: var(--fs-micro);
   cursor: pointer;
 }
