@@ -11,6 +11,7 @@ export interface BoardSkillRowProps {
   stages: readonly Stage[]
   prefixes: ReadonlyMap<string, ReadonlySet<string>>
   locale: Locale
+  stripe?: boolean | undefined
   /** 当前展开格子的 id，没有则 null */
   focusId: string | null
   onToggle(event: MouseEvent<HTMLButtonElement>, next: Focus): void
@@ -21,22 +22,24 @@ export function BoardSkillRow({
   stages,
   prefixes,
   locale,
+  stripe,
   focusId,
   onToggle,
 }: BoardSkillRowProps) {
   const rowName = displayName(row.name)
   return (
-    <tr className="stageboard__row stageboard__row--skill">
+    <tr className="stageboard__row stageboard__row--skill" data-stripe={stripe ? 'alt' : undefined}>
       <th scope="row" lang={row.name.text === null ? 'en' : locale}>
         {rowName}
       </th>
       {row.cells.map((cell, column) => {
         const stage = stages[column]
         if (cell === null || stage === undefined) {
+          const removedFromPrev = column > 0 && row.cells[column - 1] !== null
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: 列位置就是阶段身份
             <td key={column}>
-              <NoneCell />
+              <NoneCell removed={removedFromPrev} />
             </td>
           )
         }

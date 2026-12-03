@@ -288,7 +288,7 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
         finish()
       })
   }
-  const test = button('测试连接', 'pt-btn--quiet test', () => {
+  const test = button('测试连接', 'pt-btn--sm test', () => {
     if (running) return
     const abort = new AbortController()
     run(
@@ -323,11 +323,11 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
       updateDirty()
       return '已保存。'
     })
-  const save = button('保存服务并返回', 'save', () => {
+  const save = button('保存服务并返回', 'pt-btn--primary save', () => {
     if (running) return
     guardLeave(save, limitsSnapshot() === savedLimits ? [] : ['限额'], saveService, true)
   })
-  const back = button('返回', 'pt-btn--quiet settings-back', () => {
+  const back = button('返回', 'pt-btn--sm settings-back', () => {
     if (running && !running.abort) return
     cancelTesting()
     const groups = []

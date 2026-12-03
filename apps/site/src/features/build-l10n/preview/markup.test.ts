@@ -68,7 +68,7 @@ describe('resolveRgbTag', () => {
     expect(resolveRgbTag('rgb(255, 255, 255)')).toBe('#ffffff')
   })
 
-  it('结果对对照行与译文提示框最亮的底 --raised #1e222c ≥4.5:1（含近黑输入与取整边界）', () => {
+  it('结果对对照行与译文提示框最亮的底 --raised #22201e ≥4.5:1（含近黑输入与取整边界）', () => {
     for (const raw of [
       'rgb(120, 0, 0)',
       'rgb(255, 255, 255)',
@@ -78,7 +78,7 @@ describe('resolveRgbTag', () => {
     ]) {
       const color = resolveRgbTag(raw)
       expect(color).not.toBeNull()
-      expect(contrastRatio(color ?? '', '#1e222c'), raw).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(color ?? '', '#22201e'), raw).toBeGreaterThanOrEqual(4.5)
     }
   })
 

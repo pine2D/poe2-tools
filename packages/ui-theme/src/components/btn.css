@@ -1,4 +1,5 @@
-/* 通用按钮：操作角色决定颜色，尺寸变体只决定大小；普通操作统一使用无衬线。 */
+/* 锻铁展台三档立体金属按钮（零位图纯 CSS，网站与扩展共享，DESIGN §4.5）：
+   普通钮 = 2px 锻铁斜切四段折光；--gold = 鎏金重点次操作；--primary = 绯红珐琅铸金主操作；--quiet = 低调文字操作。 */
 @keyframes ptSheenPass {
   0% {
     transform: translateX(-140%) skewX(-22deg);
@@ -17,49 +18,144 @@
 }
 
 .pt-btn {
+  position: relative;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 46px;
-  padding: 0 22px;
-  border: 1px solid var(--control-edge);
+  min-height: 46px;
+  padding: 12px 22px;
+  border: 2px solid var(--control-edge);
+  border-top-color: var(--bevel-top);
+  border-bottom-color: var(--bevel-bot);
   border-radius: 0;
-  background: var(--raised);
-  color: var(--ink);
-  font: 600 0.96875rem / 1 var(--font-zh-cn);
+  background-color: var(--raised);
+  background-image: linear-gradient(
+    180deg,
+    var(--btn-iron-1) 0%,
+    var(--btn-iron-2) 49%,
+    var(--btn-iron-3) 52%,
+    var(--btn-iron-4) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 230, 0.2),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.72),
+    0 1px 0 rgba(255, 240, 200, 0.06),
+    0 0 0 1px #0a0908,
+    0 5px 14px rgba(0, 0, 0, 0.65);
+  color: var(--title-gold);
+  font: 600 var(--fs-data) / 1.2 var(--font-zh-cn);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 .pt-btn:hover {
+  border-color: var(--hover-edge);
+  border-top-color: var(--hover-bevel-top);
+  border-bottom-color: var(--hover-bevel-bot);
   background-color: var(--raised-2);
+  background-image: linear-gradient(
+    180deg,
+    var(--btn-iron-hover-1) 0%,
+    var(--btn-iron-hover-2) 50%,
+    var(--btn-iron-hover-3) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 198, 0.34),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.72),
+    0 0 0 1px #0c0a07,
+    0 6px 18px rgba(0, 0, 0, 0.72),
+    0 0 14px rgba(212, 162, 72, 0.18);
+  color: var(--gold-pale);
+}
+.pt-btn:active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.985);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
+    0 0 0 1px #0a0908,
+    0 2px 6px rgba(0, 0, 0, 0.7);
 }
 .pt-btn:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 3px;
 }
-/* 文字操作保留点击区与焦点环，不与主次按钮争夺边框权重。 */
+
+/* 低调文字操作：保留点击区与焦点环，不与主次锻铁按钮争夺边框权重 */
 .pt-btn--quiet {
+  border-width: 1px;
   border-color: transparent;
   background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  text-shadow: none;
   color: var(--ink-2);
 }
 .pt-btn--quiet:hover {
-  border-color: transparent;
-  background-color: var(--raised-2);
-  color: var(--ink);
+  border-color: rgba(204, 158, 79, 0.45);
+  background-color: rgba(204, 158, 79, 0.1);
+  background-image: none;
+  box-shadow: none;
+  color: var(--gold-pale);
 }
-.pt-btn--primary {
-  position: relative;
-  overflow: hidden;
-  border-color: var(--action-edge);
-  background-color: var(--steel);
-  background-image: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot));
+.pt-btn--quiet:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+/* 鎏金重点次操作（如“一键带进 CoE”“查看扩展全表面”）：2px 铸金斜切四段鎏金渐变 */
+.pt-btn--gold {
+  border-color: #c59643;
+  border-top-color: #f6dc96;
+  border-bottom-color: #5b3e15;
+  background-color: #3a2910;
+  background-image: linear-gradient(180deg, #59401a 0%, #3a2910 49%, #261b0a 52%, #36250f 100%);
   box-shadow:
-    inset 0 1px 0 rgba(251, 227, 162, 0.35),
-    inset 0 0 0 1px var(--steel-edge);
+    inset 0 1px 0 rgba(255, 242, 198, 0.36),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.78),
+    0 0 0 1.5px #120c06,
+    0 6px 16px rgba(0, 0, 0, 0.65);
+  color: var(--gold-pale);
+}
+.pt-btn--gold:hover {
+  border-color: #efd085;
+  border-top-color: #fff4ce;
+  border-bottom-color: #7c561d;
+  background-color: #4b3516;
+  background-image: linear-gradient(180deg, #6b4d20 0%, #483314 49%, #30220d 52%, #442f13 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 214, 0.46),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.78),
+    0 0 0 1.5px #120c06,
+    0 8px 20px rgba(0, 0, 0, 0.72),
+    0 0 16px rgba(212, 162, 72, 0.24);
   color: var(--label);
+}
+
+/* 绯红珐琅主操作：2px 铸金斜切 + 四段绯红折光 + 单向一次性纯 GPU 扫光 */
+.pt-btn--primary {
+  overflow: hidden;
+  border-color: #cfa04b;
+  border-top-color: #fbe3a2;
+  border-bottom-color: #6a4919;
+  background-color: var(--steel);
+  background-image: linear-gradient(
+    180deg,
+    var(--crimson-top) 0%,
+    #7f1914 48%,
+    var(--crimson-bot) 52%,
+    #721712 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 174, 0.36),
+    inset 0 -3px 7px rgba(28, 3, 2, 0.85),
+    0 0 0 1px #140c07,
+    0 0 0 2px rgba(154, 112, 46, 0.52),
+    0 8px 22px rgba(0, 0, 0, 0.76);
+  color: var(--label);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92);
 }
 .pt-btn--primary::after {
   content: "";
@@ -72,86 +168,142 @@
   opacity: 0;
 }
 .pt-btn--primary:hover {
+  border-color: #f6d586;
+  border-top-color: #fff7d6;
+  border-bottom-color: #8c6222;
   background-color: var(--steel-hi);
-  background-image: linear-gradient(180deg, var(--crimson-hover-top), var(--crimson-hover-bot));
+  background-image: linear-gradient(
+    180deg,
+    var(--crimson-hover-top) 0%,
+    #96201a 48%,
+    var(--crimson-hover-bot) 52%,
+    #871c16 100%
+  );
+  box-shadow:
+    inset 0 2px 0 rgba(255, 242, 198, 0.58),
+    inset 0 -3px 7px rgba(28, 3, 2, 0.85),
+    0 0 0 2px #160d07,
+    0 0 0 3.5px rgba(235, 194, 110, 0.75),
+    0 10px 28px rgba(152, 34, 24, 0.45);
+  color: var(--label);
 }
 @media (hover: hover) and (pointer: fine) {
   .pt-btn--primary:hover:not(:disabled)::after {
     animation: ptSheenPass 520ms var(--ease-out) 1;
   }
 }
+
 /* 危险确认（DESIGN 色彩表）：只用于行内二次确认的“确认删除／确认清除” */
 .pt-btn--danger {
   border-color: var(--danger-edge);
+  border-top-color: #e08274;
+  border-bottom-color: #3d110d;
   background-color: var(--danger-bg);
+  background-image: linear-gradient(180deg, #6e231c 0%, #521813 52%, #3d120e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 217, 210, 0.25),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.75),
+    0 0 0 1.5px #120807;
   color: var(--danger-ink);
 }
 .pt-btn--danger:hover {
   border-color: var(--danger-ink);
+  border-top-color: #ffe8e3;
+  border-bottom-color: #5a1d17;
   background-color: var(--danger-bg);
+  background-image: linear-gradient(180deg, #822a22 0%, #5e1d17 52%, #4a1510 100%);
+  color: var(--danger-ink);
 }
-/* 尺寸不覆盖操作角色：小号主操作仍为钢蓝，文字操作仍为透明底。 */
+
+/* 尺寸不覆盖操作角色：小号主操作仍为绯红，鎏金仍为鎏金，文字操作仍为透明底 */
 .pt-btn--sm {
+  min-height: 38px;
   height: 38px;
   padding: 0 12px;
   font-size: 0.84375rem;
 }
-/* --xs：只用于 34px 高的词典状态条里的“重试” */
 .pt-btn--xs {
+  min-height: 28px;
   height: 28px;
   padding: 0 10px;
   border-radius: 0;
   font-size: 0.78125rem;
 }
-/* --wide：通栏，文字靠左、箭头靠右（mockup :156；C 档通栏按钮内边距 36px，:174；只用于首页入口卡） */
 .pt-btn--wide {
   display: flex;
   width: 100%;
   justify-content: space-between;
   padding: 0 36px;
 }
-/* --block：通栏，内容居中，图标在文字前，左右 22px（构筑侧栏；spec §5.6） */
 .pt-btn--block {
   display: flex;
   width: 100%;
 }
-/* “仅看待核对”按下态：与分段控件选中项一致，悬停不改变底（spec §5.12） */
+
+/* 按下/激活态：暖金鎏金立体块，悬停不改变底 */
 .pt-btn[aria-pressed="true"],
 .pt-btn[aria-pressed="true"]:hover {
-  background-color: var(--raised-2);
-  box-shadow: inset 0 0 0 1px var(--bronze);
-  color: var(--ink);
+  border-color: var(--bronze);
+  border-top-color: #fae19a;
+  border-bottom-color: #4f3613;
+  background-color: #3a2910;
+  background-image: linear-gradient(180deg, #4b3616 0%, #2c1f0c 52%, #24190a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 198, 0.34),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.7),
+    0 0 0 1.5px #0d0905;
+  color: var(--gold-pale);
   font-weight: 600;
 }
-/* 禁用态沿用改版前（controls.css:22） */
+
+/* 禁用态：保留暖黑曜暗铁轮廓但不发光、不下沉 */
 .pt-btn:disabled {
   border-color: var(--line-2);
+  border-top-color: var(--line-2);
+  border-bottom-color: var(--line);
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, var(--btn-iron-2), var(--btn-iron-3));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color: var(--ink-2);
+  text-shadow: none;
   cursor: not-allowed;
 }
 .pt-btn:disabled:hover {
-  background-color: var(--raised);
+  border-color: var(--line-2);
+  border-top-color: var(--line-2);
+  border-bottom-color: var(--line);
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, var(--btn-iron-2), var(--btn-iron-3));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  color: var(--ink-2);
 }
 .pt-btn--quiet:disabled,
 .pt-btn--quiet:disabled:hover {
   border-color: transparent;
   background-color: transparent;
-  color: var(--ink-3);
-}
-/* 主操作禁用：去掉绯红渐变底、内边与扫光，改为中性底，避免与可用态混淆 */
-.pt-btn--primary:disabled,
-.pt-btn--primary:disabled:hover {
-  background-color: var(--raised);
   background-image: none;
   box-shadow: none;
+  color: var(--ink-3);
+}
+.pt-btn--primary:disabled,
+.pt-btn--primary:disabled:hover,
+.pt-btn--gold:disabled,
+.pt-btn--gold:disabled:hover {
+  border-color: var(--line-2);
+  border-top-color: var(--line-2);
+  border-bottom-color: var(--line);
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, var(--btn-iron-2), var(--btn-iron-3));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color: var(--ink-2);
+  text-shadow: none;
 }
 .pt-btn--primary:disabled::after {
   animation: none;
   display: none;
 }
 
-/* ≤600px：只在宽屏显示的文字片段隐藏；所有按钮最小高 44px（默认高 46，只需抬高 --sm、--xs） */
+/* ≤600px：只在宽屏显示的文字片段隐藏；所有按钮最小高 44px */
 @media (max-width: 600px) {
   .pt-wide-only {
     display: none;
@@ -164,6 +316,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pt-btn {
+    transition: none;
+  }
+  .pt-btn:active:not(:disabled) {
+    transform: none;
+  }
   .pt-btn--primary::after,
   .pt-btn--primary:hover:not(:disabled)::after {
     animation: none;
@@ -171,49 +329,68 @@
   }
 }
 
-/* 强制色彩：按下态的内边（box-shadow）会被去掉，改用 Highlight 外框 */
+/* 强制色彩：去渐变与投影，统一 2px 系统色边框（常态与按下聚焦等宽，零位移） */
 @media (forced-colors: active) {
   .pt-btn,
-  .pt-btn:hover {
-    border-color: ButtonText;
-  }
+  .pt-btn:hover,
+  .pt-btn:active:not(:disabled),
   .pt-btn--primary,
-  .pt-btn--primary:hover {
+  .pt-btn--primary:hover,
+  .pt-btn--gold,
+  .pt-btn--gold:hover,
+  .pt-btn--danger,
+  .pt-btn--danger:hover {
+    border: 2px solid ButtonText;
     background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .pt-btn--quiet,
+  .pt-btn--quiet:hover {
+    border-width: 1px;
+    border-color: transparent;
   }
   .pt-btn--primary::after {
     display: none;
   }
   .pt-btn:disabled,
+  .pt-btn:disabled:hover,
+  .pt-btn--primary:disabled,
+  .pt-btn--primary:disabled:hover,
+  .pt-btn--gold:disabled,
+  .pt-btn--gold:disabled:hover,
   .pt-btn--quiet:disabled,
   .pt-btn--quiet:disabled:hover {
     border-color: GrayText;
+    background-image: none;
+    box-shadow: none;
     color: GrayText;
   }
-  .pt-btn[aria-pressed="true"] {
+  .pt-btn[aria-pressed="true"],
+  .pt-btn[aria-pressed="true"]:hover {
+    border-color: ButtonText;
+    background-image: none;
+    box-shadow: none;
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
-  /* 按下且键盘聚焦：上一条的内框与焦点环同为 outline，会把焦点环盖住；此时照常画焦点环，按下态改由 Highlight 边框表示。
-     附录 B.10 ①：1px 边框与未按下的 1px ButtonText 边框难以分辨，加到 2px；多出的 1px 由左右内边距各减 1px 抵消
-     （.pt-btn 22px→21px），border-box 尺寸与文字位置不变。上下内边距为 0、高度由 height / min-height 固定，不需补偿 */
   .pt-btn[aria-pressed="true"]:focus-visible {
-    padding-inline: 21px;
-    border-width: 2px;
-    border-color: Highlight;
     outline: var(--focus-ring);
     outline-offset: 3px;
+    border-width: 2px;
+    border-color: Highlight;
+    padding-inline: 22px;
   }
-  /* 上一条是 (0,3,0)，会盖过各尺寸变体 (0,1,0) 的内边距，所以每个声明了左右内边距的变体都按自己的值减 1px
-     （--sm 12→11、--xs 10→9、--wide 36→35；--block 不声明内边距，沿用基础 22px，由上一条补偿）。
-     这几条与上一条同为 (0,3,0)，必须排在其后，彼此先后与上面的变体声明一致 */
+  .pt-btn--quiet[aria-pressed="true"]:focus-visible {
+    padding-inline: 21px;
+  }
   .pt-btn--sm[aria-pressed="true"]:focus-visible {
-    padding-inline: 11px;
+    padding-inline: 12px;
   }
   .pt-btn--xs[aria-pressed="true"]:focus-visible {
-    padding-inline: 9px;
+    padding-inline: 10px;
   }
   .pt-btn--wide[aria-pressed="true"]:focus-visible {
-    padding-inline: 35px;
+    padding-inline: 36px;
   }
 }

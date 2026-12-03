@@ -1,13 +1,16 @@
-/* spec §5.8 名称牌（游戏对象层）：两行居中；三段深色渐变底、顶边 knot 扣、0.05 颗粒。
-   变体色由 --np-* 给出，取值与 src/testing/gate.ts 的 NAMEPLATE_VARIANTS 一致（§4.3 门禁）。
-   名称牌上不使用 --ink-3（对 #31291d 只有 4.45:1）。 */
+/* 锻铁展台稀有度受光双翼名称牌（DESIGN §4.5、spec §5.8）：
+   三段金属深浅渐变 + 顶部椭圆高光灯晕 + 2px 金属下棱 + 左右 38×54px 实体受光金属双翼。
+   变体色由 --np-* 给出，取值与 src/testing/gate.ts 的 NAMEPLATE_VARIANTS 一致（§4.3 门禁，全部 ≥6:1 / ≥4.5:1）。
+   名称牌上不使用 --ink-3。 */
 .pt-nameplate {
   --np-p1: #31291d;
   --np-p2: #211b14;
   --np-p3: #16120d;
+  --np-glow: rgba(242, 196, 86, 0.1);
   --np-edge: #6e5634;
   --np-name: #efe6d2;
-  --np-name-2: #bcae95;
+  --np-base: #f0e7d4;
+  --np-name-2: #c8bc9f;
   --np-tag-edge: rgba(110, 86, 52, 0.85);
   position: relative;
   display: flex;
@@ -16,10 +19,15 @@
   justify-content: center;
   gap: 3px;
   min-height: 62px;
-  padding: 9px 40px 8px;
-  border-bottom: 1px solid var(--np-edge);
-  background: var(--item-bg);
-  box-shadow: none;
+  padding: 14px 48px 12px;
+  border-bottom: 2px solid var(--np-edge);
+  background:
+    radial-gradient(ellipse 70% 90% at 50% 0%, var(--np-glow), transparent 72%),
+    linear-gradient(180deg, var(--np-p1) 0%, var(--np-p2) 58%, var(--np-p3) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.28),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.65),
+    0 4px 12px rgba(0, 0, 0, 0.72);
   text-align: center;
 }
 /* 卡内没有对照行或已折叠时去掉底边 */
@@ -32,34 +40,99 @@
   --np-p1: #31291d;
   --np-p2: #211b14;
   --np-p3: #16120d;
+  --np-glow: rgba(242, 196, 86, 0.1);
   --np-edge: #6e5634;
   --np-name: #efe6d2;
-  --np-name-2: #bcae95;
+  --np-base: #f0e7d4;
+  --np-name-2: #c8bc9f;
 }
-/* unique：顶边扣的宝石换传奇橙（与 tokens.css 的 .pt-attr-unique 同值） */
+/* rare（稀有金）：暖金铸铜顶光，顶光合成峰值对比度 ≥5.29:1 */
+.pt-nameplate--rare {
+  --np-p1: #4b3714;
+  --np-p2: #291e0a;
+  --np-p3: #140e06;
+  --np-glow: rgba(242, 196, 86, 0.16);
+  --np-edge: #c89742;
+  --np-name: #f6e776;
+  --np-base: #f4ebd8;
+  --np-name-2: #ddd3be;
+  --np-tag-edge: rgba(200, 151, 66, 0.72);
+}
+/* magic（魔法蓝）：钴蓝金属顶光，顶光合成峰值对比度 ≥6.49:1 */
+.pt-nameplate--magic {
+  --np-p1: #1e285c;
+  --np-p2: #12183b;
+  --np-p3: #090c1e;
+  --np-glow: rgba(136, 148, 255, 0.16);
+  --np-edge: #6e79e0;
+  --np-name: #c0c6ff;
+  --np-base: #e4e7ff;
+  --np-name-2: #cdd3f2;
+  --np-tag-edge: rgba(110, 121, 224, 0.72);
+}
+/* unique（传奇橙）：赤铜火光渐变，顶光合成峰值对比度 ≥5.73:1 */
 .pt-nameplate--unique {
-  --np-p1: #4a2512;
-  --np-p2: #2c1609;
-  --np-p3: #1a0c04;
-  --np-edge: #af6025;
-  --np-name: #f27b2e;
-  --np-name-2: #e7a070;
-  --np-tag-edge: rgba(175, 96, 37, 0.75);
+  --np-p1: #4c210c;
+  --np-p2: #2b1206;
+  --np-p3: #160903;
+  --np-glow: rgba(242, 140, 68, 0.16);
+  --np-edge: #cf6f32;
+  --np-name: #ffb073;
+  --np-base: #f8d4b8;
+  --np-name-2: #e8c1a4;
+  --np-tag-edge: rgba(207, 111, 50, 0.75);
   --gem-1: #ffd8b5;
   --gem-2: #f07a2c;
   --gem-3: #6e2405;
   --gem-4: #b44f19;
 }
-/* gem（技能）：三段底比 base 暗一档；名称 #1ba29b（--gem）对 p1 5.18:1，英文名 #8cc5c1（--gem-en）；扣保持琥珀（B7） */
+/* normal（普通铁）：暖灰锻铁顶光，顶光合成峰值对比度 ≥5.16:1 */
+.pt-nameplate--normal {
+  --np-p1: #2f2c28;
+  --np-p2: #1c1a18;
+  --np-p3: #100f0e;
+  --np-glow: rgba(232, 227, 216, 0.12);
+  --np-edge: #867e72;
+  --np-name: #e8e3d8;
+  --np-base: #e8e3d8;
+  --np-name-2: #c2bcb0;
+  --np-tag-edge: rgba(134, 126, 114, 0.65);
+}
+/* gem（技能）：三段底比 base 暗一档，顶光合成峰值对比度 ≥6.46:1；扣保持琥珀（B7） */
 .pt-nameplate--gem {
   --np-p1: #261f17;
   --np-p2: #1b1611;
   --np-p3: #12100c;
+  --np-glow: rgba(73, 201, 189, 0.12);
   --np-edge: #1ba29b;
-  --np-name: #1ba29b;
-  --np-name-2: #8cc5c1;
+  --np-name: #49c9bd;
+  --np-base: #c8ebe8;
+  --np-name-2: #9cd3cf;
 }
-/* 顶边中央 36×14 的 knot 扣（§5.8，:448） */
+/* 实体金属受光双翼（对齐 v3-sculpted-relief.css:393-406） */
+.pt-nameplate__wing {
+  position: absolute;
+  top: 50%;
+  width: 38px;
+  height: 54px;
+  transform: translateY(-50%);
+  opacity: 0.98;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.9));
+}
+.pt-nameplate__wing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pt-nameplate__wing--l {
+  left: 6px;
+}
+.pt-nameplate__wing--r {
+  right: 6px;
+  transform: translateY(-50%) scaleX(-1);
+}
+/* 顶边中央 36×14 的旧 knot 扣隐藏 */
 .pt-nameplate__clasp {
   display: none;
 }
@@ -74,7 +147,17 @@
   color: var(--np-name);
   font: 700 1.25rem / 1.25 var(--pt-serif);
   letter-spacing: 0.03em;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.95),
+    0 0 18px rgba(246, 231, 118, 0.18);
+  overflow-wrap: anywhere;
+}
+.pt-nameplate__base {
+  max-width: 100%;
+  color: var(--np-base);
+  font: 600 var(--fs-data) / 1.3 var(--pt-serif);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   overflow-wrap: anywhere;
 }
 /* 繁体只对名称切 TC 栈（§4.4）；名称元素自身带 lang */
@@ -89,9 +172,11 @@
   color: inherit;
 }
 .pt-nameplate__en {
+  max-width: 100%;
   color: var(--np-name-2);
   font: 400 var(--fs-small) / 1.2 var(--pt-cinzel);
   letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
 }
 /* “基底名未收录 / 传奇名未收录”：状态文字 --miss（对 #31291d 7.16:1），虚线框同“未命中 · 保留原文” */
 .pt-nameplate__miss {
@@ -204,6 +289,14 @@
     padding-left: 12px;
     padding-right: 12px;
   }
+  .pt-nameplate:has(.pt-nameplate__wing) {
+    padding-left: 34px;
+    padding-right: 34px;
+  }
+  .pt-nameplate__wing {
+    width: 24px;
+    height: 36px;
+  }
   .pt-nameplate__row1 {
     flex-wrap: wrap;
     row-gap: 0;
@@ -264,13 +357,20 @@
     transition: none;
   }
 }
-/* 强制色彩：隐藏颗粒（母题由 motif.css 隐藏）；底边与标签保留边界 */
+/* 强制色彩：隐藏颗粒与双翼；底边与标签保留边界 */
 @media (forced-colors: active) {
-  .pt-nameplate::after {
+  .pt-nameplate::after,
+  .pt-nameplate__wing {
     display: none;
   }
   .pt-nameplate {
     border-bottom-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+  .pt-nameplate__name,
+  .pt-nameplate__base {
+    text-shadow: none;
   }
   .pt-nameplate__tag,
   .pt-nameplate__miss {

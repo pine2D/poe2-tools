@@ -3,7 +3,10 @@
   margin: 0;
   color: var(--plaque-ink);
   font: 700 var(--fs-hero) / 1.18 var(--pt-serif);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.95),
+    0 0 36px rgba(212, 158, 66, 0.18);
   overflow-wrap: anywhere;
 }
 .pt-hero-title--extension {
@@ -13,7 +16,8 @@
   font-size: var(--fs-display);
 }
 .pt-hero-title__gold {
-  color: inherit;
+  font-style: normal;
+  color: var(--gold-bright);
 }
 @media (max-width: 620px) {
   .pt-hero-title--build {

@@ -25,6 +25,7 @@ coverage/
 /.claude/settings.local.json
 /.agents/
 /.codex/
+/.codegraph/
 
 # 第三方导出的真实 .build 样本与抓取缓存：只在本地
 /data/fixtures/local/

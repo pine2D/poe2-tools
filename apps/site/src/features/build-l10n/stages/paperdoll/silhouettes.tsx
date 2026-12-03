@@ -164,31 +164,47 @@ export function SlotSilhouette({ area }: { area: SlotArea }): ReactElement {
     case 'belt':
       return (
         <svg viewBox="0 0 72 34" fill="none" aria-hidden="true">
-          <rect
-            x="6"
-            y="10"
-            width="60"
-            height="14"
-            rx="2"
-            fill="currentColor"
-            opacity="0.26"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeOpacity="0.44"
+          <path
+            d="M5,11 L26,11 L26,25 L5,25 C3.5,25 3,23.5 3,22 L3,14 C3,12.5 3.5,11 5,11 Z M46,11 L67,11 C68.5,11 69,12.5 69,14 L69,22 C69,23.5 68.5,25 67,25 L46,25 Z"
+            fill="#000"
+            opacity="0.45"
           />
-          <rect
-            x="28"
-            y="6"
-            width="16"
-            height="22"
-            rx="2"
+          <path
+            d="M6,10 L27,10 L27,24 L6,24 C4.5,24 4,22.5 4,21 L4,13 C4,11.5 4.5,10 6,10 Z M45,10 L66,10 C67.5,10 68,11.5 68,13 L68,21 C68,22.5 67.5,24 66,24 L45,24 Z"
+            fill="currentColor"
+            opacity="0.24"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeOpacity="0.48"
+          />
+          <path
+            d="M11,17 H22 M50,17 H61"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeDasharray="2 3"
+            opacity="0.52"
+          />
+          <circle cx="15" cy="17" r="1.4" fill="#fff" opacity="0.28" />
+          <circle cx="57" cy="17" r="1.4" fill="#fff" opacity="0.28" />
+          <polygon points="36,4 47,9 47,25 36,30 25,25 25,9" fill="#000" opacity="0.52" />
+          <polygon
+            points="36,5 46,9.5 46,24.5 36,29 26,24.5 26,9.5"
             fill="currentColor"
             opacity="0.34"
             stroke="currentColor"
             strokeWidth="1.8"
-            strokeOpacity="0.54"
+            strokeOpacity="0.62"
           />
-          <rect x="28" y="6" width="8" height="22" fill="#fff" opacity="0.16" />
+          <polygon points="36,5 36,29 26,24.5 26,9.5" fill="#fff" opacity="0.16" />
+          <polygon
+            points="36,10 41.5,17 36,24 30.5,17"
+            fill="#06070a"
+            fillOpacity="0.65"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeOpacity="0.6"
+          />
+          <line x1="31" y1="17" x2="41" y2="17" stroke="#fff" strokeWidth="1.4" opacity="0.42" />
         </svg>
       )
     case 'boots':

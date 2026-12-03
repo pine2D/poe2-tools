@@ -1,4 +1,5 @@
 // 阶段看板的派生数据：行模型、各阶段字段索引与待核对项
+import type { Locale } from '@poe2-tools/build-core'
 import { useMemo } from 'react'
 import type { FieldWithRows } from '../../preview/fields'
 import { collectMisses, type MissEntry } from '../../preview/locate'
@@ -23,8 +24,9 @@ export interface BoardData {
 export function useBoardData(
   stages: readonly Stage[],
   fieldsById: ReadonlyMap<string, readonly FieldWithRows[]>,
+  locale: Locale = 'zh-CN',
 ): BoardData {
-  const gear = useMemo(() => gearRows(stages), [stages])
+  const gear = useMemo(() => gearRows(stages, locale), [stages, locale])
   const skills = useMemo(() => skillRows(stages), [stages])
   const fieldMaps = useMemo(
     () =>

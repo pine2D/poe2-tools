@@ -74,12 +74,13 @@ describe('StageBoard', () => {
   it('换装标记：腰带第二阶段“新”，戒指 2 终局“换”，主手第二阶段“改”，第一阶段腰带为空', () => {
     show()
     expect(cell(/^31–60 级 · 腰带：稳步印记（本阶段新增）/).textContent).toContain('新')
-    expect(cell(/^终局 · 戒指 2：Sapphire Ring（换了另一件），有待核对$/).className).toContain(
+    expect(cell(/^终局 · 右戒：Sapphire Ring（换了另一件），有待核对$/).className).toContain(
       'stageboard__cell--miss',
     )
     expect(
-      cell(/^31–60 级 · 主手：炎种长杖（词缀有变化）$/).querySelector('.stageboard__mark'),
-    ).toBeNull()
+      cell(/^31–60 级 · 主手：炎种长杖（词缀有变化）$/).querySelector('.stageboard__mark--modded')
+        ?.textContent,
+    ).toBe('改')
     expect(cell(/^31–60 级 · 主手/).closest('td')?.dataset.change).toBe('modded')
     const belt = screen.getByRole('rowheader', { name: '腰带' }).closest('tr') as HTMLElement
     expect(within(belt).getAllByRole('cell')[0]?.textContent).toBe('—本阶段无')

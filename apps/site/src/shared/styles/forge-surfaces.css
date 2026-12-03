@@ -1,5 +1,20 @@
-/* 网站专属《锻铁展台》实感材质层（严禁被 Chrome 扩展引入）：
+/* 网站专属《锻铁展台》实感材质层（严禁被 Chrome 扩展引入，DESIGN §4、§4.5）：
    使用登记在 docs/data-sources.md“素材白名单（第 3 类）”的 8 张原创玄武岩/锻铁/锤纹金属 9-slice 素材。 */
+
+/* 网站专属斜切金属片共享令牌（收编消费 ui-theme 暖黑曜锻铁令牌，仅由官网消费） */
+:root {
+  --forge-chip-edge: var(--card-top-edge);
+  --forge-chip-top: var(--control-edge);
+  --forge-chip-bot: var(--bevel-bot);
+  --forge-chip-bg-start: var(--btn-iron-2);
+  --forge-chip-bg-end: var(--bg);
+  --forge-chip-active-edge: #e4ba67;
+  --forge-chip-active-top: #fff2be;
+  --forge-chip-active-bot: #6b4b1b;
+  --forge-chip-active-start: #4b3617;
+  --forge-chip-active-end: #261b0b;
+  --forge-chip-active-ink: #fff2c6;
+}
 
 /* 页底玄武岩与顶部炉火微光：挂在独立 fixed 伪元素上，不阻塞滚动绘制；
    将网站层的 .pt-backdrop 底色置为透明，使其透出下方玄武岩层，同时保留 ui-theme/backdrop.css 的零位图纯色回退。 */
@@ -14,12 +29,13 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
+  contain: strict;
   pointer-events: none;
   background-color: var(--page);
   background-image:
-    radial-gradient(ellipse 85% 42% at 50% -6%, rgba(166, 43, 34, 0.22), transparent 62%),
-    radial-gradient(ellipse 60% 30% at 50% 0%, rgba(204, 158, 79, 0.14), transparent 58%),
-    linear-gradient(180deg, rgba(10, 11, 15, 0.56), rgba(10, 11, 15, 0.88) 42%, var(--page) 100%),
+    radial-gradient(ellipse 72% 40% at 50% 0%, rgba(224, 160, 58, 0.26), transparent 62%),
+    radial-gradient(ellipse 42% 28% at 50% 20%, rgba(146, 36, 22, 0.15), transparent 68%),
+    radial-gradient(circle at 50% 48%, rgba(8, 7, 7, 0.2) 36%, rgba(4, 4, 3, 0.9) 100%),
     url("/textures/basalt-stone.jpg");
   background-position: center;
   background-size: auto, auto, auto, 380px;
@@ -30,86 +46,213 @@ body::before {
 .pt-header {
   background-color: var(--page);
   background-image:
-    linear-gradient(180deg, rgba(17, 19, 25, 0.84), rgba(10, 11, 15, 0.94)),
+    linear-gradient(180deg, rgba(24, 22, 20, 0.92) 0%, rgba(12, 11, 10, 0.96) 100%),
     url("/textures/forged-iron.jpg");
   background-position: center;
-  background-size: auto, 360px;
+  background-size: auto, 420px;
   background-repeat: no-repeat, repeat;
 }
 
-/* 构筑 I 键角色配装槽位盘底图：哥特石雕祭坛 + 深暗聚光暗角（须置于 .pt-relic 之前，避免 border 简写清空 9-slice 边框） */
-.pt-paperdoll-stage {
+/* 构筑 I 键角色配装槽位盘独立边框回退（未叠用 .pt-relic 时生效；祭坛底图规则置于 .pt-relic* 之后防被覆盖） */
+.pt-paperdoll-stage:not(.pt-relic) {
   position: relative;
   border-width: 1px;
   border-style: solid;
   border-color: var(--line-2);
+}
+
+/* Tier 1 主角游戏器物：240×240 锤纹金属 9-slice 浮雕重框（slice 72；border-width 与 border-image-width 匹配，防子级名称牌裁切内侧铆钉与斜切包边） */
+.pt-relic {
+  position: relative;
+  border: 14px solid transparent;
+  border-image-source: url("/textures/forged-iron-frame.png");
+  border-image-slice: 72;
+  border-image-width: 14px;
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+  background-color: var(--item-bg);
+  background-image: linear-gradient(180deg, var(--page) 0%, var(--abyss) 100%);
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.9),
+    0 24px 56px rgba(0, 0, 0, 0.88);
+}
+.pt-relic--rare {
+  border-image-source: url("/textures/rarity-rare-frame.png");
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.9),
+    0 0 34px rgba(212, 164, 72, 0.16),
+    0 24px 56px rgba(0, 0, 0, 0.9);
+}
+.pt-relic--magic {
+  border-image-source: url("/textures/rarity-magic-frame.png");
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.9),
+    0 0 34px rgba(108, 120, 232, 0.18),
+    0 24px 56px rgba(0, 0, 0, 0.9);
+}
+.pt-relic--unique {
+  border-image-source: url("/textures/rarity-unique-frame.png");
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.9),
+    0 0 36px rgba(218, 118, 52, 0.2),
+    0 24px 56px rgba(0, 0, 0, 0.9);
+}
+.pt-relic--weathered {
+  border: 14px solid transparent;
+  border-image-source: url("/textures/weathered-iron-frame.png");
+  border-image-slice: 72;
+  border-image-width: 18px;
+  border-image-outset: 4px;
+  box-shadow:
+    inset 0 2px 24px rgba(0, 0, 0, 0.88),
+    0 28px 64px rgba(0, 0, 0, 0.9),
+    0 6px 18px rgba(0, 0, 0, 0.78);
+}
+
+/* 构筑 I 键角色配装槽位盘祭坛底图（置于 .pt-relic* 之后，对齐 v3-sculpted-relief.css 暖金火盆透光层） */
+.pt-paperdoll-stage,
+.pt-relic.pt-paperdoll-stage {
+  position: relative;
   background-color: var(--abyss);
   background-image:
-    radial-gradient(ellipse 70% 62% at 50% 42%, rgba(17, 19, 25, 0.28), rgba(4, 5, 7, 0.9) 85%),
+    radial-gradient(ellipse 68% 58% at 50% 46%, rgba(226, 164, 62, 0.16), transparent 62%),
+    linear-gradient(180deg, rgba(8, 7, 7, 0.24), rgba(6, 5, 5, 0.44)),
     url("/textures/paperdoll-altar.jpg");
   background-position: center 42%;
   background-size: cover;
   background-repeat: no-repeat;
 }
 
-/* Tier 1 主角游戏器物：240×240 锤纹金属 9-slice 浮雕重框（slice 72） */
-.pt-relic {
-  position: relative;
-  border: 1px solid var(--gold-dim);
-  border-image-source: url("/textures/forged-iron-frame.png");
-  border-image-slice: 72;
-  border-image-width: 18px;
-  border-image-outset: 0;
-  border-image-repeat: stretch;
-  background-color: var(--item-bg);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 246, 224, 0.05),
-    0 14px 36px rgba(0, 0, 0, 0.62);
-}
-.pt-relic--rare {
-  border-image-source: url("/textures/rarity-rare-frame.png");
-}
-.pt-relic--magic {
-  border-image-source: url("/textures/rarity-magic-frame.png");
-}
-.pt-relic--unique {
-  border-image-source: url("/textures/rarity-unique-frame.png");
-}
-.pt-relic--weathered {
-  border-image-source: url("/textures/weathered-iron-frame.png");
-  border-image-width: 24px;
-  border-image-outset: 3px;
-}
-
-/* Tier 2 展台底盘：哑光锻铁底纹 + 顶部暖金微边，不套第二层铆钉重框 */
+/* Tier 2 哑光暖黑曜暗石展台底盘（顶部 2px 暖金横梁 + 炉火顶光） */
 .pt-altar {
   position: relative;
-  border: 1px solid var(--line-2);
-  border-top-color: var(--bronze-lo);
+  border: 1px solid var(--card-edge);
+  border-top: 2px solid rgba(196, 154, 82, 0.42);
   background-color: var(--bg);
   background-image:
-    linear-gradient(180deg, rgba(204, 158, 79, 0.07), rgba(17, 19, 25, 0.94) 110px, var(--bg)),
+    radial-gradient(ellipse 75% 42% at 50% 0%, rgba(212, 156, 62, 0.09), transparent 66%),
+    linear-gradient(180deg, rgba(20, 18, 17, 0.92) 0%, rgba(12, 11, 10, 0.96) 100%),
     url("/textures/forged-iron.jpg");
   background-position: center;
-  background-size: auto, 360px;
-  background-repeat: no-repeat, repeat;
+  background-size: auto, auto, 360px;
+  background-repeat: no-repeat, no-repeat, repeat;
   box-shadow:
-    inset 0 1px 0 rgba(239, 208, 133, 0.14),
-    0 12px 32px rgba(0, 0, 0, 0.48);
+    inset 0 1px 0 rgba(248, 220, 152, 0.18),
+    0 24px 56px rgba(0, 0, 0, 0.78);
 }
 
-/* Tier 3 净暗工具凹槽与阅读板：零脏纹干扰 */
+/* Tier 2.5 独立凸面暖黑曜锻铁卡片（四边闭合 1px 暗铁框 + 顶棱微高光，用于页面功能/说明/引导卡） */
+.pt-forge-card {
+  position: relative;
+  border: 1px solid var(--card-edge);
+  border-top-color: var(--card-top-edge);
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, rgba(25, 23, 22, 0.95) 0%, rgba(14, 13, 12, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 12px 28px rgba(0, 0, 0, 0.56);
+}
+.pt-forge-card--featured {
+  border-color: var(--metal-edge);
+  border-top: 2px solid rgba(208, 164, 84, 0.58);
+  background-image:
+    radial-gradient(ellipse 72% 48% at 50% 0%, rgba(212, 156, 62, 0.08), transparent 68%),
+    linear-gradient(180deg, rgba(27, 25, 23, 0.96) 0%, rgba(15, 14, 13, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 224, 156, 0.2),
+    0 14px 32px rgba(0, 0, 0, 0.64);
+}
+
+/* Tier 3 嵌内物理深凿玄武岩石槽（仅限展台/卡片内部嵌套使用：粘贴井、拖放区、Diff、示例槽；
+   边框由共享底座 panel.css 的 --well-* 令牌定义，官网层只叠加独占玄武岩纹理与内阴影，零位图不污染扩展） */
 .pt-forge-well {
-  border: 1px solid var(--line);
-  background: var(--well);
+  border: 1px solid var(--well-edge);
+  border-top-color: var(--well-top-edge);
+  border-bottom-color: var(--well-bot-edge);
+}
+.pt-forge-well,
+.pt-panel--inset {
+  background-color: var(--abyss);
+  background-image:
+    linear-gradient(180deg, rgba(8, 8, 7, 0.92), rgba(14, 13, 12, 0.88)),
+    url("/textures/basalt-stone.jpg");
+  background-position: center;
+  background-size: auto, 340px;
+  background-repeat: no-repeat, repeat;
+  box-shadow:
+    inset 0 4px 16px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(226, 186, 114, 0.08);
+}
+
+/* 嵌铜立体铭牌（对齐 v4-reliquary.css .inlaid-badge） */
+.pt-inlaid-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid #3c3730;
+  border-top-color: rgba(212, 174, 102, 0.45);
+  border-bottom-color: #14120f;
+  background: linear-gradient(180deg, var(--raised), var(--bg));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 196, 0.12),
+    0 2px 4px rgba(0, 0, 0, 0.65);
+  color: #ddd2be;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.pt-inlaid-badge--t1 {
+  border-color: #b88a3b;
+  border-top-color: var(--forge-chip-active-top);
+  background: linear-gradient(180deg, var(--tab-start), var(--tab-end));
+  color: var(--forge-chip-active-ink);
+}
+
+/* 渐隐铜金铁线配居中菱钉（对齐 obsidian-forge.css .filigree-divider） */
+.pt-filigree-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.pt-filigree-divider::before,
+.pt-filigree-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(196, 154, 82, 0.48), transparent);
+}
+.pt-filigree-divider__gem {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid var(--gold-bright);
+  background: rgba(204, 158, 79, 0.25);
 }
 
 @media (max-width: 720px) {
   .pt-relic {
+    border-width: 7px;
     border-image-width: 14px;
   }
   .pt-relic--weathered {
+    border-width: 8px;
     border-image-width: 16px;
+    border-image-outset: 2px;
+  }
+}
+
+@media (max-width: 720px) {
+  .pt-relic {
+    border-width: 10px;
+    border-image-width: 10px;
+  }
+  .pt-relic--weathered {
+    border-width: 10px;
+    border-image-width: 14px;
     border-image-outset: 2px;
   }
 }
@@ -127,11 +270,25 @@ body::before {
   }
   .pt-relic,
   .pt-altar,
+  .pt-forge-card,
+  .pt-forge-card--featured,
   .pt-paperdoll-stage,
-  .pt-forge-well {
+  .pt-relic.pt-paperdoll-stage,
+  .pt-forge-well,
+  .pt-inlaid-badge {
     border: 2px solid CanvasText;
     border-image: none;
     background: Canvas;
+    background-image: none;
     box-shadow: none;
+  }
+  /* .pt-panel--inset 边框由共享 panel.css 保持 1px solid CanvasText，此处仅清玄武岩位图底纹与阴影，避免 2px 尺寸跳变 */
+  .pt-panel--inset {
+    background: Canvas;
+    background-image: none;
+    box-shadow: none;
+  }
+  .pt-filigree-divider__gem {
+    display: none;
   }
 }

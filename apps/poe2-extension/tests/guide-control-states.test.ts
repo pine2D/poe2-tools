@@ -16,7 +16,7 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-it('侧栏禁用主操作使用中性底和边，横幅按钮也保持相同规则', () => {
+it('侧栏禁用主操作使用暖黑曜中性暗铁底和斜面，去绯红渐变，横幅按钮保持相同规则', () => {
   const style = document.createElement('style')
   style.textContent = css
   document.head.append(style)
@@ -24,14 +24,14 @@ it('侧栏禁用主操作使用中性底和边，横幅按钮也保持相同规�
     <button class="pt-btn guide-begin" disabled>先重新读取</button>
     <div class="guide-banner"><button class="pt-btn" disabled>配置翻译服务</button></div>
   </main>`
-  const begin = document.querySelector('.guide-begin') as HTMLElement
-  expect(getComputedStyle(begin).backgroundImage).toBe('none')
   for (const button of document.querySelectorAll('button')) {
     const computed = getComputedStyle(button)
-    expect(computed.backgroundColor).toBe('#1e222c')
-    expect(computed.backgroundImage).not.toContain('gradient')
-    expect(computed.borderTopColor).toBe('#353c4a')
-    expect(computed.boxShadow).toBe('none')
+    expect(computed.backgroundColor).toBe('#22201e')
+    expect(computed.backgroundImage).toContain('linear-gradient')
+    expect(computed.backgroundImage).not.toContain('#aa2e25')
+    expect(computed.backgroundImage).not.toContain('var(--crimson')
+    expect(computed.borderTopColor).toBe('#666159')
+    expect(computed.boxShadow).toContain('inset')
   }
 })
 

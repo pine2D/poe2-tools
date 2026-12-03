@@ -1,7 +1,7 @@
 // @vitest-environment node
 // 构筑页页面样式与 ui-theme 组件样式的结构门禁（spec §4.5、§6.4.2、§6.7；契约 §7.3）。
 // 页面样式按 main.tsx 的引入顺序拼接后解析，“最终取值”取后写的一条（与层叠顺序一致）。
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { type CssRule, parseRules, rootTokens } from '../../../../packages/ui-theme/src/testing/css'
 
@@ -16,6 +16,8 @@ const BUILD_STYLES = [
   'overview',
   'cards',
   'table',
+  'stageboard',
+  'paperdoll',
   'responsive',
   'a11y',
 ] as const
@@ -164,6 +166,7 @@ describe('强制色彩下图标随系统色（spec §5.15；M2 移交 F2）', ()
     build: ['base', ...BUILD_STYLES, 'site'],
     home: ['base', 'site', 'l1-demo', 'home'],
     extension: ['base', 'site', 'l1-demo', 'extension'],
+    craft: ['base', 'site', 'craft-archive'],
   } as const
   const ICON = /(^|[\s>+~])svg$|\.icon$|-icon$/
   for (const [page, names] of Object.entries(PAGES)) {
@@ -219,21 +222,117 @@ describe('减少动态效果（spec §4.6、§8.4）', () => {
     const duration = rule.declarations.get('transition-duration') ?? '0s'
     return transition !== 'none' || duration.split(',').some((item) => !/^\s*0m?s\s*$/.test(item))
   }
-  it('声明了过渡的规则（含只写 transition-duration 的打开态），在减少动态效果规则里有同选择器的 transition: none', () => {
-    const reset = new Set(
-      rules
-        .filter(
-          (rule) => reduced(rule) && norm(rule.declarations.get('transition') ?? '') === 'none',
-        )
-        .flatMap((rule) => rule.selectors.map(flat)),
+  it('全站四路由、锻铁表层与共享底座声明的过渡与动画，在减少动态效果下均有同选择器复位（含 @keyframes）', () => {
+    const allSiteStyles = [
+      ...BUILD_STYLES,
+      'base',
+      'site',
+      'home',
+      'extension',
+      'craft-archive',
+      'forge-surfaces',
+      'l1-demo',
+    ]
+    const animated = (rule: CssRule): boolean => {
+      if (rule.selectors.some((s) => s.startsWith('@keyframes'))) return false
+      const anim = norm(rule.declarations.get('animation') ?? 'none')
+      const animName = norm(rule.declarations.get('animation-name') ?? 'none')
+      return anim !== 'none' || animName !== 'none'
+    }
+    const siteRules = parseRules(
+      [
+        ...allSiteStyles.map((name) => read(`apps/site/src/shared/styles/${name}.css`)),
+        read('apps/site/src/shared/vfx/vfx.css'),
+      ].join('\n'),
     )
-    for (const rule of rules) {
-      if (reduced(rule) || !moving(rule)) continue
-      for (const selector of rule.selectors) expect(reset.has(flat(selector)), selector).toBe(true)
+    const lastResetTrans = new Map<string, number>()
+    const lastResetAnim = new Map<string, number>()
+    siteRules.forEach((rule, idx) => {
+      if (!reduced(rule)) return
+      if (norm(rule.declarations.get('transition') ?? '') === 'none') {
+        for (const selector of rule.selectors) lastResetTrans.set(flat(selector), idx)
+      }
+      if (
+        norm(rule.declarations.get('animation') ?? '') === 'none' ||
+        norm(rule.declarations.get('animation-name') ?? '') === 'none'
+      ) {
+        for (const selector of rule.selectors) lastResetAnim.set(flat(selector), idx)
+      }
+    })
+    siteRules.forEach((rule, idx) => {
+      if (reduced(rule)) return
+      if (moving(rule)) {
+        for (const selector of rule.selectors) {
+          const resetIdx = lastResetTrans.get(flat(selector))
+          expect(resetIdx, `transition: ${selector}`).toBeDefined()
+          expect(resetIdx ?? -1, `transition cascade order: ${selector}`).toBeGreaterThan(idx)
+        }
+      }
+      if (animated(rule)) {
+        for (const selector of rule.selectors) {
+          const resetIdx = lastResetAnim.get(flat(selector))
+          expect(resetIdx, `animation: ${selector}`).toBeDefined()
+          expect(resetIdx ?? -1, `animation cascade order: ${selector}`).toBeGreaterThan(idx)
+        }
+      }
+    })
+    // 跨包守护 packages/ui-theme/src/components/*.css 的 animation 减动效复位（B12：零改共享包代码）
+    const uiCompDir = new URL('../../../../packages/ui-theme/src/components/', import.meta.url)
+    for (const file of readdirSync(uiCompDir).filter((name) => name.endsWith('.css'))) {
+      const uiRules = parseRules(read(`packages/ui-theme/src/components/${file}`))
+      const uiAnimReset = new Set(
+        uiRules
+          .filter(
+            (rule) =>
+              reduced(rule) &&
+              (norm(rule.declarations.get('animation') ?? '') === 'none' ||
+                norm(rule.declarations.get('animation-name') ?? '') === 'none'),
+          )
+          .flatMap((rule) => rule.selectors.map(flat)),
+      )
+      for (const rule of uiRules) {
+        if (reduced(rule) || !animated(rule)) continue
+        for (const selector of rule.selectors) {
+          expect(uiAnimReset.has(flat(selector)), `ui-theme/${file}: ${selector}`).toBe(true)
+        }
+      }
     }
   })
-  it('减少动态效果规则里不再保留任何非零时长的过渡（Toast、设置弹层不再留 100ms 淡入淡出）', () => {
-    for (const rule of rules.filter(reduced)) {
+  it('全站样式引用的 --dur-* / --ease-* 令牌均在 tokens.css 有真实定义（防 IACVT 0ms 硬切）', () => {
+    const cssFiles = [
+      ...readdirSync(new URL('../shared/styles/', import.meta.url))
+        .filter((name) => name.endsWith('.css'))
+        .map((name) => `apps/site/src/shared/styles/${name}`),
+      'apps/site/src/shared/vfx/vfx.css',
+    ]
+    const missing: string[] = []
+    for (const rel of cssFiles) {
+      const content = read(rel)
+      for (const match of content.matchAll(/var\(\s*(--(?:dur|ease)-[a-z0-9-]+)\s*\)/g)) {
+        const token = match[1] ?? ''
+        if (!SCALE.has(token)) missing.push(`${rel}: ${token}`)
+      }
+    }
+    expect(missing).toEqual([])
+  })
+  it('减少动态效果规则里不再保留任何非零时长的过渡（覆盖全站全部样式与 vfx.css）', () => {
+    const allSiteStyles = [
+      ...BUILD_STYLES,
+      'base',
+      'site',
+      'home',
+      'extension',
+      'craft-archive',
+      'forge-surfaces',
+      'l1-demo',
+    ]
+    const allRules = parseRules(
+      [
+        ...allSiteStyles.map((name) => read(`apps/site/src/shared/styles/${name}.css`)),
+        read('apps/site/src/shared/vfx/vfx.css'),
+      ].join('\n'),
+    )
+    for (const rule of allRules.filter(reduced)) {
       expect(moving(rule), rule.selectors.join(', ')).toBe(false)
     }
   })
@@ -314,17 +413,33 @@ describe('改版前构筑页样式已清理（契约 §2.4、§4.2）', () => {
       }
     }
   })
-  it('站点 CSS 中 z-index ≥ 3 只剩设置弹层 30、跳转链接 20、Toast 40', () => {
-    const names = [...BUILD_STYLES, 'base', 'site', 'home', 'extension']
+  it('站点 CSS 中 z-index ≥ 3 只剩阶段表吸顶层 3–5、跳转链接 20、设置弹层 30、Toast 40', () => {
+    const names = [
+      ...BUILD_STYLES,
+      'base',
+      'site',
+      'home',
+      'extension',
+      'craft-archive',
+      'forge-surfaces',
+      'l1-demo',
+    ]
     const found = new Map<string, string>()
-    for (const name of names) {
-      for (const rule of parseRules(read(`apps/site/src/shared/styles/${name}.css`))) {
+    const zSources = [
+      ...names.map((name) => `apps/site/src/shared/styles/${name}.css`),
+      'apps/site/src/shared/vfx/vfx.css',
+    ]
+    for (const rel of zSources) {
+      for (const rule of parseRules(read(rel))) {
         const value = rule.declarations.get('z-index')
         if (value === undefined || !/^\d+$/.test(value.trim()) || Number(value) < 3) continue
         for (const selector of rule.selectors) found.set(norm(selector), value.trim())
       }
     }
     expect(Object.fromEntries(found)).toEqual({
+      '.stageboard__table thead .stageboard__corner': '3',
+      '.stageboard__viewport::after': '4',
+      '.stageboard__ghost': '5',
       '.app__settings-panel': '30',
       '.skip-link': '20',
       '.app__toast': '40',
@@ -432,5 +547,145 @@ describe('看板“切换构筑”长名（复盘 B4-15）', () => {
       /\.stageboard__switch \.pt-seg__item > span \{[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/,
     )
     expect(css).toMatch(/\.stageboard__switch \.pt-seg__item \{[^}]*max-width: min\(100%, 20em\);/)
+  })
+})
+
+describe('锻铁展台实感层叠（Batch 1 回归门禁）', () => {
+  it('角色配装盘与 .pt-relic 叠用时保留哥特祭坛底图，且强制色彩下以同等特异性清空背景图', () => {
+    const forge = parseRules(read('apps/site/src/shared/styles/forge-surfaces.css'))
+    const relicIdx = forge.findIndex(
+      (r) => r.atRules.length === 0 && r.selectors.includes('.pt-relic'),
+    )
+    const stageIdx = forge.findIndex(
+      (r) => r.atRules.length === 0 && r.selectors.includes('.pt-relic.pt-paperdoll-stage'),
+    )
+    expect(relicIdx).toBeGreaterThanOrEqual(0)
+    expect(stageIdx).toBeGreaterThan(relicIdx)
+    expect(forge[stageIdx]?.declarations.get('background-image')).toContain(
+      'url("/textures/paperdoll-altar.jpg")',
+    )
+    const forced = forge.find(
+      (r) =>
+        r.atRules.some((a) => a.includes('forced-colors: active')) &&
+        r.selectors.includes('.pt-relic.pt-paperdoll-stage'),
+    )
+    expect(forced).toBeDefined()
+    expect(forced?.declarations.get('background')).toBe('Canvas')
+    expect(forced?.declarations.get('background-image')).toBe('none')
+  })
+
+  it('四级边框分层与全站结构化零冷蓝门禁：独立卡采用闭合 .pt-forge-card / --featured，凹槽左右对称且全站零冷蓝灰残余', () => {
+    const forge = parseRules(read('apps/site/src/shared/styles/forge-surfaces.css'))
+    const card = forge.find((r) => r.atRules.length === 0 && r.selectors.includes('.pt-forge-card'))
+    const featured = forge.find(
+      (r) => r.atRules.length === 0 && r.selectors.includes('.pt-forge-card--featured'),
+    )
+    const wellBorder = forge.find(
+      (r) =>
+        r.atRules.length === 0 &&
+        r.selectors.includes('.pt-forge-well') &&
+        r.declarations.has('border'),
+    )
+    const wellTexture = forge.find(
+      (r) =>
+        r.atRules.length === 0 &&
+        r.selectors.includes('.pt-forge-well') &&
+        r.selectors.includes('.pt-panel--inset'),
+    )
+    expect(card?.declarations.get('border')).toBe('1px solid var(--card-edge)')
+    expect(card?.declarations.get('border-top-color')).toBe('var(--card-top-edge)')
+    expect(featured?.declarations.get('border-top')).toContain('2px solid')
+    // 凹槽边框走共享暖黑曜令牌且左右对称；官网层只叠玄武岩纹理而不重复声明 .pt-panel--inset 边框
+    expect(wellBorder?.declarations.get('border')).toBe('1px solid var(--well-edge)')
+    expect(wellBorder?.declarations.get('border-top-color')).toBe('var(--well-top-edge)')
+    expect(wellBorder?.declarations.get('border-bottom-color')).toBe('var(--well-bot-edge)')
+    for (const side of [
+      'border-left',
+      'border-right',
+      'border-left-color',
+      'border-right-color',
+      'border-inline',
+      'border-inline-start',
+      'border-inline-end',
+    ]) {
+      expect(wellBorder?.declarations.has(side), side).toBe(false)
+    }
+    expect(wellTexture?.declarations.get('background-image')).toContain(
+      '/textures/basalt-stone.jpg',
+    )
+    expect(wellTexture?.declarations.has('border')).toBe(false)
+    expect(wellTexture?.declarations.has('border-top-color')).toBe(false)
+    // 强制色彩下卡片退回 Canvas/CanvasText；.pt-panel--inset 仅清底纹不覆写共享 1px 边框
+    const forced = forge.find(
+      (r) =>
+        r.atRules.some((a) => a.includes('forced-colors: active')) &&
+        r.selectors.includes('.pt-forge-card') &&
+        r.selectors.includes('.pt-forge-card--featured') &&
+        r.selectors.includes('.pt-forge-well'),
+    )
+    expect(forced).toBeDefined()
+    const forcedInset = forge.find(
+      (r) =>
+        r.atRules.some((a) => a.includes('forced-colors: active')) &&
+        r.selectors.includes('.pt-panel--inset'),
+    )
+    expect(forcedInset?.declarations.get('background-image')).toBe('none')
+    expect(forcedInset?.declarations.has('border')).toBe(false)
+    // 严禁任何页面 CSS 覆写 .pt-forge-well / .pt-panel--inset 的 border-top-color；全站结构化零冷蓝中性检测
+    const siteStyleFiles = [
+      'apps/site/src/shared/styles/forge-surfaces.css',
+      'apps/site/src/shared/styles/home.css',
+      'apps/site/src/shared/styles/layout.css',
+      'apps/site/src/shared/styles/responsive.css',
+      'apps/site/src/shared/styles/stageboard.css',
+      'apps/site/src/shared/styles/paperdoll.css',
+      'apps/site/src/shared/styles/empty.css',
+      'apps/site/src/shared/styles/extension.css',
+      'apps/site/src/shared/styles/craft-archive.css',
+      'apps/site/src/shared/vfx/vfx.css',
+    ]
+    const isCoolNeutral = (r: number, g: number, b: number): boolean =>
+      b > r && b >= g && Math.max(r, g, b) - Math.min(r, g, b) <= 42
+    for (const file of siteStyleFiles) {
+      const rules = parseRules(read(file).replace(/\/\*[\s\S]*?\*\//g, ''))
+      for (const rule of rules) {
+        if (
+          file !== 'apps/site/src/shared/styles/forge-surfaces.css' &&
+          rule.selectors.some((s) => s.includes('.pt-forge-well') || s.includes('.pt-panel--inset'))
+        ) {
+          expect(rule.declarations.has('border-top-color'), `${file} ${rule.selectors}`).toBe(false)
+        }
+        if (
+          rule.selectors.some(
+            (s) =>
+              s.includes('data-rarity="gem"') ||
+              s.includes('data-rarity="magic"') ||
+              s.includes('--gem') ||
+              s.includes('--magic'),
+          )
+        ) {
+          continue
+        }
+        for (const [prop, raw] of rule.declarations) {
+          for (const m of raw.matchAll(/#([0-9a-f]{6})\b/gi)) {
+            const hex = m[1] ?? ''
+            const n = Number.parseInt(hex, 16)
+            expect(
+              isCoolNeutral((n >> 16) & 255, (n >> 8) & 255, n & 255),
+              `${file} (${rule.selectors.join(', ')}) ${prop}: #${hex} 偏冷蓝灰`,
+            ).toBe(false)
+          }
+          for (const m of raw.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/gi)) {
+            const r = Number(m[1])
+            const g = Number(m[2])
+            const b = Number(m[3])
+            expect(
+              isCoolNeutral(r, g, b),
+              `${file} (${rule.selectors.join(', ')}) ${prop}: rgb(${r},${g},${b}) 偏冷蓝灰`,
+            ).toBe(false)
+          }
+        }
+      }
+    }
   })
 })

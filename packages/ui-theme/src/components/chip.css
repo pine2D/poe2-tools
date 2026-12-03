@@ -1,22 +1,39 @@
-/* pt-chip（spec §5.10）：不可点击的标签。标题栏里用金属配色；其他位置（含窄容器里移到卡体的
-   .pt-chip--body，spec §5.3 R2）边 --line-2、字 --ink-2、无底 */
+/* pt-chip（DESIGN §4.5 嵌铜立体铭牌）：0px 直角、顶铜高光、暗底压影，取代旧版 4px 扁平圆角灰标签 */
 .pt-chip {
   display: inline-flex;
   align-items: center;
-  padding: 6px 9px;
-  border: 1px solid var(--line-2);
-  border-radius: 4px;
-  color: var(--ink-2);
+  padding: 5px 9px;
+  border: 1px solid #3c3730;
+  border-top-color: rgba(212, 174, 102, 0.45);
+  border-bottom-color: #14120f;
+  border-radius: 0;
+  background: linear-gradient(180deg, #24211e, #121110);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 196, 0.12),
+    0 2px 4px rgba(0, 0, 0, 0.65);
+  color: var(--ink);
   font-size: 0.78125rem;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
 }
 .pt-titlebar > .pt-chip {
-  border-color: #5d4229;
-  background: rgba(0, 0, 0, 0.25);
-  color: #cdb58c;
+  border-color: #8c6a32;
+  border-top-color: #e6c677;
+  border-bottom-color: #2c1f0c;
+  background: linear-gradient(180deg, #3c2b13, #1e1509);
+  color: var(--gold-pale);
 }
 /* 卡体第一行的 chip：默认不显示，容器宽 <480px 时由 frame.css 的容器查询显示 */
 .pt-chip--body {
   display: none;
+}
+@media (forced-colors: active) {
+  .pt-chip,
+  .pt-titlebar > .pt-chip {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    color: CanvasText;
+  }
 }

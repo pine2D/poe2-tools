@@ -5,18 +5,20 @@
 // - 保证全部条目与待核对 100% 映射到可点击目标，绝不静默丢失或重复计次。
 import {
   gemKey,
+  type Locale,
   type PreviewName,
   type PreviewSkill,
   type PreviewSlot,
 } from '@poe2-tools/build-core'
 import { isTwoHandNoOffhandBase } from '../../../item-altar/catalogSignatures'
-import { additionalTextAt, type FieldWithRows, slotLabel } from '../../preview/fields'
+import { additionalTextAt, type FieldWithRows } from '../../preview/fields'
 import type { MissEntry } from '../../preview/locate'
 import { spanText } from '../../preview/markup'
 import { levelRange, slotVariant } from '../../preview/plate'
 import { isMissedRow, type PairRow } from '../../preview/rows'
 import type { TranslatedFile } from '../../translate/runTranslation'
 import { displayName, type FieldMaps, slotPath } from '../board/board'
+import { coreSlotLabel, stageSlotLabel } from '../slotLabels'
 import {
   type CellName,
   type Change,
@@ -151,9 +153,16 @@ export interface PaperdollSkillItem {
   missCount: number
 }
 
+export interface RemovedMainSkill {
+  name: string
+  lang: 'en' | 'locale'
+}
+
 export interface PaperdollSkillsState {
   items: PaperdollSkillItem[]
   inactiveSupports: readonly InactiveSupportRef[]
+  /** 仅按主技能宝石键多重集计数严格减少时记录，避免仅换辅助或改备注时误报“已移除”（B5） */
+  removedMainSkills: readonly RemovedMainSkill[]
   change: Change | null
   upgraded: boolean
   missCount: number
@@ -176,6 +185,10 @@ export interface PaperdollPassivesState {
   items: readonly { passive: PreviewName; index: number; weaponSet: 0 | 1 | 2 }[]
   change: Change | null
   upgraded: boolean
+  /** 严格按节点/武器组多重集派生的移除与新增数（不含备注改动），用于区分洗点、纯加点与仅改说明 */
+  nodesRemoved: number
+  nodesAdded: number
+  notesChanged: boolean
   missCount: number
   diff: SlotDiff | null
 }
@@ -200,6 +213,10 @@ export interface PaperdollStageView {
   skills: PaperdollSkillsState
   passives: PaperdollPassivesState
   description: PaperdollDescriptionState
+  gearChangeCount: number
+  hasSkillChange: boolean
+  hasPassiveChange: boolean
+  hasDescriptionChange: boolean
   upgradedTargets: readonly {
     id: string
     label: string
@@ -688,6 +705,7 @@ export function buildPaperdollModel(
   series: Series,
   fieldMaps: FieldMaps,
   missesByFile: ReadonlyMap<string, readonly MissEntry[]>,
+  locale: Locale = 'zh-CN',
 ): PaperdollModel {
   const { slices, isSingleFileInterval } = buildSlices(series.stages)
 
@@ -695,7 +713,7 @@ export function buildPaperdollModel(
   for (const slice of slices) {
     for (const [key, { slot, dupIndex }] of slice.slotMap) {
       if (CORE_SLOT_KEYS.has(key) || extMap.has(key)) continue
-      const baseLabel = slotLabel(slot)
+      const baseLabel = stageSlotLabel(slot, locale)
       extMap.set(key, {
         key,
         label: dupIndex > 0 ? `${baseLabel}（附加 ${dupIndex + 1}）` : baseLabel,
@@ -713,7 +731,10 @@ export function buildPaperdollModel(
   )
 
   const allSlotDefs: { key: string; label: string }[] = [
-    ...CORE_SLOTS.map((s) => ({ key: s.key, label: s.kind })),
+    ...CORE_SLOTS.map((s) => ({
+      key: s.key,
+      label: coreSlotLabel(s.inventoryId, locale) ?? s.kind,
+    })),
     ...extendedSlots.map((s) => ({ key: s.key, label: s.label })),
   ]
 
@@ -769,7 +790,7 @@ export function buildPaperdollModel(
       const identity = `${slot.uniqueName ?? ''}\u0000${original ?? ''}`
       // 基底身份剥离 <gold>{...} 等标记，避免纯改色被误判成“换装”
       const baseIdentity = `${slot.uniqueName ?? ''}\u0000${baseEn ?? strippedFirst}`
-      const name = slotCellName(slot, entry ?? undefined)
+      const name = slotCellName(slot, entry ?? undefined, locale)
       const variant =
         entry !== null
           ? slotVariant(slot, entry)
@@ -890,6 +911,7 @@ export function buildPaperdollModel(
     const currSkillSigs = skillSignatureItems(slice.skills, fields)
     let skillChange: Change | null = null
     let skillDiff: SlotDiff | null = null
+    const removedMainSkills: RemovedMainSkill[] = []
     if (prevStage !== null) {
       const prevSlice = slices[stageIndex - 1]
       const prevFields =
@@ -899,6 +921,26 @@ export function buildPaperdollModel(
       const prevSkillSigs =
         prevSlice === undefined ? [] : skillSignatureItems(prevSlice.skills, prevFields)
       const d = multisetDiff(prevSkillSigs, currSkillSigs)
+      // 按主技能宝石键多重集比对：仅计数严格减少的主技能记入 removedMainSkills，不把辅助/备注改动误判为移除（B5）
+      const currGemCounts = new Map<string, number>()
+      for (const item of skillItems) {
+        const key = gemKey(item.skill.id)
+        currGemCounts.set(key, (currGemCounts.get(key) ?? 0) + 1)
+      }
+      const seenRemoved = new Set<string>()
+      for (const prevItem of prevStage.skills.items) {
+        const key = gemKey(prevItem.skill.id)
+        const remain = currGemCounts.get(key) ?? 0
+        if (remain > 0) {
+          currGemCounts.set(key, remain - 1)
+        } else if (!seenRemoved.has(key)) {
+          seenRemoved.add(key)
+          removedMainSkills.push({
+            name: displayName(prevItem.skill),
+            lang: prevItem.skill.text === null ? 'en' : 'locale',
+          })
+        }
+      }
       if (d.removed.length === 0 && d.added.length === 0) {
         skillChange = 'same'
       } else {
@@ -913,27 +955,63 @@ export function buildPaperdollModel(
         }
       }
     }
+    // 摘要仅引用当前阶段切片生效的辅助宝石（item.supportIndices），绝不提前透出晚段才启用的辅助
+    const firstSkill = skillItems[0]
+    const firstActiveSupports =
+      firstSkill === undefined
+        ? []
+        : firstSkill.supportIndices
+            .map((si) => firstSkill.skill.supports[si])
+            .filter((sup): sup is PreviewName => sup !== undefined)
+    const showSingleSkillWithSupports =
+      skillItems.length === 1 && firstSkill !== undefined && firstActiveSupports.length > 0
     const skillNames = skillItems.slice(0, 2).map((item) => displayName(item.skill))
     const skillSummary =
       skillItems.length === 0
         ? '本阶段无技能配置'
-        : `${skillNames.join(' · ')}${skillItems.length > 2 ? ` 等 ${skillItems.length} 组` : ''}`
+        : showSingleSkillWithSupports
+          ? `${displayName(firstSkill.skill)} + ${firstActiveSupports
+              .slice(0, 2)
+              .map(displayName)
+              .join(
+                ' + ',
+              )}${firstActiveSupports.length > 2 ? ` 等 ${firstActiveSupports.length} 辅` : ''}`
+          : `${skillNames.join(' · ')}${skillItems.length > 2 ? ` 等 ${skillItems.length} 组` : ''}`
     const skillSummaryParts: DiffSegment[] =
       skillItems.length === 0
         ? [{ text: '本阶段无技能配置', lang: 'zh-CN' }]
-        : [
-            ...skillItems.slice(0, 2).flatMap((item, idx): DiffSegment[] => [
-              ...(idx > 0 ? [{ text: ' · ', lang: 'zh-CN' as const }] : []),
+        : showSingleSkillWithSupports
+          ? [
               {
-                text: displayName(item.skill),
-                lang: item.skill.text === null ? 'en' : 'locale',
+                text: displayName(firstSkill.skill),
+                lang: firstSkill.skill.text === null ? 'en' : 'locale',
                 userText: true,
               },
-            ]),
-            ...(skillItems.length > 2
-              ? [{ text: ` 等 ${skillItems.length} 组`, lang: 'zh-CN' as const }]
-              : []),
-          ]
+              ...firstActiveSupports.slice(0, 2).flatMap((sup): DiffSegment[] => [
+                { text: ' + ', lang: 'zh-CN' as const },
+                {
+                  text: displayName(sup),
+                  lang: sup.text === null ? 'en' : 'locale',
+                  userText: true,
+                },
+              ]),
+              ...(firstActiveSupports.length > 2
+                ? [{ text: ` 等 ${firstActiveSupports.length} 辅`, lang: 'zh-CN' as const }]
+                : []),
+            ]
+          : [
+              ...skillItems.slice(0, 2).flatMap((item, idx): DiffSegment[] => [
+                ...(idx > 0 ? [{ text: ' · ', lang: 'zh-CN' as const }] : []),
+                {
+                  text: displayName(item.skill),
+                  lang: item.skill.text === null ? 'en' : 'locale',
+                  userText: true,
+                },
+              ]),
+              ...(skillItems.length > 2
+                ? [{ text: ` 等 ${skillItems.length} 组`, lang: 'zh-CN' as const }]
+                : []),
+            ]
     const skillSummaryLang: 'en' | 'locale' | 'zh-CN' =
       skillItems.length === 0
         ? 'zh-CN'
@@ -952,6 +1030,9 @@ export function buildPaperdollModel(
     const currPassSigs = passiveSignatureItems(slice.passives, fields)
     let passiveChange: Change | null = null
     let passiveDiff: SlotDiff | null = null
+    let passiveNodesRemoved = 0
+    let passiveNodesAdded = 0
+    let passiveNotesChanged = false
     if (prevStage !== null) {
       const prevSlice = slices[stageIndex - 1]
       const prevFields =
@@ -964,6 +1045,9 @@ export function buildPaperdollModel(
           : passiveSignatureItems(prevSlice.passives, prevFields)
       const nodeDiff = multisetDiff(prevPassSigs.nodes, currPassSigs.nodes)
       const noteDiff = multisetDiff(prevPassSigs.notes, currPassSigs.notes)
+      passiveNodesRemoved = nodeDiff.removed.length
+      passiveNodesAdded = nodeDiff.added.length
+      passiveNotesChanged = noteDiff.removed.length > 0 || noteDiff.added.length > 0
       const removed = [
         ...collapsePassiveLines(
           nodeDiff.removed.map((line) => ({
@@ -1035,6 +1119,7 @@ export function buildPaperdollModel(
       name: string
       nameLang: 'en' | 'locale' | 'zh-CN'
     }[] = []
+    let gearChangeCount = 0
     for (const def of allSlotDefs) {
       const state = slots.get(def.key)
       if (state === undefined) continue
@@ -1045,6 +1130,7 @@ export function buildPaperdollModel(
         state.change === 'modded' ||
         state.removedFromPrev
       ) {
+        gearChangeCount += 1
         upgradedTargets.push({
           id: def.key,
           label: def.label,
@@ -1053,7 +1139,8 @@ export function buildPaperdollModel(
         })
       }
     }
-    if (skillChange === 'added' || skillChange === 'modded') {
+    const hasSkillChange = skillChange === 'added' || skillChange === 'modded'
+    if (hasSkillChange) {
       upgradedTargets.push({
         id: 'skills',
         label: '技能',
@@ -1061,7 +1148,8 @@ export function buildPaperdollModel(
         nameLang: 'zh-CN',
       })
     }
-    if (passiveChange === 'added' || passiveChange === 'modded') {
+    const hasPassiveChange = passiveChange === 'added' || passiveChange === 'modded'
+    if (hasPassiveChange) {
       upgradedTargets.push({
         id: 'passives',
         label: '天赋',
@@ -1069,7 +1157,8 @@ export function buildPaperdollModel(
         nameLang: 'zh-CN',
       })
     }
-    if (descChange === 'added' || descChange === 'modded') {
+    const hasDescriptionChange = descChange === 'added' || descChange === 'modded'
+    if (hasDescriptionChange) {
       upgradedTargets.push({
         id: 'description',
         label: '说明',
@@ -1094,8 +1183,9 @@ export function buildPaperdollModel(
       skills: {
         items: skillItems,
         inactiveSupports: slice.inactiveSupports,
+        removedMainSkills,
         change: skillChange,
-        upgraded: skillChange === 'added' || skillChange === 'modded',
+        upgraded: hasSkillChange,
         missCount: skillMissCount,
         summary: skillSummary,
         summaryParts: skillSummaryParts,
@@ -1108,7 +1198,10 @@ export function buildPaperdollModel(
         summary: passiveSummaryList,
         items: slice.passives,
         change: passiveChange,
-        upgraded: passiveChange === 'added' || passiveChange === 'modded',
+        upgraded: hasPassiveChange,
+        nodesRemoved: passiveNodesRemoved,
+        nodesAdded: passiveNodesAdded,
+        notesChanged: passiveNotesChanged,
         missCount: passiveMissCount,
         diff: passiveDiff,
       },
@@ -1116,9 +1209,13 @@ export function buildPaperdollModel(
         entry: descEntry,
         missCount: descMissCount,
         change: descChange,
-        upgraded: descChange === 'added' || descChange === 'modded',
+        upgraded: hasDescriptionChange,
         diff: descDiff,
       },
+      gearChangeCount,
+      hasSkillChange,
+      hasPassiveChange,
+      hasDescriptionChange,
       upgradedTargets,
       missCount: stageMissCount,
     })

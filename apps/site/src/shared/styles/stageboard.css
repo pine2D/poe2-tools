@@ -8,8 +8,31 @@
   border-bottom-color: var(--line-2);
   box-shadow: none;
 }
-.app__build-frame {
+.app__build-frame,
+.stageboard--embedded {
   --slot-w: 112px;
+}
+.stageboard__shell {
+  padding: var(--sp-4) var(--sp-5);
+}
+.stageboard__shell-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--card-edge);
+  border-bottom: 0;
+  background: var(--bg-2);
+}
+.stageboard__matrix {
+  border: 1px solid var(--card-edge);
+  background: var(--frame-bg);
+}
+.stageboard__shell-note {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
 }
 .stageboard__head {
   display: flex;
@@ -56,17 +79,38 @@
   max-width: min(100%, 20em);
   line-height: 1.5;
 }
-.stageboard__groupnote,
-.stageboard__order {
-  margin: 0 0 var(--sp-4);
+.stageboard__groupnote {
+  margin: 0 0 var(--sp-3);
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
+.stageboard__order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0 0 var(--sp-2);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.paperdoll__bar-meta .stageboard__order,
+.stageboard__shell-head .stageboard__order {
+  margin: 0;
+  font-size: var(--fs-micro);
+}
+.stageboard__order > p {
+  margin: 0;
+}
+.stageboard__order > details[open] {
+  flex: 1 1 100%;
+}
 .stageboard__order summary {
   box-sizing: border-box;
-  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 30px;
   width: fit-content;
-  padding-block: var(--sp-2);
+  color: var(--gold);
   cursor: pointer;
 }
 .stageboard__order summary:focus-visible {
@@ -92,6 +136,12 @@
   flex: 1 1 160px;
   overflow-wrap: anywhere;
 }
+@media (max-width: 600px) {
+  .stageboard__order summary {
+    min-block-size: 44px;
+  }
+}
+
 /* 阶段带滚出视口后，框顶吸附一条紧凑阶段名条（只读、aria-hidden），横向与表格同步；
    高度为 0 的吸附锚 + 绝对定位的条，不占版面。列宽、位移、显隐由组件量出写入 */
 .stageboard__ghost {
@@ -105,9 +155,9 @@
   inset-block-start: 0;
   inset-inline: 0;
   display: flex;
-  border-block-end: 2px solid var(--metal-line);
-  background: color-mix(in srgb, var(--metal-line) 18%, var(--frame-bg));
-  box-shadow: 0 var(--sp-1) var(--sp-3) rgb(0 0 0 / 0.5);
+  border-block-end: 2px solid var(--bronze-lo);
+  background: var(--surface);
+  box-shadow: 0 var(--sp-1) var(--sp-3) rgb(0 0 0 / 0.56);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-out);
@@ -144,8 +194,11 @@
 }
 /* 只在表格放不下时出现（组件按 scrollWidth > clientWidth 切换 hidden） */
 .stageboard__scrollhint {
-  margin: 0 0 var(--sp-2);
-  color: var(--ink-3);
+  margin: 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-block-end: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-2);
   font-size: var(--fs-micro);
   text-align: end;
 }
@@ -160,8 +213,8 @@
   inset-block: 0;
   inset-inline-end: 0;
   z-index: 4;
-  inline-size: var(--sp-6);
-  background: linear-gradient(to left, var(--frame-bg), transparent);
+  inline-size: 44px;
+  background: linear-gradient(to left, var(--frame-bg) 18%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-out);
@@ -213,13 +266,20 @@
   font-size: var(--fs-small);
   font-weight: 500;
 }
-/* 数据行纵向只留 --sp-1，格子按钮自带 --sp-2，一行约 67px（1440） */
-.stageboard__table tbody td {
-  padding-block: var(--sp-1);
-}
 /* 行表头与格子首行对齐（格子 = td 内边距 + 按钮内边距 + 1px 边框） */
 .stageboard__table tbody th[scope="row"] {
   padding-block-start: calc(var(--sp-1) + var(--sp-2) + 1px);
+}
+/* 数据行纵向只留 --sp-1，格子按钮自带 --sp-2；柔和暗石斑马纹与纵参考线防多列横扫跳行 */
+.stageboard__table tbody td {
+  padding-block: var(--sp-1);
+  border-inline-start: 1px solid rgba(255, 244, 214, 0.055);
+}
+.stageboard__row[data-stripe="alt"] > td {
+  background: rgba(255, 244, 214, 0.048);
+}
+.stageboard__row[data-stripe="alt"] > th[scope="row"] {
+  background: color-mix(in srgb, var(--raised) 56%, var(--frame-bg));
 }
 /* 吸附列右缘阴影（已向右滚过时）：挂在吸附格自身，只落在被它遮住的那一行，
    不压到分组行与展开详情（不再用整块视口上的竖条） */
@@ -239,50 +299,63 @@
   opacity: 1;
 }
 
-/* 阶段带：两行表头。第一行只有阶段名（中文衬线），是列头的可访问名称；
-   第二行是天赋点数、待核对、作者备注与“逐项核对” */
+/* 阶段带：暖黑曜紧凑表头（统一整块表头底面消除 rowSpan=2 角格色阶断层，用底部铜金线切分表头与数据） */
 .stageboard__table thead :is(th, td) {
   border-block-end: 0;
-  background: color-mix(in srgb, var(--metal-line) 12%, var(--frame-bg));
+  background: var(--surface);
 }
-.stageboard__table thead tr:first-child > :is(th, td) {
-  border-block-start: 1px solid var(--metal-edge);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--metal-line) 26%, var(--frame-bg)),
-    color-mix(in srgb, var(--metal-line) 12%, var(--frame-bg))
-  );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--bronze-hi) 16%, transparent);
+.stageboard__table thead .stageboard__corner,
+.stageboard__table thead .stageboard__stage {
+  box-shadow: inset 0 1px 0 rgba(250, 224, 156, 0.12);
 }
 .stageboard__table thead .stageboard__corner {
   z-index: 3;
-  border-block-end: 2px solid var(--metal-line);
-  border-inline-end-color: var(--metal-edge);
+  border-block-end: 2px solid var(--bronze-lo);
+  border-inline-end-color: var(--line-2);
+  background: var(--surface);
 }
 .stageboard__table thead .stageboard__stage {
   min-width: 200px;
-  padding: var(--sp-3) var(--sp-2) 0 calc(var(--sp-2) + var(--sp-3) + 1px);
+  padding: var(--sp-2) var(--sp-3) 0 calc(var(--sp-2) + var(--sp-3) + 1px);
+  border-inline-start: 1px solid rgba(255, 244, 214, 0.06);
 }
 .stageboard__table thead .stageboard__stage-info {
-  padding: var(--sp-1) var(--sp-2) var(--sp-3) calc(var(--sp-2) + var(--sp-3) + 1px);
-  border-block-end: 2px solid var(--metal-line);
+  padding: var(--sp-1) var(--sp-3) var(--sp-2) calc(var(--sp-2) + var(--sp-3) + 1px);
+  border-inline-start: 1px solid rgba(255, 244, 214, 0.06);
+  border-block-end: 2px solid var(--bronze-lo);
 }
 .stageboard__stage-name {
   display: block;
   color: var(--title-gold);
   font-size: var(--fs-title);
-  line-height: 1.3;
+  line-height: 1.25;
   letter-spacing: 0.04em;
   text-shadow: 0 1px 1px #000;
+}
+.stageboard__stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-2);
 }
 .stageboard__stage-meta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-1) var(--sp-3);
-  margin-block-end: var(--sp-2);
   color: var(--ink-2);
   font-size: var(--fs-micro);
   font-variant-numeric: tabular-nums;
+}
+.stageboard__review-btn {
+  flex: none;
+  border-width: 1px;
+  border-color: var(--control-edge);
+  border-top-color: var(--bevel-top);
+  border-bottom-color: var(--bevel-bot);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 230, 0.14),
+    0 2px 5px rgba(0, 0, 0, 0.45);
 }
 /* 作者备注：默认两行摘要，点开读全文；只在被截断时显示“展开全文”（组件实测写 data-clamped） */
 .stageboard__note {
@@ -292,7 +365,7 @@
 }
 .stageboard__note > summary {
   display: block;
-  border-radius: 3px;
+  border-radius: 0;
   list-style: none;
   cursor: pointer;
 }
@@ -333,9 +406,17 @@
   display: none;
 }
 .stageboard__section > th {
-  padding-block: var(--sp-4) var(--sp-2);
-  border-block-end-color: var(--line-2);
-  color: var(--gold);
+  padding-block: var(--sp-2);
+  border-block-start: 1px solid var(--card-edge);
+  border-block-end-color: var(--card-edge);
+  background: linear-gradient(
+    90deg,
+    rgba(204, 158, 79, 0.14) 0%,
+    rgba(26, 24, 22, 0.94) 48%,
+    rgba(18, 17, 16, 0.96) 100%
+  );
+  box-shadow: inset 3px 0 0 var(--bronze);
+  color: var(--gold-bright);
   font-size: var(--fs-small);
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -355,7 +436,7 @@
   min-height: 44px;
   padding: var(--sp-2) var(--sp-3);
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: 0;
   background: none;
   color: inherit;
   font: inherit;
@@ -377,10 +458,15 @@
   border-color: var(--control-edge);
   background: var(--raised-2);
 }
-/* 刻痕：只给“新”与“换”（基底或传奇不同）；同一件只改词缀记“改”，不画刻痕，只提亮词缀数 */
-.stageboard__cell--added,
+/* 刻痕与三态语义区分：“新”低饱和翠绿、“换”亮金琥珀、“改”词缀浅紫蓝，扫一眼即可分辨新增/换装/洗词缀 */
+.stageboard__cell--added {
+  box-shadow: inset 3px 0 0 var(--ok);
+}
 .stageboard__cell--changed {
-  box-shadow: inset 3px 0 0 var(--metal-bright);
+  box-shadow: inset 3px 0 0 var(--gold-bright);
+}
+.stageboard__cell--modded {
+  box-shadow: inset 3px 0 0 var(--mod);
 }
 .stageboard__cell--miss {
   background: var(--miss-bg);
@@ -399,16 +485,50 @@
   flex: none;
   padding-inline: var(--sp-1);
   border: 1px solid var(--metal-edge);
-  border-radius: 3px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--metal-line) 30%, transparent);
   color: var(--gold);
   font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 1.5;
 }
+.stageboard__mark--added {
+  border-color: rgba(124, 212, 142, 0.48);
+  background: rgba(124, 212, 142, 0.14);
+  color: var(--ok);
+}
+.stageboard__mark--changed {
+  border-color: rgba(239, 208, 133, 0.52);
+  background: rgba(204, 158, 79, 0.18);
+  color: var(--gold-pale);
+}
+.stageboard__mark--modded {
+  border-color: rgba(150, 152, 255, 0.48);
+  background: rgba(150, 152, 255, 0.14);
+  color: var(--mod-hi);
+}
 .stageboard__zh {
   color: var(--ink);
   font-weight: 600;
+}
+.stageboard__cell[data-rarity="unique"] .stageboard__zh {
+  color: var(--unique-name);
+}
+.stageboard__affix-preview {
+  display: grid;
+  gap: 0;
+  margin-top: var(--sp-1);
+  color: var(--mod);
+  font-size: var(--fs-micro);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.stageboard__affix-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 .stageboard__en,
 .stageboard__meta {
@@ -448,6 +568,28 @@
   display: block;
   padding: calc(var(--sp-2) + 1px) calc(var(--sp-3) + 1px);
   color: var(--ink-3);
+}
+.stageboard__removed {
+  display: inline-block;
+  margin: var(--sp-2) var(--sp-3);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--danger-edge);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.stageboard__twohand {
+  display: inline-block;
+  margin: var(--sp-2) var(--sp-3);
+  padding: 0 var(--sp-2);
+  border: 1px dashed var(--line-2);
+  background: var(--well);
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 /* 签名动作：悬停或聚焦某行时整行提亮，上下各一道细线；行底铜线贯穿全行，在“新／换”格下转亮、“改”格下半亮 */
@@ -536,21 +678,41 @@
   font-size: var(--fs-lead);
 }
 @media (max-width: 620px) {
-  .app__build-frame {
-    --slot-w: 88px;
+  .app__build-frame,
+  .stageboard--embedded {
+    --slot-w: 84px;
+  }
+  .stageboard__shell {
+    padding: var(--sp-2) 0;
+  }
+  .stageboard__order summary {
+    min-block-size: 44px;
   }
   .stageboard__table thead .stageboard__stage {
-    min-width: 168px;
+    min-width: 196px;
   }
   .stageboard__table {
-    min-width: calc(var(--slot-w) + var(--stages, 1) * 168px);
+    min-width: calc(var(--slot-w) + var(--stages, 1) * 196px);
   }
   .stageboard__stage-name {
     font-size: var(--fs-lead);
   }
+  .stageboard__stage-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-1);
+  }
+  .stageboard__en {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--sp-2);
+  }
+  .stageboard__en-sep {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stageboard__cell,
   .stageboard__corner::after,
   .stageboard__table tbody th[scope="row"]::after,
   .stageboard__viewport::after,
@@ -560,12 +722,30 @@
 }
 @media (forced-colors: active) {
   .stageboard__cell--added,
-  .stageboard__cell--changed {
+  .stageboard__cell--changed,
+  .stageboard__cell--modded {
     box-shadow: none;
     border-inline-start: 3px solid CanvasText;
   }
-  .stageboard__mark {
+  .stageboard__mark,
+  .stageboard__removed,
+  .stageboard__twohand,
+  .stageboard__matrix,
+  .stageboard__shell-head {
     border-color: CanvasText;
+  }
+  .stageboard__detail {
+    border-block-start: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  .stageboard__ghost-bar {
+    border-block-end-color: CanvasText;
+    box-shadow: none;
+  }
+  .stageboard__section > th {
+    background: Canvas;
+    box-shadow: none;
+    border-inline-start: 3px solid CanvasText;
   }
   .stageboard__table thead .stageboard__stage-info,
   .stageboard__table thead .stageboard__corner {

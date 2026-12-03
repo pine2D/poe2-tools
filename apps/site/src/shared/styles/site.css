@@ -3,30 +3,71 @@
 a {
   text-underline-offset: 4px;
 }
-/* 金底上的文字用 --bg（契约 C7，对 --gold 约 10:1） */
+/* 金底上的文字用 --bg（契约 C7，对 --gold 约 10:1）；未聚焦时裁切隐藏，避免滚动或长页渲染时浮现在画布中段 */
 .skip-link {
   position: fixed;
   top: var(--sp-2);
   left: var(--sp-4);
   z-index: 20;
-  transform: translateY(-180%);
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
   background: var(--gold);
   color: var(--bg);
   padding: var(--sp-3) var(--sp-5);
 }
 .skip-link:focus {
-  transform: translateY(0);
+  clip-path: none;
+  width: auto;
+  height: auto;
+  overflow: visible;
 }
-/* 门户页（首页、扩展介绍页）的根：正文 --fs-data / 1.6（M0 mockup 的正文取值） */
+/* 全站桌面顶栏对齐 v4.5 原型三段均衡排布（品牌居左、主导航绝对居中、工具/GitHub 居右）；
+   以 em 断点同步适配大字号，既让 16px 下 ≥851px 与 24px 下 ≥1280px 绝对居中零偏移，又避免中宽大字号挤压溢出 */
+.pt-header__inner .pt-nav {
+  margin-left: auto;
+}
+@media (width < 53.1875em) {
+  .pt-header__inner {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 64px;
+  }
+  .pt-header__inner .pt-nav {
+    height: auto;
+    align-self: stretch;
+  }
+}
+@media (width >= 53.1875em) {
+  .pt-header__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .pt-header__inner .pt-brand {
+    justify-self: start;
+  }
+  .pt-header__inner .pt-nav {
+    margin-left: 0;
+    justify-self: center;
+  }
+  .pt-header__inner .pt-header__end {
+    margin-left: 0;
+    justify-self: end;
+  }
+}
+/* 门户页（首页、扩展介绍页、归档页）的根：正文 --fs-data / 1.6 */
 .portal {
   font-size: var(--fs-data);
   line-height: 1.6;
 }
-/* 页面内容最大宽 1280px 居中；左右外距 40px（--sp-4 + --sp-5），与已确认的首页、扩展页样稿一致，页脚同值 */
+/* 全站内容最大宽 1280px 居中，左右内距 24px（--sp-5），与 .pt-header__inner、首页及页脚 1232px 边缘像素齐平 */
 .portal-main {
   max-width: 1280px;
   margin-inline: auto;
-  padding-inline: calc(var(--sp-4) + var(--sp-5));
+  padding-inline: var(--sp-5);
 }
 /* 上下 --sp-3：单行链接（15px × 1.6）可点高度 48px，不低于 44px */
 .text-link {
@@ -48,11 +89,12 @@ a {
   white-space: nowrap;
 }
 
-/* 页脚（spec §6.1）：L0，上边 1px --line，与主区同宽 */
+/* 页脚（spec §6.1）：L0，上边 1px --line，与页头及主区 1232px 同宽齐平 */
 .site-footer {
   max-width: 1280px;
+  width: 100%;
   margin: 0 auto;
-  padding: 0 calc(var(--sp-4) + var(--sp-5));
+  padding: 0 var(--sp-5);
 }
 .site-footer__inner {
   display: flex;
@@ -86,7 +128,7 @@ a {
   margin: 0;
 }
 
-/* ≤620px：页面左右外距 16px；页脚链接可点高 ≥44px（spec §5.15、§6.7） */
+/* ≤620px：页面左右外距 16px；顶栏导航归零负外边距避免重叠溢出；页脚链接可点高 ≥44px（spec §5.15、§6.7） */
 @media (max-width: 620px) {
   .portal-main {
     padding-inline: var(--sp-4);
@@ -104,5 +146,27 @@ a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  .pt-header__inner .pt-nav {
+    margin-left: 0;
+    gap: var(--sp-2);
+  }
+  .pt-header__inner .pt-nav a {
+    margin: 0;
+    padding: 0 var(--sp-2);
+  }
+  .pt-header__inner:not(:has(.app__options)) {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 0 var(--sp-4);
+    gap: var(--sp-1) var(--sp-3);
+  }
+  .pt-header__inner:not(:has(.app__options)) .pt-nav {
+    order: 0;
+    width: auto;
+  }
+  .pt-header__inner:not(:has(.app__options)) .pt-header__end {
+    display: none;
   }
 }

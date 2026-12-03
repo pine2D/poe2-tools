@@ -171,6 +171,8 @@ export function createSitesView(doc: Document, api: SitesApi) {
     // 自定义规则可能同主机多条，可访问名写完整网址以便区分。
     const label = preset ? name : siteUrl(site)
     const enableButton = button(active ? '重新启用' : '开启', () => enable([site], row), 'enable')
+    enableButton.classList.remove('pt-btn--quiet')
+    enableButton.classList.add('pt-btn--sm')
     enableButton.setAttribute('aria-label', `${active ? '重新启用' : '开启'} ${label}`)
     const remove = button('删除', () => requestDelete(site, row, remove, preset), 'delete')
     remove.setAttribute('aria-label', `删除 ${label}`)

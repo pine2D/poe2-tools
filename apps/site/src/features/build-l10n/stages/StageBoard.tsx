@@ -14,6 +14,7 @@ import {
 } from 'react'
 import { cx } from '../../../shared/components/Motif'
 import { PtFrame } from '../../../shared/components/PtFrame'
+import { scrollRespectingMotion } from '../../../shared/motion/scroll'
 import { additionalTextAt, type FieldWithRows } from '../preview/fields'
 import { spanText } from '../preview/markup'
 import { BoardDetailRow } from './board/BoardDetailRow'
@@ -28,6 +29,7 @@ import {
   displayName,
   type Focus,
   modCount,
+  modPreviewLines,
   modsNote,
   PASSIVE_TOP,
   passiveDelta,
@@ -42,6 +44,7 @@ import {
   pickDefaultTarget,
 } from './paperdoll/model'
 import { PaperdollBoard } from './paperdoll/PaperdollBoard'
+import { coreSlotLabel } from './slotLabels'
 import type { Series } from './stages'
 
 export interface StageBoardState {
@@ -59,11 +62,17 @@ export interface StageBoardProps {
   fieldsById: ReadonlyMap<string, readonly FieldWithRows[]>
   locale: Locale
   bilingual: boolean
+  /** 嵌入构筑页三切签工作区时去外层重复框与重复视图切换器，铺满 1232px 全宽 */
+  embedded?: boolean | undefined
+  /** 受控视图（嵌入模式下由顶排三切签驱动；独立挂载时回落内部 state） */
+  view?: 'paperdoll' | 'table' | undefined
+  onViewChange?: ((view: 'paperdoll' | 'table') => void) | undefined
   initialState?: StageBoardState | undefined
   onStateChange?: ((state: StageBoardState) => void) | undefined
   onSeries(key: string): void
+  onSelectFile?: ((fileId: string) => void) | undefined
   onDownload?: (() => void) | undefined
-  onReview(fileId: string): void
+  onReview(fileId: string, source?: 'timeline' | 'inspector' | 'board'): void
   onOrder(ids: readonly string[] | null): void
 }
 
@@ -112,8 +121,9 @@ function normalizeFocusForBoard(
     if (candidate.kind === 'slot') {
       const slotExists = stage.file.preview.slots.some((sl) => sl.rawIndex === candidate.rawIndex)
       if (!slotExists) return { focus: null, stageKey: null }
+      const coreDef = CORE_SLOTS.find((c) => c.key === candidate.rowKey)
       const rowLabel =
-        CORE_SLOTS.find((c) => c.key === candidate.rowKey)?.kind ??
+        (coreDef ? (matchedStage.slots.get(coreDef.key)?.label ?? coreDef.kind) : undefined) ??
         paperdollModel.extendedSlots.find((e) => e.key === candidate.rowKey)?.label
       return {
         stageKey: matchedStage.key,
@@ -197,9 +207,13 @@ export function StageBoard({
   fieldsById,
   locale,
   bilingual,
+  embedded = false,
+  view: controlledView,
+  onViewChange,
   initialState,
   onStateChange,
   onSeries,
+  onSelectFile,
   onDownload,
   onReview,
   onOrder,
@@ -212,16 +226,24 @@ export function StageBoard({
   const scrollLeftRef = useRef<number>(initialState?.scrollLeft ?? 0)
   const onStateChangeRef = useRef(onStateChange)
   onStateChangeRef.current = onStateChange
-  const [view, setView] = useState<'paperdoll' | 'table'>(() => initialState?.view ?? 'paperdoll')
+  const [innerView, setInnerView] = useState<'paperdoll' | 'table'>(
+    () => controlledView ?? initialState?.view ?? 'paperdoll',
+  )
+  const view = controlledView ?? innerView
+  const setView = (next: 'paperdoll' | 'table') => {
+    setInnerView(next)
+    onViewChange?.(next)
+  }
   const [pendingFocusInspector, setPendingFocusInspector] = useState(false)
   const [detailOpen, setDetailOpen] = useState(true)
   const { gear, skills, fieldMaps, misses, prefixes, totalMisses } = useBoardData(
     stages,
     fieldsById,
+    locale,
   )
   const paperdollModel = useMemo(
-    () => buildPaperdollModel(series, fieldMaps, misses),
-    [series, fieldMaps, misses],
+    () => buildPaperdollModel(series, fieldMaps, misses, locale),
+    [series, fieldMaps, misses, locale],
   )
   const [focusStageKey, setFocusStageKey] = useState<string | null>(
     () =>
@@ -300,15 +322,11 @@ export function StageBoard({
     })
   }, [view, resolvedStageKey, selectedTarget, focus, focusStageKey])
 
-  // 首次进入主区时滚到框顶部，尊重减动效设置；从核对返回或切服恢复时不强行拉滚
-  const initialMountHadState = useRef(initialState !== undefined)
+  // 首次进入独立看板时滚到框顶部，尊重减动效设置；嵌入顶栏下方或从核对返回时不强行拉滚
+  const initialMountHadState = useRef(initialState !== undefined || embedded)
   useEffect(() => {
     if (initialMountHadState.current) return
-    const reduced =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    frame.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'auto' })
+    scrollRespectingMotion(frame.current, { block: 'start', behavior: 'auto' })
   }, [])
   useEffect(() => {
     if (!interactiveFocus.current) return
@@ -428,13 +446,16 @@ export function StageBoard({
   const intervalSlotDefs = useMemo(() => {
     if (!paperdollModel.isSingleFileInterval) return []
     const allDefs = [
-      ...CORE_SLOTS.map((s) => ({ key: s.key, label: s.kind })),
+      ...CORE_SLOTS.map((s) => ({
+        key: s.key,
+        label: coreSlotLabel(s.inventoryId, locale) ?? s.kind,
+      })),
       ...paperdollModel.extendedSlots.map((s) => ({ key: s.key, label: s.label })),
     ]
     return allDefs.filter((def) =>
       paperdollModel.stages.some((st) => st.slots.get(def.key)?.slot !== null),
     )
-  }, [paperdollModel])
+  }, [paperdollModel, locale])
 
   const renderIntervalTableBody = (intervalStages: readonly PaperdollStageView[]) => {
     const hasSkills = intervalStages.some((st) => st.skills.items.length > 0)
@@ -487,16 +508,20 @@ export function StageBoard({
         </thead>
         <tbody>
           {intervalSlotDefs.length > 0 && <SectionRow label="装备" colSpan={columns} />}
-          {intervalSlotDefs.map((def) => (
+          {intervalSlotDefs.map((def, idx) => (
             <Fragment key={def.key}>
-              <tr className="stageboard__row">
+              <tr className="stageboard__row" data-stripe={idx % 2 === 1 ? 'alt' : undefined}>
                 <th scope="row">{def.label}</th>
                 {intervalStages.map((stage, col) => {
                   const state = stage.slots.get(def.key)
                   if (state === undefined || state.slot === null || state.name === null) {
+                    const removedFromPrev =
+                      state?.removedFromPrev === true ||
+                      (col > 0 && intervalStages[col - 1]?.slots.get(def.key)?.slot != null)
+                    const twoHand = state?.twoHandGhost === true
                     return (
                       <td key={stage.key}>
-                        <NoneCell />
+                        <NoneCell removed={removedFromPrev} twoHand={twoHand} />
                       </td>
                     )
                   }
@@ -509,6 +534,8 @@ export function StageBoard({
                   const note = modsNote(state.change, prevMods, mods)
                   const count =
                     note === null ? null : <span className={note.className}>{note.text}</span>
+                  const previewMods = modPreviewLines(state.entry ?? undefined)
+                  const rarity = slot.uniqueName !== null ? 'unique' : 'base'
                   const missed = state.missCount > 0
                   const id = `${stage.key}:slot:${slot.rawIndex}`
                   return (
@@ -516,6 +543,7 @@ export function StageBoard({
                       <button
                         type="button"
                         className={cellClass(state.change, missed)}
+                        data-rarity={rarity}
                         aria-expanded={focusId === id}
                         aria-controls={focusId === id ? 'stage-detail' : undefined}
                         aria-label={`${stage.label} · ${def.label}：${state.name.zh}${suffixOf(state.change, '（词缀有变化）')}${missed ? '，有待核对' : ''}`}
@@ -546,10 +574,19 @@ export function StageBoard({
                         {state.name.en !== null ? (
                           <span className="stageboard__en">
                             <span lang="en">{state.name.en}</span>
-                            {count !== null && <> · {count}</>}
+                            {count !== null && (
+                              <>
+                                <span className="stageboard__en-sep" aria-hidden="true">
+                                  {' · '}
+                                </span>
+                                {count}
+                              </>
+                            )}
                             {missed && (
                               <>
-                                {' · '}
+                                <span className="stageboard__en-sep" aria-hidden="true">
+                                  {' · '}
+                                </span>
                                 <span className="stageboard__meta--miss">待核对</span>
                               </>
                             )}
@@ -565,6 +602,20 @@ export function StageBoard({
                             </span>
                           )
                         )}
+                        {previewMods.length > 0 && (
+                          <span className="stageboard__affix-preview">
+                            {previewMods.map((line, idx) => (
+                              <span
+                                // biome-ignore lint/suspicious/noArrayIndexKey: 固定截断前两条词缀预览
+                                key={idx}
+                                className="stageboard__affix-line"
+                                lang={line.lang === 'en' ? 'en' : locale}
+                              >
+                                {line.text}
+                              </span>
+                            ))}
+                          </span>
+                        )}
                       </button>
                     </td>
                   )
@@ -574,18 +625,26 @@ export function StageBoard({
             </Fragment>
           ))}
           {hasSkills && <SectionRow label="技能" colSpan={columns} />}
-          {[...skillRowsByKey.values()].map((row) => (
+          {[...skillRowsByKey.values()].map((row, idx) => (
             <Fragment key={row.key}>
-              <tr className="stageboard__row stageboard__row--skill">
+              <tr
+                className="stageboard__row stageboard__row--skill"
+                data-stripe={idx % 2 === 1 ? 'alt' : undefined}
+              >
                 <th scope="row" lang={row.translated ? locale : 'en'}>
                   {row.label}
                 </th>
                 {intervalStages.map((stage, col) => {
                   const found = stage.skills.items.find((item) => `skill:${item.index}` === row.key)
                   if (found === undefined) {
+                    const prevHasSkill =
+                      col > 0 &&
+                      intervalStages[col - 1]?.skills.items.some(
+                        (item) => `skill:${item.index}` === row.key,
+                      ) === true
                     return (
                       <td key={stage.key}>
-                        <NoneCell />
+                        <NoneCell removed={prevHasSkill} />
                       </td>
                     )
                   }
@@ -781,6 +840,254 @@ export function StageBoard({
     )
   }
 
+  const boardContent = (
+    <>
+      {!embedded && (
+        <>
+          <BoardFacts
+            series={series}
+            locale={locale}
+            totalMisses={totalMisses}
+            view={view}
+            intervalCount={paperdollModel.isSingleFileInterval ? paperdollModel.stages.length : 0}
+            onDownload={onDownload}
+          />
+          {allSeries.length > 1 && (
+            <SeriesSwitch allSeries={allSeries} currentKey={series.key} onSeries={onSeries} />
+          )}
+        </>
+      )}
+      {series.separated && (
+        <p className="stageboard__groupnote">
+          同一来源中作者或升华不同，已分开显示；信息不完整的文件单独保留。
+        </p>
+      )}
+      {!embedded && (
+        <div className="stageboard__toolbar">
+          <div className="pt-seg stageboard__view-switch" role="radiogroup" aria-label="阶段视图">
+            <label className="pt-seg__item">
+              <input
+                type="radio"
+                className="visually-hidden"
+                name="stage-view"
+                checked={view === 'paperdoll'}
+                onChange={() => {
+                  setPendingFocusInspector(false)
+                  setView('paperdoll')
+                }}
+              />
+              <span>角色配装盘</span>
+            </label>
+            <label className="pt-seg__item">
+              <input
+                type="radio"
+                className="visually-hidden"
+                name="stage-view"
+                checked={view === 'table'}
+                onChange={() => {
+                  setPendingFocusInspector(false)
+                  setView('table')
+                }}
+              />
+              <span>全局阶段表</span>
+            </label>
+          </div>
+          {view === 'table' &&
+            paperdollModel.isSingleFileInterval &&
+            stages[0] !== undefined &&
+            (() => {
+              const onlyStage = stages[0]
+              return (
+                <button
+                  type="button"
+                  className="pt-btn pt-btn--xs"
+                  data-review-file-id={onlyStage.file.id}
+                  aria-label={`逐项核对 ${onlyStage.label}`}
+                  onClick={() => onReview(onlyStage.file.id)}
+                >
+                  逐项核对
+                </button>
+              )
+            })()}
+        </div>
+      )}
+      {view === 'paperdoll' ? (
+        <PaperdollBoard
+          series={series}
+          model={paperdollModel}
+          fieldMaps={fieldMaps}
+          locale={locale}
+          bilingual={bilingual}
+          activeStageKey={resolvedStageKey}
+          selectedTarget={selectedTarget}
+          focusInspector={pendingFocusInspector}
+          onFocusInspectorHandled={() => setPendingFocusInspector(false)}
+          stageOrder={
+            stages.length > 1 ? (
+              <StageOrder
+                series={series}
+                onOrder={(ids) => {
+                  setFocus(null)
+                  onOrder(ids)
+                }}
+              />
+            ) : null
+          }
+          onSelectStage={(key, reason = 'user') => {
+            setActiveStageKey(key)
+            if (reason === 'user') {
+              const picked = paperdollModel.stages.find((stage) => stage.key === key)
+              if (picked !== undefined) onSelectFile?.(picked.file.id)
+            }
+          }}
+          onSelectTarget={(targetId) => {
+            setSelectedTarget(targetId)
+          }}
+          onReview={(fileId, source) => onReview(fileId, source)}
+        />
+      ) : (
+        <div
+          className={embedded ? 'pt-altar stageboard__shell vfx-panel-enter' : 'vfx-panel-enter'}
+        >
+          {stages.length > 1 && (
+            <div className="stageboard__shell-head">
+              <StageOrder
+                series={series}
+                onOrder={(ids) => {
+                  setFocus(null)
+                  onOrder(ids)
+                }}
+              />
+            </div>
+          )}
+          {embedded &&
+            paperdollModel.isSingleFileInterval &&
+            stages[0] !== undefined &&
+            (() => {
+              const onlyStage = stages[0]
+              return (
+                <div className="stageboard__shell-head">
+                  <span className="stageboard__shell-note">
+                    点格子看中英词缀；单文件多等级区间可点右侧逐项核对定位待核对条目
+                  </span>
+                  <button
+                    type="button"
+                    className="pt-btn pt-btn--sm"
+                    data-review-file-id={onlyStage.file.id}
+                    aria-label={`逐项核对 ${onlyStage.label}`}
+                    onClick={() => onReview(onlyStage.file.id)}
+                  >
+                    逐项核对
+                  </button>
+                </div>
+              )
+            })()}
+          <div className="stageboard__matrix">
+            <div ref={ghost} className="stageboard__ghost" data-show="false" aria-hidden="true">
+              <div className="stageboard__ghost-bar">
+                <span className="stageboard__ghost-corner" />
+                <div className="stageboard__ghost-clip">
+                  <div
+                    className="stageboard__ghost-track pt-stagehead"
+                    lang={locale}
+                    data-user-text=""
+                  >
+                    {layoutStages.map((stage, i) => (
+                      <span
+                        key={`${stage.file.id}-${stage.label}`}
+                        style={{ inlineSize: widths[i] }}
+                      >
+                        {stage.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p className="stageboard__scrollhint" hidden={!overflow}>
+              共 <span className="pt-num">{columnCount}</span> 个阶段 · 左右滑动查看
+            </p>
+            <div
+              ref={viewport}
+              className="stageboard__viewport"
+              data-start="false"
+              data-end="false"
+            >
+              <section
+                ref={scroller}
+                className="stageboard__scroll"
+                aria-label="阶段对照表"
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: 横向可滚动区域要能用键盘滚动
+                tabIndex={0}
+              >
+                <table ref={table} className="stageboard__table" style={style} lang={locale}>
+                  <caption className="visually-hidden">
+                    各阶段的装备、技能与天赋对照；“新”表示本阶段新增，“换”表示换了另一件，“改”表示同一件改了词缀
+                  </caption>
+                  {paperdollModel.isSingleFileInterval ? (
+                    renderIntervalTableBody(paperdollModel.stages)
+                  ) : (
+                    <>
+                      <BoardTableHead
+                        stages={stages}
+                        fieldMaps={fieldMaps}
+                        misses={misses}
+                        onReview={onReview}
+                      />
+                      <tbody>
+                        {gear.length > 0 && <SectionRow label="装备" colSpan={columns} />}
+                        {gear.map((row, idx) => (
+                          <Fragment key={row.key}>
+                            <BoardGearRow
+                              row={row}
+                              stages={stages}
+                              paperdollStages={paperdollModel.stages}
+                              fieldMaps={fieldMaps}
+                              prefixes={prefixes}
+                              locale={locale}
+                              focusId={focusId}
+                              stripe={idx % 2 === 1}
+                              onToggle={toggle}
+                            />
+                            {detailRow(row.key)}
+                          </Fragment>
+                        ))}
+                        {skills.length > 0 && <SectionRow label="技能" colSpan={columns} />}
+                        {skills.map((row, idx) => (
+                          <Fragment key={row.key}>
+                            <BoardSkillRow
+                              row={row}
+                              stages={stages}
+                              prefixes={prefixes}
+                              locale={locale}
+                              focusId={focusId}
+                              stripe={idx % 2 === 1}
+                              onToggle={toggle}
+                            />
+                            {detailRow(row.key)}
+                          </Fragment>
+                        ))}
+                        <BoardPassiveRows stages={stages} locale={locale} />
+                      </tbody>
+                    </>
+                  )}
+                </table>
+              </section>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+
+  if (embedded) {
+    return (
+      <div className="stageboard stageboard--embedded" id="board-root">
+        {boardContent}
+      </div>
+    )
+  }
+
   return (
     <PtFrame
       ref={frame}
@@ -795,182 +1102,7 @@ export function StageBoard({
         tabIndex: -1,
       }}
     >
-      <BoardFacts
-        series={series}
-        locale={locale}
-        totalMisses={totalMisses}
-        view={view}
-        intervalCount={paperdollModel.isSingleFileInterval ? paperdollModel.stages.length : 0}
-        onDownload={onDownload}
-      />
-      {allSeries.length > 1 && (
-        <SeriesSwitch allSeries={allSeries} currentKey={series.key} onSeries={onSeries} />
-      )}
-      {series.separated && (
-        <p className="stageboard__groupnote">
-          同一来源中作者或升华不同，已分开显示；信息不完整的文件单独保留。
-        </p>
-      )}
-      <div className="stageboard__toolbar">
-        <div className="pt-seg stageboard__view-switch" role="radiogroup" aria-label="阶段视图">
-          <label className="pt-seg__item">
-            <input
-              type="radio"
-              className="visually-hidden"
-              name="stage-view"
-              checked={view === 'paperdoll'}
-              onChange={() => {
-                setPendingFocusInspector(false)
-                setView('paperdoll')
-              }}
-            />
-            <span>角色配装盘</span>
-          </label>
-          <label className="pt-seg__item">
-            <input
-              type="radio"
-              className="visually-hidden"
-              name="stage-view"
-              checked={view === 'table'}
-              onChange={() => {
-                setPendingFocusInspector(false)
-                setView('table')
-              }}
-            />
-            <span>全局阶段表</span>
-          </label>
-        </div>
-        {view === 'table' &&
-          paperdollModel.isSingleFileInterval &&
-          stages[0] !== undefined &&
-          (() => {
-            const onlyStage = stages[0]
-            return (
-              <button
-                type="button"
-                className="pt-btn pt-btn--quiet pt-btn--xs"
-                data-review-file-id={onlyStage.file.id}
-                aria-label={`逐项核对 ${onlyStage.label}`}
-                onClick={() => onReview(onlyStage.file.id)}
-              >
-                逐项核对
-              </button>
-            )
-          })()}
-      </div>
-      {stages.length > 1 && (
-        <StageOrder
-          series={series}
-          onOrder={(ids) => {
-            setFocus(null)
-            onOrder(ids)
-          }}
-        />
-      )}
-
-      {view === 'paperdoll' ? (
-        <PaperdollBoard
-          series={series}
-          model={paperdollModel}
-          fieldMaps={fieldMaps}
-          locale={locale}
-          bilingual={bilingual}
-          activeStageKey={resolvedStageKey}
-          selectedTarget={selectedTarget}
-          focusInspector={pendingFocusInspector}
-          onFocusInspectorHandled={() => setPendingFocusInspector(false)}
-          onSelectStage={(key) => {
-            setActiveStageKey(key)
-          }}
-          onSelectTarget={(targetId) => {
-            setSelectedTarget(targetId)
-          }}
-          onReview={onReview}
-        />
-      ) : (
-        <>
-          <div ref={ghost} className="stageboard__ghost" data-show="false" aria-hidden="true">
-            <div className="stageboard__ghost-bar">
-              <span className="stageboard__ghost-corner" />
-              <div className="stageboard__ghost-clip">
-                <div
-                  className="stageboard__ghost-track pt-stagehead"
-                  lang={locale}
-                  data-user-text=""
-                >
-                  {layoutStages.map((stage, i) => (
-                    <span key={`${stage.file.id}-${stage.label}`} style={{ inlineSize: widths[i] }}>
-                      {stage.label}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-          <p className="stageboard__scrollhint" hidden={!overflow}>
-            共 <span className="pt-num">{columnCount}</span> 个阶段 · 左右滑动查看
-          </p>
-          <div ref={viewport} className="stageboard__viewport" data-start="false" data-end="false">
-            <section
-              ref={scroller}
-              className="stageboard__scroll"
-              aria-label="阶段对照表"
-              // biome-ignore lint/a11y/noNoninteractiveTabindex: 横向可滚动区域要能用键盘滚动
-              tabIndex={0}
-            >
-              <table ref={table} className="stageboard__table" style={style} lang={locale}>
-                <caption className="visually-hidden">
-                  各阶段的装备、技能与天赋对照；“新”表示本阶段新增，“换”表示换了另一件，“改”表示同一件改了词缀
-                </caption>
-                {paperdollModel.isSingleFileInterval ? (
-                  renderIntervalTableBody(paperdollModel.stages)
-                ) : (
-                  <>
-                    <BoardTableHead
-                      stages={stages}
-                      fieldMaps={fieldMaps}
-                      misses={misses}
-                      onReview={onReview}
-                    />
-                    <tbody>
-                      {gear.length > 0 && <SectionRow label="装备" colSpan={columns} />}
-                      {gear.map((row) => (
-                        <Fragment key={row.key}>
-                          <BoardGearRow
-                            row={row}
-                            stages={stages}
-                            fieldMaps={fieldMaps}
-                            prefixes={prefixes}
-                            locale={locale}
-                            focusId={focusId}
-                            onToggle={toggle}
-                          />
-                          {detailRow(row.key)}
-                        </Fragment>
-                      ))}
-                      {skills.length > 0 && <SectionRow label="技能" colSpan={columns} />}
-                      {skills.map((row) => (
-                        <Fragment key={row.key}>
-                          <BoardSkillRow
-                            row={row}
-                            stages={stages}
-                            prefixes={prefixes}
-                            locale={locale}
-                            focusId={focusId}
-                            onToggle={toggle}
-                          />
-                          {detailRow(row.key)}
-                        </Fragment>
-                      ))}
-                      <BoardPassiveRows stages={stages} locale={locale} />
-                    </tbody>
-                  </>
-                )}
-              </table>
-            </section>
-          </div>
-        </>
-      )}
+      {boardContent}
     </PtFrame>
   )
 }

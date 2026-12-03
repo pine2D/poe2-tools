@@ -24,7 +24,7 @@ const FLUID = {
   '--fs-hero': 'clamp(1.85rem, 3.4vw, 2.95rem)',
   '--fs-hero-sm': '1.65rem',
   '--fs-hero-extension': 'clamp(2.375rem, 5.2vw, 4.125rem)',
-  '--fs-section': 'clamp(1.875rem, 3.4vw, 2.625rem)',
+  '--fs-section': 'clamp(1.45rem, 2.5vw, 1.95rem)',
 }
 const SPACE = {
   '--sp-1': '4px',

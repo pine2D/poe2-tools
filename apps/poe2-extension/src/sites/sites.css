@@ -1,4 +1,4 @@
-/* 独立页面：画布与内容外框使用共同主题的不同冷暗层级。 */
+/* 独立页面：画布与内容外框使用共同主题的不同暖黑曜层级。 */
 body {
   background: var(--page);
 }
@@ -6,9 +6,13 @@ body {
   max-width: 840px;
   margin: var(--sp-5) auto var(--sp-7);
   padding: var(--sp-5);
-  background: var(--bg);
-  border: 1px solid var(--line-2);
+  background-color: var(--bg);
+  background-image: linear-gradient(180deg, var(--surface), var(--bg));
+  border: 1px solid var(--card-edge);
   border-top: 2px solid var(--bronze);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 12px 28px rgba(0, 0, 0, 0.52);
 }
 .sites-settings section {
   margin-top: var(--sp-6);
@@ -17,7 +21,7 @@ body {
   font-size: var(--fs-display-s);
 }
 .sites-settings h2 {
-  margin-bottom: 0;
+  margin-bottom: var(--sp-3);
   padding-top: 0;
 }
 .sites-lead {

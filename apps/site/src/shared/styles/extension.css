@@ -97,9 +97,12 @@
 }
 .ext-download__btn {
   gap: var(--sp-2);
-  width: 100%;
+  width: auto;
+  min-width: 260px;
+  max-width: 360px;
   height: auto;
   min-height: 46px;
+  padding-inline: var(--sp-5);
   padding-block: var(--sp-3);
   flex-wrap: wrap;
   white-space: normal;
@@ -166,8 +169,13 @@
 }
 .ext-popup__panel {
   padding: var(--sp-5);
-  border: 1px solid var(--metal-line);
-  background: var(--bg);
+  border: 2px solid var(--gold-dim);
+  border-top-color: var(--bronze);
+  border-bottom-color: color-mix(in srgb, var(--gold-dim) 72%, var(--abyss));
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold-pale) 22%, transparent),
+    0 16px 36px color-mix(in srgb, var(--abyss) 85%, transparent);
 }
 .ext-popup__brand {
   display: flex;
@@ -200,9 +208,10 @@
   margin: 0;
 }
 .ext-popup__rows > div {
-  border-inline-start: 1px solid var(--bronze-lo);
+  border: 1px solid var(--line);
+  border-inline-start: 2px solid var(--bronze);
   padding: var(--sp-3);
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--raised), var(--surface));
 }
 .ext-popup__rows dt {
   color: var(--label);
@@ -266,8 +275,8 @@
 .ext-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-5) var(--sp-6);
-  margin: var(--sp-5) 0 0;
+  gap: var(--sp-5) var(--sp-4);
+  margin: var(--sp-6) 0 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
@@ -275,30 +284,28 @@
 .ext-step {
   position: relative;
   min-width: 0;
-  padding-block-start: var(--sp-5);
-  border-block-start: 1px solid var(--line-2);
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
   counter-increment: step;
 }
-/* 步号：L0 平涂小方块，压在轨线上；不是金属、不是角饰 */
-.ext-step::before,
-.ext-verify__mark {
+/* 步号：嵌铜浮雕小方块，压在石槽顶棱上 */
+.ext-step::before {
+  content: counter(step);
   position: absolute;
   top: calc(var(--ext-rail) * -1);
-  left: 0;
+  left: var(--sp-4);
   display: grid;
   place-items: center;
   width: var(--ext-mark);
   height: var(--ext-mark);
-  border: 1px solid var(--control-edge);
+  border: 1px solid var(--bronze-lo);
+  border-top-color: var(--gold);
   border-radius: 0;
-  background: var(--page);
-  color: var(--gold);
+  background: linear-gradient(180deg, var(--raised), var(--bg));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-pale) 22%, transparent);
+  color: var(--gold-bright);
   font-size: var(--fs-data);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-.ext-step::before {
-  content: counter(step);
 }
 .ext-step h3 {
   margin: var(--sp-2) 0;
@@ -320,10 +327,10 @@
 .ext-main code,
 .ext-main kbd {
   padding: 0 var(--sp-1);
-  border: 1px solid var(--line-2);
+  border: 0;
   border-radius: 0;
-  background: var(--bg);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--gold-pale);
   font-family: var(--font-code);
   font-size: var(--fs-small);
   overflow-wrap: anywhere;
@@ -338,17 +345,30 @@
 
 /* ---------- 确认生效：安装路线的最后一站 ---------- */
 .ext-verify {
-  position: relative;
   margin-block-start: var(--sp-7);
-  padding-block-start: var(--sp-5);
-  border-block-start: 1px solid var(--line-2);
   scroll-margin-top: var(--sp-5);
 }
+.ext-verify__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
 .ext-verify__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--ext-mark);
+  height: var(--ext-mark);
+  border: 1px solid color-mix(in srgb, var(--ok) 65%, var(--line-2));
+  border-top-color: var(--ok);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--raised), var(--bg));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ok) 25%, transparent);
   color: var(--ok);
 }
 .ext-verify h2 {
-  margin-block-start: var(--sp-2);
+  flex: 1;
+  min-width: 0;
 }
 .ext-verify__intro {
   margin: var(--sp-2) 0 0;
@@ -440,14 +460,15 @@
   margin: 0;
   color: var(--ink-2);
 }
-/* 未生效的三个原因：原因 | 怎么办，两列；窄屏上下排 */
+/* 未生效的三个原因：嵌内原因对照表（原因 | 怎么办，两列；窄屏上下排） */
 .ext-causes {
   margin: var(--sp-3) 0 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
   border-radius: 0;
-  background: var(--surface);
+  background: var(--bg);
+  box-shadow: inset 0 2px 10px color-mix(in srgb, var(--bg) 75%, transparent);
 }
 .ext-cause {
   display: grid;
@@ -468,22 +489,48 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- 参考信息：更新、隐私、支持范围、反馈（L0，两列） ---------- */
+/* ---------- 核心功能（3 栏突出锻铁卡）与维护、隐私、支持（2×2 普通锻铁卡） ---------- */
 .ext-details {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-6) var(--sp-8);
+  gap: var(--sp-6);
   margin-block-start: var(--sp-7);
   padding-block-start: var(--sp-6);
   border-block-start: 1px solid var(--line);
 }
+.ext-details__band {
+  display: grid;
+  gap: var(--sp-3);
+}
+.ext-details__label {
+  margin: 0;
+  color: var(--gold);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.ext-details__grid {
+  display: grid;
+  gap: var(--sp-5);
+}
+.ext-details__grid--core {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ext-details__grid--support {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .ext-details section {
   scroll-margin-top: var(--sp-5);
+}
+.ext-detail-card {
+  padding: var(--sp-5);
+}
+.ext-states {
+  padding: var(--sp-4);
 }
 .ext-details h2 {
   margin: 0 0 var(--sp-3);
   padding-block-end: var(--sp-2);
-  border-block-end: 1px solid var(--metal-line);
+  border-block-end: 1px solid var(--line-2);
   line-height: 1.4;
 }
 .ext-details section p {
@@ -517,7 +564,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: var(--sp-7);
   }
-  .ext-verify__grid {
+  .ext-verify__grid,
+  .ext-details__grid--core {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -525,7 +573,12 @@
   .ext-main {
     padding-block: var(--sp-6);
   }
-  .ext-details,
+  .ext-download__btn {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .ext-details__grid--support,
   .ext-steps,
   .ext-cause {
     grid-template-columns: minmax(0, 1fr);
@@ -547,12 +600,15 @@
   }
 }
 @media (forced-colors: active) {
+  .ext-popup__panel,
   .ext-step::before,
   .ext-verify__mark,
   .ext-causes,
   .ext-env dt,
   .ext-popup__rows > div {
     border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
   }
   .ext-see .icon {
     color: inherit;

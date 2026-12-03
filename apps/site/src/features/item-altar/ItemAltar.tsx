@@ -3,8 +3,20 @@
 // - 右翼（5.6fr）：3D 通货槽（混沌/崇高/剥离/神圣/破裂）+ 预兆开关 + 暗石读数槽 + 诚实 CoE 移交区
 // - 零摩擦输入：全页 Ctrl+V 自动识别装备或官方 .build（不劫持输入框/文本域），另提供可折叠手工粘贴抽屉。
 import type { DictBundle } from '@poe2-tools/build-core'
-import { type ReactElement, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Icon } from '../../shared/components/Icon'
+import { Motif } from '../../shared/components/Motif'
+import { TorchLayer } from '../../shared/vfx/TorchLayer'
 import {
   classifyPastedText,
   isEditableTarget,
@@ -23,13 +35,24 @@ import {
   type OrbId,
   orbEligibilityHint,
 } from './inspect'
-import { ALTAR_ORBS, KeepLockIcon, OrbGlyph, RuneSocketGlyph } from './orbs'
+import {
+  ALTAR_ORBS,
+  FractureSealIcon,
+  ItemPlateWing,
+  KeepLockIcon,
+  OrbGlyph,
+  RuneSocketGlyph,
+} from './orbs'
 import { ALTAR_PRESETS, type AltarPreset, DEFAULT_PRESET_ID } from './presets'
 
 export interface ItemAltarProps {
   bundle: DictBundle | null
   dictStatus: 'loading' | 'ready' | 'error'
+  twBundle?: DictBundle | null | undefined
+  twDictStatus?: 'idle' | 'loading' | 'ready' | 'error' | undefined
   onRetryDict?: (() => void) | undefined
+  onRequestTwDict?: (() => void) | undefined
+  onRetryTwDict?: (() => void) | undefined
   onNavigateBuild?: ((href: string) => void) | undefined
 }
 
@@ -37,6 +60,12 @@ const STATE_LABELS: Record<'crafted' | 'desecrated' | 'fractured', string> = {
   fractured: '破裂锁定',
   crafted: '工艺',
   desecrated: '亵渎',
+}
+
+const LOCALE_LABELS: Record<AltarItemView['locale'], string> = {
+  'zh-CN': '国服简体',
+  'zh-TW': '台服繁體',
+  en: '英文原文',
 }
 
 const MAX_CLIPBOARD_FILE_BYTES = 10 * 1024 * 1024
@@ -82,7 +111,11 @@ const SOCKET_SLOTS = ['s1', 's2', 's3', 's4', 's5', 's6'] as const
 export function ItemAltar({
   bundle,
   dictStatus,
+  twBundle = null,
+  twDictStatus = 'idle',
   onRetryDict,
+  onRequestTwDict,
+  onRetryTwDict,
   onNavigateBuild,
 }: ItemAltarProps): ReactElement {
   const omenGroupName = useId()
@@ -96,30 +129,87 @@ export function ItemAltar({
   const [pasteNotice, setPasteNotice] = useState<string | null>(null)
   const [selections, setSelections] = useState<Record<number, string>>({})
   const [activeOrb, setActiveOrb] = useState<OrbId>('chaos')
-  const [activeOmen, setActiveOmen] = useState<OmenId>('none')
+  const [removeOmen, setRemoveOmen] = useState<OmenId>('none')
+  const [exaltOmen, setExaltOmen] = useState<OmenId>('none')
   const [keptAffixes, setKeptAffixes] = useState<ReadonlySet<string>>(() => new Set())
   const [autoLockedPreset, setAutoLockedPreset] = useState<boolean>(true)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [buildConfirmChecked, setBuildConfirmChecked] = useState(false)
   const [handoffError, setHandoffError] = useState<string | null>(null)
+  const [slamSeq, setSlamSeq] = useState(0)
+  const [readoutSwapSeq, setReadoutSwapSeq] = useState(0)
+  const [itemLoadSeq, setItemLoadSeq] = useState(0)
+
+  const activeOmen: OmenId = activeOrb === 'exalt' ? exaltOmen : removeOmen
+  const setOmenForOrb = (orb: OrbId, id: OmenId) => {
+    if (orb === 'exalt') setExaltOmen(id)
+    else setRemoveOmen(id)
+  }
 
   const copyReqRef = useRef(0)
   const filePasteRef = useRef(0)
+  const omenRadioRefs = useRef<Partial<Record<OmenId, HTMLInputElement | null>>>({})
+  const prevExportTextRef = useRef<string | null>(null)
 
   const dictionary = useMemo(() => itemDictionaryFromBundle(bundle), [bundle])
+  const twDictionary = useMemo(
+    () => (twBundle ? itemDictionaryFromBundle(twBundle) : null),
+    [twBundle],
+  )
   const classification: PastedClassification = useMemo(() => classifyPastedText(rawText), [rawText])
+  const looksLikeTwItem = useMemo(
+    () =>
+      classification.kind === 'item' &&
+      /^(?:物品種類|物品類型|物品等級|稀有度\s*[:：]\s*(?:傳奇|傳說))/m.test(
+        classification.rawText,
+      ),
+    [classification],
+  )
+
+  useEffect(() => {
+    if (looksLikeTwItem && twDictStatus === 'idle') {
+      onRequestTwDict?.()
+    }
+  }, [looksLikeTwItem, twDictStatus, onRequestTwDict])
 
   const inspected = useMemo(() => {
     if (classification.kind !== 'item') return null
-    return inspectAltarItem(classification.rawText, dictionary, selections)
-  }, [classification, dictionary, selections])
+    const activeDict = looksLikeTwItem && twDictionary !== null ? twDictionary : dictionary
+    return inspectAltarItem(classification.rawText, activeDict, selections)
+  }, [classification, looksLikeTwItem, twDictionary, dictionary, selections])
 
   const itemView = inspected?.ok ? inspected.view : null
+  const isTwItem = looksLikeTwItem || itemView?.locale === 'zh-TW'
+
+  useEffect(() => {
+    if (isTwItem && twDictStatus === 'idle') {
+      onRequestTwDict?.()
+    }
+  }, [isTwItem, twDictStatus, onRequestTwDict])
+
+  const triggerOrbFeedback = (nextOrb: OrbId, nextOmen: OmenId) => {
+    setReadoutSwapSeq((n) => n + 1)
+    if (itemView !== null) {
+      const nextLens = evaluateCurrencyLens(nextOrb, nextOmen, itemView, keptAffixes)
+      if (nextLens.operable) setSlamSeq((n) => n + 1)
+    }
+  }
+
+  const applyRecommendedOmen = (id: 'prefix' | 'suffix') => {
+    setOmenForOrb(activeOrb, id)
+    triggerOrbFeedback(activeOrb, id)
+    // 推荐按钮随预警转为“安全保底”后卸载，立刻将键盘焦点交回刚选中的原生预兆单选框（A1）
+    requestAnimationFrame(() => {
+      omenRadioRefs.current[id]?.focus()
+    })
+  }
   const currentExportText = itemView?.exportText ?? null
 
-  // 任何装备或消歧切换导致导出英文变化时，立刻作废旧剪贴板请求并重置复制提示
-  useEffect(() => {
-    void currentExportText
+  // 任何装备或消歧切换导致导出英文变化时，在提交阶段同步作废旧剪贴板请求并重置复制提示，
+  // 避免异步 passive effect 滞后冲刷、误杀用户在词典就绪瞬间触发的新复制请求
+  useLayoutEffect(() => {
+    if (prevExportTextRef.current === currentExportText) return
+    prevExportTextRef.current = currentExportText
     copyReqRef.current += 1
     setCopyState('idle')
   }, [currentExportText])
@@ -139,6 +229,11 @@ export function ItemAltar({
     if (source !== 'file') filePasteRef.current += 1
     setActivePresetId('custom')
     setRawText(trimmed)
+    setItemLoadSeq((n) => n + 1)
+    setSlamSeq(0)
+    setReadoutSwapSeq(0)
+    setRemoveOmen('none')
+    setExaltOmen('none')
     setSelections({})
     setKeptAffixes(new Set())
     setAutoLockedPreset(false)
@@ -194,6 +289,11 @@ export function ItemAltar({
     filePasteRef.current += 1
     setActivePresetId(preset.id)
     setRawText(preset.text)
+    setItemLoadSeq((n) => n + 1)
+    setSlamSeq(0)
+    setReadoutSwapSeq(0)
+    setRemoveOmen('none')
+    setExaltOmen('none')
     setSelections({})
     setKeptAffixes(new Set())
     setAutoLockedPreset(preset.id === 'bow')
@@ -317,6 +417,7 @@ export function ItemAltar({
     )
   }
 
+  let rollStagger = 0
   const renderAffixGroup = (title: string, list: readonly AltarAffixView[], lockable: boolean) => {
     if (list.length === 0) return null
     const isEnglishInput = itemView?.locale === 'en'
@@ -328,11 +429,13 @@ export function ItemAltar({
         </div>
         <ul className="altar-affix-list">
           {list.map((af) => {
-            const kept = lockable && keptAffixes.has(af.key)
+            const isFractured = af.states.includes('fractured')
+            const kept = lockable && !isFractured && keptAffixes.has(af.key)
             const hasIssue = af.stats.some((s) => s.english === null)
             const eff = lens?.rowEffects.get(af.key)
             const rowClasses = [
               'altar-affix',
+              isFractured ? 'altar-affix--fractured' : '',
               kept ? 'altar-affix--kept' : '',
               hasIssue ? 'altar-affix--issue' : '',
               eff ? `altar-affix--${eff.tone}` : '',
@@ -342,21 +445,40 @@ export function ItemAltar({
 
             return (
               <li key={af.key} className={rowClasses}>
-                {lockable ? (
-                  <button
-                    type="button"
-                    className="altar-keep"
-                    aria-pressed={kept}
-                    aria-label={
-                      kept
-                        ? `取消想保住：${af.stats[0]?.chinese ?? af.stats[0]?.raw ?? '该词缀'}`
-                        : `标记想保住：${af.stats[0]?.chinese ?? af.stats[0]?.raw ?? '该词缀'}`
-                    }
-                    title={kept ? '取消想保住标记' : '标记为想保住的词缀'}
-                    onClick={() => toggleKeep(af.key)}
+                {eff && slamSeq > 0 && (
+                  <span
+                    key={`sweep-${slamSeq}`}
+                    className={`vfx-affix-sweep vfx-affix-sweep--${eff.tone}`}
+                    aria-hidden="true"
                   >
-                    <KeepLockIcon locked={kept} />
-                  </button>
+                    <span className="vfx-affix-sweep__beam" />
+                  </span>
+                )}
+                {lockable ? (
+                  isFractured ? (
+                    <span
+                      className="altar-fracture-seal"
+                      title="破裂词缀永久锁定，免疫混沌与剥离重洗"
+                      aria-hidden="true"
+                    >
+                      <FractureSealIcon />
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="altar-keep"
+                      aria-pressed={kept}
+                      aria-label={
+                        kept
+                          ? `取消想保住：${af.stats[0]?.chinese ?? af.stats[0]?.raw ?? '该词缀'}`
+                          : `标记想保住：${af.stats[0]?.chinese ?? af.stats[0]?.raw ?? '该词缀'}`
+                      }
+                      title={kept ? '取消想保住标记' : '标记为想保住的词缀'}
+                      onClick={() => toggleKeep(af.key)}
+                    >
+                      <KeepLockIcon locked={kept} />
+                    </button>
+                  )
                 ) : (
                   <span className="altar-affix__diamond" aria-hidden="true">
                     ◆
@@ -364,7 +486,11 @@ export function ItemAltar({
                 )}
                 <div className="altar-affix__main">
                   {af.stats.map((stat) => {
-                    const primaryText = isEnglishInput ? (stat.chinese ?? stat.raw) : stat.raw
+                    const rawPrimary = isEnglishInput ? (stat.chinese ?? stat.raw) : stat.raw
+                    // 已有“破裂锁定”徽章时，仅在中文展示行剥离冗余的英文 (fractured) 后缀；不改动底层原文与英文导出
+                    const primaryText = af.states.includes('fractured')
+                      ? rawPrimary.replace(/\s*\(fractured\)\s*$/i, '')
+                      : rawPrimary
                     const primaryLang = isEnglishInput && stat.chinese === null ? 'en' : undefined
                     return (
                       <div key={stat.line} className="altar-stat">
@@ -413,37 +539,47 @@ export function ItemAltar({
                         ) : (
                           <div className="altar-stat__miss">词典未收录，英文导出将保留原文</div>
                         )}
-                        {stat.rollSummaries.map((rollSummary) => (
-                          <div
-                            key={`${stat.line}:${rollSummary.label}`}
-                            className={
-                              rollSummary.pct === null
-                                ? 'altar-roll altar-roll--fixed pt-num'
-                                : 'altar-roll pt-num'
-                            }
-                          >
-                            <span className="altar-roll__label">{rollSummary.label}</span>
-                            {rollSummary.pct !== null && (
-                              <>
-                                <span className="altar-roll__track" aria-hidden="true">
-                                  <span
-                                    className="altar-roll__fill"
-                                    style={{ width: `${rollSummary.pct}%` }}
-                                  />
-                                </span>
-                                <strong
-                                  className={
-                                    rollSummary.pct >= 80
-                                      ? 'altar-roll__pct altar-roll__pct--high'
-                                      : 'altar-roll__pct'
-                                  }
-                                >
-                                  {rollSummary.pct}%
-                                </strong>
-                              </>
-                            )}
-                          </div>
-                        ))}
+                        {stat.rollSummaries.map((rollSummary) => {
+                          const rollIdx = Math.min(rollStagger, 6)
+                          if (rollSummary.pct !== null) rollStagger += 1
+                          return (
+                            <div
+                              key={`${stat.line}:${rollSummary.label}`}
+                              className={
+                                rollSummary.pct === null
+                                  ? 'altar-roll altar-roll--fixed pt-num'
+                                  : 'altar-roll pt-num'
+                              }
+                            >
+                              <span className="altar-roll__label">{rollSummary.label}</span>
+                              {rollSummary.pct !== null && (
+                                <>
+                                  <span className="altar-roll__track" aria-hidden="true">
+                                    <span
+                                      key={`${itemLoadSeq}:${stat.line}:${rollSummary.label}`}
+                                      className="altar-roll__fill vfx-roll-animate"
+                                      style={
+                                        {
+                                          '--roll-scale': String(rollSummary.pct / 100),
+                                          '--roll-idx': String(rollIdx),
+                                        } as CSSProperties
+                                      }
+                                    />
+                                  </span>
+                                  <strong
+                                    className={
+                                      rollSummary.pct >= 80
+                                        ? 'altar-roll__pct altar-roll__pct--high'
+                                        : 'altar-roll__pct'
+                                    }
+                                  >
+                                    {rollSummary.pct}%
+                                  </strong>
+                                </>
+                              )}
+                            </div>
+                          )
+                        })}
                       </div>
                     )
                   })}
@@ -452,7 +588,9 @@ export function ItemAltar({
                   {af.tier !== null && (
                     <span
                       className={
-                        af.tier === 1 ? 'altar-badge altar-badge--t1 pt-num' : 'altar-badge pt-num'
+                        af.tier === 1
+                          ? 'pt-inlaid-badge pt-inlaid-badge--t1 pt-num'
+                          : 'pt-inlaid-badge pt-num'
                       }
                     >
                       T{af.tier}
@@ -463,7 +601,9 @@ export function ItemAltar({
                       {STATE_LABELS[st]}
                     </span>
                   ))}
-                  {eff && <span className={`altar-badge altar-badge--${eff.tone}`}>{eff.tag}</span>}
+                  {eff && !(isFractured && eff.tag === '破裂免疫') && (
+                    <span className={`altar-badge altar-badge--${eff.tone}`}>{eff.tag}</span>
+                  )}
                   {kept && <span className="altar-badge altar-badge--kept">想保住</span>}
                 </div>
               </li>
@@ -474,23 +614,38 @@ export function ItemAltar({
     )
   }
 
-  const activePreset = ALTAR_PRESETS.find((preset) => preset.id === activePresetId) ?? null
   const omenPrefixLabel = activeOrb === 'exalt' ? '仅新增前缀' : '仅移除前缀'
   const omenSuffixLabel = activeOrb === 'exalt' ? '仅新增后缀' : '仅移除后缀'
 
+  const recoilClass =
+    slamSeq > 0 ? (slamSeq % 2 === 1 ? 'vfx-card-recoil--a' : 'vfx-card-recoil--b') : ''
+  const itemSwapClass =
+    itemLoadSeq > 0 ? (itemLoadSeq % 2 === 1 ? 'vfx-swap--a' : 'vfx-swap--b') : ''
+  const readoutSwapClass =
+    readoutSwapSeq > 0 ? (readoutSwapSeq % 2 === 1 ? 'vfx-swap--a' : 'vfx-swap--b') : undefined
+
   return (
-    <section className="pt-altar altar" aria-label="黑曜装备检视与预兆透视台">
+    <section className="pt-altar altar" data-vfx-torch="" aria-labelledby="altar-title">
+      <TorchLayer />
       <div className="altar__toolbar">
+        <div className="altar__label">
+          <Motif symbol="gem" className="pt-attr-ext" />
+          <h2 id="altar-title" className="altar__title">
+            黑曜装备检视与预兆透视台
+          </h2>
+          {pasteNotice && (
+            <span className="altar__notice" role="status" aria-live="polite">
+              {pasteNotice}
+            </span>
+          )}
+        </div>
         <fieldset className="altar__presets">
           <legend className="visually-hidden">内置自造示例</legend>
-          <span className="altar__toolbar-label" aria-hidden="true">
-            示例
-          </span>
           {ALTAR_PRESETS.map((preset) => (
             <button
               key={preset.id}
               type="button"
-              className="pt-btn pt-btn--xs altar__preset-btn"
+              className="altar__preset-btn"
               aria-pressed={activePresetId === preset.id}
               onClick={() => selectPreset(preset)}
             >
@@ -498,18 +653,27 @@ export function ItemAltar({
             </button>
           ))}
         </fieldset>
-        <div className="altar__toolbar-end">
-          <span className="altar__paste-hint">全页按 Ctrl+V 直接粘贴装备或 .build</span>
-          <button
-            type="button"
-            className="pt-btn pt-btn--xs"
-            aria-expanded={drawerOpen}
-            aria-controls="altar-paste-drawer"
-            onClick={() => setDrawerOpen((open) => !open)}
-          >
-            {drawerOpen ? '收起粘贴框' : '手动粘贴'}
-          </button>
-        </div>
+      </div>
+
+      <div className="altar__paste-bar">
+        <span className="altar__paste-hint">
+          <span className="altar__paste-hint-kbd">
+            全页任意处直接按 <strong>Ctrl+V</strong> 贴入游戏内 <strong>Ctrl+Alt+C</strong> 装备（或{' '}
+            <code className="home-code">.build</code>），即刻算 DPS 与通货预兆风险
+          </span>
+          <span className="altar__paste-hint-touch">
+            粘贴装备文本或 <code className="home-code">.build</code> 即刻算 DPS 与通货预兆风险
+          </span>
+        </span>
+        <button
+          type="button"
+          className="pt-btn pt-btn--sm altar__paste-toggle"
+          aria-expanded={drawerOpen}
+          aria-controls={drawerOpen ? 'altar-paste-drawer' : undefined}
+          onClick={() => setDrawerOpen((open) => !open)}
+        >
+          {drawerOpen ? '收起粘贴框' : '手动粘贴'}
+        </button>
       </div>
 
       {dictStatus === 'error' && (
@@ -523,20 +687,31 @@ export function ItemAltar({
         </div>
       )}
 
-      {pasteNotice && (
-        <p className="altar__notice" role="status" aria-live="polite">
-          {pasteNotice}
-        </p>
+      {isTwItem && twDictStatus === 'loading' && (
+        <div className="altar-banner" role="status">
+          <span>检测到台服繁體装备，正在按需载入台服词典…</span>
+        </div>
+      )}
+
+      {isTwItem && twDictStatus === 'error' && (
+        <div className="altar-banner altar-banner--warn" role="status">
+          <span>台服繁體词典加载失败，部分繁體基底与词缀可能无法映射英文。</span>
+          {onRetryTwDict && (
+            <button type="button" className="pt-btn pt-btn--xs" onClick={onRetryTwDict}>
+              重试加载台服词典
+            </button>
+          )}
+        </div>
       )}
 
       {drawerOpen && (
-        <div id="altar-paste-drawer" className="pt-forge-well altar-drawer">
+        <div id="altar-paste-drawer" className="pt-forge-card altar-drawer vfx-drawer-enter">
           <label className="altar-drawer__label" htmlFor="altar-manual-textarea">
             粘贴游戏内按 Ctrl+Alt+C 复制的装备文本，或官方 .build JSON：
           </label>
           <textarea
             id="altar-manual-textarea"
-            className="altar-drawer__textarea"
+            className="pt-textarea altar-drawer__textarea"
             rows={6}
             value={drawerText}
             placeholder="物品类别: 弓&#10;稀有度: 稀有&#10;..."
@@ -545,7 +720,7 @@ export function ItemAltar({
           <div className="altar-drawer__actions">
             <button
               type="button"
-              className="pt-btn pt-btn--primary pt-btn--sm"
+              className="pt-btn pt-btn--gold pt-btn--sm"
               disabled={!drawerText.trim()}
               onClick={() => {
                 applyPastedText(drawerText, 'drawer')
@@ -566,7 +741,10 @@ export function ItemAltar({
       )}
 
       {classification.kind === 'build' && (
-        <section className="pt-forge-well altar-build-handoff" aria-label="构筑文件分流">
+        <section
+          className="pt-forge-well altar-build-handoff vfx-panel-enter"
+          aria-label="构筑文件分流"
+        >
           <div className="altar-build-handoff__head">
             <strong className="pt-subhead altar-build-handoff__title" data-user-text="">
               {classification.name}
@@ -634,7 +812,7 @@ export function ItemAltar({
         classification.kind === 'ordinary-json' ||
         classification.kind === 'invalid-build' ||
         classification.kind === 'invalid-item') && (
-        <div className="pt-forge-well altar-error" role="alert">
+        <div className="pt-forge-well altar-error vfx-panel-enter" role="alert">
           <strong>无法按装备或构筑解析当前粘贴内容</strong>
           <p>{classification.error}</p>
           <button
@@ -651,16 +829,25 @@ export function ItemAltar({
         <div className="altar__stage">
           {/* 左翼（6.4fr）：Tier 1 锤纹稀有度装备圣物卡 */}
           <article
-            className={`${rarityFrameClass(itemView.rarity)} altar-card`}
+            className={[rarityFrameClass(itemView.rarity), 'altar-card', recoilClass]
+              .filter(Boolean)
+              .join(' ')}
             data-rarity={itemView.rarity}
+            data-vfx-torch-opaque=""
             aria-label="装备鉴装圣物卡"
           >
-            <header className="altar-plate">
-              <div className="pt-subhead altar-plate__name" data-user-text="">
+            <span
+              className={`vfx-relic-aura vfx-relic-aura--${itemView.rarity}`}
+              aria-hidden="true"
+            />
+            <header className={`pt-nameplate pt-nameplate--${itemView.rarity} altar-plate`}>
+              <ItemPlateWing rarity={itemView.rarity} side="left" />
+              <ItemPlateWing rarity={itemView.rarity} side="right" />
+              <div className="pt-nameplate__name altar-plate__name" data-user-text="">
                 {itemView.nameDisplay}
               </div>
               {itemView.baseDisplay !== itemView.nameDisplay && (
-                <div className="altar-plate__base" data-user-text="">
+                <div className="pt-nameplate__base altar-plate__base" data-user-text="">
                   {itemView.baseDisplay}
                 </div>
               )}
@@ -693,12 +880,13 @@ export function ItemAltar({
                 </div>
               )}
               <div className="altar-plate__meta pt-num">
-                <span className="altar-badge" title={itemView.classEn}>
+                <span className="pt-inlaid-badge" title={itemView.classEn}>
                   {itemView.classDisplay} · {itemView.rarityLabel}
                 </span>
                 {itemView.itemLevel !== null && (
-                  <span className="altar-badge">物等 {itemView.itemLevel}</span>
+                  <span className="pt-inlaid-badge">物等 {itemView.itemLevel}</span>
                 )}
+                <span className="pt-inlaid-badge">{LOCALE_LABELS[itemView.locale]}</span>
                 {itemView.flagLabels.map((flag) => (
                   <span key={flag.label} className={`altar-badge altar-badge--${flag.tone}`}>
                     {flag.label}
@@ -799,9 +987,11 @@ export function ItemAltar({
               </div>
             )}
 
-            <div className="altar-divider" aria-hidden="true" />
+            <div className="pt-filigree-divider altar-divider" aria-hidden="true">
+              <span className="pt-filigree-divider__gem" />
+            </div>
 
-            <div className="altar-affixes">
+            <div className={['altar-affixes', itemSwapClass].filter(Boolean).join(' ')}>
               {renderExtraGroup('符文效果（Rune）', itemView.runes)}
               {renderExtraGroup('授予技能（Skill）', itemView.skills)}
               {renderAffixGroup('基底属性（Implicit）', itemView.implicits, false)}
@@ -826,7 +1016,7 @@ export function ItemAltar({
                           </div>
                         </div>
                         <div className="altar-affix__badges">
-                          <span className="altar-badge pt-num">第 {entry.line} 行</span>
+                          <span className="pt-inlaid-badge pt-num">第 {entry.line} 行</span>
                         </div>
                       </li>
                     ))}
@@ -846,15 +1036,13 @@ export function ItemAltar({
                 </p>
               )}
             </div>
-
-            {activePreset && <p className="altar-card__caption">{activePreset.summary}</p>}
           </article>
 
-          {/* 右翼（5.6fr）：3D 通货槽 + 预兆规则 + 暗石读数槽 + CoE 移交 */}
-          <div className="altar-console">
+          {/* 右翼（5.6fr）：3D 通货槽 + 预兆规则 + 沉静暗石读数槽 + 锻金 CoE 移交坞 */}
+          <div className="altar-console" data-vfx-torch-opaque="">
             <div className="altar-console__head">
-              <strong className="altar-console__title">通货与预兆影响透视</strong>
-              <span className="altar-console__sub">确定性游戏规则 · 零伪造权重</span>
+              <strong className="altar-console__title">通货与预兆影响透视仪</strong>
+              <span className="altar-console__sub">纯游戏规则 · 零伪造权重</span>
             </div>
 
             <fieldset className="altar-orbs">
@@ -874,9 +1062,34 @@ export function ItemAltar({
                       .filter(Boolean)
                       .join(' ')}
                     aria-pressed={active}
-                    onClick={() => setActiveOrb(orb.id)}
+                    onClick={() => {
+                      const nextOmen = orb.id === 'exalt' ? exaltOmen : removeOmen
+                      setActiveOrb(orb.id)
+                      triggerOrbFeedback(orb.id, nextOmen)
+                    }}
                   >
-                    <span className="altar-orb__socket">
+                    <span
+                      className={[
+                        'altar-orb__socket',
+                        active && slamSeq > 0
+                          ? slamSeq % 2 === 1
+                            ? 'vfx-orb-pop--a'
+                            : 'vfx-orb-pop--b'
+                          : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      data-vfx-torch=""
+                    >
+                      <TorchLayer />
+                      {active && slamSeq > 0 && (
+                        <span
+                          key={`ring-${slamSeq}`}
+                          className="vfx-orb-ring"
+                          data-orb={orb.id}
+                          aria-hidden="true"
+                        />
+                      )}
                       <OrbGlyph id={orb.id} />
                     </span>
                     <span className="altar-orb__name">{orb.name}</span>
@@ -902,11 +1115,17 @@ export function ItemAltar({
                   ).map(([id, label]) => (
                     <label key={id} className="pt-seg__item">
                       <input
+                        ref={(el) => {
+                          omenRadioRefs.current[id] = el
+                        }}
                         className="visually-hidden"
                         type="radio"
                         name={omenGroupName}
                         checked={activeOmen === id}
-                        onChange={() => setActiveOmen(id)}
+                        onChange={() => {
+                          setOmenForOrb(activeOrb, id)
+                          triggerOrbFeedback(activeOrb, id)
+                        }}
                       />
                       {label}
                     </label>
@@ -923,40 +1142,49 @@ export function ItemAltar({
             )}
 
             <div
-              className={`pt-forge-well altar-readout altar-readout--${lens.operable ? 'ok' : 'blocked'}`}
+              className={`altar-readout altar-readout--${lens.operable ? 'ok' : 'blocked'}`}
               aria-live="polite"
             >
-              <div className="altar-readout__head">
-                <strong className="altar-readout__title">{lens.headline}</strong>
-                <span
-                  className={
-                    lens.operable
-                      ? 'altar-badge altar-badge--ok'
-                      : 'altar-badge altar-badge--danger'
-                  }
-                >
-                  {lens.operable ? '可操作' : '不可用'}
-                </span>
+              <div className={['altar-readout__body', readoutSwapClass].filter(Boolean).join(' ')}>
+                <div className="altar-readout__head">
+                  <strong className="altar-readout__title">{lens.headline}</strong>
+                  {!lens.operable && (
+                    <span className="altar-badge altar-badge--danger">不可用</span>
+                  )}
+                </div>
+                <p className="altar-readout__rule">{lens.ruleText}</p>
+                {lens.alertText && (
+                  <div className={`altar-alert altar-alert--${lens.alertKind}`}>
+                    <p className="altar-alert__text">{lens.alertText}</p>
+                    {lens.recommendedOmen !== null && (
+                      <button
+                        type="button"
+                        className="pt-btn pt-btn--gold pt-btn--xs altar-alert__quick-omen"
+                        onClick={() => {
+                          if (lens.recommendedOmen) applyRecommendedOmen(lens.recommendedOmen.id)
+                        }}
+                      >
+                        一键启用 {lens.recommendedOmen.zhName}（{lens.recommendedOmen.actionLabel}）
+                      </button>
+                    )}
+                  </div>
+                )}
+                {lens.operable && (
+                  <p className="altar-readout__kept">
+                    已锁想保词缀（{keptAffixes.size} 条）：
+                    {keptAffixes.size > 0
+                      ? [...itemView.prefixes, ...itemView.suffixes]
+                          .filter((a) => keptAffixes.has(a.key))
+                          .map((a) => a.stats[0]?.chinese ?? a.stats[0]?.raw ?? '')
+                          .join(' / ')
+                      : '点击左侧词缀锁标开启防手贱预警'}
+                  </p>
+                )}
               </div>
-              <p className="altar-readout__rule">{lens.ruleText}</p>
-              {lens.alertText && (
-                <p className={`altar-alert altar-alert--${lens.alertKind}`}>{lens.alertText}</p>
-              )}
-              {lens.operable && (
-                <p className="altar-readout__kept">
-                  已锁想保词缀（{keptAffixes.size} 条）：
-                  {keptAffixes.size > 0
-                    ? [...itemView.prefixes, ...itemView.suffixes]
-                        .filter((a) => keptAffixes.has(a.key))
-                        .map((a) => a.stats[0]?.chinese ?? a.stats[0]?.raw ?? '')
-                        .join(' / ')
-                    : '点击左侧词缀锁标开启防手贱预警'}
-                </p>
-              )}
             </div>
 
             {itemView.issues.length > 0 && (
-              <div className="pt-forge-well altar-issues">
+              <div className="altar-issues">
                 <strong>待核对项（{itemView.issues.length} 条）</strong>
                 <ul>
                   {itemView.issues.map((issue) => (
@@ -969,7 +1197,7 @@ export function ItemAltar({
               </div>
             )}
 
-            <div className="pt-forge-well altar-coe">
+            <div className="altar-coe">
               <div className="altar-coe__status">
                 <span
                   className={`altar-dot altar-dot--${
@@ -986,7 +1214,7 @@ export function ItemAltar({
               <div className="altar-coe__actions">
                 {itemView.coeUrl ? (
                   <a
-                    className="pt-btn pt-btn--primary altar-coe__primary"
+                    className="pt-btn pt-btn--gold altar-coe__primary"
                     href={itemView.coeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -997,11 +1225,7 @@ export function ItemAltar({
                     <Icon name="external" size={15} />
                   </a>
                 ) : (
-                  <button
-                    type="button"
-                    className="pt-btn pt-btn--primary altar-coe__primary"
-                    disabled
-                  >
+                  <button type="button" className="pt-btn pt-btn--gold altar-coe__primary" disabled>
                     暂不可直接带进 CoE
                   </button>
                 )}

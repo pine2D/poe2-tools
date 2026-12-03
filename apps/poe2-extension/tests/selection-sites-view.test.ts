@@ -263,7 +263,7 @@ it('B2-21 添加覆盖已有子目录的父目录时提示范围重叠', async (
     '删除单条规则不影响其余规则',
   )
 })
-it('B2-11 站点页画布与内容外框采用各自的冷暗层级', async () => {
+it('B2-11 站点页画布与内容外框采用各自的暖黑曜层级', async () => {
   const { readFileSync } = await import('node:fs')
   const style = document.createElement('style')
   style.textContent = [
@@ -276,8 +276,8 @@ it('B2-11 站点页画布与内容外框采用各自的冷暗层级', async () =
   document.head.append(style)
   try {
     const { view } = setup()
-    expect(getComputedStyle(document.body).backgroundColor).toBe('#0a0b0f')
-    expect(getComputedStyle(view.root).backgroundColor).toBe('#111319')
+    expect(getComputedStyle(document.body).backgroundColor).toBe('#0b0a0a')
+    expect(getComputedStyle(view.root).backgroundColor).toBe('#121110')
   } finally {
     style.remove()
   }

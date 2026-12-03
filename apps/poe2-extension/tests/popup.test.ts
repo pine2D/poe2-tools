@@ -25,12 +25,18 @@ vi.mock('../src/platform', () => ({ platform: storage }))
 vi.mock('../src/popup/guide-button', () => ({ setupGuideButton: async () => {} }))
 vi.mock('../src/popup/page-query', () => ({ watchPage: query.watchPage }))
 beforeEach(() => {
+  // 每个用例分配独立的替身实例，避免前序用例遗留的真实 300ms 补查定时器跨用例串扰后续断言
+  const refresh = vi.fn()
+  const reload = vi.fn().mockResolvedValue(undefined)
+  const dispose = vi.fn()
+  query.refresh = refresh
+  query.reload = reload
+  query.dispose = dispose
   query.watchPage.mockImplementation(() => ({
-    refresh: query.refresh,
-    reload: query.reload,
-    dispose: query.dispose,
+    refresh,
+    reload,
+    dispose,
   }))
-  query.reload.mockResolvedValue(undefined)
 })
 afterEach(() => {
   vi.useRealTimers()

@@ -1,18 +1,24 @@
-/* v4 黑色工作面板，板岩标题线；保留阶段表和名称牌所需容器查询。 */
+/* 锻铁展台 Tier 2/3 暗石工具工作台（DESIGN §4.5）：暖金顶棱受光 + 暗石纵向渐变 + 深投影；保留容器查询与无裁剪。 */
 .pt-frame {
   position: relative;
   container-type: inline-size;
-  border: 1px solid var(--line-2);
-  background: var(--frame-bg);
+  border: 1px solid var(--card-edge);
+  border-top: 2px solid rgba(196, 154, 82, 0.42);
+  background: linear-gradient(180deg, rgba(22, 21, 19, 0.95) 0%, rgba(13, 12, 11, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 220, 152, 0.14),
+    0 18px 44px rgba(0, 0, 0, 0.62);
 }
 .pt-frame--hero {
-  background: var(--frame-bg);
+  background:
+    radial-gradient(ellipse 75% 42% at 50% 0%, rgba(212, 156, 62, 0.08), transparent 66%),
+    linear-gradient(180deg, rgba(22, 21, 19, 0.95) 0%, rgba(12, 11, 10, 0.98) 100%);
 }
-/* 没有标题栏的 hero 框：内边距加在框自身（首页 34px 36px，mockup :410） */
+/* 没有标题栏的 hero 框：内边距加在框自身 */
 .pt-frame--hero:not(:has(> .pt-titlebar)) {
   padding: var(--sp-6);
 }
-/* 带标题栏：框自身内边距为 0，内边距加在标题栏下方的 body（构筑主区，mockup :431） */
+/* 带标题栏：框自身内边距为 0，内边距加在标题栏下方的 body */
 .pt-frame__body {
   padding: var(--sp-4);
 }
@@ -20,10 +26,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px 14px; /* 构筑侧栏（mockup :427） */
+  padding: 16px 14px;
 }
 .pt-frame--hero > .pt-frame__body {
-  padding: var(--sp-6); /* 构筑空态：取首页同值（M0 自定 K14） */
+  padding: var(--sp-6);
 }
 @media (max-width: 620px) {
   .pt-frame--hero:not(:has(> .pt-titlebar)),
@@ -34,7 +40,7 @@
   }
 }
 
-/* pt-titlebar：高 46px，居中衬线金字；左右内边距只由所在容器的宽度决定（spec §5.3） */
+/* pt-titlebar：暗铁顶栏，暖铜底线；左右内边距随容器宽变化 */
 .pt-titlebar {
   position: relative;
   display: flex;
@@ -42,8 +48,9 @@
   justify-content: flex-start;
   min-height: 46px;
   padding: var(--sp-3) var(--sp-4);
-  border-bottom: 2px solid var(--metal-line);
-  background: var(--bar);
+  border-bottom: 1px solid rgba(196, 154, 82, 0.34);
+  background: linear-gradient(180deg, var(--raised) 0%, var(--bg) 100%);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.65);
 }
 .pt-titlebar__title {
   min-width: 0;
@@ -59,7 +66,7 @@
   right: 16px;
   transform: translateY(-50%);
 }
-/* 容器宽 <480px：标题栏左右 20px；标题栏里的 chip 隐藏，改显示卡体第一行的 .pt-chip--body（R2） */
+/* 容器宽 <480px：标题栏里的 chip 隐藏，改显示卡体第一行的 .pt-chip--body */
 @container (width < 480px) {
   .pt-titlebar {
     padding: var(--sp-3) var(--sp-4);
@@ -74,11 +81,12 @@
   }
 }
 
-/* 强制色彩：框退化为 2px CanvasText，角饰隐藏；标题栏底线 1px CanvasText */
+/* 强制色彩：框退化为 2px CanvasText，去渐变阴影；标题栏底线 1px CanvasText */
 @media (forced-colors: active) {
   .pt-frame {
     border: 2px solid CanvasText;
     background: Canvas;
+    box-shadow: none;
   }
   .pt-frame::before,
   .pt-frame::after {
@@ -86,5 +94,7 @@
   }
   .pt-titlebar {
     border-bottom: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
   }
 }

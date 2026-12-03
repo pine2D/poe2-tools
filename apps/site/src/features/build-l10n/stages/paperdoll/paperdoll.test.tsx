@@ -534,7 +534,7 @@ describe('I 键角色配装槽位盘（M4）', () => {
 
     // B12：外层配装盘界面词保持简体中文，不挂 lang="zh-TW"
     expect(document.querySelector('.paperdoll')?.getAttribute('lang')).toBeNull()
-    // 选中头盔：普通基底使用普通锤纹框（不借用稀有框），固定栏位名标 zh-CN，台服译名标 zh-TW
+    // 选中头盔：普通基底使用普通锤纹框（不借用稀有框），台服下栏位名与译名均使用台服繁体并标 lang="zh-TW"
     fireEvent.click(document.querySelector('[data-slot-id="Helm1#0"]') as HTMLButtonElement)
     const card = document.querySelector('.paperdoll__card') as HTMLElement
     expect(card.className).toContain('pt-relic')
@@ -542,8 +542,8 @@ describe('I 键角色配装槽位盘（M4）', () => {
     expect(card.className).not.toContain('pt-relic--unique')
     const heading = document.querySelector('.paperdoll__plate-name') as HTMLElement
     const spans = heading.querySelectorAll('span')
-    expect(spans[0]?.textContent).toBe('头盔')
-    expect(spans[0]?.getAttribute('lang')).toBe('zh-CN')
+    expect(spans[0]?.textContent).toBe('頭盔')
+    expect(spans[0]?.getAttribute('lang')).toBe('zh-TW')
     expect(spans[2]?.textContent).toBe('鍛鐵之冠')
     expect(spans[2]?.getAttribute('lang')).toBe('zh-TW')
 
@@ -1070,7 +1070,7 @@ describe('I 键角色配装槽位盘（M4）', () => {
       />,
     )
     fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
-    fireEvent.click(screen.getByRole('button', { name: /^终局 · 戒指 2/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^终局 · 右戒/ }))
     fireEvent.click(screen.getByRole('button', { name: '在配装盘查看' }))
     await waitFor(() => {
       expect(document.activeElement?.className).toContain('paperdoll__plate-name')
@@ -1625,5 +1625,239 @@ describe('I 键角色配装槽位盘（M4）', () => {
     const threeRows = document.querySelectorAll('.stageboard__table tbody tr.stageboard__row')
     expect(threeRows[1]?.textContent).toContain('Sapphire Ring')
     expect(threeRows[2]?.textContent).toContain('红宝石戒指')
+  })
+
+  it('B11：纯加点与仅改备注不误标“洗点”；真正退节点才标“洗点”；总览表区分未配置与刚移除技能', () => {
+    const data = makeTranslated([
+      {
+        id: 'p1',
+        name: 'p1.build',
+        build: {
+          name: '一阶 - B11',
+          link: 'https://example.invalid/b11',
+          passives: [{ id: 'strength16', additional_text: 'keep' }],
+          skills: [
+            {
+              id: 'Metadata/Items/Gems/SkillGemFirestorm',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+            },
+          ],
+        },
+      },
+      {
+        id: 'p2',
+        name: 'p2.build',
+        build: {
+          name: '二阶 - B11',
+          link: 'https://example.invalid/b11',
+          passives: [{ id: 'strength16', additional_text: 'note changed' }, { id: 'strength16' }],
+          skills: [
+            {
+              id: 'Metadata/Items/Gems/SkillGemFirestorm',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+            },
+            { id: 'Metadata/Items/Gems/SkillGemFlameblast' },
+          ],
+        },
+      },
+      {
+        id: 'p3',
+        name: 'p3.build',
+        build: {
+          name: '三阶 - B11',
+          link: 'https://example.invalid/b11',
+          passives: [
+            { id: 'AscendancyWitch1Notable4' },
+            { id: 'AscendancyWitch1Notable4' },
+            { id: 'AscendancyWitch1Notable4' },
+          ],
+          skills: [{ id: 'Metadata/Items/Gems/SkillGemFlameblast' }],
+        },
+      },
+    ])
+    render(
+      <StageBoard
+        series={data.first}
+        allSeries={data.seriesList}
+        fieldsById={data.fieldsById}
+        locale="zh-CN"
+        bilingual={false}
+        onSeries={vi.fn()}
+        onReview={vi.fn()}
+        onOrder={vi.fn()}
+      />,
+    )
+    const timeline = screen.getByRole('region', { name: '阶段时间轴' })
+    // 三阶退掉了力量节点 → 真正洗点
+    expect(document.querySelector('[data-slot-id="passives"] .pd-slot__kind')?.textContent).toBe(
+      '天赋树洗点',
+    )
+    // 切二阶（仅新增 1 点力量 + 改备注，0 节点被移除）→ 标“天赋树加点”，不误报“洗点”
+    fireEvent.click(within(timeline).getByRole('button', { name: /^二阶/ }))
+    expect(document.querySelector('[data-slot-id="passives"] .pd-slot__kind')?.textContent).toBe(
+      '天赋树加点',
+    )
+    // 切一阶（首阶段基线 + 单技能带辅助）→ 天赋标“天赋树配置”，技能摘要带辅助宝石名
+    fireEvent.click(within(timeline).getByRole('button', { name: /^一阶/ }))
+    expect(document.querySelector('[data-slot-id="passives"] .pd-slot__kind')?.textContent).toBe(
+      '天赋树配置',
+    )
+    expect(document.querySelector('[data-slot-id="skills"] .pd-slot__name')?.textContent).toBe(
+      '火焰风暴 + 深思施法',
+    )
+
+    // 切总览表：烈焰冲击一阶未出现为“本阶段无”，火焰风暴三阶从二阶移除为“本阶段移除”
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
+    const firestormRow = screen
+      .getByRole('rowheader', { name: '火焰风暴' })
+      .closest('tr') as HTMLElement
+    const flameblastRow = screen
+      .getByRole('rowheader', { name: '烈焰冲击' })
+      .closest('tr') as HTMLElement
+    expect(within(flameblastRow).getAllByRole('cell')[0]?.textContent).toBe('—本阶段无')
+    expect(within(firestormRow).getAllByRole('cell')[2]?.textContent).toBe('已移除本阶段移除')
+  })
+
+  it('B5：仅主技能宝石计数减少时记入 removedMainSkills，换辅助或改备注不误标为已移除', () => {
+    const data = makeTranslated([
+      {
+        id: 's1',
+        name: 's1.build',
+        build: {
+          name: '1–30 级 - 火焰',
+          link: 'https://example.invalid/b5',
+          passives: [{ id: 'Strength' }],
+          skills: [
+            {
+              id: 'Metadata/Items/Gems/SkillGemFirestorm',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+              additional_text: '前期开荒',
+            },
+            { id: 'Metadata/Items/Gems/SkillGemFlameblast', support_skills: [] },
+          ],
+        },
+      },
+      {
+        id: 's2',
+        name: 's2.build',
+        build: {
+          name: '31–60 级 - 火焰',
+          link: 'https://example.invalid/b5',
+          passives: [{ id: 'Strength' }, { id: 'Strength' }],
+          skills: [
+            // 保留同一主技能，仅修改备注与辅助
+            {
+              id: 'Metadata/Items/Gems/SkillGemFirestorm',
+              support_skills: [],
+              additional_text: '中期换辅',
+            },
+            {
+              id: 'Metadata/Items/Gems/SkillGemFlameblast',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+            },
+          ],
+        },
+      },
+      {
+        id: 's3',
+        name: 's3.build',
+        build: {
+          name: '终局 - 火焰',
+          link: 'https://example.invalid/b5',
+          passives: [{ id: 'Strength' }, { id: 'Strength' }, { id: 'Strength' }],
+          skills: [
+            // 真正移除 SkillGemFirestorm
+            {
+              id: 'Metadata/Items/Gems/SkillGemFlameblast',
+              support_skills: [{ id: 'Metadata/Items/Gems/SupportGemConsideredCasting' }],
+            },
+          ],
+        },
+      },
+    ])
+    const fMap = new Map(
+      data.first.stages.map(({ file }) => [
+        file.id,
+        new Map((data.fieldsById.get(file.id) ?? []).map((f) => [f.entry.path, f])),
+      ]),
+    )
+    const model = buildPaperdollModel(data.first, fMap, new Map(), 'zh-CN')
+    expect(model.stages[1]?.skills.upgraded).toBe(true)
+    expect(model.stages[1]?.skills.removedMainSkills).toEqual([])
+    expect(model.stages[2]?.skills.removedMainSkills).toEqual([
+      { name: '火焰风暴', lang: 'locale' },
+    ])
+  })
+
+  it('P1 回归：总览表区分双手占拆/移除与从未装配，Diff 多组移除技能补“等 N 组”，疑点连点交替 data-pulse a/b', () => {
+    const data = makeTranslated([
+      {
+        id: 'p1-s1',
+        name: 'p1-s1.build',
+        build: {
+          name: '1–30 级 - 回归',
+          link: 'https://example.invalid/p1',
+          passives: [{ id: 'Strength' }],
+          inventory_slots: [
+            { inventory_id: 'Weapon1', slot_x: 0, additional_text: 'Attuned Wand\nUnknown Stat' },
+            { inventory_id: 'Offhand1', slot_x: 0, additional_text: 'Crystal Focus' },
+            { inventory_id: 'Ring1', slot_x: 0, additional_text: 'Iron Ring' },
+          ],
+          skills: [
+            { id: 'Metadata/Items/Gems/SkillGemFirestorm', support_skills: [] },
+            { id: 'Metadata/Items/Gems/SkillGemFlameblast', support_skills: [] },
+            { id: 'Metadata/Items/Gems/SkillGemSpark', support_skills: [] },
+          ],
+        },
+      },
+      {
+        id: 'p1-s2',
+        name: 'p1-s2.build',
+        build: {
+          name: '终局 - 回归',
+          link: 'https://example.invalid/p1',
+          passives: [{ id: 'Strength' }, { id: 'Strength' }],
+          inventory_slots: [
+            { inventory_id: 'Weapon1', slot_x: 0, additional_text: 'Pyrophyte Staff' },
+          ],
+          skills: [{ id: 'Metadata/Items/Gems/SkillGemSpark', support_skills: [] }],
+        },
+      },
+    ])
+
+    render(
+      <StageBoard
+        series={data.first}
+        allSeries={[data.first]}
+        fieldsById={data.fieldsById}
+        locale="zh-CN"
+        bilingual
+        onSeries={() => {}}
+        onReview={() => {}}
+        onOrder={() => {}}
+      />,
+    )
+
+    // 1. 终局切签显示移除多个主技能“等 2 组”
+    const skillTab = document.querySelector('.paperdoll__diff-tab-del')
+    expect(skillTab?.textContent).toContain('等 2 组')
+
+    // 2. 连点“待核对”交替写入 data-pulse="a" -> "b" 重启脉冲动画
+    const jumpBtn = document.querySelector('.paperdoll__miss-jump') as HTMLButtonElement
+    expect(jumpBtn).not.toBeNull()
+    fireEvent.click(jumpBtn)
+    const inspector = document.querySelector('.paperdoll__inspector') as HTMLElement
+    expect(inspector.getAttribute('data-pulse')).toBe('a')
+    fireEvent.click(jumpBtn)
+    expect(inspector.getAttribute('data-pulse')).toBe('b')
+
+    // 3. 切总览表：副手因切双手杖标记“双手占拆”，左戒卸载标记“已移除”
+    fireEvent.click(screen.getByRole('radio', { name: '全局阶段表' }))
+    const offhandRow = screen.getByRole('rowheader', { name: '副手' }).closest('tr') as HTMLElement
+    const ringRow = screen.getByRole('rowheader', { name: '左戒' }).closest('tr') as HTMLElement
+    expect(within(offhandRow).getAllByRole('cell')[1]?.textContent).toBe(
+      '双手占拆本阶段双手武器占拆',
+    )
+    expect(within(ringRow).getAllByRole('cell')[1]?.textContent).toBe('已移除本阶段移除')
   })
 })

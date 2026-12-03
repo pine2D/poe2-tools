@@ -2,15 +2,17 @@
 // 天赋完整时按点数排成阶段，否则保留导入顺序；再按栏位、宝石对齐成行并判定变化。不碰 DOM。
 import {
   gemKey,
+  type Locale,
   type PreviewName,
   type PreviewSkill,
   type PreviewSlot,
 } from '@poe2-tools/build-core'
-import { additionalTextAt, type FieldWithRows, slotLabel } from '../preview/fields'
+import { additionalTextAt, type FieldWithRows } from '../preview/fields'
 import type { MissEntry } from '../preview/locate'
 import { spanText, splitMarkupLines } from '../preview/markup'
 import { isMissedRow } from '../preview/rows'
 import type { TranslatedFile } from '../translate/runTranslation'
+import { stageSlotLabel } from './slotLabels'
 
 export interface Stage {
   file: TranslatedFile
@@ -315,7 +317,7 @@ function supportsListAt(skills: unknown, index: number): unknown {
   return (entry as { support_skills?: unknown }).support_skills
 }
 
-export function gearRows(stages: readonly Stage[]): GearRow[] {
+export function gearRows(stages: readonly Stage[], locale: Locale = 'zh-CN'): GearRow[] {
   const rows = new Map<string, GearRow & { dupIndex: number }>()
   stages.forEach((stage, column) => {
     // 同格有多条（含不限级 + 有区间）时，与配装盘保持一致：有效区间优先于不限级，起点高者优先，窄区间优先，同级按 rawIndex
@@ -342,7 +344,7 @@ export function gearRows(stages: readonly Stage[]): GearRow[] {
         const key = nth === 0 ? baseKey : `${baseKey}#dup${nth + 1}`
         let row = rows.get(key)
         if (row === undefined) {
-          const baseLabel = slotLabel(slot)
+          const baseLabel = stageSlotLabel(slot, locale)
           row = {
             key,
             label: nth === 0 ? baseLabel : `${baseLabel}（附加 ${nth + 1}）`,
@@ -508,7 +510,11 @@ export function passiveSummary(
   return [...counts.values()].sort((a, b) => b.count - a.count || a.weaponSet - b.weaponSet)
 }
 
-export function slotCellName(slot: PreviewSlot, entry: FieldWithRows | undefined): CellName {
+export function slotCellName(
+  slot: PreviewSlot,
+  entry: FieldWithRows | undefined,
+  locale: Locale = 'zh-CN',
+): CellName {
   if (slot.uniqueName !== null) {
     return slot.uniqueText === null
       ? { zh: slot.uniqueName, en: null, translated: false }
@@ -521,7 +527,7 @@ export function slotCellName(slot: PreviewSlot, entry: FieldWithRows | undefined
       return { zh: en, en: null, translated: false }
     return { zh: spanText(first.zh), en, translated: true }
   }
-  return { zh: slotLabel(slot), en: null, translated: slot.label !== null }
+  return { zh: stageSlotLabel(slot, locale), en: null, translated: slot.label !== null }
 }
 
 export function missPrefixes(misses: readonly MissEntry[]): Set<string> {

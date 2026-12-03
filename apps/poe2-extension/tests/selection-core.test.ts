@@ -68,7 +68,8 @@ describe('划词范围与消息边界', () => {
       verbatim: [[9, 33]],
     })
     expect(merged?.context).toBeUndefined()
-    expect(selectionDocument(merged!).source.url).toBe('https://selection.invalid/')
+    if (!merged) throw new Error('expected merged selection block')
+    expect(selectionDocument(merged).source.url).toBe('https://selection.invalid/')
   })
   it('拒绝截断、超长、无效保护范围与不可控请求字段', () => {
     expect(combineSelection([{ ...block, truncated: true }])).toBeNull()
@@ -92,17 +93,23 @@ describe('划词范围与消息边界', () => {
     document.body.innerHTML =
       '<p>Outside <b>Use Arc</b><span hidden>private</span> with <code>Ctrl+C</code> carefully.</p>'
     const range = document.createRange()
-    range.setStart(document.querySelector('b')!.firstChild!, 0)
-    range.setEnd(document.querySelector('p')!.lastChild!, 0)
+    const bFirst = document.querySelector('b')?.firstChild
+    const pEl = document.querySelector('p')
+    const pLast = pEl?.lastChild
+    if (!bFirst || !pEl || !pLast) throw new Error('expected test DOM nodes')
+    range.setStart(bFirst, 0)
+    range.setEnd(pLast, 0)
     const loc = { href: 'https://example.com/a', hostname: 'example.com', pathname: '/a' }
     const selected = captureSelection(document, loc, range)
     expect(selected?.text).toBe('Use Arc with Ctrl+C')
     expect(selected?.verbatim?.length).toBe(1)
-    document.querySelector('p')!.setAttribute('contenteditable', 'true')
+    pEl.setAttribute('contenteditable', 'true')
     expect(captureSelection(document, loc, range)).toBeNull()
     document.body.innerHTML =
       '<div><p>Public text</p><div contenteditable="">secret draft</div></div>'
-    range.selectNodeContents(document.body.firstChild!)
+    const wrapper = document.body.firstChild
+    if (!wrapper) throw new Error('expected contenteditable wrapper')
+    range.selectNodeContents(wrapper)
     expect(captureSelection(document, loc, range)).toBeNull()
   })
 })

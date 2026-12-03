@@ -4,11 +4,19 @@
 }
 
 .craft-archive__panel {
-  max-width: 760px;
+  max-width: 860px;
   margin: 0 auto;
   padding: var(--sp-6);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-5);
+  min-width: 0;
+}
+
+.craft-archive__crest {
+  display: inline-grid;
+  place-items: center;
+  justify-self: center;
 }
 
 .craft-archive__eyebrow {
@@ -20,12 +28,17 @@
 
 .craft-archive__head {
   display: grid;
-  gap: var(--sp-3);
+  justify-items: center;
+  text-align: center;
+  gap: var(--sp-2);
+  min-width: 0;
 }
 
 .craft-archive__head .pt-hero-title {
   margin: 0;
+  color: var(--title-gold);
   font-size: var(--fs-section);
+  overflow-wrap: anywhere;
 }
 
 .craft-archive__lead {
@@ -33,40 +46,74 @@
   color: var(--ink-2);
   font-size: var(--fs-lead);
   line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
-.craft-archive__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-}
-
-.craft-archive__list {
+.craft-archive__cards {
   display: grid;
-  gap: var(--sp-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
   margin: 0;
-  padding: var(--sp-4);
+  padding: 0;
   list-style: none;
+  min-width: 0;
 }
 
-.craft-archive__list li {
+.craft-archive__card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  min-width: 0;
+}
+
+.craft-archive__card:first-child {
+  grid-column: 1 / -1;
+  padding: var(--sp-5);
+}
+
+.craft-archive__card-body {
   display: grid;
   gap: var(--sp-1);
   color: var(--ink-2);
   font-size: var(--fs-body);
   line-height: 1.7;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.craft-archive__list strong {
+.craft-archive__card:not(:first-child) .craft-archive__card-body {
+  min-height: 6.4em;
+}
+
+.craft-archive__card-body strong {
   color: var(--ink);
   font-weight: 600;
 }
 
-.craft-archive__note {
-  margin: 0;
-  color: var(--ink-3);
-  font-size: var(--fs-small);
-  line-height: 1.7;
+.craft-archive__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.craft-archive__card-actions .pt-btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding-block: var(--sp-2);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.craft-archive__card-actions .pt-btn--quiet {
+  padding-inline: var(--sp-2);
+  margin-inline-start: calc(var(--sp-2) * -1);
 }
 
 @media (max-width: 620px) {
@@ -76,7 +123,16 @@
   .craft-archive__panel {
     padding: var(--sp-5);
   }
-  .craft-archive__actions .pt-btn {
+  .craft-archive__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .craft-archive__card {
+    padding: var(--sp-4);
+  }
+  .craft-archive__card:not(:first-child) .craft-archive__card-body {
+    min-height: 0;
+  }
+  .craft-archive__card-actions .pt-btn {
     width: 100%;
   }
 }
