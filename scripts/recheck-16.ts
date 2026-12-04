@@ -7,6 +7,12 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { redact, streamChat } from '../apps/poe2-extension/src/guide/engines/openai'
+import {
+  DEEPSEEK,
+  estimateTokens,
+  REQUEST_PARAMS,
+} from '../apps/poe2-extension/src/guide/engines/presets'
 import {
   acceptTranslation,
   buildMessages,
@@ -22,10 +28,8 @@ import {
   type PreparedBlock,
   prepareGuideBlocks,
   sendable,
-} from '@poe2-tools/guide-core'
-import { createGameLexicon, type Term } from '@poe2-tools/l10n-core'
-import { redact, streamChat } from '../src/guide/engines/openai'
-import { DEEPSEEK, estimateTokens, REQUEST_PARAMS } from '../src/guide/engines/presets'
+} from '../packages/guide-core/src/index'
+import { createGameLexicon, type Term } from '../packages/l10n-core/src/index'
 
 const execFileAsync = promisify(execFile)
 
@@ -480,7 +484,7 @@ function createDeepSeekTransport(apiKey: string): Transport {
 async function main() {
   const args = new Set(process.argv.slice(2))
   const live = args.has('--live')
-  const root = fileURLToPath(new URL('../../..', import.meta.url))
+  const root = fileURLToPath(new URL('..', import.meta.url))
   const casesPath = path.resolve(root, DEFAULT_CASES_PATH)
   const archivePath = path.resolve(root, DEFAULT_ARCHIVE_PATH)
   const outDir = path.resolve(root, DEFAULT_OUT_DIR)

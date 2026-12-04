@@ -12,7 +12,7 @@ import {
   MAX_TOKENS,
   type RecheckCase,
   runRecheck16Ledger,
-} from '../scripts/recheck-16'
+} from '../../../scripts/recheck-16'
 
 const sha = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex')
 
