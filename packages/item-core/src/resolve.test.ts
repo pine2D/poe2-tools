@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { resolveBase, resolveStat } from './resolve'
+import { getStatResolver, resolveBase, resolveStat, type StatTemplate } from './resolve'
 
 describe('中文装备术语反向识别', () => {
   const charmSlot = {
@@ -124,4 +126,96 @@ describe('中文装备术语反向识别', () => {
       resolveBase(['测试装备', '同名基底'], 'rare', { A: '同名基底', B: '同名基底' }).candidates,
     ).toHaveLength(2)
   })
+
+  it('分桶粗筛对字面数字、正负号、双值连字符区间和纯符号模板保持精确裁决', () => {
+    const entries: StatTemplate[] = [
+      {
+        id: 'explicit.stat_3032590688',
+        en: 'Adds # to # Physical Damage to Attacks',
+        text: '攻击附加 # - # 物理伤害',
+      },
+      {
+        id: 'explicit.stat_res',
+        en: '+#% Monster Elemental Resistances',
+        text: '+#% 怪物的元素抗性',
+      },
+      {
+        id: 'explicit.stat_231864447',
+        en: 'Area contains an additional Rare Chest',
+        text: '该区域会出现额外 1 个稀有箱子',
+      },
+      {
+        id: 'explicit.stat_ignite',
+        en: 'Take # Fire Damage per Ignited Enemy',
+        text: '每点燃 1 个敌人，则受到 # 火焰伤害',
+      },
+      {
+        id: 'explicit.stat_empty_key',
+        en: '#% / #%',
+        text: '#% / #%',
+      },
+    ]
+    const resolver = getStatResolver(entries, 'mixed')
+
+    expect(resolver('攻击附加 12(8–17) - 25(24—30) 物理伤害').english).toBe(
+      'Adds 12(8–17) to 25(24—30) Physical Damage to Attacks',
+    )
+    expect(resolver('+12% 怪物的元素抗性').english).toBe('+12% Monster Elemental Resistances')
+    expect(resolver('该区域会出现额外 1 个稀有箱子').english).toBe(
+      'Area contains an additional Rare Chest',
+    )
+    expect(resolver('该区域会出现额外 2 个稀有箱子')).toEqual({ english: null, candidates: [] })
+    expect(resolver('每点燃 1 个敌人，则受到 27 火焰伤害').english).toBe(
+      'Take 27 Fire Damage per Ignited Enemy',
+    )
+    expect(resolver('每点燃 2 个敌人，则受到 27 火焰伤害')).toEqual({
+      english: null,
+      candidates: [],
+    })
+    expect(resolver('10% / 20%').english).toBe('10% / 20%')
+  })
+
+  it.each(['zh-CN', 'zh-TW'] as const)(
+    '真实 %s 词典全量模板在 mixed 模式下零漏桶且字面数字改动仍被拒',
+    (locale) => {
+      const repoRoot = path.resolve(import.meta.dirname, '../../..')
+      const dict = JSON.parse(
+        readFileSync(path.join(repoRoot, `data/dict/${locale}/stats.json`), 'utf8'),
+      ) as { entries: StatTemplate[] }
+      const resolver = getStatResolver(dict.entries, 'mixed')
+      const samples = ['12', '+12', '-3.5', '12(8–17)', '(-15--5)'] as const
+
+      for (const entry of dict.entries) {
+        const count = entry.text.split('#').length - 1
+        if (entry.en.split('#').length - 1 !== count) continue
+        const order = entry.order ?? Array.from({ length: count }, (_, i) => i)
+        if (
+          order.length !== count ||
+          new Set(order).size !== count ||
+          order.some((idx) => !Number.isInteger(idx) || idx < 0 || idx >= count)
+        )
+          continue
+
+        for (const sample of samples) {
+          let i = 0
+          const filled = entry.text.replace(/#/g, () => (i++ === 0 ? sample : '25(24—30)'))
+          const res = resolver(filled)
+          expect(
+            res.candidates.some((c) => c.id === entry.id),
+            `${locale} 漏匹配: ${entry.id} -> ${filled}`,
+          ).toBe(true)
+        }
+      }
+
+      if (locale === 'zh-CN') {
+        expect(resolver('该区域会出现额外 1 个稀有箱子').english).toBe(
+          'Area contains an additional Rare Chest',
+        )
+        expect(resolver('该区域会出现额外 2 个稀有箱子').candidates).toEqual([])
+        expect(resolver('攻击附加 12(8–17) - 25(24—30) 物理伤害').english).toBe(
+          'Adds 12(8–17) to 25(24—30) Physical Damage to Attacks',
+        )
+      }
+    },
+  )
 })

@@ -8,7 +8,12 @@ import { ItemAltar } from '../../features/item-altar/ItemAltar'
 import { Icon } from '../../shared/components/Icon'
 import { SiteFooter } from '../../shared/components/SiteFooter'
 import { SiteHeader } from '../../shared/components/SiteHeader'
-import { type FetchJson, type LoadedDict, loadDict } from '../../shared/dict/loadDict'
+import {
+  type FetchJson,
+  HOME_DICT_TABLES,
+  type LoadedDict,
+  loadDict,
+} from '../../shared/dict/loadDict'
 import { ForgeAtmosphere } from '../../shared/vfx/ForgeAtmosphere'
 
 export interface HomePageProps {
@@ -56,14 +61,16 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
     if (!twRequested) return
     let cancelled = false
     setTwDictState((prev) => (prev.dict ? prev : { status: 'loading', dict: null }))
-    loadDict('zh-TW', BASE, fetchImpl).then((result) => {
-      if (cancelled) return
-      if (result.ok) {
-        setTwDictState({ status: 'ready', dict: result.dict })
-      } else {
-        setTwDictState((prev) => (prev.dict ? prev : { status: 'error', dict: null }))
-      }
-    })
+    loadDict('zh-TW', BASE, fetchImpl, { tables: HOME_DICT_TABLES, skipIndex: true }).then(
+      (result) => {
+        if (cancelled) return
+        if (result.ok) {
+          setTwDictState({ status: 'ready', dict: result.dict })
+        } else {
+          setTwDictState((prev) => (prev.dict ? prev : { status: 'error', dict: null }))
+        }
+      },
+    )
     return () => {
       cancelled = true
     }
@@ -78,18 +85,20 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
         ? { ...prev, reloading: true, retryFailed: false }
         : { status: 'loading', dict: null, reloading: false, retryFailed: false },
     )
-    loadDict('zh-CN', BASE, fetchImpl).then((result) => {
-      if (cancelled) return
-      if (result.ok) {
-        setDictState({ status: 'ready', dict: result.dict, reloading: false, retryFailed: false })
-        return
-      }
-      setDictState((prev) =>
-        prev.dict
-          ? { ...prev, reloading: false, retryFailed: true }
-          : { status: 'error', dict: null, reloading: false, retryFailed: false },
-      )
-    })
+    loadDict('zh-CN', BASE, fetchImpl, { tables: HOME_DICT_TABLES, skipIndex: true }).then(
+      (result) => {
+        if (cancelled) return
+        if (result.ok) {
+          setDictState({ status: 'ready', dict: result.dict, reloading: false, retryFailed: false })
+          return
+        }
+        setDictState((prev) =>
+          prev.dict
+            ? { ...prev, reloading: false, retryFailed: true }
+            : { status: 'error', dict: null, reloading: false, retryFailed: false },
+        )
+      },
+    )
     return () => {
       cancelled = true
     }

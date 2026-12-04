@@ -1804,12 +1804,16 @@ try {
       sessionId,
       `(async () => {
         const host = document.getElementById('poe2-vfx-host');
-        const canvas = host?.querySelector('canvas.vfx-embers');
+        const canvas = document.querySelector('canvas.vfx-embers');
         const h1 = document.querySelector('h1');
-        const f1 = window.__POE2_VFX__?.frameCount ?? 0;
-        await new Promise((r) => setTimeout(r, 240));
-        const f2 = window.__POE2_VFX__?.frameCount ?? 0;
-        let titleAboveCanvas = false;
+        const hostRect = host?.getBoundingClientRect();
+        const embers = host ? [...host.querySelectorAll('.vfx-ember')] : [];
+        const emberRunningAnims = embers.reduce(
+          (count, el) =>
+            count + el.getAnimations().filter((a) => a.playState === 'running').length,
+          0,
+        );
+        let titleAboveHost = false;
         if (host && h1) {
           const prevPe = host.style.pointerEvents;
           host.style.pointerEvents = 'auto';
@@ -1817,58 +1821,113 @@ try {
           const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           host.style.pointerEvents = prevPe;
           const idxH1 = stack.findIndex((el) => el === h1 || h1.contains(el));
-          const idxHost = stack.findIndex((el) => el === host || el === canvas);
-          titleAboveCanvas = idxH1 >= 0 && (idxHost === -1 || idxH1 < idxHost);
+          const idxHost = stack.findIndex((el) => el === host);
+          titleAboveHost = idxH1 >= 0 && (idxHost === -1 || idxH1 < idxHost);
         }
-        const rect = canvas?.getBoundingClientRect();
+        const idleTorchDiscs = document.querySelectorAll('.vfx-torch-disc').length;
+        // 实测悬停火炬按需单例挂载与遮挡区卸载
+        const altar = document.querySelector('[data-vfx-torch]');
+        const opaque = altar?.querySelector('[data-vfx-torch-opaque]');
+        let hoveredTorchDiscs = -1;
+        let hoveredTorchActive = false;
+        let opaqueTorchDiscs = -1;
+        if (altar) {
+          const ar = altar.getBoundingClientRect();
+          altar.dispatchEvent(
+            new PointerEvent('pointermove', {
+              bubbles: true,
+              pointerType: 'mouse',
+              clientX: ar.left + 8,
+              clientY: ar.top + 8,
+            }),
+          );
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          hoveredTorchDiscs = document.querySelectorAll('.vfx-torch-disc').length;
+          hoveredTorchActive = Boolean(window.__POE2_VFX__?.torchActive);
+          if (opaque) {
+            const or = opaque.getBoundingClientRect();
+            opaque.dispatchEvent(
+              new PointerEvent('pointermove', {
+                bubbles: true,
+                pointerType: 'mouse',
+                clientX: or.left + 12,
+                clientY: or.top + 12,
+              }),
+            );
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            opaqueTorchDiscs = document.querySelectorAll('.vfx-torch-disc').length;
+          }
+          document.documentElement.dispatchEvent(new PointerEvent('pointerleave'));
+        }
         return {
           hostIsBodyFirst: document.body.firstElementChild === host,
           hasCanvas: Boolean(canvas),
-          canvasCssW: Math.round(rect?.width ?? 0),
-          canvasCssH: Math.round(rect?.height ?? 0),
-          canvasPxW: canvas?.width ?? 0,
-          canvasPxH: canvas?.height ?? 0,
-          titleAboveCanvas,
+          hostCssH: Math.round(hostRect?.height ?? 0),
+          hostZIndex: host ? getComputedStyle(host).zIndex : 'missing',
+          titleAboveHost,
           fineHover: matchMedia('(hover: hover) and (pointer: fine)').matches,
+          emberCount: embers.length,
+          emberRunningAnims,
+          idleTorchDiscs,
+          hoveredTorchDiscs,
+          hoveredTorchActive,
+          opaqueTorchDiscs,
           telemetry: { ...(window.__POE2_VFX__ ?? {}) },
-          frameDelta: f2 - f1,
         };
       })()`,
     )
 
     if (!normalSnap.hostIsBodyFirst) failures.push('VFX host 未挂载在 document.body 首位')
-    if (!normalSnap.hasCanvas) failures.push('正常桌面态未渲染 Canvas 余烬')
-    if (normalSnap.canvasCssW !== 1280 || normalSnap.canvasCssH !== 900) {
-      failures.push(`Canvas CSS 尺寸异常: ${normalSnap.canvasCssW}x${normalSnap.canvasCssH}`)
+    if (normalSnap.hasCanvas) failures.push('仍残留旧全屏 2D Canvas 余烬节点')
+    if (normalSnap.hostCssH !== 320) {
+      failures.push(`顶带氛围宿主高度异常（应为 320px）: ${normalSnap.hostCssH}`)
     }
-    if (normalSnap.canvasPxW !== 1280 || normalSnap.canvasPxH !== 900) {
-      failures.push(`Canvas 像素尺寸异常: ${normalSnap.canvasPxW}x${normalSnap.canvasPxH}`)
+    if (normalSnap.hostZIndex !== '0') {
+      failures.push(`氛围宿主 z-index 异常（应为 0）: ${normalSnap.hostZIndex}`)
     }
-    if (!normalSnap.titleAboveCanvas) failures.push('Canvas 层叠顺序遮挡首页主标题')
+    if (!normalSnap.titleAboveHost) failures.push('VFX 宿主层叠顺序遮挡首页主标题')
     if (!normalSnap.fineHover) failures.push('无头环境未开启精细可悬停指针仿真')
-    if (
-      normalSnap.telemetry.activeLoops !== 1 ||
-      !normalSnap.telemetry.running ||
-      normalSnap.frameDelta <= 0
+    if (normalSnap.telemetry.activeLoops !== 0) {
+      failures.push(`存在非法常驻 rAF 循环: ${JSON.stringify(normalSnap.telemetry)}`)
+    }
+    if (normalSnap.idleTorchDiscs !== 0) {
+      failures.push(`悬停前不应存在常驻火炬光盘 GPU 层，实际: ${normalSnap.idleTorchDiscs}`)
+    }
+    if (normalSnap.hoveredTorchDiscs !== 1 || !normalSnap.hoveredTorchActive) {
+      failures.push(
+        `悬停火炬未按需挂载单例光盘: discs=${normalSnap.hoveredTorchDiscs}, active=${normalSnap.hoveredTorchActive}`,
+      )
+    }
+    if (normalSnap.opaqueTorchDiscs !== 0) {
+      failures.push(`进入不透光遮挡区未卸载火炬光盘: ${normalSnap.opaqueTorchDiscs}`)
+    }
+    if (normalSnap.telemetry.softwareGpu) {
+      if (normalSnap.emberCount !== 0 || normalSnap.telemetry.running) {
+        failures.push(
+          `软件渲染态未静态降级余烬: count=${normalSnap.emberCount}, telemetry=${JSON.stringify(normalSnap.telemetry)}`,
+        )
+      }
+    } else if (
+      normalSnap.emberCount < 8 ||
+      normalSnap.emberCount > 12 ||
+      normalSnap.emberRunningAnims !== normalSnap.emberCount ||
+      !normalSnap.telemetry.running
     ) {
       failures.push(
-        `正常桌面态 rAF 余烬未运行: ${JSON.stringify(normalSnap.telemetry)}, delta=${normalSnap.frameDelta}`,
+        `硬件桌面态顶带纯 CSS 余烬异常: count=${normalSnap.emberCount}, anims=${normalSnap.emberRunningAnims}, telemetry=${JSON.stringify(normalSnap.telemetry)}`,
       )
     }
 
-    // 2) prefers-reduced-motion: reduce 必须彻底停帧且保留 Roll 条真实比例
+    // 2) prefers-reduced-motion: reduce 必须零微尘、零运行动画且保留 Roll 条真实比例
     await send(
       'Emulation.setEmulatedMedia',
       { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] },
       sessionId,
     )
-    await waitForCondition(sessionId, 'window.__POE2_VFX__?.activeLoops === 0', 1200)
+    await waitForCondition(sessionId, 'window.__POE2_VFX__?.running === false', 1200)
     const reducedSnap = await evalJs(
       sessionId,
-      `(async () => {
-        const f1 = window.__POE2_VFX__?.frameCount ?? 0;
-        await new Promise((r) => setTimeout(r, 240));
-        const f2 = window.__POE2_VFX__?.frameCount ?? 0;
+      `(() => {
         const fills = [...document.querySelectorAll('.altar-roll')].map((row) => {
           const pctText = row.querySelector('.altar-roll__pct')?.textContent ?? '';
           const track = row.querySelector('.altar-roll__track')?.getBoundingClientRect();
@@ -1880,7 +1939,7 @@ try {
         }).filter((x) => Number.isFinite(x.pct) && x.ratio !== null);
         return {
           telemetry: { ...(window.__POE2_VFX__ ?? {}) },
-          frameDelta: f2 - f1,
+          emberCount: document.querySelectorAll('.vfx-ember').length,
           runningAnims: document.getAnimations({ subtree: true }).length,
           fills,
         };
@@ -1889,10 +1948,10 @@ try {
     if (
       reducedSnap.telemetry.activeLoops !== 0 ||
       reducedSnap.telemetry.running ||
-      reducedSnap.frameDelta !== 0
+      reducedSnap.emberCount !== 0
     ) {
       failures.push(
-        `减动效态 rAF 未停帧: ${JSON.stringify(reducedSnap.telemetry)}, delta=${reducedSnap.frameDelta}`,
+        `减动效态未停帧卸载余烬: ${JSON.stringify(reducedSnap.telemetry)}, embers=${reducedSnap.emberCount}`,
       )
     }
     if (reducedSnap.runningAnims !== 0) {
@@ -1904,20 +1963,23 @@ try {
       }
     }
 
-    // 3) 恢复正常态，再测 forced-colors: active 与恢复单循环不变量
+    // 3) 恢复正常态，再测 forced-colors: active 彻底隐藏宿主与零运行动画
     await send('Emulation.setEmulatedMedia', { features: [] }, sessionId)
-    await waitForCondition(sessionId, 'window.__POE2_VFX__?.activeLoops === 1', 1200)
+    await waitForCondition(sessionId, 'window.__POE2_VFX__?.reducedMotion === false', 1200)
     const restoredSnap = await evalJs(
       sessionId,
-      `(async () => {
-        const f1 = window.__POE2_VFX__?.frameCount ?? 0;
-        await new Promise((r) => setTimeout(r, 200));
-        const f2 = window.__POE2_VFX__?.frameCount ?? 0;
-        return { activeLoops: window.__POE2_VFX__?.activeLoops ?? -1, frameDelta: f2 - f1 };
-      })()`,
+      `(() => ({
+        activeLoops: window.__POE2_VFX__?.activeLoops ?? -1,
+        running: Boolean(window.__POE2_VFX__?.running),
+        softwareGpu: Boolean(window.__POE2_VFX__?.softwareGpu),
+        emberCount: document.querySelectorAll('.vfx-ember').length,
+      }))()`,
     )
-    if (restoredSnap.activeLoops !== 1 || restoredSnap.frameDelta <= 0) {
-      failures.push(`恢复正常态未维持单循环: ${JSON.stringify(restoredSnap)}`)
+    if (restoredSnap.activeLoops !== 0) {
+      failures.push(`恢复正常态出现非法 rAF 循环: ${JSON.stringify(restoredSnap)}`)
+    }
+    if (!restoredSnap.softwareGpu && (restoredSnap.emberCount < 8 || !restoredSnap.running)) {
+      failures.push(`硬件态恢复后未重建顶带微尘: ${JSON.stringify(restoredSnap)}`)
     }
 
     await send(
@@ -1925,7 +1987,7 @@ try {
       { features: [{ name: 'forced-colors', value: 'active' }] },
       sessionId,
     )
-    await waitForCondition(sessionId, 'window.__POE2_VFX__?.activeLoops === 0', 1200)
+    await waitForCondition(sessionId, 'window.__POE2_VFX__?.forcedColors === true', 1200)
     const forcedSnap = await evalJs(
       sessionId,
       `(() => {
@@ -1933,11 +1995,16 @@ try {
         return {
           hostDisplay: host ? getComputedStyle(host).display : 'missing',
           activeLoops: window.__POE2_VFX__?.activeLoops ?? -1,
+          emberCount: document.querySelectorAll('.vfx-ember').length,
         };
       })()`,
     )
-    if (forcedSnap.hostDisplay !== 'none' || forcedSnap.activeLoops !== 0) {
-      failures.push(`强制色态未隐藏 VFX 宿主或未停帧: ${JSON.stringify(forcedSnap)}`)
+    if (
+      forcedSnap.hostDisplay !== 'none' ||
+      forcedSnap.activeLoops !== 0 ||
+      forcedSnap.emberCount !== 0
+    ) {
+      failures.push(`强制色态未隐藏 VFX 宿主或未清微尘: ${JSON.stringify(forcedSnap)}`)
     }
 
     await send('Target.closeTarget', { targetId })

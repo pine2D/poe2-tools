@@ -3,7 +3,7 @@ import type { DictBundle } from '@poe2-tools/build-core'
 import { describe, expect, it } from 'vitest'
 import { miniBundle } from '../../../../../packages/build-core/src/testing/miniDict'
 import { fakeDictFetch } from '../testing/fakeDictFetch'
-import { createDictLoader, dictUrl, loadDict } from './loadDict'
+import { createDictLoader, dictUrl, HOME_DICT_TABLES, loadDict } from './loadDict'
 
 describe('dictUrl', () => {
   it('拼接 base 与路径，base 有无尾斜杠都行', () => {
@@ -80,6 +80,27 @@ describe('loadDict', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.dict.info).toEqual({ gameVersion: null, leagueName: null })
+  })
+
+  it('HOME_DICT_TABLES + skipIndex 跳过 passives.json 与构筑索引，且不将未请求表记入 missing', async () => {
+    const requested: string[] = []
+    const inner = fakeDictFetch(miniBundle)
+    const result = await loadDict(
+      'zh-CN',
+      '/',
+      async (url) => {
+        requested.push(url)
+        return inner(url)
+      },
+      { tables: HOME_DICT_TABLES, skipIndex: true },
+    )
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(requested.some((url) => url.endsWith('/passives.json'))).toBe(false)
+    expect(result.dict.bundle.passives).toBeUndefined()
+    expect(result.dict.bundle.stats?.entries).toHaveLength(11)
+    expect(result.dict.missing).toEqual([])
+    expect(result.dict.index.bases.size).toBe(0)
   })
 })
 
