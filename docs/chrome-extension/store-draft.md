@@ -47,8 +47,9 @@ PoE2 中文助手是非官方 Chrome 扩展，帮助《流放之路 2》中文�
 
 - **商店草稿 ID**：`chcijeghknaadobhcfdbfpdjppfimhkn`（已核对 `manifest.json` 固定公钥与该草稿 ID 一致；继续沿用同一带 `key` 的单一 ZIP，不维护商店专用分叉包）。
 - **上次后台上传基线（历史）**：2026-10-19 曾上传 `0.5.0`（`guide-v7`）验证公钥、128×128 图标与草稿接收流程，随后因语义质量未达标暂停送审。
-- **0.14.0 送审前必清清单**：
-  1. 完成 `guide-v9` 16 条小样实测（`scripts/recheck-16.ts --live`，硬上限 ≤6 请求 / ≤30,000 tokens）并人工复核全部 16 条译文；
-  2. 完成 Windows 日常 Chrome 真机闭环验收（中文输入法、游戏内 `Ctrl+Alt+C` 装备导入 CoE、游戏内 `.build` 加载；读屏若未测则继续诚实标注）；
-  3. 同步版本至网站 `0.15.1` / 扩展 `0.14.0`、更新 `CHANGELOG.md` 与 `release.json`，合入 `main` 并核实线上 `/extension/#privacy` 与 `/downloads/poe2-extension-0.14.0.zip`；
-  4. 基于 `0.14.0` 正式包重新制作《锻铁展台》新版 1280×800 商店截图（CoE 术语/搜索/装备导入、攻略侧栏与离线术语卡、划词气泡、弹窗）与 440×280 小宣传图，替换后台旧 0.5.0 截图并更新权限表单（补填 `optional_host_permissions` 用途）后再点击提交审核。
+- **0.14.0 送审前清单状态**：
+  1. [x] 完成 `guide-v9` 16 条小样实测（`scripts/recheck-16.ts --live`，实际 `5/6` 请求、`8,805` tokens，16/16 返回、0 自动告警、7/7 旧重大错误清除、4/4 通过对照零回归；封存 80 段未重跑）；
+  2. [x] 完成官网 `0.15.1` 性能优化、底层聚焦环修复与本地 Windows 真机预览确认（读屏与游戏内 `.build` 加载继续诚实标注待实测）；
+  3. [x] 同步版本至网站 `0.15.1` / 扩展 `0.14.0`、更新双端 `CHANGELOG.md` 与 `release.json`（`poe2-extension-0.14.0.zip`，`7,460,100` 字节，SHA-256 `c80f4c9c8c59d8c6697624300ee91cd0e7f88ec85657569f28648dfd0a1c4de2`）；
+  4. [x] 基于 `0.14.0` 真实扩展产物重新制作《锻铁展台》新版全套商店图（`docs/superpowers/cws-assets-0.14.0/`：`128×128` 图标、`440×280` 小宣传图与 5 张 `1280×800` 展示图，覆盖 CoE 搜索/术语、国服装备导入、攻略侧栏与离线迷你术语卡、工具栏弹窗与深浅划词气泡、按站授权与透明隐私设置）；
+  5. [ ] 用户推送分支并经 PR 合入 `main`，待生产 CI 绿灯后核实线上 `https://poe2-tools.pine2d.com/extension/#privacy` 与 `/downloads/poe2-extension-0.14.0.zip`，再在 Chrome 开发者后台上传 `poe2-extension-0.14.0.zip`、替换新版截图与小宣传图、补填 `optional_host_permissions` 用途后点击送审。

@@ -1529,7 +1529,7 @@ try {
               stages: [], blocks,
             };
             const handlers = { onStage(){}, onRetryBlock(){}, onStop(){}, onReload(){}, onSettings(){}, onScope(){}, onSelection(){}, onBegin(){}, onMode(){}, onLocate(){}, onRestore(){}, onIntroSeen(){} };
-            const v = createReadingView(document, handlers, '0.13.1');
+            const v = createReadingView(document, handlers, '0.14.0');
             document.body.append(v.root);
             v.showDocument(doc, blocks.map((b) => prepareBlock(b, matcher)), null);
             document.querySelector('.reading-mode [data-mode="sidebar"]')?.click();

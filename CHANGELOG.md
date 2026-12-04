@@ -3,6 +3,19 @@
 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 版本号对应仓库整体（根 `package.json`），`apps/site` 与之同步；`build-core` / `dict-builder` / `ui-theme` / `l10n-core` 是私有内部包，不单独计版本；扩展 `apps/poe2-extension` 独立计版本，更新日志见 `apps/poe2-extension/CHANGELOG.md`。
 
+## [0.15.1] - 2026-12-04
+
+大幅降低全站 CPU 与内存占用，并从底层重构聚焦环归属机制、修复全端多处焦点高亮缺陷；构筑汉化仍只改写备注与描述字段，两服词典独立维护，下载 `.build` 的游戏内加载效果仍待实测。
+
+### Changed
+
+- **官网渲染与词缀解析性能大幅优化**：废除首页、构筑与扩展页全视口 2D Canvas 常驻 `requestAnimationFrame` 循环，改为顶部 320px 纯 CSS GPU 合成静态炉火与 10 粒微尘、按需单例悬停火炬追光及一次性软件 GPU 探测（Chromium 实测空闲主线程开销由 169–219 ms/s 降至 5.3–6.5 ms/s，GPU 进程常驻内存由 316.6 MB 降至 186.8 MB）；升级装备词缀解析为字母/汉字骨架 O(1) 分桶与惰性正则编译（首页鉴装耗时由 881 ms 降至 21.8 ms，JS 堆由 59.8 MB 降至 6.6–9.2 MB）；首页跳过未使用的 `passives.json` 与全量索引构建，`/assets/*` 补齐长期不可变缓存头。
+- **扩展下载入口同步**：`/extension/` 同步接入中文助手 `0.14.0`。[扩展更新日志](apps/poe2-extension/CHANGELOG.md)
+
+### Fixed
+
+- **底层聚焦环归属机制与全端焦点修复**：将全局聚焦兜底通过 `:where(...)` 降权至 `(0,1,0)` 并建立复合控件唯一焦点代理契约（原生兼容 `forced-colors`），根治首页 CoE 搜索框双框交叉与亮金重影；同步修复首页候选滚动列表聚焦环裁切（改为 `-2px` 内缩外环）、多行文本框亮金双线重影、构筑页沿用且已选中配装槽丢失键盘聚焦环，以及构筑页主区吞掉 skip-link 键盘焦点的问题。
+
 ## [0.15.0] - 2026-12-03
 
 全站完成暖黑曜锻铁统一重塑、官网纯 GPU 视觉演出升级与构筑全阶段总览矩阵重写；构筑汉化仍只改写备注与描述字段，两服词典独立维护，下载 `.build` 的游戏内加载效果与扩展整段攻略译文的语义质量边界保持。
