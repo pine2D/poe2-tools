@@ -219,14 +219,23 @@ it('设置提示行平时不占高度：不设 min-height，只在有字时留�
   expect(html).toMatch(/<p id="status"[^>]*data-tone="idle"[^>]*><\/p>/)
 })
 
-it('复盘 B1-01：开关行最小 48px（仍 ≥44px 点击区）；非 CoE 页隐藏开关说明并降到 44px；正文滚动条细窄低调', () => {
+it('Zone B 桌面紧凑开关行（38px，非 CoE 页 34px 并隐藏说明）；触控设备（pointer: coarse）升回 48px / 44px；正文滚动条细窄低调', () => {
   const rules = parseRules(css)
-  const last = (selector) => rules.findLast((r) => r.selectors.includes(selector))
-  expect(last('.setting')?.declarations.get('min-height')).toBe('48px')
-  const compactSmall = last('section:has(.page[data-scope="elsewhere"]) .setting small')
+  const base = (selector) =>
+    rules.findLast((r) => r.atRules.length === 0 && r.selectors.includes(selector))
+  const coarse = (selector) =>
+    rules.findLast(
+      (r) => r.atRules.some((a) => /pointer:\s*coarse/.test(a)) && r.selectors.includes(selector),
+    )
+  expect(base('.setting')?.declarations.get('min-height')).toBe('38px')
+  const compactSmall = base('section:has(.page[data-scope="elsewhere"]) .setting small')
   expect(compactSmall?.declarations.get('display')).toBe('none')
   expect(
-    last('section:has(.page[data-scope="elsewhere"]) .setting')?.declarations.get('min-height'),
+    base('section:has(.page[data-scope="elsewhere"]) .setting')?.declarations.get('min-height'),
+  ).toBe('34px')
+  expect(coarse('.setting')?.declarations.get('min-height')).toBe('48px')
+  expect(
+    coarse('section:has(.page[data-scope="elsewhere"]) .setting')?.declarations.get('min-height'),
   ).toBe('44px')
   const body = rules.findLast(
     (r) => r.selectors.includes('body') && r.declarations.has('scrollbar-width'),

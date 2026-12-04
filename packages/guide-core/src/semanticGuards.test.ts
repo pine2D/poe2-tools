@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest'
+import { acceptCachedTranslation, acceptTranslation } from './accept'
+import { CHECK_VERSION, checkTranslation } from './check'
+import { createMatcher } from './matcher'
+import { prepareBlock } from './prepare'
+import { PROMPT_VERSION, SYSTEM_PROMPT } from './prompt'
+
+const matcher = createMatcher({
+  schemaVersion: 1,
+  locale: 'zh-CN',
+  hash: 'synthetic',
+  entries: [],
+  abbreviations: [],
+})
+
+const prepare = (text: string, extra?: { entities?: [number, number][] }) =>
+  prepareBlock({ id: 'g1', kind: 'paragraph', text, ...(extra ?? {}) }, matcher)
+
+const check = (source: string, output: string, extra?: { entities?: [number, number][] }) =>
+  checkTranslation(prepare(source, extra), output, { missing: [], duplicated: [] }, 'stop')
+
+describe('guide-v9 提示词与语义定向护栏', () => {
+  it('提示词版本升至 guide-v9 且检查版本升至 guide-check-v4', () => {
+    expect(PROMPT_VERSION).toBe('guide-v9')
+    expect(CHECK_VERSION).toBe('guide-check-v4')
+  })
+
+  it('系统提示词覆盖六类定向语义约束而不牺牲普通属性词翻译', () => {
+    expect(SYSTEM_PROMPT).toContain('占位符内部可能已自带')
+    expect(SYSTEM_PROMPT).toContain('Stage')
+    expect(SYSTEM_PROMPT).toContain('socket')
+    expect(SYSTEM_PROMPT).toContain('density')
+    expect(SYSTEM_PROMPT).toContain('Monster Rarity')
+    expect(SYSTEM_PROMPT).toContain('保留不确定性')
+  })
+
+  describe('density（密度）与稀有度混淆护栏', () => {
+    it.each([
+      [
+        'Path the destination rare-density farm after exalt.',
+        '用崇高石之后再点出目的地稀有度刷取。',
+      ],
+      [
+        'Gear for the destination rare-density fight before burning currency.',
+        '在消耗通货之前，先为目的地稀有度战斗配好装备。',
+      ],
+      ['Roll maps for higher pack density.', '洗地图以获得更高的怪群稀有度。'],
+      ['Focus on monster density rather than boss rush.', '专注于怪物稀有度而非速刷首领。'],
+    ])('原文含密度短语但译文丢失密度语义时提示待核对：%s', (source, output) => {
+      expect(check(source, output)).toEqual([
+        { kind: 'term-missing', detail: expect.stringMatching(/density.*密度.*稀有度/) },
+      ])
+    })
+
+    it.each([
+      [
+        'Path the destination rare-density farm after exalt.',
+        '用崇高石之后再点出目的地稀有怪密度刷图。',
+      ],
+      [
+        'Gear for the destination rare-density fight before burning currency.',
+        '在消耗通货之前，先为目的地稀有怪密度战斗配好装备。',
+      ],
+      ['Low pack density layouts feel slow.', '怪群稀疏的地形刷起来很慢。'],
+      ['High monster density packs drop more loot.', '怪物密集的怪群掉落更多战利品。'],
+      ['Stack high Monster Rarity on maps.', '在地图上堆高怪物稀有度。'],
+      ['Keep regex "rare-density" unchanged.', '保持正则 "rare-density" 原样不变。'],
+    ])('正确译出密度或仅在逐字片段出现时不误报：%s', (source, output) => {
+      expect(check(source, output)).toEqual([])
+    })
+
+    it('重读旧缓存时会按新规则标出丢失的密度语义，并保留原译文', () => {
+      const block = prepare('Gear for the destination rare-density fight before spending orbs.')
+      const cached = acceptCachedTranslation(
+        block,
+        '在消耗通货前先为目的地稀有度战斗配好装备。',
+        [],
+      )
+      expect(cached).toEqual({
+        accepted: true,
+        text: '在消耗通货前先为目的地稀有度战斗配好装备。',
+        issues: [{ kind: 'term-missing', detail: expect.stringMatching(/density.*密度/) }],
+      })
+    })
+  })
+
+  describe('句首祈使动词 Stage 误译为“阶段”护栏', () => {
+    it.each([
+      [
+        'Stage Overseer tablets',
+        '阶段 Overseer tablets',
+        { entities: [[6, 22]] as [number, number][] },
+      ],
+      [
+        'Stage 5-mod rare T15s before activating omens.',
+        '阶段 5 词缀稀有 T15，然后激活预兆。',
+        undefined,
+      ],
+      ['Stage backup flasks for the boss.', '阶段备用药剂来应对首领。', undefined],
+    ])('祈使动作 Stage 被译成句首名词“阶段”时提示待核对：%s', (source, output, extra) => {
+      expect(check(source, output, extra)).toEqual([
+        { kind: 'term-missing', detail: expect.stringMatching(/Stage.*阶段/) },
+      ])
+    })
+
+    it.each([
+      [
+        'Stage Overseer tablets',
+        '先备好 Overseer tablets',
+        { entities: [[6, 22]] as [number, number][] },
+      ],
+      [
+        'Stage 5-mod rare T15s before activating omens.',
+        '先准备好 5 词缀稀有 T15，再激活预兆。',
+        undefined,
+      ],
+      ['Stage 5: equip the spare helmet.', '第 5 阶段：装备备用头盔。', undefined],
+      ['Stage 5: equip the spare helmet.', '阶段 5：装备备用头盔。', undefined],
+      ['Stage 1 - Leveling setup', '阶段 1 - 开荒配置', undefined],
+      ['Stage one notes.', '阶段一说明。', undefined],
+      ['Stage Overview', '阶段概览', undefined],
+      ['Stage Progression for endgame', '终局阶段进度', undefined],
+    ])('编号阶段标题、普通名词短语或正确动作译文不误报：%s', (source, output, extra) => {
+      expect(check(source, output, extra)).toEqual([])
+    })
+
+    it('acceptTranslation 在恢复实体占位符后仍能捕获句首 Stage 误译', () => {
+      const block = prepare('Stage Overseer tablets', { entities: [[6, 22]] })
+      expect(acceptTranslation(block, '阶段 ⟦0⟧', 'stop')).toEqual({
+        accepted: true,
+        text: '阶段 Overseer tablets',
+        issues: [{ kind: 'term-missing', detail: expect.stringMatching(/Stage.*阶段/) }],
+      })
+    })
+  })
+})

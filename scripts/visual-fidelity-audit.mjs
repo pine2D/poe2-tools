@@ -371,7 +371,15 @@ async function waitForCondition(sessionId, jsPredicate, timeoutMs = 4000) {
   return false
 }
 
-async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage, assertIssues) {
+async function auditSurface(
+  sessionId,
+  id,
+  label,
+  expectedWidth,
+  captureFullPage,
+  assertIssues,
+  zone = 'A',
+) {
   await send('Accessibility.enable', {}, sessionId)
   const { nodes } = await send('Accessibility.getFullAXTree', {}, sessionId)
   const visibleAx = nodes.filter((n) => !n.ignored)
@@ -386,7 +394,7 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
 
   const dom = await evalJs(
     sessionId,
-    `((expectedWidth) => {
+    `((expectedWidth, zone) => {
       const vw = window.innerWidth;
       const isVisible = (el) => {
         if (!el || el.hidden || el.closest?.('[hidden]')) return false;
@@ -513,14 +521,19 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
         }
       }
 
-      // 4. 实体按钮扁平退化检测（含 button / a.pt-btn / a.pt-forge-btn / label.pt-btn / label.pt-forge-btn / [role="button"] 与 Shadow DOM）
-      // 严禁挂 pt-btn--quiet 伪装绕过：若同时存在可见边框与非透明底色，照常纳入立体度检测
+      // 4. 三区语境感知的实体按钮材质检测（DESIGN.md §6.3）：
+      //    - Zone A（官网全屏舞台）：所有非安静实体按钮均须保留锻铁立体质感，严禁退化为纯平线框；
+      //    - Zone B（扩展桌面工具面板）：仅主操作/重点操作 CTA（非禁用态）核验立体光泽，允许紧凑轻边框工具按钮、分段钮与徽章；
+      //    - Zone C（第三方客居浮层）：客居浮层默认轻量化零视觉噪音，仅核验主绯红翻译/转换 CTA。
       const isQuietButton = (el, cs) => {
         if (
           el.classList.contains('pt-textbtn') ||
           el.classList.contains('pt-file__pick') ||
           el.classList.contains('pt-file__remove') ||
           el.classList.contains('pt-seg__item') ||
+          el.classList.contains('icon-button') ||
+          el.classList.contains('block-tools-toggle') ||
+          el.classList.contains('term-card__copy') ||
           el.hasAttribute('data-tertiary') ||
           Boolean(el.closest?.('[data-quiet]'))
         ) {
@@ -551,11 +564,27 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
         if (!isVisible(el)) continue;
         const cs = getComputedStyle(el);
         if (isQuietButton(el, cs)) continue;
-        const explicitSolidRole =
-          el.classList.contains('pt-btn') ||
+        const isPrimaryCta =
+          el.classList.contains('pt-btn--primary') ||
+          el.classList.contains('pt-btn--gold') ||
           el.classList.contains('pt-forge-btn') ||
-          el.classList.contains('pt-trigger') ||
+          el.classList.contains('guide-begin') ||
+          el.classList.contains('save') ||
+          el.classList.contains('translate-btn') ||
           el.hasAttribute('data-primary');
+        if (zone === 'C') {
+          if (!isPrimaryCta || el.disabled) continue;
+        } else if (zone === 'B') {
+          if (el.disabled) continue;
+          const isZoneBCompactControl =
+            el.classList.contains('guide-doubt-jump') ||
+            Boolean(el.closest?.('.reading-mode, .scope-choices, .guide-controlbar, .site-actions'));
+          if (isZoneBCompactControl) continue;
+        }
+        const explicitSolidRole =
+          isPrimaryCta ||
+          el.classList.contains('pt-btn') ||
+          el.classList.contains('pt-trigger');
         const hasVisibleBox =
           (cs.borderTopWidth !== '0px' &&
             cs.borderTopStyle !== 'none' &&
@@ -754,7 +783,7 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
         overlapIssueCount: overlapIssues.length,
         ctaProportionIssues,
       };
-    })(${expectedWidth})`,
+    })(${expectedWidth}, ${JSON.stringify(zone)})`,
   )
 
   const assertionFailures = [...assertIssues]
@@ -791,6 +820,7 @@ async function runSurface({
   height,
   mobile = false,
   fullPage = false,
+  zone = 'A',
   setup,
   verify,
 }) {
@@ -834,7 +864,7 @@ async function runSurface({
     assertIssues.push(`交互前置异常: ${err instanceof Error ? err.message : String(err)}`)
   }
 
-  const res = await auditSurface(sessionId, id, label, width, fullPage, assertIssues)
+  const res = await auditSurface(sessionId, id, label, width, fullPage, assertIssues, zone)
   await send('Target.closeTarget', { targetId })
   return res
 }
@@ -1438,6 +1468,7 @@ try {
       url: `chrome-extension://${extId}/popup.html`,
       width: 360,
       height: 600,
+      zone: 'B',
       verify: async (sid) =>
         (await waitForCondition(
           sid,
@@ -1459,6 +1490,7 @@ try {
       url: `chrome-extension://${extId}/popup.html`,
       width: 360,
       height: 600,
+      zone: 'B',
       setup: async (sid) => {
         const shown = await evalJs(
           sid,
@@ -1489,6 +1521,7 @@ try {
       url: `chrome-extension://${extId}/sites.html`,
       width: 390,
       height: 680,
+      zone: 'B',
       verify: async (sid) =>
         (await waitForCondition(
           sid,
@@ -1509,6 +1542,7 @@ try {
       url: `${base}/__vf__/harness`,
       width: 390,
       height: 720,
+      zone: 'B',
       setup: async (sid) => {
         await evalJs(
           sid,
@@ -1529,7 +1563,7 @@ try {
               stages: [], blocks,
             };
             const handlers = { onStage(){}, onRetryBlock(){}, onStop(){}, onReload(){}, onSettings(){}, onScope(){}, onSelection(){}, onBegin(){}, onMode(){}, onLocate(){}, onRestore(){}, onIntroSeen(){} };
-            const v = createReadingView(document, handlers, '0.13.1');
+            const v = createReadingView(document, handlers, '0.14.0');
             document.body.append(v.root);
             v.showDocument(doc, blocks.map((b) => prepareBlock(b, matcher)), null);
             document.querySelector('.reading-mode [data-mode="sidebar"]')?.click();
@@ -1555,6 +1589,7 @@ try {
       url: `${base}/__vf__/harness`,
       width: 390,
       height: 760,
+      zone: 'B',
       setup: async (sid) => {
         await evalJs(
           sid,
@@ -1603,6 +1638,7 @@ try {
       url: `${base}/__vf__/harness-isolated`,
       width: 900,
       height: 460,
+      zone: 'C',
       setup: async (sid) => {
         await evalJs(
           sid,
@@ -1644,6 +1680,7 @@ try {
       url: `${base}/__vf__/harness-isolated`,
       width: 640,
       height: 360,
+      zone: 'C',
       setup: async (sid) => {
         const box = await evalJs(
           sid,
@@ -1804,12 +1841,16 @@ try {
       sessionId,
       `(async () => {
         const host = document.getElementById('poe2-vfx-host');
-        const canvas = host?.querySelector('canvas.vfx-embers');
+        const canvas = document.querySelector('canvas.vfx-embers');
         const h1 = document.querySelector('h1');
-        const f1 = window.__POE2_VFX__?.frameCount ?? 0;
-        await new Promise((r) => setTimeout(r, 240));
-        const f2 = window.__POE2_VFX__?.frameCount ?? 0;
-        let titleAboveCanvas = false;
+        const hostRect = host?.getBoundingClientRect();
+        const embers = host ? [...host.querySelectorAll('.vfx-ember')] : [];
+        const emberRunningAnims = embers.reduce(
+          (count, el) =>
+            count + el.getAnimations().filter((a) => a.playState === 'running').length,
+          0,
+        );
+        let titleAboveHost = false;
         if (host && h1) {
           const prevPe = host.style.pointerEvents;
           host.style.pointerEvents = 'auto';
@@ -1817,58 +1858,113 @@ try {
           const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           host.style.pointerEvents = prevPe;
           const idxH1 = stack.findIndex((el) => el === h1 || h1.contains(el));
-          const idxHost = stack.findIndex((el) => el === host || el === canvas);
-          titleAboveCanvas = idxH1 >= 0 && (idxHost === -1 || idxH1 < idxHost);
+          const idxHost = stack.findIndex((el) => el === host);
+          titleAboveHost = idxH1 >= 0 && (idxHost === -1 || idxH1 < idxHost);
         }
-        const rect = canvas?.getBoundingClientRect();
+        const idleTorchDiscs = document.querySelectorAll('.vfx-torch-disc').length;
+        // 实测悬停火炬按需单例挂载与遮挡区卸载
+        const altar = document.querySelector('[data-vfx-torch]');
+        const opaque = altar?.querySelector('[data-vfx-torch-opaque]');
+        let hoveredTorchDiscs = -1;
+        let hoveredTorchActive = false;
+        let opaqueTorchDiscs = -1;
+        if (altar) {
+          const ar = altar.getBoundingClientRect();
+          altar.dispatchEvent(
+            new PointerEvent('pointermove', {
+              bubbles: true,
+              pointerType: 'mouse',
+              clientX: ar.left + 8,
+              clientY: ar.top + 8,
+            }),
+          );
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          hoveredTorchDiscs = document.querySelectorAll('.vfx-torch-disc').length;
+          hoveredTorchActive = Boolean(window.__POE2_VFX__?.torchActive);
+          if (opaque) {
+            const or = opaque.getBoundingClientRect();
+            opaque.dispatchEvent(
+              new PointerEvent('pointermove', {
+                bubbles: true,
+                pointerType: 'mouse',
+                clientX: or.left + 12,
+                clientY: or.top + 12,
+              }),
+            );
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            opaqueTorchDiscs = document.querySelectorAll('.vfx-torch-disc').length;
+          }
+          document.documentElement.dispatchEvent(new PointerEvent('pointerleave'));
+        }
         return {
           hostIsBodyFirst: document.body.firstElementChild === host,
           hasCanvas: Boolean(canvas),
-          canvasCssW: Math.round(rect?.width ?? 0),
-          canvasCssH: Math.round(rect?.height ?? 0),
-          canvasPxW: canvas?.width ?? 0,
-          canvasPxH: canvas?.height ?? 0,
-          titleAboveCanvas,
+          hostCssH: Math.round(hostRect?.height ?? 0),
+          hostZIndex: host ? getComputedStyle(host).zIndex : 'missing',
+          titleAboveHost,
           fineHover: matchMedia('(hover: hover) and (pointer: fine)').matches,
+          emberCount: embers.length,
+          emberRunningAnims,
+          idleTorchDiscs,
+          hoveredTorchDiscs,
+          hoveredTorchActive,
+          opaqueTorchDiscs,
           telemetry: { ...(window.__POE2_VFX__ ?? {}) },
-          frameDelta: f2 - f1,
         };
       })()`,
     )
 
     if (!normalSnap.hostIsBodyFirst) failures.push('VFX host 未挂载在 document.body 首位')
-    if (!normalSnap.hasCanvas) failures.push('正常桌面态未渲染 Canvas 余烬')
-    if (normalSnap.canvasCssW !== 1280 || normalSnap.canvasCssH !== 900) {
-      failures.push(`Canvas CSS 尺寸异常: ${normalSnap.canvasCssW}x${normalSnap.canvasCssH}`)
+    if (normalSnap.hasCanvas) failures.push('仍残留旧全屏 2D Canvas 余烬节点')
+    if (normalSnap.hostCssH !== 320) {
+      failures.push(`顶带氛围宿主高度异常（应为 320px）: ${normalSnap.hostCssH}`)
     }
-    if (normalSnap.canvasPxW !== 1280 || normalSnap.canvasPxH !== 900) {
-      failures.push(`Canvas 像素尺寸异常: ${normalSnap.canvasPxW}x${normalSnap.canvasPxH}`)
+    if (normalSnap.hostZIndex !== '0') {
+      failures.push(`氛围宿主 z-index 异常（应为 0）: ${normalSnap.hostZIndex}`)
     }
-    if (!normalSnap.titleAboveCanvas) failures.push('Canvas 层叠顺序遮挡首页主标题')
+    if (!normalSnap.titleAboveHost) failures.push('VFX 宿主层叠顺序遮挡首页主标题')
     if (!normalSnap.fineHover) failures.push('无头环境未开启精细可悬停指针仿真')
-    if (
-      normalSnap.telemetry.activeLoops !== 1 ||
-      !normalSnap.telemetry.running ||
-      normalSnap.frameDelta <= 0
+    if (normalSnap.telemetry.activeLoops !== 0) {
+      failures.push(`存在非法常驻 rAF 循环: ${JSON.stringify(normalSnap.telemetry)}`)
+    }
+    if (normalSnap.idleTorchDiscs !== 0) {
+      failures.push(`悬停前不应存在常驻火炬光盘 GPU 层，实际: ${normalSnap.idleTorchDiscs}`)
+    }
+    if (normalSnap.hoveredTorchDiscs !== 1 || !normalSnap.hoveredTorchActive) {
+      failures.push(
+        `悬停火炬未按需挂载单例光盘: discs=${normalSnap.hoveredTorchDiscs}, active=${normalSnap.hoveredTorchActive}`,
+      )
+    }
+    if (normalSnap.opaqueTorchDiscs !== 0) {
+      failures.push(`进入不透光遮挡区未卸载火炬光盘: ${normalSnap.opaqueTorchDiscs}`)
+    }
+    if (normalSnap.telemetry.softwareGpu) {
+      if (normalSnap.emberCount !== 0 || normalSnap.telemetry.running) {
+        failures.push(
+          `软件渲染态未静态降级余烬: count=${normalSnap.emberCount}, telemetry=${JSON.stringify(normalSnap.telemetry)}`,
+        )
+      }
+    } else if (
+      normalSnap.emberCount < 8 ||
+      normalSnap.emberCount > 12 ||
+      normalSnap.emberRunningAnims !== normalSnap.emberCount ||
+      !normalSnap.telemetry.running
     ) {
       failures.push(
-        `正常桌面态 rAF 余烬未运行: ${JSON.stringify(normalSnap.telemetry)}, delta=${normalSnap.frameDelta}`,
+        `硬件桌面态顶带纯 CSS 余烬异常: count=${normalSnap.emberCount}, anims=${normalSnap.emberRunningAnims}, telemetry=${JSON.stringify(normalSnap.telemetry)}`,
       )
     }
 
-    // 2) prefers-reduced-motion: reduce 必须彻底停帧且保留 Roll 条真实比例
+    // 2) prefers-reduced-motion: reduce 必须零微尘、零运行动画且保留 Roll 条真实比例
     await send(
       'Emulation.setEmulatedMedia',
       { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] },
       sessionId,
     )
-    await waitForCondition(sessionId, 'window.__POE2_VFX__?.activeLoops === 0', 1200)
+    await waitForCondition(sessionId, 'window.__POE2_VFX__?.running === false', 1200)
     const reducedSnap = await evalJs(
       sessionId,
-      `(async () => {
-        const f1 = window.__POE2_VFX__?.frameCount ?? 0;
-        await new Promise((r) => setTimeout(r, 240));
-        const f2 = window.__POE2_VFX__?.frameCount ?? 0;
+      `(() => {
         const fills = [...document.querySelectorAll('.altar-roll')].map((row) => {
           const pctText = row.querySelector('.altar-roll__pct')?.textContent ?? '';
           const track = row.querySelector('.altar-roll__track')?.getBoundingClientRect();
@@ -1880,7 +1976,7 @@ try {
         }).filter((x) => Number.isFinite(x.pct) && x.ratio !== null);
         return {
           telemetry: { ...(window.__POE2_VFX__ ?? {}) },
-          frameDelta: f2 - f1,
+          emberCount: document.querySelectorAll('.vfx-ember').length,
           runningAnims: document.getAnimations({ subtree: true }).length,
           fills,
         };
@@ -1889,10 +1985,10 @@ try {
     if (
       reducedSnap.telemetry.activeLoops !== 0 ||
       reducedSnap.telemetry.running ||
-      reducedSnap.frameDelta !== 0
+      reducedSnap.emberCount !== 0
     ) {
       failures.push(
-        `减动效态 rAF 未停帧: ${JSON.stringify(reducedSnap.telemetry)}, delta=${reducedSnap.frameDelta}`,
+        `减动效态未停帧卸载余烬: ${JSON.stringify(reducedSnap.telemetry)}, embers=${reducedSnap.emberCount}`,
       )
     }
     if (reducedSnap.runningAnims !== 0) {
@@ -1904,20 +2000,23 @@ try {
       }
     }
 
-    // 3) 恢复正常态，再测 forced-colors: active 与恢复单循环不变量
+    // 3) 恢复正常态，再测 forced-colors: active 彻底隐藏宿主与零运行动画
     await send('Emulation.setEmulatedMedia', { features: [] }, sessionId)
-    await waitForCondition(sessionId, 'window.__POE2_VFX__?.activeLoops === 1', 1200)
+    await waitForCondition(sessionId, 'window.__POE2_VFX__?.reducedMotion === false', 1200)
     const restoredSnap = await evalJs(
       sessionId,
-      `(async () => {
-        const f1 = window.__POE2_VFX__?.frameCount ?? 0;
-        await new Promise((r) => setTimeout(r, 200));
-        const f2 = window.__POE2_VFX__?.frameCount ?? 0;
-        return { activeLoops: window.__POE2_VFX__?.activeLoops ?? -1, frameDelta: f2 - f1 };
-      })()`,
+      `(() => ({
+        activeLoops: window.__POE2_VFX__?.activeLoops ?? -1,
+        running: Boolean(window.__POE2_VFX__?.running),
+        softwareGpu: Boolean(window.__POE2_VFX__?.softwareGpu),
+        emberCount: document.querySelectorAll('.vfx-ember').length,
+      }))()`,
     )
-    if (restoredSnap.activeLoops !== 1 || restoredSnap.frameDelta <= 0) {
-      failures.push(`恢复正常态未维持单循环: ${JSON.stringify(restoredSnap)}`)
+    if (restoredSnap.activeLoops !== 0) {
+      failures.push(`恢复正常态出现非法 rAF 循环: ${JSON.stringify(restoredSnap)}`)
+    }
+    if (!restoredSnap.softwareGpu && (restoredSnap.emberCount < 8 || !restoredSnap.running)) {
+      failures.push(`硬件态恢复后未重建顶带微尘: ${JSON.stringify(restoredSnap)}`)
     }
 
     await send(
@@ -1925,7 +2024,7 @@ try {
       { features: [{ name: 'forced-colors', value: 'active' }] },
       sessionId,
     )
-    await waitForCondition(sessionId, 'window.__POE2_VFX__?.activeLoops === 0', 1200)
+    await waitForCondition(sessionId, 'window.__POE2_VFX__?.forcedColors === true', 1200)
     const forcedSnap = await evalJs(
       sessionId,
       `(() => {
@@ -1933,11 +2032,16 @@ try {
         return {
           hostDisplay: host ? getComputedStyle(host).display : 'missing',
           activeLoops: window.__POE2_VFX__?.activeLoops ?? -1,
+          emberCount: document.querySelectorAll('.vfx-ember').length,
         };
       })()`,
     )
-    if (forcedSnap.hostDisplay !== 'none' || forcedSnap.activeLoops !== 0) {
-      failures.push(`强制色态未隐藏 VFX 宿主或未停帧: ${JSON.stringify(forcedSnap)}`)
+    if (
+      forcedSnap.hostDisplay !== 'none' ||
+      forcedSnap.activeLoops !== 0 ||
+      forcedSnap.emberCount !== 0
+    ) {
+      failures.push(`强制色态未隐藏 VFX 宿主或未清微尘: ${JSON.stringify(forcedSnap)}`)
     }
 
     await send('Target.closeTarget', { targetId })
@@ -1953,6 +2057,269 @@ try {
 
   const vfxRuntime = await runVfxRuntimeAudit()
 
+  // 5c. 真实 Chromium 焦点环归属防回归巡检（防双框穿刺、防滚动容器裁切、防亮金双框重影、防沿用选中槽丢焦点）
+  async function runFocusRingAudit() {
+    const failures = []
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
+    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
+    await send('Page.enable', {}, sessionId)
+    await send('Runtime.enable', {}, sessionId)
+    await send(
+      'Emulation.setDeviceMetricsOverride',
+      { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false },
+      sessionId,
+    )
+
+    const tabOnce = async () => {
+      await send(
+        'Input.dispatchKeyEvent',
+        { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 },
+        sessionId,
+      )
+      await send(
+        'Input.dispatchKeyEvent',
+        { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 },
+        sessionId,
+      )
+    }
+
+    const inspectFocused = () =>
+      evalJs(
+        sessionId,
+        `(() => {
+          const el = document.activeElement;
+          if (!el || el === document.body || el === document.documentElement) return null;
+          const desc = (n) =>
+            n.tagName.toLowerCase() +
+            (n.id ? '#' + n.id : '') +
+            (typeof n.className === 'string' && n.className.trim()
+              ? '.' + n.className.trim().split(/\\s+/).join('.')
+              : '');
+          const isHidden = (n) => {
+            const s = getComputedStyle(n);
+            return (
+              (s.clipPath && s.clipPath.includes('50%')) ||
+              (parseFloat(s.width) <= 2 && parseFloat(s.height) <= 2 && s.overflow === 'hidden')
+            );
+          };
+          const outlined = [];
+          let cur = el;
+          while (cur && cur.nodeType === 1) {
+            const cs = getComputedStyle(cur);
+            const ow = parseFloat(cs.outlineWidth) || 0;
+            if (cs.outlineStyle !== 'none' && ow > 0 && !isHidden(cur)) {
+              const rect = cur.getBoundingClientRect();
+              const off = parseFloat(cs.outlineOffset) || 0;
+              let clippedBy = null;
+              let p = cur.parentElement;
+              const pad = Math.max(0, off + ow);
+              while (p && p !== document.documentElement) {
+                const ps = getComputedStyle(p);
+                const ovX = ps.overflowX;
+                const ovY = ps.overflowY;
+                if (
+                  ['hidden', 'clip', 'auto', 'scroll'].includes(ovX) ||
+                  ['hidden', 'clip', 'auto', 'scroll'].includes(ovY)
+                ) {
+                  const pr = p.getBoundingClientRect();
+                  const clipX =
+                    ['hidden', 'clip', 'auto', 'scroll'].includes(ovX) &&
+                    (rect.left - pad < pr.left - 0.5 || rect.right + pad > pr.right + 0.5);
+                  const clipY =
+                    ['hidden', 'clip', 'auto', 'scroll'].includes(ovY) &&
+                    (rect.top - pad < pr.top - 0.5 || rect.bottom + pad > pr.bottom + 0.5);
+                  if (clipX || clipY) {
+                    clippedBy = desc(p);
+                    break;
+                  }
+                }
+                p = p.parentElement;
+              }
+              const sameGoldBorder =
+                off > 0 &&
+                cs.borderTopStyle !== 'none' &&
+                parseFloat(cs.borderTopWidth) > 0 &&
+                cs.borderTopColor === cs.outlineColor;
+              outlined.push({ node: desc(cur), clippedBy, sameGoldBorder });
+            }
+            cur = cur.parentElement;
+          }
+          return {
+            active: desc(el),
+            focusVisible: el.matches(':focus-visible'),
+            hiddenSelf: isHidden(el),
+            outlined,
+          };
+        })()`,
+      )
+
+    // 1) 首页全 Tab 巡检（含 CoE 搜索复合框与滚动候选按钮）
+    await send('Page.navigate', { url: `${base}/` }, sessionId)
+    await waitForCondition(
+      sessionId,
+      'document.readyState === "complete" && Boolean(document.querySelector(".coe-live__input"))',
+      6000,
+    )
+    let sawSearchHost = false
+    for (let i = 0; i < 65; i += 1) {
+      await tabOnce()
+      const snap = await inspectFocused()
+      if (!snap) continue
+      if (snap.active.includes('coe-live__input')) {
+        sawSearchHost =
+          snap.outlined.length === 1 && snap.outlined[0].node.includes('coe-live__input-wrap')
+      }
+      if (snap.outlined.length > 1) {
+        failures.push(
+          `首页出现双重聚焦框: ${snap.active} -> ${snap.outlined.map((o) => o.node).join(' + ')}`,
+        )
+      }
+      for (const o of snap.outlined) {
+        if (o.clippedBy) failures.push(`首页聚焦框被裁切: ${snap.active} 被 ${o.clippedBy} 裁切`)
+        if (o.sameGoldBorder) failures.push(`首页聚焦框出现同色亮金双框重影: ${o.node}`)
+      }
+    }
+    if (!sawSearchHost) {
+      failures.push('首页搜索框未通过唯一外层 .coe-live__input-wrap 代理聚焦环')
+    }
+
+    // 2) 构筑页：导入示例构筑并选中一个沿用槽位，键盘重聚焦验证不丢聚焦环
+    await send('Page.navigate', { url: `${base}/build/` }, sessionId)
+    await waitForCondition(
+      sessionId,
+      'document.readyState === "complete" && [...document.querySelectorAll("button")].some(b => b.textContent?.includes("示例构筑"))',
+      6000,
+    )
+    await evalJs(
+      sessionId,
+      `[...document.querySelectorAll("button")].find(b => b.textContent?.includes("示例构筑"))?.click()`,
+    )
+    await waitForCondition(
+      sessionId,
+      'Boolean(document.querySelector(".pd-slot.is-inherited"))',
+      6000,
+    )
+    await evalJs(sessionId, `document.querySelector(".pd-slot.is-inherited")?.click()`)
+    await waitForCondition(
+      sessionId,
+      'Boolean(document.querySelector(".pd-slot.is-inherited.is-selected"))',
+      3000,
+    )
+    // 先把 DOM 焦点放到该沿用且已选中槽位，再 Shift+Tab -> Tab 触发真实键盘 :focus-visible
+    await evalJs(sessionId, `document.querySelector(".pd-slot.is-inherited.is-selected")?.focus()`)
+    await delay(80)
+    await send(
+      'Input.dispatchKeyEvent',
+      { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 },
+      sessionId,
+    )
+    await send(
+      'Input.dispatchKeyEvent',
+      { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 },
+      sessionId,
+    )
+    await tabOnce()
+    const inheritedSlotSnap = await inspectFocused()
+    if (
+      !inheritedSlotSnap?.active.includes('is-inherited') ||
+      !inheritedSlotSnap.active.includes('is-selected') ||
+      inheritedSlotSnap.outlined.length !== 1
+    ) {
+      failures.push(`沿用选中配装槽键盘聚焦环异常: ${JSON.stringify(inheritedSlotSnap)}`)
+    }
+
+    // 3) CoE 滚动候选浮层（l1.css）：选中候选聚焦环须内缩（outline-offset <= -1），防被滚动容器裁切
+    await send('Page.navigate', { url: `${base}/__vf__/harness-isolated` }, sessionId)
+    await waitForCondition(
+      sessionId,
+      'document.readyState === "complete" && Boolean(window.__VF?.attachSearch)',
+      6000,
+    )
+    await evalJs(
+      sessionId,
+      `(() => {
+        const { createLexicon, attachSearch } = window.__VF;
+        document.body.style.padding = '32px';
+        document.body.innerHTML = '<main><div id="searchInput"><input id="coe-scroll-in" style="width:280px;padding:6px" /></div></main>';
+        const lex = createLexicon([
+          { id: 'c1', en: 'Lightning Resistance', zh: '闪电抗性', domain: 'stat', source: 't', version: 't' },
+          { id: 'c2', en: 'Lightning Damage', zh: '闪电伤害', domain: 'stat', source: 't', version: 't' },
+          { id: 'c3', en: 'Lightning Penetration', zh: '闪电穿透', domain: 'stat', source: 't', version: 't' },
+          { id: 'c4', en: 'Lightning Exposure', zh: '闪电曝露', domain: 'stat', source: 't', version: 't' },
+          { id: 'c5', en: 'Added Lightning Damage', zh: '附加闪电伤害', domain: 'stat', source: 't', version: 't' },
+          { id: 'c6', en: 'Lightning Skill Level', zh: '闪电技能等级', domain: 'stat', source: 't', version: 't' },
+          { id: 'c7', en: 'Maximum Lightning Resistance', zh: '最大闪电抗性', domain: 'stat', source: 't', version: 't' },
+        ]);
+        attachSearch(document, lex);
+        const inp = document.querySelector('#coe-scroll-in');
+        inp.focus();
+        inp.value = '闪电';
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`,
+    )
+    await waitForCondition(
+      sessionId,
+      'document.querySelectorAll(\'[data-poe2-l10n="search"] button\').length >= 5',
+      4000,
+    )
+    await send(
+      'Input.dispatchKeyEvent',
+      { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 },
+      sessionId,
+    )
+    await send(
+      'Input.dispatchKeyEvent',
+      { type: 'keyUp', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 },
+      sessionId,
+    )
+    await waitForCondition(
+      sessionId,
+      'Boolean(document.activeElement && document.activeElement.tagName === "BUTTON" && document.querySelector(\'[data-poe2-l10n="search"]\')?.contains(document.activeElement))',
+      2000,
+    )
+    const coeScrollSnap = await evalJs(
+      sessionId,
+      `(() => {
+        const host = document.querySelector('[data-poe2-l10n="search"]');
+        const sel = document.activeElement;
+        if (!host || !sel || !host.contains(sel)) return null;
+        const cs = getComputedStyle(sel);
+        const hr = host.getBoundingClientRect();
+        const sr = sel.getBoundingClientRect();
+        const ow = parseFloat(cs.outlineWidth) || 0;
+        const off = parseFloat(cs.outlineOffset) || 0;
+        const pad = Math.max(0, off + ow);
+        const clipped =
+          sr.left - pad < hr.left - 0.5 ||
+          sr.right + pad > hr.right + 0.5 ||
+          sr.top - pad < hr.top - 0.5 ||
+          sr.bottom + pad > hr.bottom + 0.5;
+        return {
+          focusVisible: sel.matches(':focus-visible'),
+          outlineStyle: cs.outlineStyle,
+          outlineWidth: ow,
+          outlineOffset: off,
+          height: Math.round(sr.height),
+          clipped,
+        };
+      })()`,
+    )
+    if (
+      !coeScrollSnap ||
+      coeScrollSnap.outlineStyle === 'none' ||
+      coeScrollSnap.outlineWidth < 2 ||
+      coeScrollSnap.outlineOffset > -1 ||
+      coeScrollSnap.clipped
+    ) {
+      failures.push(`CoE 滚动候选聚焦环未内缩或被裁切: ${JSON.stringify(coeScrollSnap)}`)
+    }
+
+    await send('Target.closeTarget', { targetId })
+    return { ok: failures.length === 0, failures, sawSearchHost, inheritedSlotSnap, coeScrollSnap }
+  }
+
+  const focusRingAudit = await runFocusRingAudit()
+
   // 6. 输出结构化 JSON 与可读 Markdown 报告（附产物来源与脏工作区指纹）
   const summary = {
     branch,
@@ -1965,10 +2332,13 @@ try {
     outDir: OUT_DIR,
     compares,
     vfxRuntime,
+    focusRingAudit,
     totals: {
       surfaces: results.length,
       assertionFailures:
-        results.reduce((s, r) => s + r.assertionFailures.length, 0) + vfxRuntime.failures.length,
+        results.reduce((s, r) => s + r.assertionFailures.length, 0) +
+        vfxRuntime.failures.length +
+        focusRingAudit.failures.length,
       nativeSelects: results.reduce((s, r) => s + r.nativeSelects.length, 0),
       crampedTextareas: results.reduce((s, r) => s + r.crampedTextareas.length, 0),
       rowBaselineDrifts: results.reduce((s, r) => s + r.rowBaselineDrifts.length, 0),

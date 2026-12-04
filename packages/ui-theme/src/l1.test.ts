@@ -73,45 +73,39 @@ describe('L1 禁用项（spec §4.2）', () => {
     expect(current?.declarations.get('box-shadow')).toBe('inset 0 -2px 0 var(--bronze)')
     expect(contrastRatio(token('--bronze'), token('--tab-start'))).toBeGreaterThanOrEqual(3)
   })
-  it('渐变只用于当前候选、横排锻铁候选、当前步骤或绯红主操作，不加载网站字体栈或外部资源', () => {
+  it('渐变只用于当前候选、当前步骤或绯红主操作，横排候选保持高对比轻边框，不加载网站字体栈或外部资源', () => {
     for (const rule of rules.filter((r) =>
       [...r.declarations.values()].some((v) => /gradient\(/.test(v)),
     ))
       for (const selector of rule.selectors)
         expect([
-          '::slotted(button[data-flat])',
-          '::slotted(button[data-flat]:hover:not([aria-selected="true"]))',
           '::slotted(button[aria-selected="true"])',
           '::slotted(button:focus-visible)',
           '.steps [aria-current="step"]',
           'button[data-primary]',
           'button[data-primary]:hover:not(:disabled)',
         ]).toContain(selector)
-    // 直接解析横排锻铁候选常态与悬停规则的实际渐变色标，验证 --ink / --ink-2 / --label 均 ≥4.5:1 且高亮边框 ≥3:1
+    // Zone C CoE 横排候选去重斜面改利落细边框，验证常态 --surface 与悬停 --raised 上文字均 ≥4.5:1 且边框 ≥3:1
     const flatRule = rules.find(
       (r) => r.atRules.length === 0 && r.selectors.includes('::slotted(button[data-flat])'),
     )
     const flatHoverRule = rules.find((r) =>
       r.selectors.includes('::slotted(button[data-flat]:hover:not([aria-selected="true"]))'),
     )
-    const flatBg = flatRule?.declarations.get('background-image') ?? ''
-    const flatHoverBg = flatHoverRule?.declarations.get('background-image') ?? ''
-    const extractStops = (bg: string): string[] =>
-      [...bg.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((m) => m[1] ?? '').filter(Boolean)
-    const normalStops = extractStops(flatBg)
-    const hoverStops = extractStops(flatHoverBg)
-    expect(normalStops).toEqual(['--btn-iron-1', '--btn-iron-2', '--btn-iron-3'])
-    expect(hoverStops).toEqual(['--btn-iron-hover-1', '--btn-iron-hover-2', '--btn-iron-hover-3'])
-    for (const stopName of [...normalStops, ...hoverStops]) {
+    expect(flatRule?.declarations.get('background-color')).toBe('var(--surface) !important')
+    expect(flatRule?.declarations.get('border-color')).toBe('var(--control-edge) !important')
+    expect(flatHoverRule?.declarations.get('background-color')).toBe('var(--raised) !important')
+    expect(flatHoverRule?.declarations.get('border-color')).toBe('var(--bronze) !important')
+    for (const bgName of ['--surface', '--raised']) {
       for (const fg of ['--ink', '--ink-2', '--label']) {
         expect(
-          contrastRatio(token(fg), token(stopName)),
-          `${fg} on ${stopName}`,
+          contrastRatio(token(fg), token(bgName)),
+          `${fg} on ${bgName}`,
         ).toBeGreaterThanOrEqual(4.5)
       }
     }
-    expect(contrastRatio(token('--hover-edge'), PANEL)).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio(token('--hover-bevel-top'), PANEL)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(token('--control-edge'), PANEL)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(token('--bronze'), PANEL)).toBeGreaterThanOrEqual(3)
     const primary = rules.find((r) => r.selectors.includes('button[data-primary]'))
     const primaryHover = rules.find((r) =>
       r.selectors.includes('button[data-primary]:hover:not(:disabled)'),
@@ -126,6 +120,23 @@ describe('L1 禁用项（spec §4.2）', () => {
     expect(disabled?.declarations.get('background-image')).toBe('none')
     expect(l1).not.toMatch(/--pt-serif|--pt-cinzel/)
     expect(l1).not.toMatch(/url\(/i)
+  })
+  it('滚动候选焦点环使用 -2px 内缩防被滚动容器裁切，触控设备（pointer: coarse）升回 44px', () => {
+    const selected = rules.find(
+      (r) =>
+        r.atRules.length === 0 && r.selectors.includes('::slotted(button[aria-selected="true"])'),
+    )
+    const focused = rules.find(
+      (r) => r.atRules.length === 0 && r.selectors.includes('::slotted(button:focus-visible)'),
+    )
+    expect(selected?.declarations.get('outline-offset')).toBe('-2px !important')
+    expect(focused?.declarations.get('outline-offset')).toBe('-2px !important')
+    const coarseSlotted = rules.find(
+      (r) =>
+        r.atRules.some((a) => /pointer:\s*coarse/.test(a)) &&
+        r.selectors.includes('::slotted(button)'),
+    )
+    expect(coarseSlotted?.declarations.get('min-height')).toBe('44px !important')
   })
   it('::slotted() 规则的每条声明都带 !important（B.12 修订 10）', () => {
     const slotted = rules.filter((r) => r.selectors.some((s) => s.includes('::slotted(')))
@@ -266,16 +277,11 @@ describe('次级按钮禁用态（spec §6.9）', () => {
 })
 
 describe('对比度（spec §6.9、§4.3）', () => {
-  it('v4 主操作有清晰边界，黑底面板与控件为直角', () => {
+  it('Zone C 主操作有清晰边界，CoE 浮层采用克制 4px 微角、语言提示条为 6px 轻横幅', () => {
     const at = (selector: string) => rules.find((r) => r.selectors.join(', ') === selector)
-    for (const selector of [
-      '.panel',
-      '.notice',
-      'button',
-      '.lines',
-      ':host([data-poe2-l10n="search"])',
-    ])
-      expect(at(selector)?.declarations.get('border-radius'), selector).toBe('0')
+    for (const selector of ['.panel', 'button', '.lines', ':host([data-poe2-l10n="search"])'])
+      expect(at(selector)?.declarations.get('border-radius'), selector).toBe('4px')
+    expect(at('.notice')?.declarations.get('border-radius'), '.notice').toBe('6px')
     expect(token('--l1-primary-bg')).toBe('#aa2e25')
     expect(
       contrastRatio(token('--l1-primary-edge'), token('--l1-primary-bg')),

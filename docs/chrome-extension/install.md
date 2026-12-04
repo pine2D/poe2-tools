@@ -2,7 +2,7 @@
 
 [下载 Chrome 中文助手](https://poe2-tools.pine2d.com/extension/) · [扩展介绍](README.md) · [隐私与权限](privacy.md)
 
-扩展尚未上架 Chrome 应用商店，当前公开发行版本见[网站下载页](https://poe2-tools.pine2d.com/extension/)（其中 2–3 候选横排平铺、离线点击术语迷你卡与顶部疑点循跳为本分支 `0.13.0` 候选新增，合入发布前公网下载包仍为 `0.12.1`）。长句攻略译文仍可能出错，请对照原文核对。具体支持范围见[兼容性记录](compatibility.md)。
+扩展尚未上架 Chrome 应用商店，当前公开发行版本见[网站下载页](https://poe2-tools.pine2d.com/extension/)。长句攻略译文仍可能出错，请对照原文核对。具体支持范围见[兼容性记录](compatibility.md)。
 
 ## 普通用户安装
 

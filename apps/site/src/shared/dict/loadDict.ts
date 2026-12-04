@@ -85,17 +85,35 @@ async function fetchTable(url: string, fetchImpl: FetchJson): Promise<TableFetch
   }
 }
 
+export interface LoadDictOptions {
+  /** 仅加载指定表子集（默认全 7 表）；计划未请求的表不会记入 missing（严格区分于服务端 404）。 */
+  tables?: readonly DictTable[] | undefined
+  /** 跳过构建构筑翻译专用索引（首页仅消费 bundle 与 missing，不需 buildDictIndex）。 */
+  skipIndex?: boolean | undefined
+}
+
+/** 首页词典表子集：跳过首页未使用的 462 KB passives.json，保留全部必需小表以维持既有契约。 */
+export const HOME_DICT_TABLES: readonly DictTable[] = [
+  'stats',
+  'items',
+  'gems',
+  'ascendancies',
+  'classes',
+  'inventories',
+] as const
+
 export async function loadDict(
   locale: Locale,
   base: string,
   fetchImpl: FetchJson = defaultFetch,
+  options?: LoadDictOptions,
 ): Promise<LoadDictResult> {
+  const tables = options?.tables ?? DICT_TABLES
   const raw: Record<string, unknown> = {}
   const missing: DictTable[] = []
-  // 七张表并发取，取回后按 DICT_TABLES 固定顺序遍历套用判定，
-  // 保证报错信息稳定指向顺序中第一张出问题的表
+  // 并发取目标表，取回后按固定顺序遍历套用判定，保证报错信息稳定指向顺序中第一张出问题的表
   const tableFetches = await Promise.all(
-    DICT_TABLES.map(async (table) => ({
+    tables.map(async (table) => ({
       table,
       result: await fetchTable(dictUrl(base, locale, `${table}.json`), fetchImpl),
     })),
@@ -120,7 +138,7 @@ export async function loadDict(
     dict: {
       locale,
       bundle: parsed.bundle,
-      index: buildDictIndex(parsed.bundle),
+      index: options?.skipIndex ? buildDictIndex({ locale }) : buildDictIndex(parsed.bundle),
       info: toInfo(meta.kind === 'ok' ? meta.value : null),
       missing,
     },

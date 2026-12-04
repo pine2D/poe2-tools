@@ -1,5 +1,6 @@
 // Website-only VFX capability detector & runtime telemetry (zero extension import).
-// Unified gate for Canvas embers and GPU cursor torchlight: desktop + fine hover + sufficient cores + non-saveData + visible + no reduced-motion/forced-colors.
+// Unified gate for top-band pure-CSS embers and lazy single-instance cursor torchlight:
+// cheap media/power/visibility gates run first; software GPU probe runs at most once per document and releases its WebGL context immediately.
 
 interface NetworkInfoLike {
   saveData?: boolean
@@ -18,18 +19,22 @@ export interface VfxCapabilities {
   fineHover: boolean
   lowPower: boolean
   hidden: boolean
+  softwareGpu: boolean
   canAnimateEmbers: boolean
   canTrackTorch: boolean
 }
 
 export interface VfxTelemetry {
   activeLoops: number
-  frameCount: number
+  emberMode: 'css' | 'static'
+  emberCount: number
   running: boolean
   torchActive: boolean
+  torchMounted: boolean
   reducedMotion: boolean
   forcedColors: boolean
   lowPower: boolean
+  softwareGpu: boolean
 }
 
 declare global {
@@ -42,10 +47,62 @@ const QUERY_REDUCED = '(prefers-reduced-motion: reduce)'
 const QUERY_FORCED = '(forced-colors: active)'
 const QUERY_WIDE = '(min-width: 721px)'
 const QUERY_FINE = '(hover: hover) and (pointer: fine)'
+const SOFTWARE_RENDERER_RE =
+  /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render|mesa offscreen|subzero/i
+
+let cachedSoftwareGpu: boolean | null = null
+
+export function resetVfxProbeCacheForTest(): void {
+  cachedSoftwareGpu = null
+}
 
 function matchMediaSafe(query: string): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
   return window.matchMedia(query).matches
+}
+
+// Single-shot per-document probe: invoked ONLY after all cheap desktop/power/visibility gates pass.
+// Immediately destroys the temporary WebGL context via WEBGL_lose_context; falls back to static when unverifiable.
+function detectSoftwareGpuOnce(): boolean {
+  if (cachedSoftwareGpu !== null) return cachedSoftwareGpu
+  if (typeof document === 'undefined') {
+    cachedSoftwareGpu = true
+    return true
+  }
+  let gl: WebGLRenderingContext | WebGL2RenderingContext | null = null
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1
+    canvas.height = 1
+    gl =
+      (canvas.getContext('webgl2') as WebGL2RenderingContext | null) ??
+      (canvas.getContext('webgl') as WebGLRenderingContext | null)
+    if (!gl) {
+      cachedSoftwareGpu = true
+      return true
+    }
+    const debugExt = gl.getExtension('WEBGL_debug_renderer_info') as {
+      UNMASKED_RENDERER_WEBGL: number
+    } | null
+    const rawRenderer = debugExt
+      ? gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL)
+      : gl.getParameter(gl.RENDERER)
+    const renderer = typeof rawRenderer === 'string' ? rawRenderer.trim() : ''
+    cachedSoftwareGpu = renderer === '' || SOFTWARE_RENDERER_RE.test(renderer)
+    return cachedSoftwareGpu
+  } catch {
+    cachedSoftwareGpu = true
+    return true
+  } finally {
+    try {
+      const loseExt = gl?.getExtension('WEBGL_lose_context') as {
+        loseContext?: () => void
+      } | null
+      loseExt?.loseContext?.()
+    } catch {
+      // Ignore cleanup failures on stubbed/restricted contexts
+    }
+  }
 }
 
 export function readVfxCapabilities(): VfxCapabilities {
@@ -67,8 +124,9 @@ export function readVfxCapabilities(): VfxCapabilities {
   }
 
   const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden'
-  const allowRealtime =
+  const allowInteractive =
     !reducedMotion && !forcedColors && wideDesktop && fineHover && !lowPower && !hidden
+  const softwareGpu = allowInteractive ? detectSoftwareGpuOnce() : (cachedSoftwareGpu ?? false)
 
   return {
     reducedMotion,
@@ -77,19 +135,23 @@ export function readVfxCapabilities(): VfxCapabilities {
     fineHover,
     lowPower,
     hidden,
-    canAnimateEmbers: allowRealtime,
-    canTrackTorch: allowRealtime,
+    softwareGpu,
+    canAnimateEmbers: allowInteractive && !softwareGpu,
+    canTrackTorch: allowInteractive,
   }
 }
 
 const DEFAULT_TELEMETRY: VfxTelemetry = {
   activeLoops: 0,
-  frameCount: 0,
+  emberMode: 'static',
+  emberCount: 0,
   running: false,
   torchActive: false,
+  torchMounted: false,
   reducedMotion: false,
   forcedColors: false,
   lowPower: false,
+  softwareGpu: false,
 }
 
 export function getVfxTelemetry(): VfxTelemetry {

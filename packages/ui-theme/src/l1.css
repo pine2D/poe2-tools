@@ -101,17 +101,18 @@
   box-sizing: border-box;
   min-width: 0;
   background: var(--l1-panel);
-  border: 1px solid var(--l1-edge);
-  border-radius: 0;
+  border: 1px solid var(--line-2);
+  border-top: 2px solid var(--bronze-lo);
+  border-radius: 4px;
   box-shadow: var(--l1-shadow);
 }
 .head {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  min-height: 46px;
+  min-height: 40px;
   padding: 0 var(--sp-4);
-  border-bottom: 1px solid var(--metal-line);
+  border-bottom: 1px solid var(--line-2);
 }
 .title {
   font-weight: 700;
@@ -136,6 +137,7 @@
   gap: 0 var(--sp-2);
   align-items: center;
   padding: var(--sp-2);
+  border-radius: 2px;
   background: var(--surface);
   border-left: 1px solid var(--bronze-lo);
 }
@@ -199,7 +201,7 @@
   padding: var(--sp-2) 0;
   list-style: none;
   border: 1px solid var(--control-edge);
-  border-radius: 0;
+  border-radius: 4px;
   background: var(--well);
   color: var(--ink);
   font: var(--fs-micro) / 1.5 var(--font-code);
@@ -323,7 +325,7 @@
   display: inline-block;
   padding: 0 var(--sp-1);
   border: 1px solid var(--line-2);
-  border-radius: 0;
+  border-radius: 2px;
   font-size: var(--fs-micro);
   line-height: 1.6;
   color: var(--ink);
@@ -385,11 +387,11 @@
 }
 button {
   box-sizing: border-box;
-  min-height: 40px;
-  padding: var(--sp-2) var(--sp-3);
+  min-height: 34px;
+  padding: var(--sp-1) var(--sp-3);
   margin: var(--sp-1) var(--sp-2) var(--sp-1) 0;
   border: 1px solid var(--control-edge);
-  border-radius: 0;
+  border-radius: 4px;
   background: var(--raised);
   color: var(--ink);
   font: inherit;
@@ -401,9 +403,7 @@ button[data-primary] {
   background-color: var(--l1-primary-bg);
   background-image: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot));
   color: var(--l1-primary-ink);
-  box-shadow:
-    inset 0 1px 0 rgba(251, 227, 162, 0.35),
-    inset 0 0 0 1px var(--steel-edge);
+  box-shadow: inset 0 1px 0 rgba(251, 227, 162, 0.24);
   font-weight: 700;
 }
 button[data-tertiary] {
@@ -420,6 +420,7 @@ button[data-tertiary] {
   min-height: 24px;
   margin: 0;
   padding: 0 var(--sp-1);
+  border-radius: 2px;
   line-height: 1.5;
 }
 button:disabled {
@@ -456,9 +457,9 @@ button:focus-visible,
   padding: var(--sp-2);
   scroll-padding-block: var(--sp-2) 42px;
   background: var(--l1-panel);
-  border: 1px solid var(--l1-edge);
+  border: 1px solid var(--line-2);
   border-top: 2px solid var(--bronze-lo);
-  border-radius: 0;
+  border-radius: 4px;
   box-shadow: var(--l1-shadow);
 }
 /* 2–3 个候选横排平铺一击按钮（DESIGN.md §6.3）：slot 展平进 .candidates 网格，说明行跨整行，按钮并排等高 */
@@ -485,11 +486,11 @@ button:focus-visible,
   display: block !important;
   box-sizing: border-box !important;
   width: 100% !important;
-  min-height: 44px !important;
+  min-height: 34px !important;
   margin: 2px 0 !important;
   padding: var(--sp-1) var(--sp-2) !important;
   border: 1px solid transparent !important;
-  border-radius: 0 !important;
+  border-radius: 4px !important;
   background: var(--surface) !important;
   box-shadow: none !important;
   color: var(--ink) !important;
@@ -498,36 +499,30 @@ button:focus-visible,
   white-space: normal !important;
   cursor: pointer !important;
 }
+/* Zone C CoE 暗金客居候选卡：克制 4px 微角 + 利落细边框（--control-edge 对面板底 ≥3:1），去掉重工金属厚斜面与深内阴影 */
 ::slotted(button[data-flat]) {
   display: flex !important;
   align-items: stretch !important;
   margin: 0 !important;
-  padding: var(--sp-2) var(--sp-3) !important;
+  padding: var(--sp-2) !important;
   height: 100% !important;
   border-color: var(--control-edge) !important;
-  border-top-color: var(--bevel-top) !important;
-  border-bottom-color: var(--bevel-bot) !important;
-  background-color: var(--raised) !important;
-  background-image: linear-gradient(
-    180deg,
-    var(--btn-iron-1) 0%,
-    var(--btn-iron-2) 52%,
-    var(--btn-iron-3) 100%
-  ) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 248, 230, 0.16),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.72) !important;
+  border-radius: 4px !important;
+  background-color: var(--surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
 }
+/* 滚动候选内缩 2px 焦点环，杜绝被 overflow 滚动容器裁切 */
 ::slotted(button[aria-selected="true"]) {
-  border-color: var(--l1-edge) !important;
+  border-color: var(--bronze) !important;
   background: linear-gradient(90deg, var(--tab-start), var(--tab-end)) !important;
   outline: 2px solid var(--focus) !important;
-  outline-offset: 2px !important;
+  outline-offset: -2px !important;
 }
 ::slotted(button:focus-visible) {
   background: linear-gradient(90deg, var(--tab-start), var(--tab-end)) !important;
   outline: 2px solid var(--focus) !important;
-  outline-offset: 2px !important;
+  outline-offset: -2px !important;
 }
 /* 说明行（B3-09）：说明与“N 项”经说明行自己的 shadow 排成一行，数量不换行、固定在首行右端；数量用无衬线小字 */
 :host([data-search-help]) {
@@ -616,6 +611,7 @@ button:focus-visible,
   grid-row: 1 / span 2 !important;
   padding: 0 var(--sp-1) !important;
   border: 1px solid var(--line-2) !important;
+  border-radius: 2px !important;
   white-space: nowrap !important;
   font: var(--fs-micro) / 1.5 var(--font-zh-cn) !important;
   color: var(--ink-2) !important;
@@ -643,20 +639,21 @@ button:focus-visible,
   font-size: var(--fs-micro);
 }
 
-/* —— 语言提示条（language-notice） —— */
+/* —— 语言提示条（language-notice）：轻巧 6px 紧凑客居横幅 + 28px 纯平关闭钮，不抢 CoE 主界面 —— */
 :host([data-poe2-l10n="language-notice"]) {
   position: fixed;
   left: var(--sp-4);
   bottom: var(--sp-4);
   z-index: 1000;
   display: block;
-  width: min(360px, calc(100vw - 32px));
+  width: min(340px, calc(100vw - 32px));
 }
 .notice {
-  padding: var(--sp-2) var(--sp-3) var(--sp-3) var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
   background: var(--l1-panel);
-  border: 1px solid var(--l1-edge);
-  border-radius: 0;
+  border: 1px solid var(--line-2);
+  border-top: 2px solid var(--bronze-lo);
+  border-radius: 6px;
   box-shadow: var(--l1-shadow);
 }
 .notice header {
@@ -667,18 +664,33 @@ button:focus-visible,
 }
 .notice strong {
   font-weight: 700;
-  font-size: var(--fs-data);
+  font-size: var(--fs-body);
+  color: var(--label);
 }
 .notice header button {
+  min-height: 28px;
   margin: 0 0 0 auto;
+  padding: 0 var(--sp-2);
+  border-color: transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
 }
 .notice p {
-  margin: var(--sp-2) 0 0;
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
 @media (hover: hover) and (pointer: fine) {
   button:hover:not(:disabled) {
     background: var(--raised-2);
+  }
+  .notice header button:hover:not(:disabled) {
+    background: var(--raised);
+    color: var(--label);
   }
   button[data-primary]:hover:not(:disabled) {
     background-color: var(--steel-hi);
@@ -692,23 +704,21 @@ button:focus-visible,
     border-color: var(--control-edge) !important;
   }
   ::slotted(button[data-flat]:hover:not([aria-selected="true"])) {
-    border-color: var(--hover-edge) !important;
-    border-top-color: var(--hover-bevel-top) !important;
-    border-bottom-color: var(--hover-bevel-bot) !important;
-    background-color: var(--raised-2) !important;
-    background-image: linear-gradient(
-      180deg,
-      var(--btn-iron-hover-1) 0%,
-      var(--btn-iron-hover-2) 52%,
-      var(--btn-iron-hover-3) 100%
-    ) !important;
+    border-color: var(--bronze) !important;
+    background-color: var(--raised) !important;
+    background-image: none !important;
   }
 }
 
-@media (max-width: 600px) {
+/* 仅触控设备（pointer: coarse）升回 44px 触控区，桌面键鼠保持紧凑 */
+@media (pointer: coarse) {
   button,
-  .check li button {
+  .check li button,
+  .notice header button {
     min-height: 44px;
+  }
+  ::slotted(button) {
+    min-height: 44px !important;
   }
 }
 
@@ -719,6 +729,9 @@ button:focus-visible,
     border-color: CanvasText;
   }
   button {
+    border-color: ButtonText;
+  }
+  .notice header button {
     border-color: ButtonText;
   }
   button:disabled {

@@ -23,6 +23,20 @@ function compact(text: string): string {
   return text.trim().replace(/\s+/g, '').replace(/％/g, '%').toLowerCase()
 }
 
+// 粗筛桶键仅保留 ASCII 小写字母与基本汉字：与 TOKEN 字符集 {0-9,+,-,–,—,.,(,)} 完全不相交，
+// 数学上保证零漏桶，数字/符号/字面常数差异交由桶内原模板正则精确裁决。
+function statBucketKey(compacted: string): string {
+  return compacted.replace(/[^a-z\u4e00-\u9fff]/g, '')
+}
+
+interface CompiledPattern {
+  readonly entry: StatTemplate
+  readonly order: readonly number[]
+  readonly fallback: boolean
+  readonly compacted: string
+  regex: RegExp | null
+}
+
 function result(candidates: TranslationCandidate[]): Resolution {
   candidates = [
     ...new Map(candidates.map((candidate) => [JSON.stringify(candidate), candidate])).values(),
@@ -84,12 +98,16 @@ export function createStatResolver(
       ? [{ ...entry, text: '具有 # 个咒符位' }]
       : [],
   )
-  const patterns = [
+  const buckets = new Map<string, CompiledPattern[]>()
+  const combined = [
     ...entries,
     ...aliases,
     ...reducedStatFallbacks(entries),
     ...additionalFallbacks,
-  ].flatMap((entry, entryIndex) => {
+  ]
+  for (let entryIndex = 0; entryIndex < combined.length; entryIndex += 1) {
+    const entry = combined[entryIndex]
+    if (entry === undefined) continue
     const count = entry.text.split('#').length - 1
     const order = entry.order ?? Array.from({ length: count }, (_, i) => i)
     if (
@@ -98,35 +116,49 @@ export function createStatResolver(
       order.some((index) => !Number.isInteger(index) || index < 0 || index >= count) ||
       entry.en.split('#').length - 1 !== count
     )
-      return []
-    return [
-      {
-        entry,
-        order,
-        fallback: entryIndex >= entries.length,
-        regex: new RegExp(`^${compact(entry.text).split('#').map(escapeRegex).join(TOKEN)}$`, 'i'),
-      },
-    ]
-  })
+      continue
+    const compacted = compact(entry.text)
+    const key = statBucketKey(compacted)
+    let bucket = buckets.get(key)
+    if (bucket === undefined) {
+      bucket = []
+      buckets.set(key, bucket)
+    }
+    bucket.push({
+      entry,
+      order,
+      fallback: entryIndex >= entries.length,
+      compacted,
+      regex: null,
+    })
+  }
   return (text: string): Resolution => {
     if (text.length > 2000) return result([])
     const annotations = readStatAnnotations(text)
     const { states, unscalable } = annotations
     const normalized = compact(annotations.text)
+    const bucket = buckets.get(statBucketKey(normalized))
+    if (bucket === undefined) return result([])
     const candidates: TranslationCandidate[] = []
     let exact = false
-    for (const { entry, order, regex, fallback } of patterns) {
-      if (fallback && exact) break
-      const match = regex.exec(normalized)
+    for (const pattern of bucket) {
+      if (pattern.fallback && exact) break
+      if (pattern.regex === null) {
+        pattern.regex = new RegExp(
+          `^${pattern.compacted.split('#').map(escapeRegex).join(TOKEN)}$`,
+          'i',
+        )
+      }
+      const match = pattern.regex.exec(normalized)
       if (match === null) continue
-      if (!fallback) exact = true
+      if (!pattern.fallback) exact = true
       const values: string[] = []
-      for (const [localIndex, englishIndex] of order.entries())
+      for (const [localIndex, englishIndex] of pattern.order.entries())
         values[englishIndex] = match[localIndex + 1] ?? ''
       let index = 0
-      const english = entry.en.replace(/#/g, () => values[index++] ?? '')
+      const english = pattern.entry.en.replace(/#/g, () => values[index++] ?? '')
       candidates.push({
-        id: entry.id,
+        id: pattern.entry.id,
         english:
           english +
           states.map((state) => ` (${state})`).join('') +
@@ -210,12 +242,14 @@ export function resolveBase(
   inputNames: Record<string, readonly string[]> = {},
 ): Resolution {
   const source = names.at(-1)?.trim() ?? ''
+  const sourceLower = rarity === 'magic' ? source.toLowerCase() : ''
   const matches = [...new Set([...Object.keys(bases), ...Object.keys(inputNames)])].flatMap(
     (english) =>
       [...new Set([bases[english], english, ...(inputNames[english] ?? [])])].flatMap((name) => {
         if (name === undefined) return []
         if (source === name) return [{ id: english, english, start: 0, end: source.length }]
         if (rarity !== 'magic' || name === '') return []
+        if (!sourceLower.includes(name.toLowerCase())) return []
         return [...source.matchAll(new RegExp(`(?<!\\S)${escapeRegex(name)}(?!\\S)`, 'gi'))].map(
           (match) => ({
             id: english,

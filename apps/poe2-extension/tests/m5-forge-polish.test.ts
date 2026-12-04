@@ -385,12 +385,14 @@ describe('M5 攻略阅读侧栏：疑点直达、离线迷你术语卡与长短�
   })
 })
 
-describe('M5 浅/深划词气泡锻铁视觉与可靠复制防乱序', () => {
-  it('气泡样式零位图且具备浅羊皮纸/深黑曜双态与可靠复制等待及乱序守卫', async () => {
+describe('M5 浅/深划词气泡轻盈浮窗视觉与可靠复制防乱序', () => {
+  it('气泡样式零位图且具备现代浅白/深炭双态、32px 迷你触发浮标与可靠复制防乱序守卫', async () => {
     const bubbleSource = readFileSync('apps/poe2-extension/src/selection/bubble.ts', 'utf8')
     expect(bubbleSource).not.toMatch(/url\(/i)
-    expect(bubbleSource).toContain('#faf6ec')
-    expect(bubbleSource).toContain('#181716')
+    expect(bubbleSource).toContain('--surface: #ffffff')
+    expect(bubbleSource).toContain('--surface: #1d1c1b')
+    expect(bubbleSource).toContain('width: 32px; height: 32px')
+    expect(bubbleSource).toContain('@media (pointer: coarse)')
     expect(bubbleSource).toContain('#14532d')
     expect(bubbleSource).toContain('#7cd48e')
 
@@ -857,16 +859,18 @@ describe('M5 R1 审计回归（B1–B10 与 A1）', () => {
     }
   })
 
-  it('B10：浅色与深色划词气泡交互边界对所有状态底色均满足 ≥3:1 硬门槛', () => {
+  it('B10：浅色与深色划词轻盈浮窗交互边界与正文对底色均满足 ≥3:1 / ≥4.5:1 硬门槛', () => {
     const bubbleSource = readFileSync('apps/poe2-extension/src/selection/bubble.ts', 'utf8')
-    expect(bubbleSource).toContain('--border: #826128')
-    expect(bubbleSource).toContain('--accent-edge: #e4bf6c')
-    expect(bubbleSource).toContain('--pressed-border: #6e4d1b')
-    expect(contrastRatio('#826128', '#f1e9d8')).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio('#e4bf6c', '#8f221b')).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio('#e4bf6c', '#a62b22')).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio('#6e4d1b', '#e7decb')).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio('#7d1c16', '#e7decb')).toBeGreaterThanOrEqual(4.5)
+    expect(bubbleSource).toContain('--border-strong: #8a6a34')
+    expect(bubbleSource).toContain('--pressed-border: #8a6424')
+    expect(bubbleSource).toContain('--border-strong: #9e7738')
+    expect(contrastRatio('#8a6a34', '#f4efe3')).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio('#8a6424', '#ffffff')).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio('#1b1917', '#ffffff')).toBeGreaterThanOrEqual(12)
+    expect(contrastRatio('#655f56', '#ffffff')).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio('#9e7738', '#1d1c1b')).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio('#ebe5d8', '#1d1c1b')).toBeGreaterThanOrEqual(12)
+    expect(contrastRatio('#a59e92', '#1d1c1b')).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio('#cc9e4f', '#272c38')).toBeGreaterThanOrEqual(3)
   })
 

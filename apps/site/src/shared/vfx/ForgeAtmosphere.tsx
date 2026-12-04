@@ -1,29 +1,131 @@
 // Singleton website-only Forge Atmosphere layer:
-// Mounts via React Portal as document.body.firstChild (strictly BEFORE #root / .pt-backdrop) so embers and top hearth glow
-// paint behind page content without disturbing any page container's firstElementChild contract.
-import { type ReactElement, useEffect, useRef, useState } from 'react'
+// Mounts via React Portal as document.body.firstChild (strictly BEFORE #root / .pt-backdrop, z-index: 0)
+// and stays bounded strictly to the top 320px hearth band.
+// Zero 2D Canvas and zero idle requestAnimationFrame loops: continuous embers use 10 pure-CSS GPU compositor nodes
+// and unmount completely on background tabs, software GPUs, low-power, mobile, reduced-motion, or forced-colors.
+import { type CSSProperties, type ReactElement, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { readVfxCapabilities, subscribeVfxCapabilities, updateVfxTelemetry } from './capabilities'
 import { useForgeTorchlight } from './TorchLayer'
 
 const HOST_ID = 'poe2-vfx-host'
-const PARTICLE_COUNT = 28
-const MAX_DPR = 1.5
 
-interface EmberParticle {
-  x: number
-  y: number
-  size: number
-  speedY: number
-  swayAmp: number
-  swayFreq: number
-  phase: number
-  baseAlpha: number
-  spriteIdx: 0 | 1
+interface EmberSpec {
+  readonly id: string
+  readonly leftPct: number
+  readonly sizePx: number
+  readonly durSec: number
+  readonly delaySec: number
+  readonly swayPx: number
+  readonly alpha: number
+  readonly warm: boolean
 }
 
+// 10 deterministic top-band embers biased gently across margins and hearth crown
+const EMBER_SPECS: readonly EmberSpec[] = [
+  {
+    id: 'e0',
+    leftPct: 6,
+    sizePx: 7,
+    durSec: 13,
+    delaySec: -1.4,
+    swayPx: 14,
+    alpha: 0.44,
+    warm: false,
+  },
+  {
+    id: 'e1',
+    leftPct: 14,
+    sizePx: 9,
+    durSec: 16,
+    delaySec: -6.2,
+    swayPx: -16,
+    alpha: 0.52,
+    warm: true,
+  },
+  {
+    id: 'e2',
+    leftPct: 23,
+    sizePx: 6,
+    durSec: 12,
+    delaySec: -9.1,
+    swayPx: 11,
+    alpha: 0.38,
+    warm: false,
+  },
+  {
+    id: 'e3',
+    leftPct: 35,
+    sizePx: 8,
+    durSec: 18,
+    delaySec: -3.7,
+    swayPx: -12,
+    alpha: 0.42,
+    warm: false,
+  },
+  {
+    id: 'e4',
+    leftPct: 47,
+    sizePx: 10,
+    durSec: 15,
+    delaySec: -11.3,
+    swayPx: 15,
+    alpha: 0.48,
+    warm: true,
+  },
+  {
+    id: 'e5',
+    leftPct: 58,
+    sizePx: 7,
+    durSec: 14,
+    delaySec: -5.0,
+    swayPx: -13,
+    alpha: 0.4,
+    warm: false,
+  },
+  {
+    id: 'e6',
+    leftPct: 70,
+    sizePx: 9,
+    durSec: 17,
+    delaySec: -8.4,
+    swayPx: 16,
+    alpha: 0.5,
+    warm: false,
+  },
+  {
+    id: 'e7',
+    leftPct: 79,
+    sizePx: 8,
+    durSec: 13,
+    delaySec: -2.6,
+    swayPx: -15,
+    alpha: 0.46,
+    warm: true,
+  },
+  {
+    id: 'e8',
+    leftPct: 87,
+    sizePx: 7,
+    durSec: 19,
+    delaySec: -13.2,
+    swayPx: 12,
+    alpha: 0.42,
+    warm: false,
+  },
+  {
+    id: 'e9',
+    leftPct: 94,
+    sizePx: 10,
+    durSec: 15,
+    delaySec: -7.5,
+    swayPx: -14,
+    alpha: 0.54,
+    warm: false,
+  },
+]
+
 let hostRefCount = 0
-let activeLoopToken = 0
 
 function acquireHost(): HTMLDivElement | null {
   if (typeof document === 'undefined' || !document.body) return null
@@ -49,49 +151,20 @@ function releaseHost(): void {
   delete document.documentElement?.dataset.vfxTier
 }
 
-function createEmberSprite(coreHex: string, midRgba: string): HTMLCanvasElement | null {
-  if (typeof document === 'undefined') return null
-  const c = document.createElement('canvas')
-  c.width = 24
-  c.height = 24
-  const ctx = c.getContext('2d')
-  if (!ctx) return null
-  const grad = ctx.createRadialGradient(12, 12, 0.5, 12, 12, 11.5)
-  grad.addColorStop(0, coreHex)
-  grad.addColorStop(0.32, midRgba)
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0)')
-  ctx.fillStyle = grad
-  ctx.fillRect(0, 0, 24, 24)
-  return c
-}
-
-function seedParticles(vw: number, vh: number): EmberParticle[] {
-  const list: EmberParticle[] = []
-  for (let i = 0; i < PARTICLE_COUNT; i += 1) {
-    // Deterministic Halton-like spread so embers never clump into one corner
-    const t = (i + 0.5) / PARTICLE_COUNT
-    const jitter = Math.sin(i * 12.9898) * 0.5 + 0.5
-    // Gently bias embers toward margins and upper hearth so center text remains crisp
-    const sideBand = i % 3 === 0 ? jitter * 0.24 : i % 3 === 1 ? 0.76 + jitter * 0.24 : jitter
-    list.push({
-      x: sideBand * vw,
-      y: t * vh,
-      size: 6 + (i % 5) * 2.2,
-      speedY: 14 + (i % 7) * 3.4,
-      swayAmp: 8 + (i % 4) * 4.5,
-      swayFreq: 0.45 + (i % 5) * 0.14,
-      phase: i * 1.37,
-      baseAlpha: 0.32 + (i % 4) * 0.13,
-      spriteIdx: i % 4 === 0 ? 1 : 0,
-    })
-  }
-  return list
+function emberStyle(spec: EmberSpec): CSSProperties {
+  return {
+    '--ember-x': `${spec.leftPct}%`,
+    '--ember-size': `${spec.sizePx}px`,
+    '--ember-dur': `${spec.durSec}s`,
+    '--ember-delay': `${spec.delaySec}s`,
+    '--ember-sway': `${spec.swayPx}px`,
+    '--ember-alpha': String(spec.alpha),
+  } as CSSProperties
 }
 
 export function ForgeAtmosphere(): ReactElement | null {
   const [host, setHost] = useState<HTMLDivElement | null>(null)
   const [caps, setCaps] = useState(() => readVfxCapabilities())
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
     const acquired = acquireHost()
@@ -112,135 +185,56 @@ export function ForgeAtmosphere(): ReactElement | null {
 
   useEffect(() => {
     if (typeof document !== 'undefined' && document.documentElement) {
-      document.documentElement.dataset.vfxTier = caps.canAnimateEmbers ? 'full' : 'reduced'
+      document.documentElement.dataset.vfxTier = caps.canTrackTorch ? 'full' : 'reduced'
+    }
+    if (host) {
+      host.dataset.vfxEmbers = caps.canAnimateEmbers ? 'active' : 'static'
     }
     updateVfxTelemetry({
+      activeLoops: 0,
+      emberMode: caps.canAnimateEmbers ? 'css' : 'static',
+      emberCount: caps.canAnimateEmbers ? EMBER_SPECS.length : 0,
+      running: caps.canAnimateEmbers,
       reducedMotion: caps.reducedMotion,
       forcedColors: caps.forcedColors,
       lowPower: caps.lowPower,
+      softwareGpu: caps.softwareGpu,
     })
 
-    const canvas = canvasRef.current
-    if (!host || !caps.canAnimateEmbers || !canvas || typeof window === 'undefined') {
-      activeLoopToken += 1
-      if (canvas) {
-        const ctx = canvas.getContext('2d')
-        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
-      }
-      updateVfxTelemetry({ activeLoops: 0, running: false })
-      return
-    }
-
-    const ctx = canvas.getContext('2d')
-    if (!ctx) {
-      updateVfxTelemetry({ activeLoops: 0, running: false })
-      return
-    }
-
-    const goldSprite = createEmberSprite('#fff2c4', 'rgba(232, 174, 72, 0.58)')
-    const emberSprite = createEmberSprite('#ffd8b2', 'rgba(232, 92, 52, 0.55)')
-    if (!goldSprite || !emberSprite) {
-      updateVfxTelemetry({ activeLoops: 0, running: false })
-      return
-    }
-    const sprites: readonly [HTMLCanvasElement, HTMLCanvasElement] = [goldSprite, emberSprite]
-
-    let vw = Math.max(1, window.innerWidth)
-    let vh = Math.max(1, window.innerHeight)
-
-    const resizeCanvas = () => {
-      vw = Math.max(1, window.innerWidth)
-      vh = Math.max(1, window.innerHeight)
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
-      canvas.width = Math.max(1, Math.round(vw * dpr))
-      canvas.height = Math.max(1, Math.round(vh * dpr))
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-
-    resizeCanvas()
-    const particles = seedParticles(vw, vh)
-    const myToken = ++activeLoopToken
-    let rafId = 0
-    let lastTime = performance.now()
-    let elapsed = 0
-
-    updateVfxTelemetry({ activeLoops: 1, running: true })
-
-    const mqlReduced =
-      typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null
-    const mqlForced =
-      typeof window.matchMedia === 'function' ? window.matchMedia('(forced-colors: active)') : null
-
-    const tick = (now: number) => {
-      if (activeLoopToken !== myToken) return
-      if (
-        document.visibilityState === 'hidden' ||
-        mqlReduced?.matches === true ||
-        mqlForced?.matches === true
-      ) {
-        activeLoopToken += 1
-        ctx.clearRect(0, 0, vw, vh)
-        updateVfxTelemetry({ activeLoops: 0, running: false })
-        return
-      }
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
-      lastTime = now
-      elapsed += dt
-
-      ctx.clearRect(0, 0, vw, vh)
-
-      for (let i = 0; i < particles.length; i += 1) {
-        const p = particles[i]
-        if (!p) continue
-        p.y -= p.speedY * dt
-        p.x += Math.sin(p.phase + elapsed * p.swayFreq) * p.swayAmp * dt
-
-        if (p.y < -20) {
-          p.y = vh + 14 + (i % 5) * 8
-          p.x = ((p.x % vw) + vw) % vw
-        }
-        if (p.x < -16) p.x = vw + 12
-        else if (p.x > vw + 16) p.x = -12
-
-        const ratio = Math.max(0, Math.min(1, p.y / vh))
-        // Fade gently near top and bottom edges
-        const edgeFade = ratio < 0.14 ? ratio / 0.14 : ratio > 0.88 ? (1 - ratio) / 0.12 : 1
-        const flicker = 0.72 + 0.28 * Math.sin(p.phase * 2.1 + elapsed * 2.3)
-        const alpha = p.baseAlpha * edgeFade * flicker
-        if (alpha <= 0.01) continue
-
-        ctx.globalAlpha = alpha
-        const half = p.size * 0.5
-        ctx.drawImage(sprites[p.spriteIdx], p.x - half, p.y - half, p.size, p.size)
-      }
-      ctx.globalAlpha = 1
-
-      const prevCount = window.__POE2_VFX__?.frameCount ?? 0
-      updateVfxTelemetry({ activeLoops: 1, running: true, frameCount: prevCount + 1 })
-      rafId = window.requestAnimationFrame(tick)
-    }
-
-    rafId = window.requestAnimationFrame(tick)
-    window.addEventListener('resize', resizeCanvas, { passive: true })
-
     return () => {
-      window.removeEventListener('resize', resizeCanvas)
-      if (rafId !== 0) window.cancelAnimationFrame(rafId)
-      if (activeLoopToken === myToken) {
-        activeLoopToken += 1
-        updateVfxTelemetry({ activeLoops: 0, running: false })
-      }
+      updateVfxTelemetry({
+        activeLoops: 0,
+        emberMode: 'static',
+        emberCount: 0,
+        running: false,
+      })
     }
-  }, [caps.canAnimateEmbers, caps.reducedMotion, caps.forcedColors, caps.lowPower, host])
+  }, [
+    caps.canAnimateEmbers,
+    caps.canTrackTorch,
+    caps.reducedMotion,
+    caps.forcedColors,
+    caps.lowPower,
+    caps.softwareGpu,
+    host,
+  ])
 
   if (!host) return null
 
   return createPortal(
     <>
       <div className="vfx-hearth-glow" />
-      <canvas ref={canvasRef} className="vfx-embers" />
+      {caps.canAnimateEmbers ? (
+        <div className="vfx-embers-band">
+          {EMBER_SPECS.map((spec) => (
+            <span
+              key={spec.id}
+              className={spec.warm ? 'vfx-ember vfx-ember--warm' : 'vfx-ember'}
+              style={emberStyle(spec)}
+            />
+          ))}
+        </div>
+      ) : null}
     </>,
     host,
   )

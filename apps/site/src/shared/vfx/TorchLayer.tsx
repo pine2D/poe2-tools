@@ -1,36 +1,42 @@
-// Zero-Paint pure-GPU cursor torchlight layer & single-rAF controller (website-only).
-// Writes --fx-x / --fx-y directly onto the leaf .vfx-torch-disc node (O(1) style recalc, zero subtree
-// invalidation) and skips occluded [data-vfx-torch-opaque] areas.
+// Zero-idle-layer pure-GPU cursor torchlight & single-rAF controller (website-only).
+// Renders an empty clip host at rest (0 idle .vfx-torch-disc GPU layers); lazily mounts ONE shared leaf
+// .vfx-torch-disc node into the currently hovered [data-vfx-torch] host and removes it on leave/opaque/blur/scroll.
 import { type ReactElement, useEffect } from 'react'
 import { updateVfxTelemetry } from './capabilities'
 
 export function TorchLayer(): ReactElement {
-  return (
-    <span className="vfx-torch-clip" aria-hidden="true">
-      <span className="vfx-torch-disc" />
-    </span>
-  )
+  return <span className="vfx-torch-clip" aria-hidden="true" />
 }
 
 export function useForgeTorchlight(enabled: boolean): void {
   useEffect(() => {
     if (!enabled || typeof document === 'undefined' || typeof window === 'undefined') {
-      updateVfxTelemetry({ torchActive: false })
+      updateVfxTelemetry({ torchActive: false, torchMounted: false })
       return
     }
+    updateVfxTelemetry({ torchActive: false, torchMounted: false })
 
     let rafId: number | null = null
     let scheduled = false
     let litHost: HTMLElement | null = null
+    let sharedDisc: HTMLSpanElement | null = null
     let pendingEvent: { x: number; y: number; target: EventTarget | null } | null = null
-    const discCache = new WeakMap<HTMLElement, HTMLElement>()
+    const clipCache = new WeakMap<HTMLElement, HTMLElement>()
 
-    const getDisc = (host: HTMLElement): HTMLElement | null => {
-      const cached = discCache.get(host)
+    const getClip = (host: HTMLElement): HTMLElement | null => {
+      const cached = clipCache.get(host)
       if (cached && host.contains(cached)) return cached
-      const found = host.querySelector<HTMLElement>(':scope > .vfx-torch-clip > .vfx-torch-disc')
-      if (found) discCache.set(host, found)
+      const found = host.querySelector<HTMLElement>(':scope > .vfx-torch-clip')
+      if (found) clipCache.set(host, found)
       return found
+    }
+
+    const ensureDisc = (): HTMLSpanElement => {
+      if (sharedDisc === null) {
+        sharedDisc = document.createElement('span')
+        sharedDisc.className = 'vfx-torch-disc'
+      }
+      return sharedDisc
     }
 
     const clearLit = () => {
@@ -38,7 +44,10 @@ export function useForgeTorchlight(enabled: boolean): void {
         delete litHost.dataset.vfxTorchLit
         litHost = null
       }
-      updateVfxTelemetry({ torchActive: false })
+      if (sharedDisc !== null && sharedDisc.parentNode !== null) {
+        sharedDisc.parentNode.removeChild(sharedDisc)
+      }
+      updateVfxTelemetry({ torchActive: false, torchMounted: false })
     }
 
     const flush = () => {
@@ -54,33 +63,37 @@ export function useForgeTorchlight(enabled: boolean): void {
           : null
       const nextHost = hit?.hasAttribute('data-vfx-torch') ? hit : null
 
+      if (nextHost === null) {
+        clearLit()
+        return
+      }
+
+      const clip = getClip(nextHost)
+      if (clip === null) {
+        clearLit()
+        return
+      }
+
       if (litHost !== null && litHost !== nextHost) {
         delete litHost.dataset.vfxTorchLit
-        litHost = null
       }
 
-      if (nextHost === null) {
-        updateVfxTelemetry({ torchActive: false })
-        return
-      }
-
-      const disc = getDisc(nextHost)
-      if (disc === null) {
-        updateVfxTelemetry({ torchActive: false })
-        return
+      const disc = ensureDisc()
+      if (disc.parentNode !== clip) {
+        clip.appendChild(disc)
       }
 
       const rect = nextHost.getBoundingClientRect()
       const rx = ev.x - rect.left
       const ry = ev.y - rect.top
-      // Write directly onto leaf disc node (zero children -> O(1) style recalc)
+      // Write directly onto single leaf disc node (zero children -> O(1) style recalc)
       disc.style.setProperty('--fx-x', `${rx.toFixed(1)}px`)
       disc.style.setProperty('--fx-y', `${ry.toFixed(1)}px`)
       if (nextHost.dataset.vfxTorchLit !== 'true') {
         nextHost.dataset.vfxTorchLit = 'true'
       }
       litHost = nextHost
-      updateVfxTelemetry({ torchActive: true })
+      updateVfxTelemetry({ torchActive: true, torchMounted: true })
     }
 
     const onPointerMove = (event: PointerEvent) => {
@@ -109,18 +122,21 @@ export function useForgeTorchlight(enabled: boolean): void {
     document.addEventListener('pointermove', onPointerMove, { passive: true })
     rootEl?.addEventListener('pointerleave', onLeave)
     window.addEventListener('blur', onLeave)
+    window.addEventListener('pagehide', onLeave)
     window.addEventListener('scroll', onLeave, { passive: true, capture: true })
 
     return () => {
       document.removeEventListener('pointermove', onPointerMove)
       rootEl?.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('blur', onLeave)
+      window.removeEventListener('pagehide', onLeave)
       window.removeEventListener('scroll', onLeave, { capture: true })
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId)
         rafId = null
       }
       clearLit()
+      sharedDisc = null
     }
   }, [enabled])
 }
