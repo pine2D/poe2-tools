@@ -1,10 +1,31 @@
 import type { GuideBlock } from '@poe2-tools/guide-core'
+import { ORB_1A_FACETS, SYMBOLS } from '@poe2-tools/ui-theme/motif'
 import { el } from '../guide/dom'
 import { TERM_STYLE, translatedText } from '../guide/translated-text'
 import { disclosure, icon, labelIcon } from '../ui/icons'
 import { captureSelection } from './capture'
 import { entryPosition } from './entry-position'
 import { MAX_SELECTION_CHARS, type SelectionResult } from './protocol'
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
+/** 1A · 悬星白金芯迷你矢量徽标（纯内联 SVG，零位图，装饰不读屏） */
+function brandMark(doc: Document, size: number): SVGSVGElement {
+  const svg = doc.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('viewBox', SYMBOLS.gem.viewBox)
+  svg.setAttribute('width', String(size))
+  svg.setAttribute('height', String(size))
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('focusable', 'false')
+  svg.setAttribute('class', 'brand-mark')
+  for (const [fill, d] of ORB_1A_FACETS) {
+    const path = doc.createElementNS(SVG_NS, 'path')
+    path.setAttribute('fill', fill)
+    path.setAttribute('d', d)
+    svg.append(path)
+  }
+  return svg
+}
 
 export type SelectionTranslator = (
   block: GuideBlock,
@@ -16,45 +37,55 @@ const ORIGIN = {
   dictionary: '词典译文',
   preserved: '原样保留',
 }
-// 气泡与网页各自用色；沿用页面浅/深基调，零位图纯 CSS 锻铁浮雕，不向原站写入全局样式或字体。
+// 划词气泡浮于第三方网页之上：采用轻盈现代浮窗与 32px 迷你触发浮标，自然融入浅/深宿主页，仅保留克制的 1A 星标点缀；零位图、零外链，触屏自动放宽至 44px。
 const STYLE = `
-:host { all: initial; position: fixed; z-index: 2147483647; display: block; max-width: calc(100vw - 24px); color-scheme: light; --paper-top: #faf6ec; --paper-bot: #f1e9d8; --paper: #f6f0e2; --border: #826128; --ink: #231d15; --muted: #5c4f3d; --accent: #8f221b; --accent-bot: #580f0c; --accent-hover-top: #a62b22; --accent-hover-bot: #6b1511; --accent-edge: #e4bf6c; --accent-outer: #6e4d1b; --accent-ink: #fff6e0; --pressed-ink: #7d1c16; --pressed-border: #6e4d1b; --hover: #e7decb; --focus: #6e4d1b; --ok-ink: #14532d; --ok-bg: #dff4e5; --err-ink: #8c1d18; --err-bg: #fce8e6; }
-:host([data-dark]) { color-scheme: dark; --paper-top: #181716; --paper-bot: #121110; --paper: #151413; --border: #9e7738; --ink: #e7decb; --muted: #b8b2a6; --accent: #8f221b; --accent-bot: #580f0c; --accent-hover-top: #a62b22; --accent-hover-bot: #6b1511; --accent-edge: #e4bf6c; --accent-outer: #0a0908; --accent-ink: #fff6e0; --pressed-ink: #efd085; --pressed-border: #cc9e4f; --hover: #2b2825; --focus: #efd085; --ok-ink: #7cd48e; --ok-bg: #102418; --err-ink: #f47e6e; --err-bg: #2a1414; }
+:host { all: initial; position: fixed; z-index: 2147483647; display: block; max-width: calc(100vw - 24px); color-scheme: light; --surface: #ffffff; --surface-bot: #faf8f3; --border: rgba(74, 58, 34, 0.22); --border-strong: #8a6a34; --divider: rgba(74, 58, 34, 0.12); --ink: #1b1917; --muted: #655f56; --accent: #8a6424; --accent-ink: #ffffff; --accent-btn-top: #9a2b22; --accent-btn-bot: #761c16; --accent-btn-edge: #6f1a14; --hover: rgba(74, 58, 34, 0.08); --pressed-ink: #7d1c16; --pressed-bg: rgba(138, 100, 36, 0.14); --pressed-border: #8a6424; --focus: #8a6424; --shadow: 0 8px 28px rgba(15, 12, 8, 0.16), 0 2px 6px rgba(15, 12, 8, 0.08); --trigger-bg: linear-gradient(180deg, #ffffff 0%, #f4efe3 100%); --trigger-shadow: 0 3px 12px rgba(15, 12, 8, 0.18), 0 1px 2px rgba(15, 12, 8, 0.1); --ok-ink: #14532d; --ok-bg: #e6f5ec; --err-ink: #991b1b; --err-bg: #fef2f2; }
+:host([data-dark]) { color-scheme: dark; --surface: #1d1c1b; --surface-bot: #171615; --border: rgba(218, 198, 162, 0.2); --border-strong: #9e7738; --divider: rgba(218, 198, 162, 0.12); --ink: #ebe5d8; --muted: #a59e92; --accent: #efd085; --accent-ink: #141210; --accent-btn-top: #9e2d24; --accent-btn-bot: #6d1812; --accent-btn-edge: #c99d4e; --hover: rgba(255, 248, 232, 0.09); --pressed-ink: #efd085; --pressed-bg: rgba(204, 158, 79, 0.16); --pressed-border: #cc9e4f; --focus: #efd085; --shadow: 0 12px 34px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.32); --trigger-bg: linear-gradient(180deg, #2a2825 0%, #1b1a18 100%); --trigger-shadow: 0 4px 14px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(251, 227, 162, 0.14); --ok-ink: #7cd48e; --ok-bg: rgba(124, 212, 142, 0.13); --err-ink: #f47e6e; --err-bg: rgba(244, 126, 110, 0.14); }
 * { box-sizing: border-box; }
-.panel { width: max-content; max-width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; overflow-anchor: none; background-color: var(--paper); background-image: linear-gradient(180deg, var(--paper-top), var(--paper-bot)); color: var(--ink); border: 1px solid var(--border); border-radius: 0; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(251, 227, 162, 0.14); padding: 8px 16px 12px; font: 15px/1.75 system-ui, sans-serif; overflow-wrap: anywhere; scrollbar-color: var(--muted) var(--paper); scrollbar-width: thin; }
-.panel.expanded { width: 420px; }
-.bubble-head { display: flex; gap: 2px; align-items: center; position: sticky; top: -8px; margin: 0 -8px 8px; padding-block: 4px; background: var(--paper-top); border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent); z-index: 1; }
-button[data-action=move] { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; padding-inline: 8px; color: var(--muted); font-size: 13px; font-weight: 500; cursor: grab; touch-action: none; }
+.panel { width: max-content; max-width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; overflow-anchor: none; background-color: var(--surface); background-image: linear-gradient(180deg, var(--surface), var(--surface-bot)); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 12px; font: 14px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; overflow-wrap: anywhere; scrollbar-color: var(--muted) transparent; scrollbar-width: thin; }
+.panel.expanded { min-width: 260px; max-width: min(380px, calc(100vw - 24px)); padding: 8px 14px 10px; }
+.panel.entry { padding: 0; border: 0; border-radius: 8px; background: transparent; box-shadow: none; overflow: visible; }
+.panel.entry .bubble-head { display: none; }
+.panel.entry .actions { margin: 0; }
+.panel.entry .meta:not([hidden]) { margin-top: 6px; padding: 6px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.bubble-head { display: flex; gap: 2px; align-items: center; position: sticky; top: -8px; margin: 0 -6px 6px; padding: 2px 0 6px; background: var(--surface); border-bottom: 1px solid var(--divider); z-index: 1; }
+button[data-action=move] { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; height: 28px; min-height: 28px; padding: 0 6px; color: var(--muted); font-size: 12px; font-weight: 500; cursor: grab; touch-action: none; border-radius: 6px; }
 button[data-action=move]:active { cursor: grabbing; }
-button { appearance: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 0; color: var(--ink); background: transparent; padding: 8px 12px; font: 500 14px/1.5 system-ui, sans-serif; cursor: pointer; min-height: 44px; }
-button.icon-button { width: 44px; height: 44px; flex: 0 0 44px; padding: 0; color: var(--muted); }
+.brand-mark { display: block; flex-shrink: 0; }
+button { appearance: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 6px; color: var(--ink); background: transparent; padding: 5px 10px; font: 500 13px/1.35 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; cursor: pointer; min-height: 30px; transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease; }
+button.icon-button { width: 28px; height: 28px; min-height: 28px; flex: 0 0 28px; padding: 0; color: var(--muted); border-radius: 6px; }
 .ui-icon { flex-shrink: 0; }
-button[aria-pressed=true] { color: var(--pressed-ink); background: var(--hover); border-color: var(--pressed-border); }
-button[data-action=translate] { background-color: var(--accent); background-image: linear-gradient(180deg, var(--accent), var(--accent-bot)); border-color: var(--accent-edge); border-top-color: #fbe3a2; border-bottom-color: #6a4919; color: var(--accent-ink); font-weight: 600; box-shadow: 0 0 0 1px var(--accent-outer), inset 0 1px 0 rgba(251, 227, 162, 0.28), inset 0 -2px 5px rgba(28, 3, 2, 0.78); }
-button:hover { background: var(--hover); }
-button[data-action=translate]:hover { background-color: var(--accent-hover-top); background-image: linear-gradient(180deg, var(--accent-hover-top), var(--accent-hover-bot)); color: var(--accent-ink); }
-button:disabled { opacity: .6; cursor: default; }
+button:hover { background: var(--hover); color: var(--ink); }
+button[aria-pressed=true] { color: var(--pressed-ink); background: var(--pressed-bg); border-color: var(--pressed-border); }
+.panel.entry button[data-action=translate] { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 8px; background-image: var(--trigger-bg); border: 1px solid var(--border-strong); box-shadow: var(--trigger-shadow); }
+.panel.entry button[data-action=translate]:hover { border-color: var(--accent); transform: translateY(-1px); }
+.panel.expanded button[data-action=translate] { background-image: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bot)); border-color: var(--accent-btn-edge); color: #fff6e0; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
+.panel.expanded button[data-action=translate]:hover { filter: brightness(1.08); }
+button:disabled { opacity: .6; cursor: default; transform: none; }
 button:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .actions { display: flex; gap: 8px; align-items: center; }
-.actions:has(button:not([hidden])) { margin-block: 8px; }
+.actions:has(button:not([hidden])) { margin-block: 6px; }
 p { margin: 0; white-space: pre-wrap; }
-.output { margin-block: 8px 12px; font-size: 16px; line-height: 1.85; user-select: text; }
-.source, .meta { color: var(--muted); font-size: 13px; line-height: 1.7; }
-.source { padding-block: 4px 12px; }
-.meta { margin-block: 8px; }
-.meta[data-tone=ok] { color: var(--ok-ink); background: var(--ok-bg); border-left: 2px solid var(--ok-ink); padding: 4px 8px; font-weight: 500; }
-.meta[data-tone=error] { color: var(--err-ink); background: var(--err-bg); border-left: 2px solid var(--err-ink); padding: 4px 8px; }
-summary { min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; list-style: none; color: var(--muted); font-size: 13px; border-top: 1px solid color-mix(in srgb, var(--border) 45%, transparent); }
+.output { margin: 4px 0 8px; font-size: 15px; line-height: 1.72; color: var(--ink); user-select: text; }
+.source, .meta { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.source { padding: 4px 0 8px; }
+.meta { margin-block: 4px; }
+.meta[data-tone=ok] { color: var(--ok-ink); background: var(--ok-bg); border-radius: 4px; padding: 4px 8px; font-weight: 500; }
+.meta[data-tone=error] { color: var(--err-ink); background: var(--err-bg); border-radius: 4px; padding: 4px 8px; }
+.panel.expanded details { border-top: 1px solid var(--divider); }
+summary { min-height: 28px; padding: 4px 2px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; list-style: none; color: var(--muted); font-size: 12px; border-radius: 4px; }
+summary:hover { color: var(--ink); }
 summary::-webkit-details-marker { display: none; }
 details[open] > summary .ui-icon { transform: rotate(180deg); }
-.panel:not(.expanded) { position: relative; padding: 8px 54px 8px 8px; }
-.panel:not(.expanded) .actions { margin-block: 0; }
-.panel:not(.expanded) .bubble-head { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); margin: 0; padding: 0; border-bottom: 0; background: transparent; }
-.panel:not(.expanded) button:is([data-action=move],[data-action=pin]) { display: none; }
-::selection { background: var(--accent); color: var(--accent-ink); }
+::selection { background: rgba(204, 158, 79, 0.34); }
 [hidden] { display: none !important; }
-@media (prefers-reduced-motion: reduce) { details[open] > summary .ui-icon { transition: none; } }
-@media (forced-colors: active) { .panel { border: 1px solid CanvasText; background-image: none; } button[data-action=translate], button[data-action=translate]:hover { border-color: ButtonText; background-image: none; } button[aria-pressed=true] { outline: 2px solid Highlight; } }
+@media (pointer: coarse) {
+  .panel.entry button[data-action=translate] { width: 44px; height: 44px; min-height: 44px; }
+  button, button.icon-button, button[data-action=move], summary { min-height: 44px; }
+  button.icon-button { width: 44px; height: 44px; flex: 0 0 44px; }
+}
+@media (prefers-reduced-motion: reduce) { button, details[open] > summary .ui-icon { transition: none; transform: none; } }
+@media (forced-colors: active) { .panel, .panel.entry button[data-action=translate] { border: 1px solid CanvasText; background-image: none; box-shadow: none; } .panel.expanded button[data-action=translate] { border-color: ButtonText; background-image: none; } button[aria-pressed=true] { outline: 2px solid Highlight; } }
 `
 
 export const MAX_BUBBLES = 6
@@ -222,8 +253,8 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
           title: '拖动译文；聚焦后也可按方向键移动',
           'aria-label': '移动译文，使用拖动或方向键',
         },
+        brandMark(doc, 14),
         icon(doc, 'move'),
-        '划词译文',
       )
       let drag: { id: number; x: number; y: number; left: number; top: number } | undefined
       handle.addEventListener('pointerdown', (e) => {
@@ -294,6 +325,7 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       href = win.location.href
     const card = shell(range)
     card.entry = true
+    card.panel.classList.add('entry')
     raise(card)
     const { host, panel, position } = card
     let abort: AbortController | null = null
@@ -355,7 +387,7 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       cancel.hidden = true
     })
     cancel.hidden = true
-    const start = button('翻译选中文字', 'translate', () => {
+    const start = button('', 'translate', () => {
       if (!valid()) {
         card.close()
         return
@@ -374,7 +406,10 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       abort?.abort()
       const request = new AbortController()
       abort = request
+      panel.classList.remove('entry')
       panel.classList.add('expanded')
+      start.removeAttribute('aria-label')
+      start.removeAttribute('title')
       source.hidden = false
       status.hidden = false
       output.hidden = true
@@ -430,6 +465,9 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
           position()
         })
     })
+    start.setAttribute('aria-label', '翻译选中文字')
+    start.title = '翻译选中文字'
+    start.append(brandMark(doc, 18))
     panel.append(
       el(doc, 'div', { class: 'actions' }, start, cancel),
       output,

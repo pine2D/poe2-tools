@@ -6,7 +6,7 @@
 - **攻略翻译语义收敛与护栏升级**：升级提示词 `guide-v9` 与核对护栏 `guide-check-v4`（中文密度与 `Stage` 祈使动作防错译）；经授权运行 `scripts/recheck-16.ts --live`（DeepSeek `deepseek-flash`，非思考模式，`temperature=0.2`，实际用量 `5 / 6` 次请求、`8,805 / 30,000` 计账 tokens），16 条历史回归样本 16/16 返回且自动告警为 0，7/7 旧重大错误全部清除、5/5 歧义样本干净、4/4 历史通过对照零回归（报告存本地被忽略目录 `docs/superpowers/validation/2026-12-03-guide-v9-recheck16/report.md`）。封存 80 段盲测集未拆封、未重跑。
 - **全站性能与底层聚焦机制重构**：官网废除全视口 2D Canvas 常驻 rAF 循环改为顶部 320px 纯 CSS 炉火/10 粒微尘与按需单例悬停追光（空闲主线程 `169–219 ms/s → 5.3–6.5 ms/s`，GPU 进程 RSS `316.6 MB → 186.8 MB`），共用 `item-core` 升级为字母/汉字骨架 O(1) 分桶与惰性正则（首页鉴装 `881 ms → 21.8 ms`，JS 堆 `59.8 MB → 6.6–9.2 MB`），首页跳过 `passives.json` 与全量索引；建立 `:where(...)` 零权重聚焦兜底与 `data-focus-ring="host"|"delegate"` 复合焦点代理契约，修复全站与扩展共 6 处双框、裁切、重影与丢焦点缺陷并获用户 Windows 真机本地预览验收通过。
 
-`apps/poe2-extension/release.json` 记录 `poe2-extension-0.14.0.zip`（日期 `2026-12-04`）：`7,460,100` 字节，SHA-256 `c80f4c9c8c59d8c6697624300ee91cd0e7f88ec85657569f28648dfd0a1c4de2`。同步基于该真实扩展产物生成 Chrome 应用商店全套新版《锻铁展台》高冲击力素材（`128×128` 图标、`440×280` 小宣传图、`1400×560` 精选大横幅及 4 张左极大主标右特写 `1280×800` 展示图，存本地被忽略目录 `docs/superpowers/cws-assets-0.14.0/`）。
+`apps/poe2-extension/release.json` 记录 `poe2-extension-0.14.0.zip`（日期 `2026-12-04`）：`7,463,297` 字节，SHA-256 `3d5fe3df97d6bf3419f713a42935420bb4164aa8f30975d73c2b973118f2ca2e`（含划词气泡轻盈宿主页浮窗重构：32px 迷你 `1A` 触发浮标 + `8px` 轻圆角自适应浅白/深炭译文浮窗）。同步基于该真实扩展产物生成 Chrome 应用商店全套新版《锻铁展台》高冲击力素材（`128×128` 图标、`440×280` 小宣传图、`1400×560` 精选大横幅及 4 张左极大主标右特写 `1280×800` 展示图，存本地被忽略目录 `docs/superpowers/cws-assets-0.14.0/`）。
 
 工程与视觉门禁实测：
 - 8 包 `tsc --noEmit` 0 错、`biome check --error-on-warnings .` 1,542 文件 0 错 0 警、`test:active` 201 文件通过 / 1 文件既有跳过（2,324 项通过 / 2 项既有跳过）、`extension:package` + `extension:release-check`、网站构建与 `check-site.mjs`、`dict:check` 与 `craft:check` 全部通过；
