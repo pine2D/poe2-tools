@@ -576,13 +576,13 @@ export function createReadingView(doc: Document, h: ReadingHandlers, version: st
       doc,
       'button',
       {
-        class: 'pt-btn term-card__copy',
+        class: 'pt-btn pt-btn--quiet term-card__copy',
         type: 'button',
         title: '单击复制译名',
         'aria-label': `复制译名 ${zh}`,
       },
       el(doc, 'span', { class: 'term-card__zh' }, zh),
-      el(doc, 'span', { class: 'term-card__copy-tag' }, '复制'),
+      el(doc, 'span', { class: 'term-card__copy-icon', 'aria-hidden': 'true' }, icon(doc, 'copy')),
     )
     const card = el(
       doc,

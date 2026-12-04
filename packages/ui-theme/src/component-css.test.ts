@@ -422,7 +422,7 @@ describe('pt-forge-btn（锻铁展台绯红主操作）', () => {
 })
 
 describe('pt-btn（DESIGN §4.5、spec §5.6）', () => {
-  it('默认锻铁、--gold、--primary、--quiet、--sm、--xs 的立体配方与尺寸；≤600 时 --sm、--xs 最小高 44px', () => {
+  it('默认锻铁、--gold、--primary、--quiet、--sm、--xs 的立体配方与尺寸；触控设备（pointer: coarse）下 --sm、--xs 最小高 44px', () => {
     expect(declared('btn.css', '.pt-btn', 'min-height')).toBe('46px')
     expect(declared('btn.css', '.pt-btn', 'box-sizing')).toBe('border-box')
     expect(declared('btn.css', '.pt-btn', 'border')).toBe('2px solid var(--control-edge)')
@@ -473,7 +473,7 @@ describe('pt-btn（DESIGN §4.5、spec §5.6）', () => {
     expect(declared('btn.css', '.pt-btn--sm', 'height')).toBe('38px')
     expect(declared('btn.css', '.pt-btn--xs', 'height')).toBe('28px')
     for (const variant of ['.pt-btn--sm', '.pt-btn--xs']) {
-      expect(declared('btn.css', variant, 'min-height', /max-width:\s*600px/)).toBe('44px')
+      expect(declared('btn.css', variant, 'min-height', /pointer:\s*coarse/)).toBe('44px')
     }
     expect(declared('btn.css', '.pt-wide-only', 'display', /max-width:\s*600px/)).toBe('none')
   })

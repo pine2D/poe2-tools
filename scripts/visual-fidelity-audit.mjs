@@ -371,7 +371,15 @@ async function waitForCondition(sessionId, jsPredicate, timeoutMs = 4000) {
   return false
 }
 
-async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage, assertIssues) {
+async function auditSurface(
+  sessionId,
+  id,
+  label,
+  expectedWidth,
+  captureFullPage,
+  assertIssues,
+  zone = 'A',
+) {
   await send('Accessibility.enable', {}, sessionId)
   const { nodes } = await send('Accessibility.getFullAXTree', {}, sessionId)
   const visibleAx = nodes.filter((n) => !n.ignored)
@@ -386,7 +394,7 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
 
   const dom = await evalJs(
     sessionId,
-    `((expectedWidth) => {
+    `((expectedWidth, zone) => {
       const vw = window.innerWidth;
       const isVisible = (el) => {
         if (!el || el.hidden || el.closest?.('[hidden]')) return false;
@@ -513,14 +521,19 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
         }
       }
 
-      // 4. 实体按钮扁平退化检测（含 button / a.pt-btn / a.pt-forge-btn / label.pt-btn / label.pt-forge-btn / [role="button"] 与 Shadow DOM）
-      // 严禁挂 pt-btn--quiet 伪装绕过：若同时存在可见边框与非透明底色，照常纳入立体度检测
+      // 4. 三区语境感知的实体按钮材质检测（DESIGN.md §6.3）：
+      //    - Zone A（官网全屏舞台）：所有非安静实体按钮均须保留锻铁立体质感，严禁退化为纯平线框；
+      //    - Zone B（扩展桌面工具面板）：仅主操作/重点操作 CTA（非禁用态）核验立体光泽，允许紧凑轻边框工具按钮、分段钮与徽章；
+      //    - Zone C（第三方客居浮层）：客居浮层默认轻量化零视觉噪音，仅核验主绯红翻译/转换 CTA。
       const isQuietButton = (el, cs) => {
         if (
           el.classList.contains('pt-textbtn') ||
           el.classList.contains('pt-file__pick') ||
           el.classList.contains('pt-file__remove') ||
           el.classList.contains('pt-seg__item') ||
+          el.classList.contains('icon-button') ||
+          el.classList.contains('block-tools-toggle') ||
+          el.classList.contains('term-card__copy') ||
           el.hasAttribute('data-tertiary') ||
           Boolean(el.closest?.('[data-quiet]'))
         ) {
@@ -551,11 +564,27 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
         if (!isVisible(el)) continue;
         const cs = getComputedStyle(el);
         if (isQuietButton(el, cs)) continue;
-        const explicitSolidRole =
-          el.classList.contains('pt-btn') ||
+        const isPrimaryCta =
+          el.classList.contains('pt-btn--primary') ||
+          el.classList.contains('pt-btn--gold') ||
           el.classList.contains('pt-forge-btn') ||
-          el.classList.contains('pt-trigger') ||
+          el.classList.contains('guide-begin') ||
+          el.classList.contains('save') ||
+          el.classList.contains('translate-btn') ||
           el.hasAttribute('data-primary');
+        if (zone === 'C') {
+          if (!isPrimaryCta || el.disabled) continue;
+        } else if (zone === 'B') {
+          if (el.disabled) continue;
+          const isZoneBCompactControl =
+            el.classList.contains('guide-doubt-jump') ||
+            Boolean(el.closest?.('.reading-mode, .scope-choices, .guide-controlbar, .site-actions'));
+          if (isZoneBCompactControl) continue;
+        }
+        const explicitSolidRole =
+          isPrimaryCta ||
+          el.classList.contains('pt-btn') ||
+          el.classList.contains('pt-trigger');
         const hasVisibleBox =
           (cs.borderTopWidth !== '0px' &&
             cs.borderTopStyle !== 'none' &&
@@ -754,7 +783,7 @@ async function auditSurface(sessionId, id, label, expectedWidth, captureFullPage
         overlapIssueCount: overlapIssues.length,
         ctaProportionIssues,
       };
-    })(${expectedWidth})`,
+    })(${expectedWidth}, ${JSON.stringify(zone)})`,
   )
 
   const assertionFailures = [...assertIssues]
@@ -791,6 +820,7 @@ async function runSurface({
   height,
   mobile = false,
   fullPage = false,
+  zone = 'A',
   setup,
   verify,
 }) {
@@ -834,7 +864,7 @@ async function runSurface({
     assertIssues.push(`交互前置异常: ${err instanceof Error ? err.message : String(err)}`)
   }
 
-  const res = await auditSurface(sessionId, id, label, width, fullPage, assertIssues)
+  const res = await auditSurface(sessionId, id, label, width, fullPage, assertIssues, zone)
   await send('Target.closeTarget', { targetId })
   return res
 }
@@ -1438,6 +1468,7 @@ try {
       url: `chrome-extension://${extId}/popup.html`,
       width: 360,
       height: 600,
+      zone: 'B',
       verify: async (sid) =>
         (await waitForCondition(
           sid,
@@ -1459,6 +1490,7 @@ try {
       url: `chrome-extension://${extId}/popup.html`,
       width: 360,
       height: 600,
+      zone: 'B',
       setup: async (sid) => {
         const shown = await evalJs(
           sid,
@@ -1489,6 +1521,7 @@ try {
       url: `chrome-extension://${extId}/sites.html`,
       width: 390,
       height: 680,
+      zone: 'B',
       verify: async (sid) =>
         (await waitForCondition(
           sid,
@@ -1509,6 +1542,7 @@ try {
       url: `${base}/__vf__/harness`,
       width: 390,
       height: 720,
+      zone: 'B',
       setup: async (sid) => {
         await evalJs(
           sid,
@@ -1555,6 +1589,7 @@ try {
       url: `${base}/__vf__/harness`,
       width: 390,
       height: 760,
+      zone: 'B',
       setup: async (sid) => {
         await evalJs(
           sid,
@@ -1603,6 +1638,7 @@ try {
       url: `${base}/__vf__/harness-isolated`,
       width: 900,
       height: 460,
+      zone: 'C',
       setup: async (sid) => {
         await evalJs(
           sid,
@@ -1644,6 +1680,7 @@ try {
       url: `${base}/__vf__/harness-isolated`,
       width: 640,
       height: 360,
+      zone: 'C',
       setup: async (sid) => {
         const box = await evalJs(
           sid,
@@ -2191,8 +2228,94 @@ try {
       failures.push(`沿用选中配装槽键盘聚焦环异常: ${JSON.stringify(inheritedSlotSnap)}`)
     }
 
+    // 3) CoE 滚动候选浮层（l1.css）：选中候选聚焦环须内缩（outline-offset <= -1），防被滚动容器裁切
+    await send('Page.navigate', { url: `${base}/__vf__/harness-isolated` }, sessionId)
+    await waitForCondition(
+      sessionId,
+      'document.readyState === "complete" && Boolean(window.__VF?.attachSearch)',
+      6000,
+    )
+    await evalJs(
+      sessionId,
+      `(() => {
+        const { createLexicon, attachSearch } = window.__VF;
+        document.body.style.padding = '32px';
+        document.body.innerHTML = '<main><div id="searchInput"><input id="coe-scroll-in" style="width:280px;padding:6px" /></div></main>';
+        const lex = createLexicon([
+          { id: 'c1', en: 'Lightning Resistance', zh: '闪电抗性', domain: 'stat', source: 't', version: 't' },
+          { id: 'c2', en: 'Lightning Damage', zh: '闪电伤害', domain: 'stat', source: 't', version: 't' },
+          { id: 'c3', en: 'Lightning Penetration', zh: '闪电穿透', domain: 'stat', source: 't', version: 't' },
+          { id: 'c4', en: 'Lightning Exposure', zh: '闪电曝露', domain: 'stat', source: 't', version: 't' },
+          { id: 'c5', en: 'Added Lightning Damage', zh: '附加闪电伤害', domain: 'stat', source: 't', version: 't' },
+          { id: 'c6', en: 'Lightning Skill Level', zh: '闪电技能等级', domain: 'stat', source: 't', version: 't' },
+          { id: 'c7', en: 'Maximum Lightning Resistance', zh: '最大闪电抗性', domain: 'stat', source: 't', version: 't' },
+        ]);
+        attachSearch(document, lex);
+        const inp = document.querySelector('#coe-scroll-in');
+        inp.focus();
+        inp.value = '闪电';
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`,
+    )
+    await waitForCondition(
+      sessionId,
+      'document.querySelectorAll(\'[data-poe2-l10n="search"] button\').length >= 5',
+      4000,
+    )
+    await send(
+      'Input.dispatchKeyEvent',
+      { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 },
+      sessionId,
+    )
+    await send(
+      'Input.dispatchKeyEvent',
+      { type: 'keyUp', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 },
+      sessionId,
+    )
+    await waitForCondition(
+      sessionId,
+      'Boolean(document.activeElement && document.activeElement.tagName === "BUTTON" && document.querySelector(\'[data-poe2-l10n="search"]\')?.contains(document.activeElement))',
+      2000,
+    )
+    const coeScrollSnap = await evalJs(
+      sessionId,
+      `(() => {
+        const host = document.querySelector('[data-poe2-l10n="search"]');
+        const sel = document.activeElement;
+        if (!host || !sel || !host.contains(sel)) return null;
+        const cs = getComputedStyle(sel);
+        const hr = host.getBoundingClientRect();
+        const sr = sel.getBoundingClientRect();
+        const ow = parseFloat(cs.outlineWidth) || 0;
+        const off = parseFloat(cs.outlineOffset) || 0;
+        const pad = Math.max(0, off + ow);
+        const clipped =
+          sr.left - pad < hr.left - 0.5 ||
+          sr.right + pad > hr.right + 0.5 ||
+          sr.top - pad < hr.top - 0.5 ||
+          sr.bottom + pad > hr.bottom + 0.5;
+        return {
+          focusVisible: sel.matches(':focus-visible'),
+          outlineStyle: cs.outlineStyle,
+          outlineWidth: ow,
+          outlineOffset: off,
+          height: Math.round(sr.height),
+          clipped,
+        };
+      })()`,
+    )
+    if (
+      !coeScrollSnap ||
+      coeScrollSnap.outlineStyle === 'none' ||
+      coeScrollSnap.outlineWidth < 2 ||
+      coeScrollSnap.outlineOffset > -1 ||
+      coeScrollSnap.clipped
+    ) {
+      failures.push(`CoE 滚动候选聚焦环未内缩或被裁切: ${JSON.stringify(coeScrollSnap)}`)
+    }
+
     await send('Target.closeTarget', { targetId })
-    return { ok: failures.length === 0, failures, sawSearchHost, inheritedSlotSnap }
+    return { ok: failures.length === 0, failures, sawSearchHost, inheritedSlotSnap, coeScrollSnap }
   }
 
   const focusRingAudit = await runFocusRingAudit()

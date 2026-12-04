@@ -303,11 +303,13 @@
   display: none;
 }
 
-/* ≤600px：只在宽屏显示的文字片段隐藏；所有按钮最小高 44px */
+/* ≤600px：只在宽屏显示的文字片段隐藏；触控设备（pointer: coarse）将小号按钮升回 44px 触控区，避免误伤桌面窄窗与扩展面板 */
 @media (max-width: 600px) {
   .pt-wide-only {
     display: none;
   }
+}
+@media (pointer: coarse) {
   .pt-btn--sm,
   .pt-btn--xs {
     height: auto;

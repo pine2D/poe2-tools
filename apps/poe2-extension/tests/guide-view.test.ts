@@ -106,7 +106,7 @@ describe('createReadingView', () => {
     v.showDocument(doc, prepared, 's2')
     cleared()
   })
-  it('主操作采用绯红锻金且直角，译文保持可读字号与无衬线', () => {
+  it('主操作采用绯红暖金与 Zone B 2px 微角，译文保持可读字号与无衬线', () => {
     const style = document.createElement('style')
     style.textContent = [
       'packages/ui-theme/src/tokens.css',
@@ -124,7 +124,7 @@ describe('createReadingView', () => {
       const dst = document.querySelector<HTMLElement>('.dst')
       if (!button || !dst) throw Error('missing reading controls')
       expect(getComputedStyle(button).backgroundColor).toBe('#aa2e25')
-      expect(Number.parseFloat(getComputedStyle(button).borderRadius)).toBe(0)
+      expect(Number.parseFloat(getComputedStyle(button).borderRadius)).toBe(2)
       expect(getComputedStyle(dst).fontSize).toBe('17px')
       expect(getComputedStyle(dst).lineHeight).toBe('1.85')
       expect(getComputedStyle(dst).fontFamily).toContain('system-ui')

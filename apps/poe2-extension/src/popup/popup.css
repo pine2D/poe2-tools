@@ -49,12 +49,12 @@ body:hover {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  min-height: 48px;
-  padding: var(--sp-3) var(--sp-4);
+  min-height: 42px;
+  padding: var(--sp-2) var(--sp-4);
   background-color: var(--bg-2);
   background-image: linear-gradient(180deg, var(--raised), var(--bg-2));
   border-top: 2px solid var(--bronze);
-  border-bottom: 1px solid var(--bronze-lo);
+  border-bottom: 1px solid var(--line-2);
 }
 .titlebar__logo {
   --ptm-w: 20px;
@@ -80,9 +80,69 @@ main > section {
   color: var(--label);
   font: 500 var(--fs-body) / 1.5 var(--font-zh-cn);
 }
+/* Zone B 桌面工具面板按钮与开关：保留暖黑曜金血脉、2px 利落微角与 1px 细边框，去掉官网重工厚斜面与大投影 */
 .pt-btn {
-  font: 600 var(--fs-body) / 1.5 var(--font-zh-cn);
+  min-height: 34px;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--control-edge);
+  border-radius: 2px;
+  background-color: var(--raised);
+  background-image: linear-gradient(180deg, var(--raised-2), var(--raised));
+  box-shadow: inset 0 1px 0 rgba(255, 248, 230, 0.08);
+  color: var(--ink);
+  font: 600 var(--fs-body) / 1.4 var(--font-zh-cn);
   letter-spacing: 0;
+  text-shadow: none;
+}
+.pt-btn:hover:not(:disabled) {
+  border-color: var(--bronze);
+  background-color: var(--raised-2);
+  background-image: linear-gradient(180deg, var(--btn-iron-hover-1), var(--btn-iron-hover-2));
+  box-shadow: inset 0 1px 0 rgba(255, 242, 198, 0.16);
+  color: var(--label);
+}
+.pt-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+.pt-btn--primary {
+  border-color: var(--action-edge);
+  background-color: var(--steel);
+  background-image: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot));
+  box-shadow: inset 0 1px 0 rgba(255, 232, 174, 0.24);
+  color: var(--label);
+}
+.pt-btn--primary:hover:not(:disabled) {
+  border-color: var(--hover-bevel-top);
+  background-color: var(--steel-hi);
+  background-image: linear-gradient(180deg, var(--crimson-hover-top), var(--crimson-hover-bot));
+  box-shadow: inset 0 1px 0 rgba(255, 242, 198, 0.36);
+  color: var(--label);
+}
+.pt-btn--quiet {
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: var(--ink-2);
+}
+.pt-btn--quiet:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: var(--raised);
+  background-image: none;
+  box-shadow: none;
+  color: var(--label);
+}
+.pt-switch {
+  width: 20px;
+  height: 20px;
+  border-radius: 2px;
+}
+.pt-switch::before {
+  inset: var(--sp-1);
+  width: auto;
+  height: auto;
+  border-radius: 1px;
 }
 /* 状态由实际页面快照决定；文字与图标同时说明结果。 */
 .page {
@@ -91,7 +151,8 @@ main > section {
   column-gap: var(--sp-2);
   row-gap: var(--sp-1);
   align-items: start;
-  padding: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 2px;
   background-color: var(--surface);
   background-image: linear-gradient(180deg, var(--surface), var(--bg));
   border: 1px solid var(--line-2);
@@ -134,10 +195,10 @@ main > section {
 }
 .page__action {
   justify-self: start;
-  min-height: 44px;
+  min-height: 32px;
   height: auto;
   margin-top: var(--sp-1);
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-1) var(--sp-2);
   white-space: normal;
 }
 .page__action[hidden] {
@@ -169,8 +230,8 @@ main > section {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  min-height: 48px;
-  padding: var(--sp-2) 0;
+  min-height: 38px;
+  padding: var(--sp-1) 0;
   cursor: pointer;
 }
 .setting + .setting {
@@ -199,7 +260,7 @@ main > section {
 }
 /* 不在 CoE 页面：开关仍可切换，说明经 aria-describedby 保留给读屏，视觉上收起 */
 section:has(.page[data-scope="elsewhere"]) .setting {
-  min-height: 44px;
+  min-height: 34px;
   padding-block: 0;
 }
 section:has(.page[data-scope="elsewhere"]) .setting small {
@@ -219,20 +280,20 @@ section:has(.page[data-scope="elsewhere"]) .setting small {
   color: var(--danger);
 }
 .retry {
-  min-height: 44px;
+  min-height: 32px;
   height: auto;
   margin-top: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
 }
 .retry[hidden] {
   display: none;
 }
 .translate {
   width: 100%;
-  min-height: 44px;
+  min-height: 34px;
   height: auto;
   margin-top: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
   white-space: normal;
 }
 .translate[hidden],
@@ -253,8 +314,8 @@ section:has(.page[data-scope="elsewhere"]) .setting small {
   opacity: 0.7;
 }
 .guide-notice summary {
-  min-height: 44px;
-  padding-block: var(--sp-2);
+  min-height: 32px;
+  padding-block: var(--sp-1);
   cursor: pointer;
 }
 footer p {
@@ -277,7 +338,7 @@ footer p {
 .site-settings-link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 32px;
   color: var(--ink-2);
   text-underline-offset: 3px;
 }
@@ -301,8 +362,8 @@ footer {
 footer a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding-inline: var(--sp-2);
+  min-height: 28px;
+  padding-inline: var(--sp-1);
   color: var(--ink-2);
   text-underline-offset: 3px;
 }
@@ -323,10 +384,41 @@ footer .pt-disclaimer {
   color: var(--selection-fg);
   background: var(--selection-bg);
 }
+@media (pointer: coarse) {
+  .setting {
+    min-height: 48px;
+    padding: var(--sp-2) 0;
+  }
+  section:has(.page[data-scope="elsewhere"]) .setting,
+  .pt-btn,
+  .page__action,
+  .retry,
+  .translate,
+  .guide-notice summary,
+  .site-settings-link,
+  footer a {
+    min-height: 44px;
+  }
+}
 @media (forced-colors: active) {
   .titlebar,
-  .page {
+  .page,
+  .pt-btn,
+  .pt-btn:hover:not(:disabled),
+  .pt-btn--primary,
+  .pt-btn--primary:hover:not(:disabled) {
     background-image: none;
+    box-shadow: none;
+  }
+  .pt-btn,
+  .pt-btn:hover:not(:disabled),
+  .pt-btn--primary,
+  .pt-btn--primary:hover:not(:disabled) {
+    border: 2px solid ButtonText;
+  }
+  .pt-btn--quiet,
+  .pt-btn--quiet:hover:not(:disabled) {
+    border: 1px solid transparent;
   }
   .titlebar,
   .page,

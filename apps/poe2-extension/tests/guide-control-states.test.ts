@@ -16,7 +16,7 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-it('侧栏禁用主操作使用暖黑曜中性暗铁底和斜面，去绯红渐变，横幅按钮保持相同规则', () => {
+it('侧栏禁用主操作使用暖黑曜中性暗底与 1px 轻边框，去绯红渐变，横幅按钮保持相同规则', () => {
   const style = document.createElement('style')
   style.textContent = css
   document.head.append(style)
@@ -30,8 +30,8 @@ it('侧栏禁用主操作使用暖黑曜中性暗铁底和斜面，去绯红渐�
     expect(computed.backgroundImage).toContain('linear-gradient')
     expect(computed.backgroundImage).not.toContain('#aa2e25')
     expect(computed.backgroundImage).not.toContain('var(--crimson')
-    expect(computed.borderTopColor).toBe('#666159')
-    expect(computed.boxShadow).toContain('inset')
+    expect(computed.borderTopColor).toBe('#3e3b37')
+    expect(computed.color).toBe('#b8b2a6')
   }
 })
 

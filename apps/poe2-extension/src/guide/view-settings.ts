@@ -327,7 +327,7 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
     if (running) return
     guardLeave(save, limitsSnapshot() === savedLimits ? [] : ['限额'], saveService, true)
   })
-  const back = button('返回', 'pt-btn--sm settings-back', () => {
+  const back = button('返回', 'pt-btn--quiet settings-back', () => {
     if (running && !running.abort) return
     cancelTesting()
     const groups = []
