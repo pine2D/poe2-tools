@@ -64,7 +64,7 @@
   min-width: 0;
   padding: var(--main-pad-top) var(--sp-5) var(--sp-7);
 }
-.app__main:focus {
+.app__main:focus:not(:focus-visible) {
   outline: none;
 }
 .app__workspace {

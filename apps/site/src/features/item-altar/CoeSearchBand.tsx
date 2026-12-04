@@ -235,7 +235,7 @@ export function CoeSearchBand({
       className="pt-forge-card pt-forge-card--featured coe-live"
       aria-label="CoE 中文术语检索体验"
     >
-      <div className="coe-live__input-wrap">
+      <div className="coe-live__input-wrap" data-focus-ring="host">
         <Icon name="search" size={16} className="coe-live__icon" />
         <label className="visually-hidden" htmlFor={inputId}>
           试搜真实 CoE 中文词典
@@ -244,6 +244,7 @@ export function CoeSearchBand({
           id={inputId}
           type="text"
           className="coe-live__input"
+          data-focus-ring="delegate"
           value={query}
           role="combobox"
           aria-autocomplete="list"

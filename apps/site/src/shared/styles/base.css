@@ -47,13 +47,23 @@ pre {
   white-space: nowrap;
   border: 0;
 }
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-summary:focus-visible,
-.button:focus-visible,
-[tabindex="-1"]:focus-visible {
+/* 零权重全局聚焦兜底（:where 压低宿主权重至 0,1,0）：组件自定义聚焦或退让无需拼优先级 */
+:where(a, button, input, textarea, summary, .button, [tabindex="-1"]):focus-visible {
   outline: var(--focus-ring);
   outline-offset: 3px;
+}
+/* 复合控件焦点代理契约（唯一焦点归属）：外层 host 仅在被代理节点聚焦时亮唯一外环，内层 delegate 退让 outline，
+   同时不干扰容器内其他独立按钮各自聚焦，并原生兼容 forced-colors 高对比度模式 */
+[data-focus-ring="host"]:has([data-focus-ring="delegate"]:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+[data-focus-ring="delegate"]:focus-visible {
+  outline: none;
+}
+@media (forced-colors: active) {
+  [data-focus-ring="host"]:has([data-focus-ring="delegate"]:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }

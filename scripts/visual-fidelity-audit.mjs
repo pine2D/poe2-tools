@@ -2020,6 +2020,183 @@ try {
 
   const vfxRuntime = await runVfxRuntimeAudit()
 
+  // 5c. 真实 Chromium 焦点环归属防回归巡检（防双框穿刺、防滚动容器裁切、防亮金双框重影、防沿用选中槽丢焦点）
+  async function runFocusRingAudit() {
+    const failures = []
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
+    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
+    await send('Page.enable', {}, sessionId)
+    await send('Runtime.enable', {}, sessionId)
+    await send(
+      'Emulation.setDeviceMetricsOverride',
+      { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false },
+      sessionId,
+    )
+
+    const tabOnce = async () => {
+      await send(
+        'Input.dispatchKeyEvent',
+        { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 },
+        sessionId,
+      )
+      await send(
+        'Input.dispatchKeyEvent',
+        { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 },
+        sessionId,
+      )
+    }
+
+    const inspectFocused = () =>
+      evalJs(
+        sessionId,
+        `(() => {
+          const el = document.activeElement;
+          if (!el || el === document.body || el === document.documentElement) return null;
+          const desc = (n) =>
+            n.tagName.toLowerCase() +
+            (n.id ? '#' + n.id : '') +
+            (typeof n.className === 'string' && n.className.trim()
+              ? '.' + n.className.trim().split(/\\s+/).join('.')
+              : '');
+          const isHidden = (n) => {
+            const s = getComputedStyle(n);
+            return (
+              (s.clipPath && s.clipPath.includes('50%')) ||
+              (parseFloat(s.width) <= 2 && parseFloat(s.height) <= 2 && s.overflow === 'hidden')
+            );
+          };
+          const outlined = [];
+          let cur = el;
+          while (cur && cur.nodeType === 1) {
+            const cs = getComputedStyle(cur);
+            const ow = parseFloat(cs.outlineWidth) || 0;
+            if (cs.outlineStyle !== 'none' && ow > 0 && !isHidden(cur)) {
+              const rect = cur.getBoundingClientRect();
+              const off = parseFloat(cs.outlineOffset) || 0;
+              let clippedBy = null;
+              let p = cur.parentElement;
+              const pad = Math.max(0, off + ow);
+              while (p && p !== document.documentElement) {
+                const ps = getComputedStyle(p);
+                const ovX = ps.overflowX;
+                const ovY = ps.overflowY;
+                if (
+                  ['hidden', 'clip', 'auto', 'scroll'].includes(ovX) ||
+                  ['hidden', 'clip', 'auto', 'scroll'].includes(ovY)
+                ) {
+                  const pr = p.getBoundingClientRect();
+                  const clipX =
+                    ['hidden', 'clip', 'auto', 'scroll'].includes(ovX) &&
+                    (rect.left - pad < pr.left - 0.5 || rect.right + pad > pr.right + 0.5);
+                  const clipY =
+                    ['hidden', 'clip', 'auto', 'scroll'].includes(ovY) &&
+                    (rect.top - pad < pr.top - 0.5 || rect.bottom + pad > pr.bottom + 0.5);
+                  if (clipX || clipY) {
+                    clippedBy = desc(p);
+                    break;
+                  }
+                }
+                p = p.parentElement;
+              }
+              const sameGoldBorder =
+                off > 0 &&
+                cs.borderTopStyle !== 'none' &&
+                parseFloat(cs.borderTopWidth) > 0 &&
+                cs.borderTopColor === cs.outlineColor;
+              outlined.push({ node: desc(cur), clippedBy, sameGoldBorder });
+            }
+            cur = cur.parentElement;
+          }
+          return {
+            active: desc(el),
+            focusVisible: el.matches(':focus-visible'),
+            hiddenSelf: isHidden(el),
+            outlined,
+          };
+        })()`,
+      )
+
+    // 1) 首页全 Tab 巡检（含 CoE 搜索复合框与滚动候选按钮）
+    await send('Page.navigate', { url: `${base}/` }, sessionId)
+    await waitForCondition(
+      sessionId,
+      'document.readyState === "complete" && Boolean(document.querySelector(".coe-live__input"))',
+      6000,
+    )
+    let sawSearchHost = false
+    for (let i = 0; i < 65; i += 1) {
+      await tabOnce()
+      const snap = await inspectFocused()
+      if (!snap) continue
+      if (snap.active.includes('coe-live__input')) {
+        sawSearchHost =
+          snap.outlined.length === 1 && snap.outlined[0].node.includes('coe-live__input-wrap')
+      }
+      if (snap.outlined.length > 1) {
+        failures.push(
+          `首页出现双重聚焦框: ${snap.active} -> ${snap.outlined.map((o) => o.node).join(' + ')}`,
+        )
+      }
+      for (const o of snap.outlined) {
+        if (o.clippedBy) failures.push(`首页聚焦框被裁切: ${snap.active} 被 ${o.clippedBy} 裁切`)
+        if (o.sameGoldBorder) failures.push(`首页聚焦框出现同色亮金双框重影: ${o.node}`)
+      }
+    }
+    if (!sawSearchHost) {
+      failures.push('首页搜索框未通过唯一外层 .coe-live__input-wrap 代理聚焦环')
+    }
+
+    // 2) 构筑页：导入示例构筑并选中一个沿用槽位，键盘重聚焦验证不丢聚焦环
+    await send('Page.navigate', { url: `${base}/build/` }, sessionId)
+    await waitForCondition(
+      sessionId,
+      'document.readyState === "complete" && [...document.querySelectorAll("button")].some(b => b.textContent?.includes("示例构筑"))',
+      6000,
+    )
+    await evalJs(
+      sessionId,
+      `[...document.querySelectorAll("button")].find(b => b.textContent?.includes("示例构筑"))?.click()`,
+    )
+    await waitForCondition(
+      sessionId,
+      'Boolean(document.querySelector(".pd-slot.is-inherited"))',
+      6000,
+    )
+    await evalJs(sessionId, `document.querySelector(".pd-slot.is-inherited")?.click()`)
+    await waitForCondition(
+      sessionId,
+      'Boolean(document.querySelector(".pd-slot.is-inherited.is-selected"))',
+      3000,
+    )
+    // 先把 DOM 焦点放到该沿用且已选中槽位，再 Shift+Tab -> Tab 触发真实键盘 :focus-visible
+    await evalJs(sessionId, `document.querySelector(".pd-slot.is-inherited.is-selected")?.focus()`)
+    await delay(80)
+    await send(
+      'Input.dispatchKeyEvent',
+      { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 },
+      sessionId,
+    )
+    await send(
+      'Input.dispatchKeyEvent',
+      { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 },
+      sessionId,
+    )
+    await tabOnce()
+    const inheritedSlotSnap = await inspectFocused()
+    if (
+      !inheritedSlotSnap?.active.includes('is-inherited') ||
+      !inheritedSlotSnap.active.includes('is-selected') ||
+      inheritedSlotSnap.outlined.length !== 1
+    ) {
+      failures.push(`沿用选中配装槽键盘聚焦环异常: ${JSON.stringify(inheritedSlotSnap)}`)
+    }
+
+    await send('Target.closeTarget', { targetId })
+    return { ok: failures.length === 0, failures, sawSearchHost, inheritedSlotSnap }
+  }
+
+  const focusRingAudit = await runFocusRingAudit()
+
   // 6. 输出结构化 JSON 与可读 Markdown 报告（附产物来源与脏工作区指纹）
   const summary = {
     branch,
@@ -2032,10 +2209,13 @@ try {
     outDir: OUT_DIR,
     compares,
     vfxRuntime,
+    focusRingAudit,
     totals: {
       surfaces: results.length,
       assertionFailures:
-        results.reduce((s, r) => s + r.assertionFailures.length, 0) + vfxRuntime.failures.length,
+        results.reduce((s, r) => s + r.assertionFailures.length, 0) +
+        vfxRuntime.failures.length +
+        focusRingAudit.failures.length,
       nativeSelects: results.reduce((s, r) => s + r.nativeSelects.length, 0),
       crampedTextareas: results.reduce((s, r) => s + r.crampedTextareas.length, 0),
       rowBaselineDrifts: results.reduce((s, r) => s + r.rowBaselineDrifts.length, 0),

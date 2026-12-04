@@ -688,4 +688,66 @@ describe('锻铁展台实感层叠（Batch 1 回归门禁）', () => {
       }
     }
   })
+
+  it('底层焦点环归属契约：全局零权重兜底 + 复合控件代理防双框 + 滚动选项内缩防裁切 + 沿用选中槽保焦点', () => {
+    const base = parseRules(read('apps/site/src/shared/styles/base.css'))
+    const home = parseRules(read('apps/site/src/shared/styles/home.css'))
+    const paperdoll = parseRules(read('apps/site/src/shared/styles/paperdoll.css'))
+    const layout = parseRules(read('apps/site/src/shared/styles/layout.css'))
+    const controls = parseRules(read('packages/ui-theme/src/components/controls.css'))
+    const guide = parseRules(read('apps/poe2-extension/src/guide/guide.css'))
+
+    // 1) 全局聚焦兜底采用 :where(...) 降权至 (0,1,0)，不得再用裸 input:focus-visible 压死组件规则
+    expect(
+      finalValue(
+        base,
+        ':where(a, button, input, textarea, summary, .button, [tabindex="-1"]):focus-visible',
+        'outline',
+      ),
+    ).toBe('var(--focus-ring)')
+    expect(() => finalValue(base, 'input:focus-visible', 'outline')).toThrow()
+
+    // 2) 复合控件焦点代理契约：外层 host 唯一外环、内层 delegate 退让 outline，且高对比度走 Highlight
+    expect(
+      finalValue(
+        base,
+        '[data-focus-ring="host"]:has([data-focus-ring="delegate"]:focus-visible)',
+        'outline',
+      ),
+    ).toBe('var(--focus-ring)')
+    expect(finalValue(base, '[data-focus-ring="delegate"]:focus-visible', 'outline')).toBe('none')
+    expect(
+      finalValue(
+        base,
+        '[data-focus-ring="host"]:has([data-focus-ring="delegate"]:focus-visible)',
+        'outline',
+        '@media (forced-colors: active)',
+      ),
+    ).toBe('2px solid highlight')
+
+    // 3) 首页搜索框走代理契约，不再在 .coe-live__input-wrap:focus-within 上叠双亮金框；滚动列表选项采用内缩防裁切
+    expect(() => finalValue(home, '.coe-live__input-wrap:focus-within', 'outline')).toThrow()
+    expect(finalValue(home, '.coe-live__input-wrap:focus-within', 'border-color')).toBe(
+      'var(--bronze)',
+    )
+    expect(finalValue(home, '.coe-live__opt:focus-visible', 'outline')).toBe('var(--focus-ring)')
+    expect(finalValue(home, '.coe-live__opt:focus-visible', 'outline-offset')).toBe('-2px')
+
+    // 4) 文本框聚焦避免亮金 border 与同色 outline 双线重影
+    expect(finalValue(controls, '.pt-textarea:focus-visible', 'border-color')).toBe('var(--bronze)')
+
+    // 5) 沿用且已选中配装槽不得以 outline: none 盖掉键盘聚焦环
+    expect(() => finalValue(paperdoll, '.pd-slot.is-inherited.is-selected', 'outline')).toThrow()
+    expect(
+      finalValue(paperdoll, '.pd-slot.is-inherited.is-selected:focus-visible', 'outline'),
+    ).toBe('var(--focus-ring)')
+
+    // 6) 构筑页主区仅隐藏鼠标程序化聚焦，保留键盘 skip-link 聚焦环；扩展表单补齐 2px 外偏
+    expect(() => finalValue(layout, '.app__main:focus', 'outline')).toThrow()
+    expect(finalValue(layout, '.app__main:focus:not(:focus-visible)', 'outline')).toBe('none')
+    expect(finalValue(guide, '.guide-settings input:focus-visible', 'outline-offset')).toBe('2px')
+    expect(finalValue(guide, '.guide-settings textarea:focus-visible', 'outline-offset')).toBe(
+      '2px',
+    )
+  })
 })

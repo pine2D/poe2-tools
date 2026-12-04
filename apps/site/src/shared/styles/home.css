@@ -1325,9 +1325,7 @@
 }
 
 .coe-live__input-wrap:focus-within {
-  border-color: var(--gold-bright);
-  outline: var(--focus-ring);
-  outline-offset: 2px;
+  border-color: var(--bronze);
 }
 
 .coe-live__icon {
@@ -1343,7 +1341,6 @@
   background: transparent;
   color: var(--title-gold);
   font-size: var(--fs-data);
-  outline: none;
 }
 
 .coe-live__input::placeholder {
@@ -1401,6 +1398,11 @@
 .coe-live__opt:hover,
 .coe-live__opt--selected {
   background: linear-gradient(90deg, rgba(204, 158, 79, 0.18), rgba(204, 158, 79, 0.04));
+}
+
+.coe-live__opt:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .coe-live__opt-main {

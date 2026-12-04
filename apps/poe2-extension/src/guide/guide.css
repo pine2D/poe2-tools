@@ -1082,6 +1082,7 @@ abbr:focus-visible::after {
 .guide-settings input:focus-visible,
 .guide-settings textarea:focus-visible {
   outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 .guide-settings .note,
 .guide-settings .usage,
