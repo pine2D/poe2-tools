@@ -4,6 +4,7 @@
 import { execFile } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
@@ -453,16 +454,81 @@ export async function loadArchivedDevBlocks(
   }
 }
 
-function createDeepSeekTransport(apiKey: string): Transport {
+export interface LiveDeepSeekConfig {
+  baseUrl: string
+  model: string
+  apiKey: string
+  keySource: 'env' | 'ai-dev-secret'
+}
+
+export function parseProvidersEnv(raw: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const rawLine of raw.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line || line.startsWith('#')) continue
+    const eq = line.indexOf('=')
+    if (eq <= 0) continue
+    const key = line.slice(0, eq).trim()
+    let val = line.slice(eq + 1).trim()
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1)
+    }
+    if (key) out[key] = val
+  }
+  return out
+}
+
+/** 按 ~/.config/ai-dev/README.md 约定仅在 --live 进程内按需读取单个目标密钥文件，拒绝同名配置冲突。 */
+export async function loadLiveDeepSeekConfig(options?: {
+  env?: NodeJS.ProcessEnv
+  configDir?: string
+}): Promise<LiveDeepSeekConfig> {
+  const env = options?.env ?? process.env
+  const configDir = options?.configDir ?? path.join(homedir(), '.config', 'ai-dev')
+
+  let providers: Record<string, string> = {}
+  try {
+    providers = parseProvidersEnv(await readFile(path.join(configDir, 'providers.env'), 'utf8'))
+  } catch {
+    providers = {}
+  }
+
+  const baseUrl = providers.DEEPSEEK_BASE_URL?.trim() || DEEPSEEK.baseUrl
+  const model = providers.DEEPSEEK_MODEL?.trim() || DEEPSEEK.model
+
+  const envKey = env.DEEPSEEK_API_KEY?.trim() || ''
+  let fileKey = ''
+  try {
+    fileKey = (await readFile(path.join(configDir, 'secrets', 'DEEPSEEK_API_KEY'), 'utf8')).trim()
+  } catch {
+    fileKey = ''
+  }
+
+  if (envKey && fileKey) {
+    throw new Error('DEEPSEEK_API_KEY 同时存在于环境变量与本机密钥文件，已按规范拒绝冲突配置')
+  }
+  if (!envKey && !fileKey) {
+    throw new Error('缺少 DEEPSEEK_API_KEY')
+  }
+
+  return {
+    baseUrl,
+    model,
+    apiKey: envKey || fileKey,
+    keySource: envKey ? 'env' : 'ai-dev-secret',
+  }
+}
+
+function createDeepSeekTransport(config: LiveDeepSeekConfig): Transport {
   return async (job) => {
     let raw = ''
     try {
       const result = await streamChat(
         {
           provider: 'deepseek',
-          baseUrl: DEEPSEEK.baseUrl,
-          model: DEEPSEEK.model,
-          apiKey,
+          baseUrl: config.baseUrl,
+          model: config.model,
+          apiKey: config.apiKey,
           extraBody: { max_tokens: job.maxTokens },
         },
         job.messages,
@@ -476,7 +542,7 @@ function createDeepSeekTransport(apiKey: string): Transport {
       return { raw, finishReason: result.finishReason, usage: result.usage }
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error)
-      throw new Error(redact(msg, apiKey))
+      throw new Error(redact(msg, config.apiKey))
     }
   }
 }
@@ -530,17 +596,14 @@ async function main() {
     return
   }
 
-  const apiKey = process.env.DEEPSEEK_API_KEY?.trim()
-  if (!apiKey) {
-    throw new Error('执行 --live 必须提供环境变量 DEEPSEEK_API_KEY（绝不写入仓库）')
-  }
+  const liveConfig = await loadLiveDeepSeekConfig()
 
   const ledgerPath = path.join(outDir, 'ledger.json')
   const { ledger, rows } = await runRecheck16Ledger({
     plan,
     cases,
     ledgerPath,
-    transport: createDeepSeekTransport(apiKey),
+    transport: createDeepSeekTransport(liveConfig),
   })
   await writeAtomicJson(path.join(outDir, 'results.json'), { summary, ledger, rows })
   await writeFile(path.join(outDir, 'report.md'), formatRecheck16Markdown(ledger, rows), 'utf8')

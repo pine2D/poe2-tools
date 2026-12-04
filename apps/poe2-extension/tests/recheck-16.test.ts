@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createHash } from 'node:crypto'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { GuideDictionary } from '@poe2-tools/guide-core'
@@ -8,8 +8,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   buildRecheck16Plan,
   formatRecheck16Markdown,
+  loadLiveDeepSeekConfig,
   MAX_REQUESTS,
   MAX_TOKENS,
+  parseProvidersEnv,
   type RecheckCase,
   runRecheck16Ledger,
 } from '../../../scripts/recheck-16'
@@ -180,5 +182,39 @@ describe('recheck-16 极小新账本复测脚本（全离线自造测试）', ()
     expect(rows).toEqual([])
     expect(MAX_REQUESTS).toBe(6)
     expect(MAX_TOKENS).toBe(30_000)
+  })
+
+  it('按 ai-dev 单文件规范读取 providers.env 与单目标密钥文件，冲突拒绝、缺项仅报变量名', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'recheck-16-cfg-'))
+    tempDirs.push(dir)
+    await mkdir(path.join(dir, 'secrets'), { recursive: true })
+    await writeFile(
+      path.join(dir, 'providers.env'),
+      '# comment\nDEEPSEEK_BASE_URL=https://api.deepseek.com\nDEEPSEEK_MODEL=deepseek-flash\n',
+      'utf8',
+    )
+    expect(parseProvidersEnv('DEEPSEEK_MODEL="deepseek-flash"\n# skip')).toEqual({
+      DEEPSEEK_MODEL: 'deepseek-flash',
+    })
+
+    // 缺项仅报变量名
+    await expect(loadLiveDeepSeekConfig({ env: {}, configDir: dir })).rejects.toThrow(
+      '缺少 DEEPSEEK_API_KEY',
+    )
+
+    // 仅单文件存在
+    await writeFile(path.join(dir, 'secrets', 'DEEPSEEK_API_KEY'), 'synthetic-file-key\n', 'utf8')
+    const fromFile = await loadLiveDeepSeekConfig({ env: {}, configDir: dir })
+    expect(fromFile).toEqual({
+      baseUrl: 'https://api.deepseek.com',
+      model: 'deepseek-flash',
+      apiKey: 'synthetic-file-key',
+      keySource: 'ai-dev-secret',
+    })
+
+    // 环境变量与单文件同时存在时拒绝冲突
+    await expect(
+      loadLiveDeepSeekConfig({ env: { DEEPSEEK_API_KEY: 'synthetic-env-key' }, configDir: dir }),
+    ).rejects.toThrow(/拒绝冲突/)
   })
 })
