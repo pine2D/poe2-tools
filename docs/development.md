@@ -6,9 +6,9 @@
 
 项目使用 pnpm monorepo、TypeScript 和静态前端，不部署翻译服务端。Chrome 扩展是当前主线，构筑汉化与首页黑曜装备检视台继续可用；`/craft/` 装备工坊自网站 `0.14.0` 起转为轻量归档引导页（保留历史目录校验与收藏比较测试），完整模拟器路线仍保留为历史资料。
 
-2026-12-03，网站 `0.15.0` 与扩展 `0.13.1` 通过 PR #7（`10b8bc6`）合入 `main` 并经生产 CI `47053696220` 部署发布（官网 `/downloads/poe2-extension-0.13.1.zip` 与 GitHub Release `ext-v0.13.1`，未上架 Chrome 应用商店）；详见[发布与验收状态](chrome-extension/release-readiness.md)。项目约束与当前优先级以 [CLAUDE.md](../CLAUDE.md) 为准。
+2026-12-03，网站 `0.15.0` 与扩展 `0.13.1` 通过 PR #7（`10b8bc6`）合入 `main` 并经生产 CI `47053696220` 部署发布（官网 `/downloads/poe2-extension-0.13.1.zip` 与 GitHub Release `ext-v0.13.1`，未上架 Chrome 应用商店）；详见[发布与验收状态](chrome-extension/release-readiness.md)。项目约束与当前优先级以 [AGENTS.md](../AGENTS.md) 为准。
 
-2026-10-22，扩展与攻略阅读代码已通过 PR #1 合入 main（`4608705`），0.10.1 已作为开发预览发布。正文语义质量仍未通过既定门槛；工程、交互与语义结果分别记录。项目约束与工作区状态以 [CLAUDE.md](../CLAUDE.md) 为准。
+2026-10-22，扩展与攻略阅读代码已通过 PR #1 合入 main（`4608705`），0.10.1 已作为开发预览发布。正文语义质量仍未通过既定门槛；工程、交互与语义结果分别记录。项目约束与工作区状态以 [AGENTS.md](../AGENTS.md) 为准。
 
 2026-10-23，v4 界面迁移通过 PR #2 以合并提交 `93763c5` 合入 main；网站 0.10.0 已部署，扩展 0.11.0 已作为开发预览发布（GitHub Release `ext-v0.11.0`，未上架 Chrome 应用商店），前一公开版本为网站 0.9.1、扩展 0.10.1。网站改版、真实下载与浏览器检查见[第四批网站验收](validation-2026-10-23-v4-site.md)。PR CI 与 main CI 的完整 `pnpm verify` 均通过；本地完整门禁的超时经诊断为宿主 CPU 吞吐波动，本地结果不作放行依据，以 CI 为准，见[完整门禁记录](validation-2026-10-23-v4-integration.md)。日常门禁不替代合并／发布前的完整门禁。四批界面复盘、第二轮用户裁定与修正见[v4 界面复盘](validation-2026-10-23-v4-ui-retrospective.md)。
 
@@ -76,7 +76,7 @@ pnpm exec vitest run apps/site/src/features/craft/SavedRouteComparison.test.tsx
 | `data/dict/`、`data/l10n/` | 独立国服／台服词典与扩展专用译文数据 |
 | `data/fixtures/` | 测试样本；自造样本入库，第三方本地样本不入库 |
 
-网站中 `src/pages/` 放首页与扩展介绍，`src/features/` 放构筑与装备工坊，`src/shared/` 放共用控件和样式。更细的边界见 [CLAUDE.md](../CLAUDE.md#仓库地图)。
+网站中 `src/pages/` 放首页与扩展介绍，`src/features/` 放构筑与装备工坊，`src/shared/` 放共用控件和样式。更细的边界见 [仓库地图](agent-reference.md#仓库地图)。
 
 ## 数据与样式维护
 
@@ -86,7 +86,7 @@ OpenDesign 的原地项目、impeccable 的读取范围、技能安装层级和 
 
 网站与扩展各界面的整体优化遵循[迭代方法及推荐路线](design-iteration.md)，先验证共同规则与任务差异，再按完整流程迁移；其中推荐方案不替代已确认的 DESIGN 规则。
 
-词典生成、来源登记、版本与覆盖率要求见 [CLAUDE.md](../CLAUDE.md#开发工作流) 和[数据源登记表](data-sources.md)。国服与台服独立生成，不能繁简互转补缺；不导入专有同行词库或游戏解包数据。
+词典生成、来源登记、版本与覆盖率要求见 [AGENTS.md](../AGENTS.md#开发工作流) 和[数据源登记表](data-sources.md)。国服与台服独立生成，不能繁简互转补缺；不导入专有同行词库或游戏解包数据。
 
 ```sh
 pnpm dict:check

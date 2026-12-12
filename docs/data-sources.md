@@ -408,7 +408,7 @@ GGG 官方 0.3.1 公告（`forum/view-thread/3860076`、`3862213`）作为点金
 - 国际服大版本前 PoB2 `dev` 分支通常已预适配；国服交易站滞后约一周。词典更新以国服 API 跟上为准。
 - 每次更新记录 `meta.json`：游戏版本、抓取时间、各来源条目数与哈希、启用的适配器。
 - 三服内容版本可能不同（如国际服 0.5.5 时国服仍 0.5），构建前先更新 `_overrides/versions.json`；每次构建把审计计数（重复 id、占位符不一致、键冲突、residualSuffix）写入 meta.json，突变即人工复核；交易站消歧后缀名单在 packages/dict-builder/src/adapters/tradeSuffix.ts，residualSuffix 非空时更新它。
-- 词典名称新增字符会让 `packages/ui-theme` 的 coverage.test 失败：运行 `pnpm ui-theme:fonts`，先用 `chore(ui-theme): 更新字体分片` 单独提交字体分片，再提交词典（流程见 `CLAUDE.md` 开发工作流）。
+- 词典名称新增字符会让 `packages/ui-theme` 的 coverage.test 失败：运行 `pnpm ui-theme:fonts`，先用 `chore(ui-theme): 更新字体分片` 单独提交字体分片，再提交词典（流程见 `AGENTS.md` 开发工作流）。
 
 ### 定向预兆人工规则依据
 

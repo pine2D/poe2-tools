@@ -98,7 +98,7 @@ components:
 
 ## 规范来源、范围与同步边界
 
-- [PRODUCT.md](PRODUCT.md) 维护产品事实、能力与验收边界；本文为唯一正式视觉与交互规范；[文案规则](docs/ui-copy.md) 维护措辞；[CLAUDE.md](CLAUDE.md) 维护工程、字体、合规与发布约束。
+- [PRODUCT.md](PRODUCT.md) 维护产品事实、能力与验收边界；本文为唯一正式视觉与交互规范；[文案规则](docs/ui-copy.md) 维护措辞；[AGENTS.md](AGENTS.md) 维护工程、字体、合规与发布约束。
 - Phase 0 v4.5 实时交互原型与生成脚本本地保存在被忽略目录 `docs/superpowers/design/poe2-tools-v4/explorations/2026-11-30-obsidian-forge/`，不入库；本文把所有已确认规则沉淀进版本控制。
 - Google Stitch 仅保存本文的单向派生 Design System 镜像（项目 `4166812352748156847` / 资产 `assets/16737616565798284336`），用于跨方向发散参考。受 Stitch 原生 Schema 枚举限制（无 `0px`、`system-ui` 与精确暗底映射），详见 [设计工作约定](docs/design-skills.md) 的近似边界说明：任何落地代码一律以本地根 `DESIGN.md` 为准，严禁反向从 Stitch 导出圆角、字体或底色。
 - 覆盖范围：网站首页（黑曜装备检视与预兆透视台 + CoE 真实词典中文搜索）、构筑汉化（角色配装槽位盘 + 等级时间轴 + 全阶段总览表）、扩展介绍页、`/craft/` 轻量归档引导页，以及 Chrome 扩展全部表面（弹窗、统一设置中心、CoE 页内自有浮层、攻略阅读侧栏、浅/深宿主页划词气泡）。

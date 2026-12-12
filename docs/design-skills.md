@@ -9,7 +9,7 @@
 | [PRODUCT.md](../PRODUCT.md) | 用户、产品能力、来源与验收边界 |
 | [DESIGN.md](../DESIGN.md) | 唯一正式设计真源（《锻铁展台》目标规范，并单列当前生产基线） |
 | [ui-copy.md](ui-copy.md) | 网站与扩展的文案规则 |
-| [CLAUDE.md](../CLAUDE.md) | 工程、数据、字体、版本与操作授权约束 |
+| [AGENTS.md](../AGENTS.md) | 工程、数据、字体、版本与操作授权约束 |
 | [design-system-v4.md](design-system-v4.md) | 旧版冷蓝直角 v4 归档快照，只用于历史实现核对 |
 | [design-system-pre-v4.md](design-system-pre-v4.md) | 更早“锻铜工作台”快照，只用于历史实现核对 |
 | `docs/superpowers/design/poe2-tools-v4/` | 本地原型工作目录（含 `explorations/2026-11-30-obsidian-forge/` v4.5 封板原型），本地保留，不入库 |
