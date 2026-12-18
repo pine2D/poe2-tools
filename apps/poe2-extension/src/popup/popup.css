@@ -431,3 +431,24 @@ footer .pt-disclaimer {
     outline-color: Highlight;
   }
 }
+
+.native-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  color: var(--ink-2);
+}
+.native-options select {
+  font: inherit;
+  color: inherit;
+  padding: var(--sp-1);
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+}
+.native-options input {
+  accent-color: var(--accent);
+  vertical-align: middle;
+}

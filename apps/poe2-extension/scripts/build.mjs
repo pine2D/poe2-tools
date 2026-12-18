@@ -71,19 +71,6 @@ for (const entry of ['selection', 'background']) {
     },
   })
 }
-// 侧边栏页面：单独一次 HTML 构建，产物 guide.html 与 assets/guide-*.js|css
-await build({
-  configFile: false,
-  root,
-  base: './',
-  publicDir: false,
-  build: {
-    outDir: 'dist',
-    emptyOutDir: false,
-    assetsInlineLimit: 0,
-    rollupOptions: { input: path.join(root, 'guide.html') },
-  },
-})
 await build({
   configFile: false,
   root,
@@ -105,6 +92,7 @@ if (manifest.version !== pkg.version) throw new Error('扩展版本不一致')
 await writeFile(path.join(root, 'dist/manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 const repoRoot = path.resolve(root, '../..')
 await buildDictionary(repoRoot, path.join(root, 'dist/assets/dictionary.json'), {
+  includeTaiwan: true,
   allowGray: !process.argv.includes('--no-gray'),
 })
 await buildGuideDictionary(repoRoot, path.join(root, 'dist/assets/guide-dictionary.json'), {
@@ -112,6 +100,11 @@ await buildGuideDictionary(repoRoot, path.join(root, 'dist/assets/guide-dictiona
 })
 
 await buildGuideStats(repoRoot, path.join(root, 'dist/assets/guide-stats.json'))
+await buildGuideDictionary(repoRoot, path.join(root, 'dist/assets/guide-dictionary-tw.json'), {
+  locale: 'zh-TW',
+  allowGray: !process.argv.includes('--no-gray'),
+})
+await buildGuideStats(repoRoot, path.join(root, 'dist/assets/guide-stats-tw.json'), 'zh-TW')
 
 await copyFile(path.resolve(root, '../../LICENSE'), path.join(root, 'dist/LICENSE.txt'))
 // 弹窗字体的许可文件随包发布（spec §7.6）

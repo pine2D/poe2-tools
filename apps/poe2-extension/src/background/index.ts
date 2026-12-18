@@ -1,11 +1,14 @@
 import type { GuideDictionary } from '@poe2-tools/guide-core'
 import { createGameLexicon, type Term } from '@poe2-tools/l10n-core'
-import { prefsFrom } from '../guide/prefs'
+import { clearOriginalHistory, prefsFrom, readerUsageKey } from '../guide/prefs'
 import { guideEngine } from '../guide/runtime'
 import { translateSelection } from '../guide/selection'
+import { guideSite, type Locale, localeOf } from '../guide/sites'
 import { createIdbStore } from '../guide/store/idb'
 import { readSites, SITES_KEY, siteMatches, sitePermission } from '../selection/sites'
 import { createSelectionBroker, type SelectionPort, type Sender } from './broker'
+import { pool } from './pool'
+import { runQuick } from './quick'
 
 interface BackgroundChrome {
   runtime: {
@@ -33,21 +36,28 @@ interface BackgroundChrome {
     onChanged: {
       addListener(callback: (changes: Record<string, unknown>, area: string) => void): void
     }
-    local: { get(key: string): Promise<Record<string, unknown>> }
+    local: {
+      get(key: string | null): Promise<Record<string, unknown>>
+      getKeys?(): Promise<string[]>
+      remove(keys: string[]): Promise<void>
+    }
     session: {
       get(key: string | null): Promise<Record<string, unknown>>
+      getKeys?(): Promise<string[]>
       set(value: Record<string, unknown>): Promise<void>
-      remove(key: string): Promise<void>
+      remove(key: string | string[]): Promise<void>
     }
   }
   scripting: {
     executeScript(injection: {
       target: { tabId: number; documentIds?: string[] }
       files?: string[]
-      func?: () => unknown
+      args?: string[]
+      func?: (() => unknown) | ((name: string) => void)
     }): Promise<Array<{ documentId: string; result?: unknown }>>
   }
   tabs: {
+    create(options: { url: string; openerTabId: number }): Promise<unknown>
     query(query: Record<string, never>): Promise<Array<{ id?: number; url?: string }>>
     get(id: number): Promise<{ id?: number; url?: string }>
     sendMessage(id: number, message: unknown, options: { documentId: string }): Promise<unknown>
@@ -64,21 +74,18 @@ const json = async <T>(file: string): Promise<T> => {
   if (!response.ok) throw Error('包内词典读取失败')
   return response.json() as Promise<T>
 }
-let assets: Promise<{
-  dictionary: GuideDictionary
-  stats: { terms: Term[]; hash: string; ruleVersion: string }
-}> | null = null
-const resources = () => {
-  assets ??= Promise.all([
-    json<GuideDictionary>('assets/guide-dictionary.json'),
-    json<{ terms: Term[]; hash: string; ruleVersion: string }>('assets/guide-stats.json'),
+const assets = new Map<Locale, ReturnType<typeof readAssets>>()
+async function readAssets(locale: Locale) {
+  const suffix = locale === 'zh-TW' ? '-tw' : ''
+  const [dictionary, stats] = await Promise.all([
+    json<GuideDictionary>(`assets/guide-dictionary${suffix}.json`),
+    json<{ terms: Term[]; hash: string; ruleVersion: string }>(`assets/guide-stats${suffix}.json`),
   ])
-    .then(([dictionary, stats]) => ({ dictionary, stats }))
-    .catch((error) => {
-      assets = null
-      throw error
-    })
-  return assets
+  const lexicon = createGameLexicon(stats.terms)
+  return {
+    dictionary,
+    stats: { hash: stats.hash, ruleVersion: stats.ruleVersion, resolve: lexicon.resolveStat },
+  }
 }
 const grantKey = (tabId: number) => `selection:${tabId}`
 const allowedAutomatic = async (url: string) => {
@@ -86,7 +93,16 @@ const allowedAutomatic = async (url: string) => {
   const site = sites.find((s) => siteMatches(s, url))
   return !!site && chrome.permissions.contains({ origins: [sitePermission(site)] })
 }
+// 只允许当前已连接的攻略主文档；换页、禁用和断开立即失效。
+const guides = new Map<string, SelectionPort>()
 const broker = createSelectionBroker({
+  guideAllowed(sender) {
+    return (
+      !!sender.documentId &&
+      guides.get(sender.documentId)?.sender?.tab?.id === sender.tab?.id &&
+      guides.has(sender.documentId)
+    )
+  },
   automatic: {
     allowed: allowedAutomatic,
     async getUrl(tabId) {
@@ -139,30 +155,136 @@ const broker = createSelectionBroker({
       .sendMessage(tabId, { type: 'selection-deactivate' }, { documentId })
       .catch(() => {})
   },
-  async run(block, signal) {
-    const prefs = prefsFrom((await chrome.storage.local.get('guide')).guide)
-    const store = createIdbStore({
+  async run(block, signal, localOnly) {
+    const d = await dependencies()
+    const engine = await d.engine()
+    return translateSelection(
+      block,
+      {
+        ...d,
+        engine: async () =>
+          engine && {
+            ...engine,
+            runner: {
+              run: (messages, onText, s) =>
+                pool.submit(
+                  () => -1,
+                  () => engine.runner.run(messages, onText, s),
+                  engine.origin,
+                ),
+            },
+          },
+      },
+      signal,
+      localOnly,
+    )
+  },
+})
+let readerStore: ReturnType<typeof createIdbStore> | undefined
+let readerCapacity = 0
+async function dependencies(selected?: Locale) {
+  const locale = selected ?? localeOf((await chrome.storage.local.get('guideLocale')).guideLocale)
+  const prefs = prefsFrom((await chrome.storage.local.get('guide')).guide)
+  if (!readerStore || readerCapacity !== prefs.cacheLimitMb) {
+    readerCapacity = prefs.cacheLimitMb
+    readerStore = createIdbStore({
       factory: indexedDB,
       capacityBytes: prefs.cacheLimitMb * 1024 * 1024,
       now: Date.now,
     })
-    const { dictionary, stats } = await resources()
-    const lexicon = createGameLexicon(stats.terms)
-    return translateSelection(
-      block,
-      {
-        dictionary: async () => dictionary,
-        stats: { hash: stats.hash, ruleVersion: stats.ruleVersion, resolve: lexicon.resolveStat },
-        store,
-        prefs: async () => prefs,
-        engine: () => guideEngine(prefs, store),
-        random: () => crypto.randomUUID().replaceAll('-', ''),
-      },
-      signal,
+  }
+  const store = readerStore
+  if (!assets.has(locale))
+    assets.set(
+      locale,
+      readAssets(locale).catch((e) => {
+        assets.delete(locale)
+        throw e
+      }),
     )
-  },
+  const loaded = assets.get(locale)
+  if (!loaded) throw Error()
+  const { dictionary, stats } = await loaded
+  return {
+    dictionary: async () => dictionary,
+    stats,
+    locale,
+    store,
+    prefs: async () => prefs,
+    engine: () => guideEngine(prefs, store),
+    random: () => crypto.randomUUID().replaceAll('-', ''),
+  }
+}
+chrome.runtime.onConnect.addListener((port) => {
+  if (!port.name.startsWith('native:')) return broker.connect(port)
+  const sender = port.sender
+  const site = guideSite(port.name.slice(7))
+  if (
+    !site ||
+    sender?.tab?.id === undefined ||
+    sender.id !== chrome.runtime.id ||
+    sender.frameId !== 0 ||
+    !sender.documentId ||
+    !sender.url ||
+    new URL(sender.url).origin !== new URL(port.name.slice(7)).origin
+  )
+    return port.disconnect()
+  const docId = sender.documentId
+  const tabId = sender.tab.id
+  guides.set(docId, port)
+  port.onDisconnect.addListener(() => {
+    if (guides.get(docId) === port) guides.delete(docId)
+  })
+  void chrome.storage.local.get('guideMaximum').then((v) => pool.setMaximum(v.guideMaximum))
+  void chrome.storage.local
+    .get('guideLocale')
+    .then(async (settings) => {
+      const locale = localeOf(settings.guideLocale)
+      const key = await readerUsageKey(tabId, port.name.slice(7))
+      const prior = (await chrome.storage.session.get(key))[key]
+      const initial =
+        typeof prior === 'number' && Number.isSafeInteger(prior) && prior > 0 ? prior : 0
+      if (guides.get(docId) !== port) return
+      runQuick(port, () => dependencies(locale), site, locale, {
+        initial,
+        save(used) {
+          void chrome.storage.session.set({ [key]: used })
+        },
+      })
+      port.postMessage({ type: 'ready', locale, used: initial })
+    })
+    .catch(() => port.disconnect())
 })
-chrome.runtime.onConnect.addListener(broker.connect)
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  const m = message as { type?: string } | null
+  if (!m || sender.id !== chrome.runtime.id) return
+  const fromGuide =
+    sender.frameId === 0 && !!sender.documentId && !!sender.url?.startsWith('https://')
+  if (fromGuide && sender.tab?.id !== undefined && m.type === 'quick-warm') {
+    const site = guideSite(sender.url ?? '')
+    if (!site) return
+    void chrome.storage.local
+      .get('guideDisabled')
+      .then(async (v) => {
+        if (!Array.isArray(v.guideDisabled) || !v.guideDisabled.includes(site))
+          await (await dependencies()).store.usage()
+      })
+      .then(
+        () => reply({ ok: true }),
+        () => reply({ ok: false }),
+      )
+    return true
+  }
+  if (fromGuide && sender.tab?.id !== undefined && m.type === 'quick-settings') {
+    void chrome.tabs
+      .create({ url: chrome.runtime.getURL('sites.html#guide'), openerTabId: sender.tab?.id })
+      .then(
+        () => reply({ ok: true }),
+        () => reply({ ok: false }),
+      )
+    return true
+  }
+})
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (
     !message ||
@@ -175,7 +297,15 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     .then(reply, () => reply({ ok: false, message: '划词未启用，请重试。' }))
   return true // Chrome 116 用字面 true 保持异步响应通道。
 })
+async function clearReaderUsage(id: number) {
+  const session = chrome.storage.session
+  const keys = session.getKeys ? await session.getKeys() : Object.keys(await session.get(null))
+  const prefix = `readerUsage:${id}:`
+  const matches = keys.filter((k) => k.startsWith(prefix))
+  if (matches.length) await session.remove(matches)
+}
 chrome.tabs.onRemoved.addListener((id) => {
+  void clearReaderUsage(id).catch(() => {})
   void broker.removed(id, true).catch(() => {})
 })
 
@@ -201,9 +331,14 @@ const refreshAutomatic = () => {
     .catch(() => {})
 }
 chrome.runtime.onStartup.addListener(refreshAutomatic)
-chrome.runtime.onInstalled.addListener(refreshAutomatic)
+chrome.runtime.onInstalled.addListener(() => {
+  void clearOriginalHistory(chrome.storage.local).catch(() => {})
+  refreshAutomatic()
+})
 chrome.permissions.onAdded.addListener(refreshAutomatic)
 chrome.permissions.onRemoved.addListener(refreshAutomatic)
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && 'guideMaximum' in changes)
+    void chrome.storage.local.get('guideMaximum').then((v) => pool.setMaximum(v.guideMaximum))
   if (area === 'local' && SITES_KEY in changes) refreshAutomatic()
 })

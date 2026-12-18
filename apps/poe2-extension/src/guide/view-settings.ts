@@ -38,7 +38,11 @@ const PROVIDER_NOTE: Record<Provider, string> = {
 const shortReason = (error: unknown) =>
   (error instanceof Error && error.message.trim() ? error.message.trim() : '未知错误').slice(0, 80)
 
-export function createSettingsView(doc: Document, h: SettingsHandlers): SettingsView {
+export function createSettingsView(
+  doc: Document,
+  h: SettingsHandlers,
+  standalone = false,
+): SettingsView {
   const radio = (value: Provider, label: string) =>
     el(
       doc,
@@ -81,6 +85,13 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
   )
   const confirm = el(doc, 'input', { type: 'checkbox', name: 'confirmOrigin', class: 'pt-switch' })
   const confirmText = el(doc, 'span')
+  let savedOrigin: string | null = null
+  const refreshKeyHint = () => {
+    const target =
+      values().provider === 'custom' ? originOf(baseUrl.value.trim()) : 'https://api.deepseek.com'
+    apiKey.placeholder =
+      savedOrigin && target === savedOrigin ? '已保存，留空表示不修改' : '粘贴你的 Key'
+  }
   let confirmedOrigins: readonly string[] = []
   // 已确认的地址显示为已勾选且不可取消（取消也不会撤销确认）；改到新地址后重新要求确认。
   const updateConfirm = () => {
@@ -93,8 +104,28 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
       : `我确认把选中的攻略段落发送到${origin ? ` ${origin}` : '（地址无效）'}`
   }
   baseUrl.addEventListener('input', () => {
+    refreshKeyHint()
     confirm.checked = false
     updateConfirm()
+  })
+  const gemini = el(
+    doc,
+    'button',
+    { type: 'button', class: 'pt-btn gemini-preset' },
+    '使用 Google Gemini 预设',
+  )
+  gemini.addEventListener('click', () => {
+    const radio = form.querySelector<HTMLInputElement>('input[value="custom"]')
+    if (radio) radio.checked = true
+    baseUrl.value = 'https://generativelanguage.googleapis.com/v1beta/openai/'
+    model.value = 'gemini-4-hydrogen'
+    updateProvider()
+    apiKey.value = ''
+    extra.value = ''
+    confirm.checked = false
+    updateConfirm()
+    updateDirty()
+    apiKey.focus()
   })
   const customFields = el(
     doc,
@@ -319,12 +350,18 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
         throw new Error(error)
       }
       apiKey.value = ''
+      savedOrigin =
+        values().provider === 'custom' ? originOf(baseUrl.value) : 'https://api.deepseek.com'
+      if (savedOrigin && !confirmedOrigins.includes(savedOrigin))
+        confirmedOrigins = [...confirmedOrigins, savedOrigin]
+      refreshKeyHint()
       savedService = serviceSnapshot()
       updateDirty()
-      return '已保存。'
+      return standalone ? '已保存。回到攻略页即可开始翻译。' : '已保存。'
     })
-  const save = button('保存服务并返回', 'pt-btn--primary save', () => {
+  const save = button(standalone ? '保存服务' : '保存服务并返回', 'pt-btn--primary save', () => {
     if (running) return
+    if (standalone) return saveService()
     guardLeave(save, limitsSnapshot() === savedLimits ? [] : ['限额'], saveService, true)
   })
   const back = button('返回', 'pt-btn--quiet settings-back', () => {
@@ -365,7 +402,7 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
       await h.onSaveLimits(charValue, cacheValue)
       savedLimits = limitsSnapshot()
       updateDirty()
-      return `已保存：${charValue} 字符、${cacheValue} MB 缓存。缓存上限在重新打开侧边栏后生效。`
+      return `已保存：${charValue} 字符、${cacheValue} MB 缓存。`
     })
   })
   const clearCache = button('清除缓存', 'pt-btn--quiet clear-cache', () =>
@@ -444,6 +481,7 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
       el(doc, 'legend', {}, '翻译服务'),
       radio('deepseek', 'DeepSeek（默认）'),
       radio('custom', 'OpenAI 兼容自定义接口'),
+      gemini,
       providerNote,
     ),
     customFields,
@@ -465,7 +503,7 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
     ),
     serviceDirty,
     el(doc, 'p', { class: 'note test-note' }, '测试连接只发送一条简短测试消息。'),
-    el(doc, 'div', { class: 'settings-actions' }, test, cancelTest, save, back),
+    el(doc, 'div', { class: 'settings-actions' }, test, cancelTest, save, standalone ? null : back),
     leaveConfirmation,
     message,
     el(doc, 'h2', {}, '限额'),
@@ -482,20 +520,28 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
     el(doc, 'div', { class: 'settings-actions' }, clearCache, clearAll),
     confirmation,
     dataMessage,
-    el(
-      doc,
-      'a',
-      { href: 'sites.html', target: '_blank', class: 'site-settings-link' },
-      '管理自动划词站点',
-    ),
+    ...(standalone
+      ? []
+      : [
+          el(
+            doc,
+            'a',
+            { href: 'sites.html#sites', target: '_blank', class: 'site-settings-link' },
+            '管理自动划词站点',
+          ),
+        ]),
   )
   const updateProvider = () => {
+    refreshKeyHint()
     const provider = values().provider
     customFields.hidden = provider !== 'custom'
     keyHelp.hidden = provider !== 'deepseek'
     providerNote.textContent = PROVIDER_NOTE[provider]
   }
-  form.addEventListener('change', updateProvider)
+  form.addEventListener('change', (event) => {
+    if ((event.target as HTMLInputElement).name === 'provider') apiKey.value = ''
+    updateProvider()
+  })
   form.addEventListener('input', updateDirty)
   form.addEventListener('change', updateDirty)
   form.addEventListener('submit', (e) => e.preventDefault())
@@ -535,7 +581,11 @@ export function createSettingsView(doc: Document, h: SettingsHandlers): Settings
       // 先按已确认地址回填确认框，再记录“已保存”快照，避免误报未保存修改。
       updateConfirm()
       apiKey.value = ''
-      apiKey.placeholder = hasKey ? '已保存，留空表示不修改' : '粘贴你的 Key'
+      savedOrigin = hasKey
+        ? v.provider === 'custom'
+          ? originOf(v.baseUrl)
+          : 'https://api.deepseek.com'
+        : null
       savedService = serviceSnapshot()
       savedLimits = limitsSnapshot()
       updateDirty()

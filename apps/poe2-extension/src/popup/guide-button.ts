@@ -1,83 +1,127 @@
-import type { GuidePrefs } from '../guide/prefs'
-
+import { el } from '../guide/dom'
+import { guideSite, localeOf, sites } from '../guide/sites'
 export interface GuideButtonApi {
   activeTab(): Promise<{ id: number } | null>
-  /** 当前标签页地址；about:blank 等拿不到地址的页面为 undefined。不提供该方法时不做页面类型判断 */
-  activeUrl?(): Promise<string | undefined>
-  /** 浏览器是否提供侧栏接口；缺省按提供处理 */
-  hasSidePanel?(): boolean
-  openGuide(tabId: number): Promise<boolean>
-  readGuidePrefs(): Promise<GuidePrefs>
-  writeGuidePrefs(prefs: GuidePrefs): Promise<void>
-  version(): string
+  activeUrl(): Promise<string | undefined>
+  command(
+    id: number,
+    path: string,
+    action: string,
+  ): Promise<{
+    ok: boolean
+    active?: boolean
+    failed?: number
+    original?: boolean
+    localOnly?: boolean
+    paused?: boolean
+    complete?: boolean
+    settled?: boolean
+    ask?: boolean
+    setup?: boolean
+  }>
+  read(key: string): Promise<unknown>
+  write(key: string, value: unknown): Promise<void>
 }
-
-/** 只有 http(s) 页面能翻译；about:blank、chrome://、扩展页等与划词入口一样不提供入口 */
-function translatable(url: string | undefined): boolean {
-  return /^https?:\/\//i.test(url ?? '')
-}
-
-// 独立于 CoE 状态视图：这里任何失败都不影响弹窗原有功能。
-export async function setupGuideButton(
-  doc: Document,
-  api: GuideButtonApi,
-  close: () => void,
-): Promise<void> {
+export async function setupGuideButton(doc: Document, api: GuideButtonApi, close: () => void) {
   const button = doc.querySelector<HTMLButtonElement>('#translate')
-  const notice = doc.querySelector<HTMLElement>('#guide-notice')
   const failure = doc.querySelector<HTMLElement>('#translate-error')
-  if (!button) return
-  try {
-    const tab = await api.activeTab()
-    const checkUrl = tab !== null && api.activeUrl !== undefined
-    const url = checkUrl ? await api.activeUrl?.() : undefined
-    // 首次说明展开或点“预览此页翻译范围”之后才算看过，只写一次
-    let markSeen = async () => {}
-    if (notice) {
-      const prefs = await api.readGuidePrefs()
-      const version = api.version()
-      if (prefs.noticeVersion !== version) {
-        notice.hidden = false
-        let written = false
-        markSeen = async () => {
-          if (written) return
-          written = true
-          await api.writeGuidePrefs({ ...prefs, noticeVersion: version }).catch(() => {})
-        }
-        notice.addEventListener('toggle', () => {
-          if ((notice as HTMLDetailsElement).open) void markSeen()
-        })
-      }
+  const tab = await api.activeTab()
+  const url = await api.activeUrl()
+  const site = guideSite(url ?? '')
+  if (!button || !site || !url || !tab) return
+  const path = new URL(url).pathname
+  const send = (action: string) =>
+    api.command(tab.id, path, action).catch(() => ({
+      ok: false,
+      active: false,
+      failed: 0,
+      original: false,
+      localOnly: false,
+      paused: false,
+      complete: false,
+      settled: false,
+      ask: false,
+      setup: false,
+    }))
+  const state = await send('status')
+  const run = async (action: string) => {
+    const r = await send(action)
+    if (r?.ok) close()
+    else if (failure) {
+      failure.hidden = false
+      failure.textContent = '请检查站点设置并刷新攻略页。'
     }
-    if (tab && (!checkUrl || translatable(url))) {
-      button.hidden = false
-      let opening = false
-      button.addEventListener('click', () => {
-        // 请求期间用 aria-disabled 而非 disabled，避免按钮丢失焦点
-        if (opening) return
-        opening = true
-        button.setAttribute('aria-disabled', 'true')
-        if (failure) failure.hidden = true
-        void markSeen()
-        void api.openGuide(tab.id).then((ok) => {
-          if (ok) close()
-          else {
-            opening = false
-            button.removeAttribute('aria-disabled')
-            if (failure) {
-              failure.hidden = false
-              // 先清空再写，连续失败时读屏也会重新播报
-              failure.textContent = ''
-              failure.textContent =
-                (api.hasSidePanel?.() ?? true)
-                  ? '未能打开侧边栏，请重试。'
-                  : '无法打开侧边栏，请更新 Chrome'
-            }
-          }
-        })
-      })
-    }
-  } catch {
-    button.hidden = true
   }
+  const settled = state?.localOnly || (state?.settled ?? state?.complete)
+  button.hidden = false
+  button.textContent = state?.original
+    ? '显示中文'
+    : state?.ask
+      ? '确认追加用量'
+      : settled
+        ? '恢复英文'
+        : state?.setup
+          ? '配置翻译服务'
+          : state?.active
+            ? '暂停翻译'
+            : state?.paused
+              ? '继续翻译'
+              : state?.failed
+                ? '重试未翻译内容'
+                : '翻译此页'
+  button.onclick = () =>
+    void run(state?.original ? 'toggle' : state?.active ? 'pause' : 'popup-start')
+  const toggle = el(
+    doc,
+    'button',
+    { type: 'button', class: 'pt-btn translate' },
+    state?.original ? '显示中文' : '恢复英文',
+  )
+  toggle.hidden = !!settled || !!state?.original
+  toggle.onclick = () => void run('toggle')
+  const show = el(doc, 'button', { type: 'button', class: 'pt-btn translate' }, '显示悬浮球')
+  show.onclick = () => void run('show')
+  const lang = el(
+    doc,
+    'select',
+    { 'aria-label': '翻译语言' },
+    el(doc, 'option', { value: 'zh-CN' }, '国服简体'),
+    el(doc, 'option', { value: 'zh-TW' }, '台服繁体'),
+  )
+  lang.value = localeOf(await api.read('guideLocale'))
+  lang.onchange = () => void api.write('guideLocale', lang.value).then(close)
+  const box = el(doc, 'input', { type: 'checkbox' })
+  const auto = ((await api.read('guideAuto')) ?? []) as string[]
+  box.checked = auto.includes(site)
+  box.onchange = () => {
+    if (
+      box.checked &&
+      !doc.defaultView?.confirm(
+        `自动将 ${sites[site][0]} 攻略正文发送到所选翻译服务，可能产生费用。开启自动翻译？`,
+      )
+    ) {
+      box.checked = false
+      return
+    }
+    void api
+      .write(
+        'guideAuto',
+        box.checked ? [...new Set([...auto, site])] : auto.filter((s) => s !== site),
+      )
+      .then(close)
+  }
+  button.after(
+    el(doc, 'div', { class: 'native-options' }, lang, el(doc, 'label', {}, box, '本站自动翻译')),
+    toggle,
+    show,
+  )
+  if (
+    !settled &&
+    !state?.original &&
+    !state?.ask &&
+    !state?.active &&
+    !state?.paused &&
+    !box.checked
+  )
+    button.after(el(doc, 'p', { class: 'guide-notice' }, '发送攻略正文至所选服务，可能产生费用。'))
 }

@@ -30,6 +30,7 @@ function say(text: string, tone: Tone) {
   status.dataset.tone = tone
 }
 // 设置没读到之前（含读取失败）状态字写“未读取”，不假装是“关闭”
+let taiwan = false
 let settingsLoaded = false
 function syncStates() {
   if (!settingsLoaded) {
@@ -90,7 +91,7 @@ function paintPage() {
     enabled: probe.status === 'reply' ? probe.reply.enabled : true,
     bilingual: false,
   }
-  const view = pageView(probe, basis)
+  const view = pageView(probe, basis, taiwan)
   const key = JSON.stringify(view)
   // 状态块是 live region：结果没变就不重写，避免读屏在每次重查时重复播报
   if (key === painted) return
@@ -231,12 +232,7 @@ void setupGuideButton(
   document,
   {
     activeTab: () => platform.activeTab(),
-    activeUrl: () => guidePlatform.activeUrl(),
-    hasSidePanel: () => guidePlatform.hasSidePanel(),
-    openGuide: (id) => guidePlatform.openGuide(id),
-    readGuidePrefs: () => guidePlatform.readGuidePrefs(),
-    writeGuidePrefs: (p) => guidePlatform.writeGuidePrefs(p),
-    version: () => platform.version(),
+    ...guidePlatform,
   },
   () => window.close(),
 ).catch(() => {})
@@ -246,3 +242,18 @@ void setupSelectionButton(
   { activeTab: () => platform.activeTab(), selection: guidePlatform.selection },
   () => window.close(),
 ).catch(() => {})
+
+// 切换台服后，CoE 开关描述也跟随当前词库。
+if (document.querySelector('#enabled-label'))
+  void guidePlatform
+    .read('guideLocale')
+    .then((locale) => {
+      if (locale !== 'zh-TW') return
+      taiwan = true
+      paintPage()
+      const label = document.querySelector('#enabled-label')
+      const description = document.querySelector('#enabled-desc')
+      if (label) label.textContent = '启用繁体中文'
+      if (description) description.textContent = '台服术语显示与中文搜索'
+    })
+    .catch(() => {})

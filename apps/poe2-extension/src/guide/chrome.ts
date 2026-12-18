@@ -83,7 +83,13 @@ export const guideChrome = {
     return prefsFrom((await chrome.storage.local.get('guide')).guide)
   },
   async writePrefs(prefs: GuidePrefs): Promise<void> {
-    await chrome.storage.local.set({ guide: prefs })
+    const previous = await guideChrome.readPrefs()
+    const changed =
+      previous.provider !== prefs.provider ||
+      (prefs.provider === 'custom' && previous.customBaseUrl !== prefs.customBaseUrl)
+    await chrome.storage.local.set(
+      changed ? { guide: prefs, guideAuto: [], readerConsent: false } : { guide: prefs },
+    )
   },
   // 注入只注册页面会话；后续命令只传范围/文本/编号，不传服务设置。
   async extract(tabId: number, scope: ReadScope = 'full'): Promise<unknown> {

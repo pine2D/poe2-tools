@@ -2,14 +2,11 @@ import './guide.css'
 import type { GuideDictionary } from '@poe2-tools/guide-core'
 import { createGameLexicon, type Term } from '@poe2-tools/l10n-core'
 import { guideChrome } from './chrome'
-import { resolveConfig } from './config'
 import { type Controller, createController, type ReadScope } from './controller'
-import { streamChat } from './engines/openai'
-import { limitError } from './prefs'
 import { guideEngine } from './runtime'
+import { serviceSettings } from './settings'
 import { createIdbStore } from './store/idb'
 import { createReadingView } from './view-reading'
-import { createSettingsView } from './view-settings'
 
 const app = document.querySelector('#app')
 
@@ -38,7 +35,7 @@ async function boot(root: Element) {
   )
   const lexicon = createGameLexicon(stats.terms)
 
-  const engine = () => guideEngine(prefs, store)
+  const engine = async () => guideEngine(await guideChrome.readPrefs(), store)
 
   // controller 在下方创建；这些回调只会在用户操作时执行，届时已经赋值。
   let controller: Controller
@@ -48,63 +45,19 @@ async function boot(root: Element) {
     prefs = next
   }
 
-  const settings = createSettingsView(document, {
-    async onSave(values) {
-      const resolved = resolveConfig(values, await store.getKey(), prefs.confirmedOrigins)
-      if (!resolved.ok) return resolved.error
-      await store.putKey(resolved.record)
-      await savePrefs({
-        ...prefs,
-        provider: values.provider,
-        customBaseUrl: values.provider === 'custom' ? resolved.config.baseUrl : prefs.customBaseUrl,
-        customModel: values.provider === 'custom' ? resolved.config.model : prefs.customModel,
-        extraBody: values.extraBody,
-        confirmedOrigins: [...new Set([...prefs.confirmedOrigins, resolved.origin])],
-      })
-      // 重读会移除首次配置提示，保存后把焦点交给常驻的设置入口。
+  const { settings, fillSettings } = serviceSettings(store, savePrefs, {
+    standalone: false,
+    loaded(next) {
+      prefs = next
+    },
+    cleared: () => controller.forgetEngine(),
+    close: () => showReading(),
+    async saved() {
       settingsTrigger = null
       await controller.start(readScope, { preserveSelection: true })
       showReading()
-      return null
     },
-    async onSaveLimits(charLimit, cacheLimitMb) {
-      const error = limitError('charLimit', charLimit) ?? limitError('cacheLimitMb', cacheLimitMb)
-      if (error) throw new Error(error)
-      await savePrefs({ ...prefs, charLimit, cacheLimitMb })
-    },
-    async onTest(values, signal) {
-      const resolved = resolveConfig(values, await store.getKey(), prefs.confirmedOrigins)
-      if (signal.aborted) throw signal.reason
-      if (!resolved.ok) throw new Error(resolved.error)
-      try {
-        await streamChat(resolved.config, [{ role: 'user', content: 'Reply with OK.' }], {
-          signal,
-          onText: () => {},
-        })
-        return '连接正常。'
-      } catch (error) {
-        if (signal.aborted) throw signal.reason
-        throw error
-      }
-    },
-    async onClearCache() {
-      await store.clearCache()
-    },
-    async onClearAll() {
-      await store.clearAll()
-      await savePrefs({
-        ...prefs,
-        confirmedOrigins: [],
-        customBaseUrl: '',
-        customModel: '',
-        extraBody: '',
-      })
-      controller.forgetEngine()
-    },
-    onRefresh: () => fillSettings(),
-    onClose: () => showReading(),
   })
-
   const reading = createReadingView(
     document,
     {
@@ -128,7 +81,8 @@ async function boot(root: Element) {
         void controller
           .restore()
           .catch(() => reading.setBanner('error', '页面已更换，请重新读取。')),
-      onIntroSeen: () => void savePrefs({ ...prefs, introSeen: true }),
+      onIntroSeen: () =>
+        void guideChrome.readPrefs().then((current) => savePrefs({ ...current, introSeen: true })),
     },
     guideChrome.version(),
   )
@@ -147,20 +101,6 @@ async function boot(root: Element) {
     restoreReadingPosition = null
   }
   // 用当前偏好、Key 状态与缓存占用回填设置表单（打开设置、清除数据后都会调用）
-  const fillSettings = async () => {
-    settings.fill(
-      {
-        provider: prefs.provider,
-        baseUrl: prefs.customBaseUrl,
-        model: prefs.customModel,
-        extraBody: prefs.extraBody,
-      },
-      { charLimit: prefs.charLimit, cacheLimitMb: prefs.cacheLimitMb },
-      !!(await store.getKey()),
-      await store.usage(),
-      prefs.confirmedOrigins,
-    )
-  }
   const showSettings = async () => {
     if (openingSettings) return
     openingSettings = true
@@ -200,7 +140,7 @@ async function boot(root: Element) {
     dictionary: () => json<GuideDictionary>('assets/guide-dictionary.json'),
     stats: { hash: stats.hash, ruleVersion: stats.ruleVersion, resolve: lexicon.resolveStat },
     store,
-    prefs: async () => prefs,
+    prefs: () => guideChrome.readPrefs(),
     engine,
     view: reading,
     random: randomHex,

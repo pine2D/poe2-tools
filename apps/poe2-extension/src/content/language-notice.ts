@@ -59,7 +59,7 @@ export function createLanguageNotice(doc: Document, options: NoticeOptions = {})
       // 只有提示正文是 live region；“关闭”按钮不放进 status 里（B3-08）
       const text = doc.createElement('p')
       text.setAttribute('role', 'status')
-      text.textContent = '请将右上角原站语言切换为 English，即可使用简体显示、中文搜索和装备转换。'
+      text.textContent = '请将右上角原站语言切换为 English，即可使用中文显示、中文搜索和装备转换。'
       header.append(createGem(doc, 16), title, by, close)
       section.append(header, text)
       shadow.append(section)

@@ -11,11 +11,21 @@ interface GuideChromeApi {
       set(value: Record<string, unknown>): Promise<void>
     }
   }
-  tabs?: { query(info: { active: boolean; currentWindow: boolean }): Promise<{ url?: string }[]> }
-  // 扩展 0.5.0：攻略翻译侧边栏。只在扩展页面（弹窗）调用。
-  sidePanel?: {
-    setOptions(options: { tabId: number; path: string; enabled: boolean }): Promise<void>
-    open(options: { tabId: number }): Promise<void>
+  tabs: {
+    sendMessage(
+      id: number,
+      m: object,
+    ): Promise<{
+      ok: boolean
+      url?: string
+      active?: boolean
+      original?: boolean
+      paused?: boolean
+    }>
+    query(info: {
+      active: boolean
+      currentWindow: boolean
+    }): Promise<{ id?: number; url?: string }[]>
   }
 }
 declare const chrome: GuideChromeApi
@@ -27,23 +37,17 @@ export const guidePlatform = {
   activeUrl: async (): Promise<string | undefined> => {
     try {
       const [tab] = (await chrome.tabs?.query({ active: true, currentWindow: true })) ?? []
-      return tab?.url
+      if (tab?.url || tab?.id === undefined) return tab?.url
+      // 浏览器未给弹窗活动页地址时，只询问已注入的攻略脚本。
+      return (await chrome.tabs.sendMessage(tab.id, { action: 'guide-location' }))?.url
     } catch {
       return undefined
     }
   },
-  hasSidePanel: (): boolean => Boolean(chrome.sidePanel),
-  // 必须在点击回调里同步发出两次调用：await 之后会丢失用户手势，sidePanel.open 会被拒绝。
-  openGuide: (tabId: number): Promise<boolean> => {
-    const panel = chrome.sidePanel
-    if (!panel) return Promise.resolve(false)
-    const set = panel.setOptions({ tabId, path: `guide.html?tab=${tabId}`, enabled: true })
-    const open = panel.open({ tabId })
-    return Promise.all([set, open]).then(
-      () => true,
-      () => false,
-    )
-  },
+  command: (id: number, path: string, action: string) =>
+    chrome.tabs.sendMessage(id, { action, path }),
+  read: async (key: string) => (await chrome.storage.local.get(key))[key],
+  write: (key: string, value: unknown) => chrome.storage.local.set({ [key]: value }),
   readGuidePrefs: async (): Promise<GuidePrefs> =>
     prefsFrom((await chrome.storage.local.get('guide')).guide),
   writeGuidePrefs: (prefs: GuidePrefs): Promise<void> => chrome.storage.local.set({ guide: prefs }),

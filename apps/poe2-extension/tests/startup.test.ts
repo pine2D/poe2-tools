@@ -15,6 +15,8 @@ vi.mock('../src/platform', () => ({
   platform: {
     resource: (path: string) => path,
     read: mocks.read,
+    locale: async () => 'zh-CN',
+    onLocale: vi.fn(),
     subscribe: mocks.subscribe,
     answer: mocks.answer,
   },

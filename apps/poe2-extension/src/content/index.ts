@@ -6,6 +6,7 @@ import { attachAttributeLayer } from './attribute-layer'
 import { attachImport } from './import-controller'
 import { attachInstructionLayout } from './instruction-layout'
 import { createLanguageNotice } from './language-notice'
+import { realmTerms } from './locale'
 import { attachModifierLayout } from './modifier-layout'
 import { attachPageLabels } from './page-labels'
 import { snapshot } from './page-state'
@@ -49,7 +50,9 @@ async function start() {
   const data = (await response.json()) as { schemaVersion: number; locale: string; terms: Term[] }
   if (data.schemaVersion !== 1 || data.locale !== 'zh-CN') throw new Error('扩展词典版本不兼容')
   step = 'other'
-  const lexicon = createGameLexicon(data.terms)
+  let locale = await platform.locale()
+  let terms = realmTerms(data.terms, locale)
+  let lexicon = createGameLexicon(terms)
   let stop: (() => void) | undefined
   // 非英文状态下原站衬线层未挂载：语言提示自己持有 L1 子集，标题与“关闭”才能用固定衬线
   const languageNotice = createLanguageNotice(document, { holdFont: () => holdSerifFont(document) })
@@ -79,14 +82,14 @@ async function start() {
           stops.push(attachSerif(document))
           stops.push(attachInstructionLayout(document))
           if (settings.bilingual) stops.push(attachModifierLayout(document))
-          stops.push(attachPageLabels(document, settings.bilingual))
+          stops.push(attachPageLabels(document, settings.bilingual, locale === 'zh-TW'))
           const stopText = attachTextLayer(document, lexicon, settings.bilingual)
           stops.push(stopText)
           stops.push(attachAttributeLayer(document, lexicon, settings.bilingual))
           const stopStats = attachStatLayer(document, lexicon, settings.bilingual)
           stops.push(stopStats)
           stops.push(attachSearch(document, lexicon))
-          stops.push(attachImport(document, data.terms))
+          stops.push(attachImport(document, terms))
           counters = [stopText.count, stopStats.count]
         } catch (error) {
           stop = undefined
@@ -108,6 +111,15 @@ async function start() {
     if (ready) reconcile()
   })
   step = 'settings'
+  platform.onLocale((value) => {
+    stop?.()
+    stop = undefined
+    mode = ''
+    locale = value
+    terms = realmTerms(data.terms, locale)
+    lexicon = createGameLexicon(terms)
+    if (ready) reconcile()
+  })
   const initial = await platform.read()
   step = 'other'
   if (!changedDuringRead) settings = initial

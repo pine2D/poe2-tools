@@ -265,3 +265,45 @@ describe('复盘第二批：设置页', () => {
       expect(summary.querySelector('.ui-icon')).not.toBeNull()
   })
 })
+
+it('应用 Gemini 预设会清除其他服务的 Key 草稿并重新要求确认', () => {
+  const v = mountSettings(handlers(), 'custom')
+  const input = (name: string) => v.root.querySelector<HTMLInputElement>(`[name="${name}"]`)
+  const key = input('apiKey')
+  if (!key) throw Error('没有 Key 输入框')
+  key.value = 'test-only'
+  const preset = [...v.root.querySelectorAll('button')].find((b) =>
+    b.textContent?.includes('Gemini'),
+  )
+  preset?.click()
+  expect(input('baseUrl')?.value).toBe('https://generativelanguage.googleapis.com/v1beta/openai/')
+  expect(input('model')?.value).toBe('gemini-4-hydrogen')
+  expect(key.value).toBe('')
+  expect(input('confirmOrigin')?.checked).toBe(false)
+})
+
+it('独立设置页直接提供 Gemini，保存时保留未提交的限额草稿', async () => {
+  const h = handlers()
+  const v = createSettingsView(document, h, true)
+  document.body.append(v.root)
+  v.fill(
+    { provider: 'deepseek', baseUrl: '', model: '', extraBody: '' },
+    { charLimit: 20000, cacheLimitMb: 50 },
+    false,
+    0,
+  )
+  v.root.hidden = false
+  const preset = v.root.querySelector<HTMLButtonElement>('.gemini-preset')
+  expect(preset?.closest('[hidden]')).toBeNull()
+  preset?.click()
+  expect(v.root.querySelector<HTMLInputElement>('[name=model]')?.value).toBe('gemini-4-hydrogen')
+  expect(v.root.querySelector<HTMLInputElement>('[value=custom]')?.checked).toBe(true)
+  expect(v.root.querySelector('.save')?.textContent).toBe('保存服务')
+  expect(v.root.querySelector('.settings-back')).toBeNull()
+  const limit = v.root.querySelector<HTMLInputElement>('[name=charLimit]')
+  if (!limit) throw Error('缺少限额')
+  limit.value = '9999'
+  click('.save')
+  await vi.waitFor(() => expect(h.onSave).toHaveBeenCalledOnce())
+  expect(limit.value).toBe('9999')
+})

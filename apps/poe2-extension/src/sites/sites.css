@@ -189,3 +189,56 @@ body {
     min-height: 44px;
   }
 }
+.options-nav {
+  display: flex;
+  gap: var(--sp-2);
+  margin: var(--sp-5) auto 0;
+  max-width: 840px;
+  border-bottom: 1px solid var(--line);
+}
+.options-nav a {
+  padding: var(--sp-2) var(--sp-3);
+  text-decoration: none;
+  color: var(--ink-2);
+  border-bottom: 2px solid transparent;
+}
+.options-nav a[aria-current],
+.options-nav a:hover {
+  color: var(--title-gold);
+  border-color: var(--bronze);
+}
+.options-nav a:focus-visible {
+  outline: 2px solid var(--title-gold);
+}
+.options-nav ~ .sites-settings {
+  margin-top: var(--sp-3);
+}
+.native-settings:not([hidden]) {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  max-width: 720px;
+  margin: auto;
+}
+.native-settings > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  border-top: 1px solid var(--line-2);
+  padding-top: var(--sp-3);
+}
+.native-settings strong {
+  margin-right: auto;
+}
+.native-settings select {
+  font: inherit;
+  color: inherit;
+  background: #201d19;
+  border: 1px solid #816741;
+  padding: var(--sp-2);
+}
+.native-settings input {
+  accent-color: #d6af6d;
+  vertical-align: middle;
+}

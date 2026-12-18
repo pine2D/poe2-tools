@@ -37,12 +37,10 @@ async function fixture() {
     'assets/popup-test.js': 'void 0;',
     'assets/popup-test.css':
       'h1{font-family:x}@font-face{font-family:x;src:url(./serif-sc-popup-test.woff2)}',
-    'guide.html':
-      '<!doctype html><html><head><link rel="stylesheet" href="./assets/guide-test.css"></head><body><script type="module" src="./assets/guide-test.js"></script></body></html>',
-    'assets/guide-test.js': 'console.log(1)',
-    'assets/guide-test.css':
-      'body{margin:0}@font-face{font-family:x;src:url(./serif-sc-guide-test.woff2)}',
     'extract.js': '(function(){globalThis.__poe2GuideExtract=function(){return null}})();',
+    'assets/guide-stats-tw.json': JSON.stringify(guideStatsFixture('zh-TW')),
+    'assets/guide-dictionary-tw.json':
+      '{"schemaVersion":1,"locale":"zh-TW","hash":"0123456789abcdef","entries":[{"id":"gem:a","en":"A","zh":"甲","kind":"gem","tier":"gray"}],"abbreviations":[],"sources":[],"allowGray":true}',
     'assets/guide-stats.json': JSON.stringify(guideStatsFixture()),
     'assets/guide-dictionary.json':
       '{"schemaVersion":1,"locale":"zh-CN","hash":"0123456789abcdef","entries":[{"id":"gem:a","en":"A","zh":"甲","kind":"gem","tier":"gray"}],"abbreviations":[],"sources":[],"allowGray":true}',
@@ -96,7 +94,6 @@ it.each([
   'NotoSerifSC-OFL.txt',
   'assets/serif-sc-popup-test.woff2',
   'assets/serif-sc-l1.woff2',
-  'assets/guide-test.js',
 ])('拒绝缺少 %s', async (name) => {
   const { root, dist } = await fixture()
   await rm(path.join(dist, name))
@@ -104,8 +101,8 @@ it.each([
 })
 // 这几项在集合比对前就要读取内容，缺失时直接报 ENOENT
 it.each([
-  'guide.html',
-  'assets/guide-test.css',
+  'assets/guide-dictionary-tw.json',
+  'assets/guide-stats-tw.json',
   'extract.js',
   'selection.js',
   'background.js',
@@ -262,7 +259,7 @@ it('划词内容脚本不得直接请求服务，后台允许包内联网代码'
   await expect(check(root)).rejects.toThrow('划词脚本不得发网络请求')
 })
 
-it('侧栏和站点只允许预算内的已登记固定标签子集', async () => {
+it('站点只允许预算内的已登记固定标签子集', async () => {
   const { root, dist } = await fixture()
   await copyFile(
     new URL('../../../packages/ui-theme/fonts/serif-sc-popup.woff2', import.meta.url),

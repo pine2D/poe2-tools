@@ -52,6 +52,11 @@ export function settingsFrom(value: unknown): Settings {
   }
 }
 export const platform = {
+  locale: async () => (await chrome.storage.local.get('guideLocale')).guideLocale,
+  onLocale: (fn: (v: unknown) => void) =>
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes.guideLocale) fn(changes.guideLocale.newValue)
+    }),
   resource: (path: string) => chrome.runtime.getURL(path),
   version: () => chrome.runtime.getManifest().version,
   read: async () => settingsFrom((await chrome.storage.local.get('settings')).settings),

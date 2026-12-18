@@ -386,12 +386,7 @@ export function createSitesView(doc: Document, api: SitesApi) {
     'main',
     { class: 'guide-settings sites-settings' },
     el(doc, 'h1', {}, '自动划词站点'),
-    el(
-      doc,
-      'p',
-      { class: 'note' },
-      '授权后自动显示划词入口，侧栏关闭也能使用。只有点击“翻译”才发送所选文字，不会自动调用 API。',
-    ),
+    el(doc, 'p', { class: 'note' }, '授权后自动显示划词入口，点击翻译时发送所选文字。'),
     el(
       doc,
       'p',

@@ -154,7 +154,7 @@ it('网页翻译与 CoE 中文显示独立分组，状态块和开关归于 CoE'
     'class="pt-divider popup-divider"',
     'id="reading-heading"',
     'id="translate"',
-    'id="guide-notice"',
+    'id="translate-error"',
   ]
   const at = order.map((s) => main.indexOf(s))
   expect(at.every((i) => i >= 0)).toBe(true)
@@ -184,12 +184,11 @@ it('主操作仅翻译此页使用绯红锻金，划词使用锻铁次操作，�
   expect(html).not.toContain('pt-motif--knot')
 })
 
-it('翻译此页按钮与一次性说明默认隐藏；说明出现后仍默认折叠', () => {
+it('翻译此页按钮默认隐藏，移除旧侧栏说明', () => {
   const translate = html.match(/<button[^>]*id="translate"[^>]*>/)?.[0] ?? ''
   expect(translate).toContain('class="pt-btn pt-btn--primary translate"')
   expect(translate).toMatch(/\shidden[\s>]/)
-  expect(html).toMatch(/<details id="guide-notice"[^>]*\shidden[\s>]/)
-  expect(html.match(/<details id="guide-notice"[^>]*>/)?.[0]).not.toMatch(/\sopen[\s>]/)
+  expect(html).not.toContain('id="guide-notice"')
   const rules = parseRules(css)
   for (const selector of ['.translate[hidden]', '.guide-notice[hidden]']) {
     const rule = rules.find((r) => r.selectors.includes(selector))
@@ -242,8 +241,5 @@ it('Zone B 桌面紧凑开关行（38px，非 CoE 页 34px 并隐藏说明）；
   )
   expect(body?.declarations.get('scrollbar-width')).toBe('thin')
   expect(body?.declarations.get('scrollbar-color')).toBe('var(--line-2) transparent')
-  // “管理自动划词站点”与“首次使用说明”同一行，省一行高度
-  expect(html).toMatch(
-    /<div class="popup-links">\s*<a class="site-settings-link"[\s\S]*?<details id="guide-notice"/,
-  )
+  expect(html).toMatch(/<a class="site-settings-link" href="sites.html"/)
 })

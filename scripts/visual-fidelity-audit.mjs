@@ -1514,11 +1514,38 @@ try {
           : '弹窗网页翻译主按钮 (#translate) 实际未绘制可见',
     }),
   )
+  for (const [id, route, current, selector] of [
+    ['default', '', 'service', 'form.settings-form input[type=password]'],
+    ['service', '#service', 'service', 'form.settings-form input[type=password]'],
+    ['native', '#native', 'native', '.native-settings input[type=checkbox]'],
+  ]) {
+    results.push(
+      await runSurface({
+        id: `ext-settings-${id}-390`,
+        label: `扩展 · 设置 ${route || '默认入口'}（390px）`,
+        url: `chrome-extension://${extId}/sites.html${route}`,
+        width: 390,
+        height: 680,
+        zone: 'B',
+        verify: async (sid) =>
+          (await waitForCondition(
+            sid,
+            `(() => {
+              ${IS_VISIBLE_FN}
+              return isVis(document.querySelector('nav a[href="#${current}"][aria-current=page]')) &&
+                isVis(document.querySelector('${selector}')) && !document.querySelector('#enabled');
+            })()`,
+          ))
+            ? null
+            : `设置入口 ${route || '默认'} 未显示目标控件或选中对应导航`,
+      }),
+    )
+  }
   results.push(
     await runSurface({
       id: 'ext-sites-390',
       label: '扩展 · 自动划词站点管理（390px）',
-      url: `chrome-extension://${extId}/sites.html`,
+      url: `chrome-extension://${extId}/sites.html#sites`,
       width: 390,
       height: 680,
       zone: 'B',
@@ -1527,7 +1554,7 @@ try {
           sid,
           `(() => {
             ${IS_VISIBLE_FN}
-            const h1 = document.querySelector('h1');
+            const h1 = Array.from(document.querySelectorAll('h1')).find(el => isVis(el));
             return isVis(h1) && (h1.textContent ?? '').includes('自动划词站点') && !document.querySelector('#enabled');
           })()`,
         ))

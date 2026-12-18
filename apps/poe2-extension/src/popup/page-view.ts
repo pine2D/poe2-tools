@@ -30,7 +30,7 @@ function searchName(missing: PageStateReply['searchMissing']): string {
 
 /** 优先级（裁定 7）：无应答 → 读取中 → 初始化失败 → 已关闭 → PoE1 → 语言 → 认不出原站 → 部分生效 → 生效中。
  *  “已关闭”只看弹窗已保存的设置 saved，不看应答里的 enabled：保存后内容脚本稍晚才收到变化，用应答会闪旧状态 */
-export function pageView(probe: PageProbe, saved: Settings): PageView {
+export function pageView(probe: PageProbe, saved: Settings, taiwan = false): PageView {
   if (probe.status === 'reading') return reading()
   if (probe.status === 'none') {
     const scope = probe.scope ?? 'unknown'
@@ -71,8 +71,8 @@ export function pageView(probe: PageProbe, saved: Settings): PageView {
       scope: 'coe',
       kind: 'mute',
       word: '未生效',
-      reason: '简体中文已关闭',
-      hint: '在下方打开“启用简体中文”即可生效。',
+      reason: taiwan ? '繁体中文已关闭' : '简体中文已关闭',
+      hint: taiwan ? '在下方打开“启用繁体中文”即可生效。' : '在下方打开“启用简体中文”即可生效。',
       action: null,
     }
   if (reply.page === 'unsupported')

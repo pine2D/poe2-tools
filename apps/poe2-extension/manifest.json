@@ -4,7 +4,7 @@
   "version": "0.14.19",
   "description": "非官方扩展：为新版 Craft of Exile 的 PoE2 页面提供国服简体术语显示，并可在攻略页按国服术语翻译正文。",
   "minimum_chrome_version": "116",
-  "permissions": ["storage", "activeTab", "scripting", "sidePanel"],
+  "permissions": ["storage", "activeTab", "scripting"],
   "background": {
     "service_worker": "background.js"
   },
@@ -22,6 +22,21 @@
       "matches": ["https://beta.craftofexile.com/*"],
       "js": ["content.js"],
       "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://mobalytics.gg/poe-2/*",
+        "https://www.mobalytics.gg/poe-2/*",
+        "https://poe2.com/*",
+        "https://www.poe2.com/*",
+        "https://poe-vault.com/poe2/*",
+        "https://www.poe-vault.com/poe2/*",
+        "https://maxroll.gg/poe2/*",
+        "https://domistae.github.io/poe2-leveling/*"
+      ],
+      "js": ["extract.js"],
+      "run_at": "document_start",
       "all_frames": false
     }
   ],

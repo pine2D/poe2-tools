@@ -44,7 +44,11 @@ async function loadLexiconModule() {
 }
 
 // 弹窗里唯一允许的外链：“检查更新”打开网站介绍页（只是导航，扩展不发请求）
-export const POPUP_LINKS = ['sites.html', 'https://poe2-tools.pine2d.com/extension/']
+export const POPUP_LINKS = [
+  'sites.html',
+  'sites.html#sites',
+  'https://poe2-tools.pine2d.com/extension/',
+]
 // 下面识别引用属性的口径一致：属性名前只要不是字母、数字、_、-（空白、引号、/、: 都算），等号两侧可有空白，
 // 这样 src = "…"、id="x"href="…"、<a/href="…">、xlink:href="…" 都会被识别。
 // src/href 以外能让页面发请求的属性，弹窗里一律不允许
@@ -131,8 +135,8 @@ const WEB_ACCESSIBLE_RESOURCES = [
     matches: ['https://beta.craftofexile.com/*'],
   },
 ]
-/** 扩展 0.5.0 起的权限：storage（设置）、activeTab + scripting（点击后读当前页）、sidePanel（攻略翻译） */
-export const PERMISSIONS = ['storage', 'activeTab', 'scripting', 'sidePanel']
+/** 扩展 0.5.0 起的权限：storage（设置）、activeTab + scripting（点击后读当前页） */
+export const PERMISSIONS = ['storage', 'activeTab', 'scripting']
 export const MINIMUM_CHROME = '116'
 /** 商店草稿公钥：固定网站 ZIP 与商店版的扩展身份，不是 API Key 或私钥。 */
 export const MANIFEST_KEY =
@@ -147,10 +151,10 @@ const PROVIDER_MARKERS = ['api.deepseek.com', '/chat/completions']
 const GUIDE_KINDS = ['gem', 'passive', 'ascendancy', 'class', 'base', 'unique', 'keyword', 'jargon']
 
 /** 攻略词典：结构、身份唯一、来源等级合法 */
-export function validateGuideDictionary(dict) {
+export function validateGuideDictionary(dict, locale = 'zh-CN') {
   if (
     dict.schemaVersion !== 1 ||
-    dict.locale !== 'zh-CN' ||
+    dict.locale !== locale ||
     typeof dict.hash !== 'string' ||
     !/^[0-9a-f]{16}$/.test(dict.hash) ||
     !Array.isArray(dict.entries) ||
@@ -181,22 +185,22 @@ export function validateGuideDictionary(dict) {
 }
 
 /** 攻略词缀只能包含国服原始词缀，不能继承 CoE 的 UI、繁体或优选。 */
-export function validateGuideStats(dict) {
+export function validateGuideStats(dict, locale = 'zh-CN') {
   const source = dict.sources?.[0]
   if (
     dict.schemaVersion !== 1 ||
-    dict.locale !== 'zh-CN' ||
+    dict.locale !== locale ||
     dict.purpose !== 'guide-stat' ||
     dict.ruleVersion !== 'guide-stats-v1' ||
     !/^[a-f0-9]{16}$/.test(dict.hash) ||
     !Array.isArray(dict.terms) ||
     !dict.terms.length ||
     dict.sources?.length !== 1 ||
-    source.path !== 'data/l10n/stats/zh-CN.json' ||
+    source.path !== `data/l10n/stats/${locale}.json` ||
     source.tier !== 'primary' ||
     !/^[a-f0-9]{64}$/.test(source.sha256) ||
     source.snapshots?.length !== 2 ||
-    !['en', 'zh-CN'].every((locale) =>
+    !['en', locale].every((locale) =>
       source.snapshots.some((s) => s.locale === locale && /^[a-f0-9]{64}$/.test(s.sha256)),
     ) ||
     dict.terms.some(
@@ -394,7 +398,22 @@ export function validateManifest(m, version) {
     throw new Error('扩展图标路径不符合约定')
   const scripts = m.content_scripts
   if (
-    scripts?.length !== 1 ||
+    scripts?.length !== 2 ||
+    !same(scripts[1], {
+      matches: [
+        'https://mobalytics.gg/poe-2/*',
+        'https://www.mobalytics.gg/poe-2/*',
+        'https://poe2.com/*',
+        'https://www.poe2.com/*',
+        'https://poe-vault.com/poe2/*',
+        'https://www.poe-vault.com/poe2/*',
+        'https://maxroll.gg/poe2/*',
+        'https://domistae.github.io/poe2-leveling/*',
+      ],
+      js: ['extract.js'],
+      run_at: 'document_start',
+      all_frames: false,
+    }) ||
     !same(scripts[0].matches, ['https://beta.craftofexile.com/*']) ||
     !same(scripts[0].js, ['content.js']) ||
     scripts[0].all_frames !== false ||
@@ -449,27 +468,19 @@ export async function check(root = fileURLToPath(new URL('../', import.meta.url)
   for (const marker of PROVIDER_MARKERS)
     if (selection.includes(marker)) throw new Error('划词脚本含联网目标')
   new vm.Script(await readFile(path.join(dist, 'background.js'), 'utf8'))
-  const guide = await readFile(path.join(dist, 'guide.html'), 'utf8')
-  const guideResources = popupReferences(guide)
-  const guideFonts = []
-  for (const file of guideResources) {
-    if (!file.endsWith('.css')) continue
-    const css = await readFile(path.join(dist, file), 'utf8')
-    const external = popupStyleExternal(css)
-    if (external.length > 0) throw new Error(`侧边栏样式含外部引用：${external.join(' ')}`)
-    guideFonts.push(...popupFontReferences(css, file))
-  }
-  if (
-    guideResources.length !== 2 ||
-    guideResources.filter((file) => /^assets\/guide-[\w-]+\.js$/.test(file)).length !== 1 ||
-    guideResources.filter((file) => /^assets\/guide-[\w-]+\.css$/.test(file)).length !== 1
-  )
-    throw new Error('侧边栏构建资源集合不符合约定')
   validateGuideDictionary(
     JSON.parse(await readFile(path.join(dist, 'assets/guide-dictionary.json'), 'utf8')),
   )
   const guideStats = JSON.parse(await readFile(path.join(dist, 'assets/guide-stats.json'), 'utf8'))
   validateGuideStats(guideStats)
+  validateGuideDictionary(
+    JSON.parse(await readFile(path.join(dist, 'assets/guide-dictionary-tw.json'), 'utf8')),
+    'zh-TW',
+  )
+  validateGuideStats(
+    JSON.parse(await readFile(path.join(dist, 'assets/guide-stats-tw.json'), 'utf8')),
+    'zh-TW',
+  )
   const siteResources = popupReferences(await readFile(path.join(dist, 'sites.html'), 'utf8'))
   if (
     siteResources.length !== 2 ||
@@ -531,15 +542,15 @@ export async function check(root = fileURLToPath(new URL('../', import.meta.url)
     'extract.js',
     'selection.js',
     'background.js',
-    'guide.html',
+    'assets/guide-dictionary-tw.json',
     'sites.html',
     'Lucide-LICENSE.txt',
     ...siteResources,
     ...siteFonts,
-    ...guideFonts,
+
     'assets/guide-dictionary.json',
     'assets/guide-stats.json',
-    ...guideResources,
+    'assets/guide-stats-tw.json',
   ])
   const distFiles = []
   const files = await readdir(dist, { recursive: true, withFileTypes: true })
@@ -565,7 +576,7 @@ export async function check(root = fileURLToPath(new URL('../', import.meta.url)
   await checkLicenseFile(path.join(dist, 'NOTICE.txt'), EXTENSION_NOTICE_REQUIRED_LINES)
   // 弹窗只加载自己的独立字体子集（扩展 0.3.2 起与网站 shard0 解耦）：恰好一个 woff2，内容即 coverage.json 登记的弹窗子集
   const whitelist = await loadWhitelist()
-  for (const fonts of [guideFonts, siteFonts]) {
+  for (const fonts of [siteFonts]) {
     const files = [...new Set(fonts)]
     if (files.length !== 1) throw new Error(`固定标签字体必须恰好是 ${GUIDE_FONT_FILE}`)
     const data = await readFile(path.join(dist, files[0]))

@@ -12,7 +12,7 @@ const manifest = {
   key: MANIFEST_KEY,
   description: '非官方扩展：为新版 Craft of Exile 的 PoE2 页面提供国服简体术语显示。',
   minimum_chrome_version: '116',
-  permissions: ['storage', 'activeTab', 'scripting', 'sidePanel'],
+  permissions: ['storage', 'activeTab', 'scripting'],
   optional_host_permissions: ['https://*/*', 'http://*/*'],
   options_page: 'sites.html',
   content_security_policy: {
@@ -26,6 +26,21 @@ const manifest = {
       matches: ['https://beta.craftofexile.com/*'],
       js: ['content.js'],
       run_at: 'document_idle',
+      all_frames: false,
+    },
+    {
+      matches: [
+        'https://mobalytics.gg/poe-2/*',
+        'https://www.mobalytics.gg/poe-2/*',
+        'https://poe2.com/*',
+        'https://www.poe2.com/*',
+        'https://poe-vault.com/poe2/*',
+        'https://www.poe-vault.com/poe2/*',
+        'https://maxroll.gg/poe2/*',
+        'https://domistae.github.io/poe2-leveling/*',
+      ],
+      js: ['extract.js'],
+      run_at: 'document_start',
       all_frames: false,
     },
   ],
@@ -63,10 +78,10 @@ it('描述必须以“非官方扩展：”开头', () => {
     expect(() => validateManifest({ ...manifest, description }, '0.1.0')).toThrow('非官方扩展：')
 })
 
-it('权限必须恰为 storage、activeTab、scripting、sidePanel；tabs 与额外权限一律拒绝', () => {
+it('权限必须恰为 storage、activeTab、scripting；tabs 与额外权限一律拒绝', () => {
   for (const permissions of [
     ['storage'],
-    ['storage', 'activeTab', 'scripting'],
+    ['storage', 'activeTab', 'scripting', 'sidePanel'],
     ['storage', 'activeTab', 'scripting', 'sidePanel', 'tabs'],
     ['storage', 'activeTab', 'scripting', 'sidePanel', 'contextMenus'],
     ['sidePanel', 'scripting', 'activeTab', 'storage'],
@@ -76,9 +91,9 @@ it('权限必须恰为 storage、activeTab、scripting、sidePanel；tabs 与额
     )
 })
 
-it('入库 manifest.json 的 permissions 恰为四项，没有强制 host 权限，可选 host 仅按站点请求', () => {
+it('入库 manifest.json 的 permissions 恰为三项，没有强制 host 权限，可选 host 仅按站点请求', () => {
   const real = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'))
-  expect(real.permissions).toEqual(['storage', 'activeTab', 'scripting', 'sidePanel'])
+  expect(real.permissions).toEqual(['storage', 'activeTab', 'scripting'])
   expect(real.host_permissions).toBeUndefined()
   expect(real.optional_permissions).toBeUndefined()
   expect(real.optional_host_permissions).toEqual(['https://*/*', 'http://*/*'])

@@ -42,11 +42,10 @@ async function fixture(terms) {
     'dist/assets/popup-test.js': 'void 0;',
     // 弹窗恰好引用一个字体：扩展弹窗独立子集（扩展 0.3.2 起由 check.mjs 强制）
     'dist/assets/popup-test.css': '@font-face{src:url(./serif-sc-popup-test.woff2)}',
-    'dist/guide.html':
-      '<!doctype html><html><head><link rel="stylesheet" href="./assets/guide-test.css"></head><body><script type="module" src="./assets/guide-test.js"></script></body></html>',
-    'dist/assets/guide-test.js': 'console.log(1)',
-    'dist/assets/guide-test.css': 'body{margin:0}@font-face{src:url(./serif-sc-guide-test.woff2)}',
     'dist/extract.js': '(function(){globalThis.__poe2GuideExtract=function(){return null}})();',
+    'dist/assets/guide-stats-tw.json': JSON.stringify(guideStatsFixture('zh-TW')),
+    'dist/assets/guide-dictionary-tw.json':
+      '{"schemaVersion":1,"locale":"zh-TW","hash":"0123456789abcdef","entries":[{"id":"gem:a","en":"A","zh":"甲","kind":"gem","tier":"gray"}],"abbreviations":[],"sources":[],"allowGray":true}',
     'dist/assets/guide-stats.json': JSON.stringify(guideStatsFixture()),
     'dist/assets/guide-dictionary.json':
       '{"schemaVersion":1,"locale":"zh-CN","hash":"0123456789abcdef","entries":[{"id":"gem:a","en":"A","zh":"甲","kind":"gem","tier":"gray"}],"abbreviations":[],"sources":[],"allowGray":true}',
@@ -122,11 +121,7 @@ it('包检查拒绝缺失、截断或尺寸不符的图标', async () => {
 })
 
 it('包检查拒绝扩展页面样式与脚本内联位图纹理，同时放行自绘 SVG 与本地字体', async () => {
-  for (const rel of [
-    'dist/assets/popup-test.css',
-    'dist/assets/guide-test.css',
-    'dist/assets/sites-test.css',
-  ]) {
+  for (const rel of ['dist/assets/popup-test.css', 'dist/assets/sites-test.css']) {
     const root = await fixture([term])
     const prev = await readFile(path.join(root, rel), 'utf8')
     await writeFile(

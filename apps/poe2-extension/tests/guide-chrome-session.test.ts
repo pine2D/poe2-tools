@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { guideChrome } from '../src/guide/chrome'
+import { DEFAULT_PREFS } from '../src/guide/prefs'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -38,4 +39,21 @@ it('注入与命令只传所选范围和译文，定位模式恢复复用隔离�
   expect(await guideChrome.status(7)).toEqual({ snapshotId: 's', stale: false, changedIds: [] })
   await guideChrome.clear(7)
   expect(page.clear).toHaveBeenCalledOnce()
+})
+
+it('更换接收攻略的服务后重新确认，普通设置保留授权', async () => {
+  const set = vi.fn()
+  vi.stubGlobal('chrome', {
+    storage: { local: { get: async () => ({ guide: DEFAULT_PREFS }), set } },
+  })
+  const ordinary = { ...DEFAULT_PREFS, charLimit: 1500 }
+  await guideChrome.writePrefs(ordinary)
+  expect(set).toHaveBeenLastCalledWith({ guide: ordinary })
+  const next = {
+    ...ordinary,
+    provider: 'custom' as const,
+    customBaseUrl: 'https://example.org/api',
+  }
+  await guideChrome.writePrefs(next)
+  expect(set).toHaveBeenLastCalledWith({ guide: next, guideAuto: [], readerConsent: false })
 })
