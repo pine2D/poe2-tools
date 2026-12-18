@@ -39,7 +39,7 @@ pnpm extension:package
 2. 在 `apps/poe2-extension/CHANGELOG.md` 顶部写 `## [<版本>] - <YYYY-MM-DD>` 一段；这个日期会写进 `release.json` 与 GitHub Release，写预计推送的日期。推送日晚于这个日期时，推送前把日期改成实际推送日，再运行 `EXTENSION_RELEASE_AMEND=1 pnpm extension:release`（产物不变，只改日期）。
 3. 运行 `pnpm extension:release`：重新构建、打包并改写 `apps/poe2-extension/release.json`（版本、文件名、字节数、SHA-256、日期）。同一版本已记录另一份产物时会拒绝；只有日期不同时也会拒绝，并单独提示。该版本尚未推送发布时可用 `EXTENSION_RELEASE_AMEND=1 pnpm extension:release` 覆盖；已发布则只能再升版本——CI 的 verify 会比对 GitHub 上已发布的同版本附件，内容不同即失败。同一个尚未推送的版本在功能分支上分几个提交改动产物时：第一个提交运行 `pnpm extension:release`，之后每个改动产物的提交都运行 `EXTENSION_RELEASE_AMEND=1 pnpm extension:release`，`release.json` 与改动放在同一提交；中间提交不能单独推上 main，否则会以半成品发布该版本，之后只能再升版本。
 4. 运行 `pnpm verify`，把 `release.json`、版本号与 CHANGELOG 和改动一起提交。
-5. 推送 main（由用户执行）：CI 验证后部署网站，`/downloads/<文件>` 随站发布；部署成功后 `release-extension` job 创建 tag `ext-v<版本>` 与同名 GitHub Release（不标为 Latest），附件是同一个 zip。已有一致的 Release 则跳过，缺附件会补传，草稿、多余附件或内容不一致则失败，需要在 GitHub 上人工检查。推送含 `.github/workflows/` 改动时，HTTPS 令牌需要 `workflow` 权限（SSH 不受影响）。经 PR 合入时，分支里若有合并提交（例如扩展合入主线的 `feat/extension-release`），合并 PR 只能选“Create a merge commit”，或在 PR 的 CI 通过后本地快进推送；Squash 与 Rebase 会丢掉被合并分支的历史。
+5. 按[分支与提交规范](../../AGENTS.md#分支与提交规范)执行。Agent 只有在用户明确同意后才能推送。`main` 更新后，CI 验证通过即部署网站，`/downloads/<文件>` 随站发布。部署成功后 `release-extension` job 创建 tag `ext-v<版本>` 与同名 GitHub Release（不标为 Latest），附件是同一个 zip。已有一致的 Release 则跳过，缺附件会补传，草稿、多余附件或内容不一致则失败，需要在 GitHub 上人工检查。推送含 `.github/workflows/` 改动时，HTTPS 令牌需要 `workflow` 权限（SSH 不受影响）。经 PR 合入时，分支里若有合并提交（例如扩展合入主线的 `feat/extension-release`），合并 PR 只能选“Create a merge commit”，或在 PR 的 CI 通过后本地快进推送。Squash 与 Rebase 会丢掉被合并分支的历史。
 
 ### 下线 gray 来源
 

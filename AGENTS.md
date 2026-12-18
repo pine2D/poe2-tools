@@ -69,7 +69,7 @@ poe2-tools 是《流放之路 2》（Path of Exile 2，PoE2）辅助工具集：
   CoE 内容脚本与取文脚本不发网络请求；扩展不内置任何 API Key。
 - zh-CN 与 zh-TW 词典平行生成，绝不用 OpenCC 之类工具互转填充空缺。
 - 天赋与宝石表随游戏版本快照，`meta.json` 必须记录对应版本；不同版本的表不混用。
-- 未经用户明确要求，不执行 commit、push、rebase、reset，也不创建或切换分支。
+- 本地提交与推送按[分支与提交规范](#分支与提交规范)执行。未经用户明确要求，不执行 `rebase`、`reset`，也不创建或切换分支。
 
 ## 开发工作流
 
@@ -133,15 +133,17 @@ pnpm ui-theme:motif # 手动运行：由 motif.ts 重新生成母题 CSS 与 SVG
 - 推送 main 触发网站部署（扩展 zip 随站发布在 `/downloads/`），部署成功后 `release-extension` job 创建 tag `ext-v<版本>` 与
   GitHub Release（附件是同一个 zip，不标为 Latest；已有一致的 Release 即跳过，缺附件补传，草稿、多余附件或内容不一致即失败）。
   CI 的 verify 还比对 GitHub 上已发布的同版本附件，内容不同即失败：已发布的版本只能升版本，不能 amend。
-  推送由用户执行；推送含 `.github/workflows/` 改动时，HTTPS 令牌需要 `workflow` 权限（SSH 不受影响）。
+  推送含 `.github/workflows/` 改动时，HTTPS 令牌需要 `workflow` 权限（SSH 不受影响）。
 
 ## 分支与提交规范
 
-- `main` 保持可构建；开发分支用稳定可读的名字，经 PR 合入；禁止 force-push `main`。
+- 用户授权实施后，Agent 自行判断提交时机。对本任务已完成且通过必要验证的逻辑变更，可直接执行本地 `git commit`，无需逐次确认。只读任务、用户要求暂不提交或必要验证未通过时不提交。
+- 只有用户明确同意推送后，Agent 才能在授权范围内执行 `git push`。本地提交不代表同意推送。
+- `main` 保持可构建。开发分支用稳定可读的名字，经 PR 合入。禁止 force-push `main`。
 - 提交采用 Conventional Commits 1.0.0：`<type>(<scope>): <简体中文摘要>`。
 - type：`feat`、`fix`、`docs`、`test`、`refactor`、`perf`、`build`、`ci`、`chore`、`revert`。
 - scope：`build-core`、`dict-builder`、`build-l10n`、`dict`、`data`、`docs`、`ci`、`ui-theme`、`extension`；跨域时省略。
-- 一次提交一个逻辑变更，含其测试与文档；只显式暂存本次文件，不用 `git add -A`。
+- 一次提交一个逻辑变更，含相关测试与文档。修改前检查工作区和暂存区，按文件或改动块精确暂存，提交前复查实际差异与暂存内容。无法分离已有改动时保留现状并说明。禁止 `git add .` 和 `git add -A`。提交后报告短哈希和验证结果。
 - 破坏性变更用 `type(scope)!:` 并加 `BREAKING CHANGE:` footer。
 
 ## 完成标准
