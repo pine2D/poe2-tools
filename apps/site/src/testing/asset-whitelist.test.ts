@@ -13,6 +13,12 @@ import { expect, it } from 'vitest'
 
 // 已跟踪与未跟踪（但未被忽略）的文件，提交前新增的文件也在检查范围内
 function repoFiles(...paths: string[]): string[] {
+  // 字体重新分片后，未暂存删除的旧分片仍在索引中。只扫描工作树中实际存在的文件。
+  const deleted = new Set(
+    execFileSync('git', ['ls-files', '-z', '--deleted', '--', ...paths], {
+      encoding: 'utf8',
+    }).split('\0'),
+  )
   return execFileSync(
     'git',
     ['ls-files', '-z', '--cached', '--others', '--exclude-standard', ...paths],
@@ -21,7 +27,7 @@ function repoFiles(...paths: string[]): string[] {
     },
   )
     .split('\0')
-    .filter((path) => path !== '')
+    .filter((path) => path !== '' && !deleted.has(path))
 }
 
 const SELF = 'apps/site/src/testing/asset-whitelist.test.ts'
