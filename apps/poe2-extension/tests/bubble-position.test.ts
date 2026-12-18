@@ -33,3 +33,9 @@ describe('划词入口避让已有译文', () => {
     expect(result.y + 68).toBeLessThanOrEqual(708)
   })
 })
+
+import { bubbleWidth } from '../src/selection/entry-position'
+
+it('定位时保留桌面宽度上限及窄窗边距', () => {
+  expect([1920, 360, 170].map(bubbleWidth)).toEqual([380, 336, 146])
+})

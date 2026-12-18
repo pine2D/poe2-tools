@@ -52,3 +52,5 @@ export function entryPosition(
     }
   return best
 }
+
+export const bubbleWidth = (viewport: number) => Math.max(1, Math.min(380, viewport - 24))

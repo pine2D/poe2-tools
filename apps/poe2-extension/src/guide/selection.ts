@@ -8,6 +8,7 @@ export async function translateSelection(
   block: GuideBlock,
   deps: SelectionDeps,
   signal: AbortSignal,
+  localOnly = false,
 ): Promise<SelectionResult> {
   const outcome: { result: Extract<SelectionResult, { ok: true }> | null } = { result: null }
   let prepared: readonly PreparedBlock[] = []
@@ -54,14 +55,14 @@ export async function translateSelection(
       setBanner: (kind, message) => {
         if (kind === 'setup') {
           setup = true
-          error = '请先在攻略侧边栏的“设置”中配置翻译服务。'
+          error = '请点扩展图标，打开“翻译与划词设置”并配置服务。'
         } else if (kind === 'error' || kind === 'info') error = message
       },
       setUsage: (text) => {
         usage = text
       },
       ask: async () => {
-        error = '选中文字超过设置的字符上限，请缩小选区或在侧栏设置中调整。'
+        error = '选中文字超过设置的字符上限，请缩小选区或在翻译设置中调整。'
         return false
       },
     },
@@ -70,6 +71,8 @@ export async function translateSelection(
   signal.addEventListener('abort', cancel, { once: true })
   try {
     if (!signal.aborted) await controller.start('selection')
+    if (localOnly && !signal.aborted && !outcome.result)
+      return { ok: false, needsAction: true, setup, message: setup ? '配置翻译服务' : '翻译' }
     if (!signal.aborted && !outcome.result && !setup) await controller.begin()
     if (signal.aborted) return { ok: false, message: '已取消翻译。' }
     return outcome.result ? { ...outcome.result, usage } : { ok: false, message: error }

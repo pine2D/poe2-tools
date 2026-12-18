@@ -14,13 +14,15 @@ declare const chrome: {
 }
 const page = globalThis as { __poe2Selection?: { destroy(): void } }
 page.__poe2Selection?.destroy()
-const selection = installSelection(document, window, requestSelection)
+const selection = installSelection(document, window, requestSelection, { preferences: true })
 const deactivate = (message: unknown, sender: { id?: string }) => {
   if (
     sender.id === chrome.runtime.id &&
     (message as { type?: string })?.type === 'selection-deactivate'
-  )
+  ) {
     page.__poe2Selection?.destroy()
+    ;(globalThis as { __readerPause?: (v: boolean) => void }).__readerPause?.(true)
+  }
 }
 chrome.runtime.onMessage.addListener(deactivate)
 page.__poe2Selection = {

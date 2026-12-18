@@ -35,7 +35,8 @@ export interface BrokerDeps {
     getPaused(tabId: number): Promise<string | null>
     setPaused(tabId: number, documentId: string | null): Promise<void>
   }
-  run(block: GuideBlock, signal: AbortSignal): Promise<SelectionResult>
+  guideAllowed?(sender: Sender): boolean
+  run(block: GuideBlock, signal: AbortSignal, localOnly?: boolean): Promise<SelectionResult>
 }
 const tabNumber = (id: unknown): id is number =>
   typeof id === 'number' && Number.isSafeInteger(id) && id >= 0
@@ -134,9 +135,11 @@ export function createSelectionBroker(deps: BrokerDeps) {
     const revision = revisions.get(tabId) ?? 0
     const authorized = deps.getGrant(tabId).then(
       async (id) =>
-        id === sender.documentId &&
-        (!(await deps.automatic?.getUrl(tabId)) ||
-          (await deps.automatic?.allowed(sender.url ?? ''))),
+        (!!deps.guideAllowed?.(sender) &&
+          (await deps.automatic?.getPaused(tabId)) !== sender.documentId) ||
+        (id === sender.documentId &&
+          (!(await deps.automatic?.getUrl(tabId)) ||
+            (await deps.automatic?.allowed(sender.url ?? '')))),
       () => false,
     )
     let closed = false,
@@ -209,7 +212,7 @@ export function createSelectionBroker(deps: BrokerDeps) {
         // 仅在用户已发起的有界请求期间通信；结束或截止后清理，不维持空闲后台。
         pulse = setInterval(() => send({ type: 'working', id: request.id }), 20000)
         try {
-          const result = await deps.run(request.block, controller.signal)
+          const result = await deps.run(request.block, controller.signal, request.type === 'lookup')
           send({ type: 'result', id: request.id, result })
         } catch {
           send({

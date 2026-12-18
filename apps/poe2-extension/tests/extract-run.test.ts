@@ -1,5 +1,6 @@
 import { createMatcher, parseExtractResult, prepareBlock } from '@poe2-tools/guide-core'
 import { describe, expect, it } from 'vitest'
+import { scanPage } from '../src/extract/native'
 import { extractPage } from '../src/extract/run'
 
 const doc = (html: string) =>
@@ -138,6 +139,11 @@ describe('extractPage', () => {
     expect(r.ok && r.doc.source.fallback).toBeUndefined()
     expect(r.ok && r.doc.blocks.map((b) => b.text)).toEqual([
       '100% Monster Rarity craft',
+      'Leave bases at five mods before Chaos. '.repeat(3).trim(),
+    ])
+    // 同一结构必须经过原页入口，旧文档提取成功不能代表可在原页翻译。
+    const body = scanPage(page, 'poe2', new Map()).filter((part) => !part.local)
+    expect(body.map((part) => part.text)).toEqual([
       'Leave bases at five mods before Chaos. '.repeat(3).trim(),
     ])
   })

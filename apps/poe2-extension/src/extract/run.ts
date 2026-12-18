@@ -19,6 +19,7 @@ export interface PageLocation {
 }
 
 export interface ExtractOptions {
+  visibleOnly?: boolean
   scope: 'full' | 'selection' | 'region'
   regionRoot?: Element
   onBlock?: CaptureBlock
@@ -106,6 +107,39 @@ export function extractPage(
       options.onBlock,
     )
     blocks = sink.blocks
+  } else if (siteId === 'mobalytics' && options.visibleOnly) {
+    // 整篇快速翻译必须有明确的正文边界，不向页面根节点扩张。
+    let root =
+      doc.querySelector('h1')?.closest('article,main,[role="main"]') ??
+      doc.querySelector('article,main,[role="main"]')
+    if (!root) {
+      const headings = Array.from(doc.querySelectorAll('h2,h3,[role="heading"]'))
+      const overview = headings.find((h) => h.textContent?.trim() === 'Build Overview')
+      const gems = headings.find((h) => h.textContent?.trim() === 'Skill Gems')
+      if (overview && gems) {
+        for (
+          let parent = overview.parentElement;
+          parent && parent !== doc.body;
+          parent = parent.parentElement
+        ) {
+          if (parent.contains(gems)) {
+            root = parent
+            break
+          }
+        }
+      }
+    }
+    if (!root) return { ok: false, reason: 'empty' }
+    const sink = createSink(diagnostics)
+    collectBlocks(
+      root,
+      sink,
+      '[contenteditable],[role="textbox"],[role="tablist"],[role="dialog"],[class*="comment" i],[id*="comment" i],[class*="recommend" i],[data-ad-slot]',
+      undefined,
+      true,
+      options.onBlock,
+    )
+    blocks = sink.blocks
   } else if (siteId === 'mobalytics') {
     const moba = extractMobalytics(doc, loc.pathname, diagnostics)
     // 只有攻略页（路径带 slug）读不到内嵌状态才算适配器失效；列表页等本来就走通用提取
@@ -122,7 +156,10 @@ export function extractPage(
   } else blocks = extractGeneric(doc, diagnostics, options.onBlock)
 
   const chars = blocks.reduce((n, b) => n + b.text.length, 0)
-  if (!blocks.length || (scope === 'full' && chars < MIN_CHARS && pickRoot(doc) === doc.body))
+  if (
+    !blocks.length ||
+    (scope === 'full' && !options.visibleOnly && chars < MIN_CHARS && pickRoot(doc) === doc.body)
+  )
     return { ok: false, reason: 'empty' }
   const guide: GuideDocument = {
     version: 1,

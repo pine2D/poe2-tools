@@ -270,3 +270,18 @@ it('气泡结果携带术语映射，缓存命中也重新计算标注', async (
   })
   expect(d.run).toHaveBeenCalledTimes(1)
 })
+it('选中即查只能使用本地数据，不启动模型；显式翻译后可复用缓存', async () => {
+  const d = deps()
+  const signal = new AbortController().signal
+  expect(await translateSelection(block, d, signal, true)).toMatchObject({
+    ok: false,
+    needsAction: true,
+  })
+  expect(d.run).not.toHaveBeenCalled()
+  await translateSelection(block, d, signal)
+  expect(await translateSelection(block, d, signal, true)).toMatchObject({
+    ok: true,
+    origin: 'cache',
+  })
+  expect(d.run).toHaveBeenCalledTimes(1)
+})

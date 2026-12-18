@@ -28,8 +28,9 @@ function insertionPoint(source: BlockSource): { parent: Element; after: Node } |
   let { container } = source
   if (container.closest(UNSAFE) || source.endOffset !== source.end.length) return null
   const blockLike = (el: Element) =>
-    el.matches('p,div,section,article,li,h1,h2,h3,h4,h5,h6,blockquote,main,dt,dd,figcaption') ||
-    el.ownerDocument.defaultView?.getComputedStyle(el).display === 'block'
+    el.matches(
+      'p,div,section,article,summary,li,h1,h2,h3,h4,h5,h6,blockquote,main,dt,dd,figcaption',
+    ) || el.ownerDocument.defaultView?.getComputedStyle(el).display === 'block'
   // 独立 span 标题可以提升到完整容器；不能把选中的半句冒充整个段落。
   while (!blockLike(container)) {
     const parent = container.parentElement
@@ -75,7 +76,7 @@ export function appendTranslation(
   const shadow = host.attachShadow({ mode: 'open' })
   const style = doc.createElement('style')
   style.textContent =
-    ':host{display:block!important;margin:.45em 0 .8em!important;font:inherit!important;color:inherit!important;text-align:start!important;white-space:normal!important}:host([hidden]){display:none!important}.translation{display:block;padding:.35em .6em;border-inline-start:1px solid currentColor;background:color-mix(in srgb,currentColor 5%,transparent);overflow-wrap:anywhere;line-height:1.65;font-weight:400}.text{white-space:pre-wrap}small{display:block;font-size:.85em;margin-top:.25em}.notice{font-size:.9em;background:none}'
+    ':host{display:block!important;margin:.45em 0 .8em!important;font:inherit!important;color:inherit!important;text-align:start!important;white-space:normal!important}:host([hidden]){display:none!important}.translation{display:block;padding:.35em .6em;border-inline-start:1px solid currentColor;background:color-mix(in srgb,currentColor 5%,transparent);overflow-wrap:anywhere;font-size:clamp(16px,1em,20px);line-height:1.65;font-weight:400}.text{white-space:pre-wrap}small{display:block;font-size:.85em;margin-top:.25em}.notice{font-size:.9em;background:none}'
   style.textContent += TERM_STYLE
   const box = doc.createElement('span')
   box.className = notice ? 'translation notice' : 'translation'

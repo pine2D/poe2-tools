@@ -11,7 +11,7 @@ export const MAX_SELECTION_CHARS = 6000
 export const SELECTION_PORT = 'poe2-selection'
 export const REQUEST_TIMEOUT_MS = 90000
 export interface SelectionRequest {
-  type: 'translate'
+  type: 'translate' | 'lookup'
   id: string
   block: GuideBlock
 }
@@ -25,7 +25,7 @@ export type SelectionResult =
       usage: string
       message?: string
     }
-  | { ok: false; message: string }
+  | { ok: false; message: string; needsAction?: boolean; setup?: boolean }
 
 export function selectionDocument(block: GuideBlock): GuideDocument {
   return {
@@ -92,7 +92,7 @@ export function parseSelectionRequest(raw: unknown): SelectionRequest | null {
   const v = raw as Record<string, unknown>
   if (
     Object.keys(v).some((k) => !['type', 'id', 'block'].includes(k)) ||
-    v.type !== 'translate' ||
+    (v.type !== 'translate' && v.type !== 'lookup') ||
     typeof v.id !== 'string' ||
     !/^[a-zA-Z0-9-]{1,80}$/.test(v.id)
   )
@@ -115,5 +115,5 @@ export function parseSelectionRequest(raw: unknown): SelectionRequest | null {
     doc: selectionDocument(b as unknown as GuideBlock),
   })
   const block = parsed?.ok ? parsed.doc.blocks[0] : null
-  return block ? { type: 'translate', id: v.id, block } : null
+  return block ? { type: v.type, id: v.id, block } : null
 }

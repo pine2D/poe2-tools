@@ -4,7 +4,7 @@ import { el } from '../guide/dom'
 import { TERM_STYLE, translatedText } from '../guide/translated-text'
 import { disclosure, icon, labelIcon } from '../ui/icons'
 import { captureSelection } from './capture'
-import { entryPosition } from './entry-position'
+import { bubbleWidth, entryPosition } from './entry-position'
 import { MAX_SELECTION_CHARS, type SelectionResult } from './protocol'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -30,12 +30,14 @@ function brandMark(doc: Document, size: number): SVGSVGElement {
 export type SelectionTranslator = (
   block: GuideBlock,
   signal: AbortSignal,
+  localOnly?: boolean,
 ) => Promise<SelectionResult>
-const ORIGIN = {
-  engine: '机器译文',
-  cache: '机器译文 · 缓存',
-  dictionary: '词典译文',
-  preserved: '原样保留',
+declare const chrome: {
+  storage: {
+    local: { get(k: string[]): Promise<Record<string, unknown>>; set(v: object): Promise<void> }
+    onChanged: { addListener(f: () => void): void; removeListener(f: () => void): void }
+  }
+  runtime: { sendMessage(v: object): Promise<unknown> }
 }
 // 划词气泡浮于第三方网页之上：采用轻盈现代浮窗与 32px 迷你触发浮标，自然融入浅/深宿主页，仅保留克制的 1A 星标点缀；零位图、零外链，触屏自动放宽至 44px。
 const STYLE = `
@@ -43,7 +45,7 @@ const STYLE = `
 :host([data-dark]) { color-scheme: dark; --surface: #1d1c1b; --surface-bot: #171615; --border: rgba(218, 198, 162, 0.2); --border-strong: #9e7738; --divider: rgba(218, 198, 162, 0.12); --ink: #ebe5d8; --muted: #a59e92; --accent: #efd085; --accent-ink: #141210; --accent-btn-top: #9e2d24; --accent-btn-bot: #6d1812; --accent-btn-edge: #c99d4e; --hover: rgba(255, 248, 232, 0.09); --pressed-ink: #efd085; --pressed-bg: rgba(204, 158, 79, 0.16); --pressed-border: #cc9e4f; --focus: #efd085; --shadow: 0 12px 34px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.32); --trigger-bg: linear-gradient(180deg, #2a2825 0%, #1b1a18 100%); --trigger-shadow: 0 4px 14px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(251, 227, 162, 0.14); --ok-ink: #7cd48e; --ok-bg: rgba(124, 212, 142, 0.13); --err-ink: #f47e6e; --err-bg: rgba(244, 126, 110, 0.14); }
 * { box-sizing: border-box; }
 .panel { width: max-content; max-width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; overflow-anchor: none; background-color: var(--surface); background-image: linear-gradient(180deg, var(--surface), var(--surface-bot)); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 12px; font: 14px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; overflow-wrap: anywhere; scrollbar-color: var(--muted) transparent; scrollbar-width: thin; }
-.panel.expanded { min-width: 260px; max-width: min(380px, calc(100vw - 24px)); padding: 8px 14px 10px; }
+.panel.expanded { min-width: min(160px, 100%); max-width: min(380px, calc(100vw - 24px)); padding: 8px 14px 10px; }
 .panel.entry { padding: 0; border: 0; border-radius: 8px; background: transparent; box-shadow: none; overflow: visible; }
 .panel.entry .bubble-head { display: none; }
 .panel.entry .actions { margin: 0; }
@@ -72,6 +74,13 @@ p { margin: 0; white-space: pre-wrap; }
 .meta { margin-block: 4px; }
 .meta[data-tone=ok] { color: var(--ok-ink); background: var(--ok-bg); border-radius: 4px; padding: 4px 8px; font-weight: 500; }
 .meta[data-tone=error] { color: var(--err-ink); background: var(--err-bg); border-radius: 4px; padding: 4px 8px; }
+.panel.expanded.short { min-width:0;padding:4px 6px;display:flex;align-items:center;gap:2px;flex-wrap:wrap }
+.short .bubble-head {order:2;position:static;margin:0;padding:0;border:none;background:transparent}
+.short .output{margin:0;padding:3px 6px;cursor:pointer;font-size:15px;line-height:1.4}
+.short .meta{order:3}
+.short button[data-action=move],.short details{display:none}
+@media(hover:hover){.short:not(:hover,:focus-within) button:is([data-action=pin],[data-action=close]){display:none}}
+.short .output:focus-visible{outline:2px solid var(--focus)}
 .panel.expanded details { border-top: 1px solid var(--divider); }
 summary { min-height: 28px; padding: 4px 2px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; list-style: none; color: var(--muted); font-size: 12px; border-radius: 4px; }
 summary:hover { color: var(--ink); }
@@ -103,7 +112,40 @@ interface Bubble {
   cleanup(): void
 }
 
-export function installSelection(doc: Document, win: Window, translate: SelectionTranslator) {
+export function installSelection(
+  doc: Document,
+  win: Window,
+  translate: SelectionTranslator,
+  options: { translated?: (range: Range) => string; guide?: boolean; preferences?: boolean } = {},
+) {
+  let mode = 'flag',
+    consent = false,
+    paused = false
+  const preferences =
+    (options.guide || options.preferences) && typeof chrome !== 'undefined' && chrome.storage?.local
+  const refresh = (changes?: Record<string, unknown>, area?: string) => {
+    if (
+      changes &&
+      (area !== 'local' || !('readerSelection' in changes || 'readerConsent' in changes))
+    )
+      return
+    if (preferences)
+      void preferences.get(['readerSelection', 'readerConsent']).then((v) => {
+        mode = String(v.readerSelection ?? 'flag')
+        consent = v.readerConsent === true
+      })
+  }
+  if (preferences) {
+    refresh()
+    chrome.storage.onChanged.addListener(refresh)
+  }
+  const page = globalThis as { __poe2Selection?: unknown; __readerPause?: (value: boolean) => void }
+  if (options.guide)
+    page.__readerPause = (value) => {
+      paused = value
+      if (value) dismiss()
+    }
+
   const cards = new Set<Bubble>()
   let active: Bubble | undefined
   const raise = (card: Bubble) => {
@@ -179,8 +221,9 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       },
       position() {
         const width = Math.min(win.innerWidth, doc.documentElement.clientWidth || win.innerWidth)
-        host.style.maxWidth = `${Math.max(1, width - 24)}px`
-        panel.style.maxWidth = `${Math.max(1, width - 24)}px`
+        host.style.maxWidth = `${bubbleWidth(width)}px`
+        panel.style.maxWidth = `${bubbleWidth(width)}px`
+        const anchor = range?.getBoundingClientRect()
         const size = host.getBoundingClientRect()
         const below = (rect?.bottom ?? 12) + 8
         const wasExpanded = expanded
@@ -208,9 +251,26 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
           x = point.x
           y = point.y
         }
+        // 折行或缩放会移动选区，重新测量后优先放在下方，其次上方。
+        let available = win.innerHeight - y - 12
+        if (anchor && expanded && !moved) {
+          const down = win.innerHeight - anchor.bottom - 20
+          const up = anchor.top - 20
+          if (down >= Math.min(300, Math.max(180, size.height)) || down >= up) {
+            y = Math.max(12, Math.min(anchor.bottom + 8, win.innerHeight - 132))
+            available = win.innerHeight - y - 12
+          } else {
+            available = Math.min(win.innerHeight - 24, Math.max(120, up))
+            y = Math.max(
+              12,
+              Math.min(anchor.top - 8, win.innerHeight - 12) -
+                Math.min(available, panel.scrollHeight + 2),
+            )
+          }
+        }
         host.style.left = `${Math.max(12, Math.min(x, width - size.width - 12))}px`
         host.style.top = `${y}px`
-        panel.style.maxHeight = `${Math.max(60, win.innerHeight - y - 12)}px`
+        panel.style.maxHeight = `${Math.max(60, available)}px`
         positioned = true
       },
       close() {
@@ -321,6 +381,10 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
   }
 
   const show = (range: Range, block: GuideBlock) => {
+    const english = (globalThis as { __guideEnglish?: (r: Range) => string }).__guideEnglish?.(
+      range,
+    )
+    const existing = english || options.translated?.(range)
     const quote = range.toString(),
       href = win.location.href
     const card = shell(range)
@@ -338,6 +402,7 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
     const live = () => cards.has(card)
     card.cleanup = () => {
       copySeq++
+      win.clearTimeout(delay)
       abort?.abort()
     }
     const status = el(doc, 'p', { class: 'meta', role: 'status', hidden: true })
@@ -350,7 +415,7 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       el(doc, 'p', { class: 'source' }, block.text),
     )
     const issues = el(doc, 'p', { class: 'meta', hidden: true })
-    const copy = button('复制译文', 'copy', () => {
+    const copyText = () => {
       const seq = ++copySeq
       const text = output.textContent ?? ''
       labelIcon(copy, 'copy', '复制译文')
@@ -371,7 +436,8 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
             }
           },
         )
-    })
+    }
+    const copy = button('复制译文', 'copy', copyText)
     labelIcon(copy, 'copy', '复制译文')
     copy.hidden = true
     panel.querySelector('[data-action=pin]')?.before(copy)
@@ -380,6 +446,7 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
     const cancel = button('取消', 'cancel', () => {
       abort?.abort()
       abort = null
+      status.hidden = false
       status.textContent = '已取消翻译。'
       start.disabled = false
       start.textContent = '重新翻译'
@@ -387,7 +454,21 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       cancel.hidden = true
     })
     cancel.hidden = true
-    const start = button('', 'translate', () => {
+    const remember = el(doc, 'input', { type: 'checkbox' })
+    const consentRow = el(doc, 'label', { class: 'meta', hidden: true }, remember, '以后不再询问')
+    let setup = false,
+      delay = 0
+    const run = (auto = false) => {
+      if (setup) {
+        void chrome.runtime.sendMessage({ type: 'quick-settings' })
+        return
+      }
+      const localOnly = auto || (!!preferences && !consent && !!consentRow.hidden)
+      if (!localOnly && !consentRow.hidden && remember.checked && preferences) {
+        consent = true
+        void preferences.set({ readerConsent: true })
+      }
+      consentRow.hidden = true
       if (!valid()) {
         card.close()
         return
@@ -395,6 +476,27 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       const current = captureSelection(doc, win.location, range)
       if (!current || JSON.stringify(current) !== JSON.stringify(block)) {
         card.close()
+        return
+      }
+      if (existing) {
+        card.persistent = true
+        card.entry = false
+        panel.classList.replace('entry', 'expanded')
+        output.textContent = existing
+        output.hidden = copy.hidden = false
+        compact(existing)
+        status.hidden = true
+        if (
+          english &&
+          !panel.classList.contains('short') &&
+          range.toString().trim() !== range.commonAncestorContainer.textContent?.trim()
+        ) {
+          status.textContent = '原文段落'
+          status.hidden = false
+        }
+        start.hidden = true
+        labelIcon(copy, 'copy', english ? '复制英文' : '复制译文')
+        position()
         return
       }
       card.persistent = true
@@ -410,18 +512,21 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
       panel.classList.add('expanded')
       start.removeAttribute('aria-label')
       start.removeAttribute('title')
-      source.hidden = false
-      status.hidden = false
+      source.hidden = true
+      status.hidden = true
       output.hidden = true
       issues.hidden = true
       copy.hidden = true
-      status.textContent = '正在翻译…'
       start.disabled = true
-      cancel.hidden = false
       start.textContent = '翻译中…'
-      cancel.focus({ preventScroll: true })
-      position()
-      void translate(block, request.signal)
+      panel.style.visibility = 'hidden'
+      delay = win.setTimeout(() => {
+        if (!live() || abort !== request) return
+        panel.style.visibility = ''
+        cancel.hidden = false
+        position()
+      }, 300)
+      void translate(block, request.signal, localOnly)
         .then(
           (result) => {
             if (!live() || request.signal.aborted) return
@@ -434,22 +539,32 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
               output.hidden = false
               copy.hidden = false
               usage.textContent = result.usage
-              usageDetails.hidden = !result.usage
-              status.textContent = [ORIGIN[result.origin], result.message]
-                .filter(Boolean)
-                .join(' · ')
+              usageDetails.hidden = true
+              status.textContent = result.message ?? ''
+              status.hidden = !result.message
+              compact(result.text)
               issues.textContent = result.issues.length
                 ? `有 ${result.issues.length} 条待核对提示，请结合原文确认专名和含义。`
                 : ''
               issues.hidden = !result.issues.length
               start.hidden = true
+            } else if (result.needsAction) {
+              setup = !!result.setup
+              start.textContent = setup ? '配置翻译服务' : auto ? '翻译' : '确认翻译'
+              if (!auto && !setup) {
+                consentRow.hidden = false
+                status.hidden = false
+                status.textContent = '发送选中文字可能产生费用。'
+              }
             } else {
+              status.hidden = false
               status.textContent = result.message
               start.textContent = '重试翻译'
             }
           },
           () => {
             if (live() && !request.signal.aborted) {
+              status.hidden = false
               status.textContent = '翻译中断，请手动重试。'
               start.textContent = '重试翻译'
             }
@@ -457,6 +572,8 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
         )
         .finally(() => {
           if (!live() || abort !== request) return
+          win.clearTimeout(delay)
+          panel.style.visibility = ''
           abort = null
           start.disabled = false
           if (doc.activeElement === host && host.shadowRoot?.activeElement === cancel)
@@ -464,24 +581,47 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
           cancel.hidden = true
           position()
         })
-    })
+    }
+    const start = button('', 'translate', () => run())
+    const compact = (value: string) => {
+      if (value.length > 36 || value.includes('\n') || /[。！？.!?]$/.test(value.trim())) return
+      panel.classList.add('short')
+      output.tabIndex = 0
+      output.setAttribute('role', 'button')
+      output.title = '点击复制'
+      output.onclick = (e) => {
+        if (e.isTrusted) copyText()
+      }
+      output.onkeydown = (e) => {
+        if (e.isTrusted && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault()
+          copyText()
+        }
+      }
+      panel.onpointerenter = panel.onpointerleave = () => position()
+    }
     start.setAttribute('aria-label', '翻译选中文字')
-    start.title = '翻译选中文字'
+    start.title = english ? '查看英文原文' : '翻译选中文字'
+    start.setAttribute('aria-label', start.title)
     start.append(brandMark(doc, 18))
     panel.append(
       el(doc, 'div', { class: 'actions' }, start, cancel),
       output,
       status,
       issues,
+      consentRow,
       source,
       usageDetails,
     )
     position()
-    return card
+    return { card, run }
   }
   const select = (event: Event) => {
+    if (options.guide && (page.__poe2Selection || paused)) return
+    const hot = event instanceof KeyboardEvent && event.altKey && event.code === 'KeyT'
+    if (mode === 'key' && !hot) return
     if (!event.isTrusted || [...cards].some((c) => event.composedPath().includes(c.host))) return
-    if (event instanceof KeyboardEvent && !(event.shiftKey || event.key === 'Shift')) return
+    if (event instanceof KeyboardEvent && !hot && !(event.shiftKey || event.key === 'Shift')) return
     const selection = win.getSelection()
     if (!selection?.rangeCount || selection.isCollapsed) {
       transient()
@@ -511,7 +651,8 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
     }
     const block = captureSelection(doc, win.location, range)
     if (block) {
-      const card = show(range, block)
+      const { card, run } = show(range, block)
+      if (hot || mode === 'auto') run(!hot)
       if (event instanceof KeyboardEvent && event.key === 'Shift')
         card.host.shadowRoot
           ?.querySelector<HTMLButtonElement>('[data-action=translate]')
@@ -535,11 +676,15 @@ export function installSelection(doc: Document, win: Window, translate: Selectio
   win.addEventListener('popstate', dismiss)
   win.addEventListener('hashchange', dismiss)
   win.addEventListener('resize', resize)
-  const toast = shell()
-  toast.notify('本页划词已启用，选中文字即可翻译。')
-  const toastTimer = setTimeout(toast.close, 4500)
-  toast.cleanup = () => clearTimeout(toastTimer)
+  if (!options.guide) {
+    const toast = shell()
+    toast.notify('本页划词已启用，选中文字即可翻译。')
+    const toastTimer = setTimeout(toast.close, 4500)
+    toast.cleanup = () => clearTimeout(toastTimer)
+  }
   function destroy() {
+    if (preferences) chrome.storage.onChanged.removeListener(refresh)
+    if (options.guide) delete page.__readerPause
     dismiss()
     doc.removeEventListener('pointerup', select)
     doc.removeEventListener('keyup', select)

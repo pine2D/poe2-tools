@@ -6,7 +6,11 @@ declare const chrome: {
   runtime: { connect(options: { name: string }): SelectionPort; lastError?: { message?: string } }
 }
 /** 内容脚本仅传受限文本，服务设置和 Key 从不经过此通道。 */
-export function requestSelection(block: GuideBlock, signal: AbortSignal): Promise<SelectionResult> {
+export function requestSelection(
+  block: GuideBlock,
+  signal: AbortSignal,
+  localOnly = false,
+): Promise<SelectionResult> {
   if (signal.aborted) return Promise.resolve({ ok: false, message: '已取消翻译。' })
   return new Promise((resolve) => {
     const id = crypto.randomUUID()
@@ -49,7 +53,7 @@ export function requestSelection(block: GuideBlock, signal: AbortSignal): Promis
         void chrome.runtime.lastError
         finish({ ok: false, message: '后台连接中断，请重新启用本页划词或手动重试。' })
       })
-      port.postMessage({ type: 'translate', id, block })
+      port.postMessage({ type: localOnly ? 'lookup' : 'translate', id, block })
     } catch {
       finish({ ok: false, message: '扩展已更新或不可用，请刷新页面后重新启用划词。' })
     }
