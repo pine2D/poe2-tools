@@ -1,0 +1,1110 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { runQuick } from '../src/background/quick'
+import { scanPage } from '../src/extract/native'
+import { startQuick } from '../src/extract/quick'
+import { streamChat } from '../src/guide/engines/openai'
+import { DEFAULT_PREFS } from '../src/guide/prefs'
+import type { Site } from '../src/guide/sites'
+import { createMemoryStore } from '../src/guide/store/memory'
+
+// 保留各站的结构差异，文案均为合成。禁区标记同时检查正文、行内占位符和附带语境。
+const excluded = `
+  <div class="recommendations"><p>Excluded suggestion.</p></div>
+  <div data-ad-slot="banner"><p>Excluded offer.</p></div>
+  <div role="dialog"><p>Excluded dialog.</p></div>
+  <div class="comments"><p>Excluded comment.</p></div>
+  <div class="profile"><p>Excluded profile.</p></div>
+  <aside><p>Excluded sidebar.</p></aside>
+  <p hidden>Excluded stage.</p><p contenteditable="true">Excluded edit.</p>`
+const maxroll = (body: string) => `<main><article>
+  <header><p>Excluded author.</p></header><section class="_PremiumStrip_x"><p>Excluded promotion.</p></section>
+  <div id="main-article">${body}</div></article></main>`
+const card = '<article class="_ArticleCard_x"><p>Excluded teaser.</p></article>'
+const pages = [
+  ['maxroll', maxroll('<p>BODY</p>NOISE')],
+  [
+    'poe2',
+    `<div id="main-content"><main><div class="grid">
+    <div class="juice-box-enter"><p>Excluded directory.</p></div>
+    <div class="juice-box-detail-enter"><h1>Guide</h1><div class="session-board">
+    <ul class="StrategyDiagram_legend__x"><li>Excluded legend.</li></ul>
+    <div class="session-socket"><ol><li>BODY</li></ol>NOISE</div></div></div>
+    <p>Excluded outside.</p></div></main></div>`,
+  ],
+  [
+    'vault',
+    `<main id="__main-content"><article><header><p>Excluded metadata.</p></header>
+    <div class="ArticleContent_article_wrapper__y"><div class="ArticleContent_article_content__z">
+    <p>BODY</p>NOISE</div></div><p>Excluded biography.</p></article></main>`,
+  ],
+  ['domistae', '<div class="index-container"><p class="section-intro">BODY</p>NOISE</div>'],
+  [
+    'domistae',
+    '<div class="container"><main class="main"><div class="step"><div class="step-content">BODY</div></div>NOISE</main></div>',
+  ],
+  [
+    'mobalytics',
+    '<main><section><h2>Build Overview</h2><p>BODY</p>NOISE</section><section><h2>Comments</h2><p>Excluded reply.</p></section></main>',
+  ],
+] as const
+
+// 真实的原页扫描、调度、请求序列化及写回。仅替换浏览器端口、内存词库和网络。
+function reader(
+  site: Site,
+  html: string,
+  pending?: Promise<void>,
+  reply?: (prompt: string) => Response,
+  model = 'test',
+) {
+  document.body.innerHTML = html
+  const bodies: string[] = []
+  const store = createMemoryStore({ capacityBytes: 1e6, now: () => 1 })
+  // 网络已替换为本地响应，模拟已配置的服务。
+  store.getKey = async () => ({
+    provider: 'custom',
+    model,
+    origin: 'https://example.invalid',
+    baseUrl: 'https://example.invalid',
+    apiKey: '',
+  })
+  let fromPage: (v: unknown) => void = () => {}
+  let toPage: (v: unknown) => void = () => {}
+  let close = () => {}
+  runQuick(
+    {
+      name: 'native',
+      postMessage: (v) => queueMicrotask(() => toPage(v)),
+      disconnect: () => close(),
+      onMessage: {
+        addListener: (fn) => {
+          fromPage = fn
+        },
+      },
+      onDisconnect: {
+        addListener: (fn) => {
+          close = fn
+        },
+      },
+    },
+    async () => ({
+      dictionary: async () => ({
+        schemaVersion: 1,
+        locale: 'zh-CN',
+        hash: 'test',
+        entries: [],
+        abbreviations: [],
+      }),
+      prefs: async () => DEFAULT_PREFS,
+      stats: {
+        hash: 'test',
+        ruleVersion: 'v1',
+        resolve: () => ({ status: 'unmatched', text: null, candidates: [] }),
+      },
+      store,
+      engine: async () => ({
+        provider: 'custom',
+        model,
+        params: '',
+        costText: () => '',
+        runner: {
+          run: (messages, onText, signal) =>
+            streamChat(
+              {
+                provider: 'custom',
+                model,
+                baseUrl: 'https://example.invalid/v1',
+                apiKey: '',
+              },
+              messages,
+              {
+                signal,
+                onText,
+                fetchImpl: async (_url, init) => {
+                  const body = String(init?.body)
+                  bodies.push(body)
+                  if (pending) await pending
+                  const prompt: string = JSON.parse(body).messages[1].content
+                  if (reply) return reply(prompt)
+                  const content = [...prompt.matchAll(/<s id="([^"]+)">([\s\S]*?)<\/s>/g)]
+                    .map(([, id, source]) => {
+                      const tokens = source?.match(/⟦\d+⟧/g) ?? []
+                      return `<t id="${id}">继续向前。${tokens.join('')}</t>`
+                    })
+                    .join('')
+                  return Response.json({
+                    choices: [{ message: { content }, finish_reason: 'stop' }],
+                  })
+                },
+              },
+            ),
+        },
+      }),
+      random: () => 'R',
+    }),
+    site,
+    'zh-CN',
+  )
+  vi.stubGlobal('chrome', {
+    runtime: {
+      connect: () => ({
+        postMessage: (v: unknown) => queueMicrotask(() => fromPage(v)),
+        disconnect: () => close(),
+        onDisconnect: { addListener: vi.fn() },
+        onMessage: {
+          addListener: (fn: typeof toPage) => {
+            toPage = fn
+            queueMicrotask(() => fn({ type: 'ready' }))
+          },
+        },
+      }),
+    },
+    storage: {
+      local: { get: async () => ({ guideAuto: [site], readerConsent: true }), set: vi.fn() },
+      onChanged: { addListener: vi.fn(), removeListener: vi.fn() },
+    },
+  })
+  return { ...startQuick(site), bodies }
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+})
+
+// 按跨服务实测遇到的响应形态合成，不保存玩家原文、密钥或真实响应。
+// 每种形态都用同一段恢复逻辑；从请求提取本次段号，不能依赖 DOM 扫描顺序。
+const replayFrames = (parts: string[], finish = 'stop') =>
+  new Response(
+    parts
+      .map((content) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`)
+      .join('') +
+      `data: ${JSON.stringify({ choices: [{ finish_reason: finish }] })}\n\ndata: [DONE]\n\n`,
+    {
+      headers: { 'content-type': 'text/event-stream' },
+    },
+  )
+
+it.each([
+  ['mistral/mistral-small-latest', 'sse'],
+  ['deepseek-flash', 'json'],
+  ['gemini-4-hydrogen', 'split'],
+  ['unknown-local-model', 'sse'],
+] as const)('Domistae 多段回放 %s，标记损坏只补发缺段，保留英文名可核对', async (model, format) => {
+  const attempts = new Map<string, number>()
+  const groups: string[][] = []
+  const rows = Array.from(
+    { length: 17 },
+    (_, i) => `<li><strong>Pick</strong> a reward after stage ${i + 10}.</li>`,
+  )
+  const r = reader(
+    'domistae',
+    `<article class="guide-content"><ul>${rows.join('')}<li>Chaotic Monsters</li></ul>${excluded}</article>`,
+    undefined,
+    (prompt) => {
+      const group: string[] = []
+      groups.push(group)
+      const parts = [...prompt.matchAll(/<s id="([^"]+)">([\s\S]*?)<\/s>/g)].map(
+        ([, id, source]) => {
+          const key = id ?? ''
+          group.push(key)
+          const n = (attempts.get(key) ?? 0) + 1
+          attempts.set(key, n)
+          if (source === 'Chaotic Monsters') return `<t id="${key}">Chaotic Monsters</t>`
+          // 仿照强调标记前多出的尖括号，仅破坏第二批。
+          const mark = groups.length === 2 ? '<' : ''
+          return `<t id="${key}">${mark}⟦0⟧选择⟦1⟧奖励，阶段⟦2⟧。</t>`
+        },
+      )
+      return format === 'json'
+        ? Response.json({
+            choices: [{ message: { content: parts.join('') }, finish_reason: 'stop' }],
+          })
+        : replayFrames(
+            format === 'split' ? parts.flatMap((part) => [part.slice(0, 4), part.slice(4)]) : parts,
+          )
+    },
+    model,
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({
+        settled: true,
+        done: 18,
+        review: 1,
+        failed: 0,
+      }),
+    )
+    expect(groups[1]?.length).toBeGreaterThan(1)
+    expect(Math.max(...groups.map((g) => g.length))).toBeLessThanOrEqual(7)
+    expect([...attempts].filter(([, n]) => n === 2).map(([id]) => id)).toEqual(groups[1])
+    expect(attempts.size).toBe(18)
+    expect(Math.max(...attempts.values())).toBe(2)
+    expect(
+      r.bodies.every((body) => JSON.parse(body).model === model && !body.includes('Excluded')),
+    ).toBe(true)
+    expect([...document.querySelectorAll('li strong')].map((n) => n.textContent)).toEqual(
+      Array(17).fill('选择'),
+    )
+    expect(document.querySelector('ul')?.textContent).toContain('阶段26')
+    expect(document.querySelector('ul')?.textContent).not.toContain('<')
+    r.command('toggle')
+    expect(document.querySelector('ul')?.textContent).toContain('Pick a reward after stage 26.')
+  } finally {
+    r.close()
+  }
+})
+
+it('升级总览的末句可能漏译，保留数字和强调，允许定位但不补发', async () => {
+  const r = reader(
+    'domistae',
+    '<article class="guide-content"><ul><li><strong>Keep a safe distance.</strong> Leave at least 3 steps between enemies and gain 1 step per 16 levels. Move back if they get too close.</li></ul></article>',
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">⟦0⟧保持安全距离。⟦1⟧间隔⟦2⟧步，每⟦4⟧级增加⟦3⟧步。</t>`])
+    },
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({
+        settled: true,
+        complete: false,
+        failed: 0,
+        review: 1,
+        done: 1,
+      }),
+    )
+    expect(document.querySelector('strong')?.textContent).toBe('保持安全距离。')
+    expect(document.querySelector('li')?.textContent).toContain('每16级增加1步')
+    expect(r.command('review-locate')).toMatchObject({ ok: true })
+    r.command('toggle')
+    expect(document.querySelector('li')?.textContent).toContain('Move back if')
+    r.command('toggle')
+    expect(r.bodies).toHaveLength(1)
+  } finally {
+    r.close()
+  }
+})
+
+it.each(['json', 'sse'] as const)(
+  '%s 拒绝和完整前段一起返回，保留前段，未发送的正文单独继续',
+  async (format) => {
+    const batches: string[][] = []
+    const r = reader(
+      'maxroll',
+      maxroll(
+        ['Go straight.', 'Look up.', 'Walk south.', 'Wait outside.']
+          .map((s) => `<p>${s}</p>`)
+          .join(''),
+      ),
+      undefined,
+      (prompt) => {
+        const ids = [...prompt.matchAll(/<s id="([^"]+)">([^<]*)<\/s>/g)]
+        batches.push(ids.map((m) => m[2] ?? ''))
+        if (batches.length === 1) {
+          const content = `<t id="${ids[0]?.[1]}">走直线。</t><t id="${ids[1]?.[1]}">半句`
+          const choice = { finish_reason: 'content_filter' }
+          if (format === 'json')
+            return Response.json({ choices: [{ ...choice, message: { content } }] })
+          return new Response(
+            'data: ' +
+              JSON.stringify({ choices: [{ ...choice, delta: { content } }] }) +
+              '\n\ndata: [DONE]\n\n',
+            { headers: { 'content-type': 'text/event-stream' } },
+          )
+        }
+        return replayFrames(ids.map((m) => `<t id="${m[1]}">继续前进。</t>`))
+      },
+    )
+    try {
+      await vi.waitFor(() =>
+        expect(r.command('status')).toMatchObject({
+          active: false,
+          done: 1,
+          failed: 2,
+          remaining: 1,
+          setup: false,
+        }),
+      )
+      expect(batches).toHaveLength(1)
+      expect(document.querySelector('#main-article p')?.textContent).toBe('走直线。')
+      expect(document.body.textContent).not.toContain('半句')
+      r.command('retry')
+      await vi.waitFor(() =>
+        expect(r.command('status')).toMatchObject({
+          done: 3,
+          failed: 0,
+          remaining: 1,
+          following: false,
+        }),
+      )
+      expect(batches[1]).toEqual(['Look up.', 'Walk south.'])
+      r.command('start')
+      await vi.waitFor(() =>
+        expect(r.command('status')).toMatchObject({ done: 4, failed: 0, remaining: 0 }),
+      )
+      expect(batches[2]).toEqual(['Wait outside.'])
+    } finally {
+      r.close()
+    }
+  },
+)
+
+it('一段被拒后可以先翻未发送的正文，弹窗重试只发原失败项', async () => {
+  const batches: string[][] = []
+  const r = reader(
+    'maxroll',
+    maxroll(
+      '<p>Look for another exit.</p><p>Take a short break.</p><p>Wait outside.</p><p>Go inside.</p>',
+    ),
+    undefined,
+    (prompt) => {
+      const ids = [...prompt.matchAll(/<s id="([^"]+)">([^<]*)<\/s>/g)]
+      batches.push(ids.map((m) => m[2] ?? ''))
+      if (batches.length === 1)
+        return Response.json({ choices: [{ message: { refusal: 'Declined' } }] })
+      return replayFrames(ids.map((m) => `<t id="${m[1]}">继续前进。</t>`))
+    },
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ following: false, failed: 3, remaining: 1 }),
+    )
+    r.command('remaining')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ done: 1, failed: 3, remaining: 0 }),
+    )
+    expect(batches[1]).toEqual(['Go inside.'])
+    expect(r.command('remaining')).toMatchObject({ ok: false })
+    r.command('popup-start')
+    await vi.waitFor(() => expect(r.command('status')).toMatchObject({ done: 4, failed: 0 }))
+    expect(batches[2]).toEqual(batches[0])
+  } finally {
+    r.close()
+  }
+})
+
+it.each([false, true])(
+  '单段外层标签损坏只补一次，不提示改设置，持续损坏 %s',
+  async (persistent) => {
+    let calls = 0
+    const r = reader('maxroll', maxroll('<p>Wait outside.</p>'), undefined, (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([
+        `<t id="${id}">等在外面。${++calls === 1 || persistent ? '</s>' : '</t>'}`,
+      ])
+    })
+    try {
+      await vi.waitFor(() =>
+        expect(r.command('status')).toMatchObject({
+          requests: 2,
+          active: false,
+          failed: persistent ? 1 : 0,
+          setup: false,
+          done: persistent ? 0 : 1,
+        }),
+      )
+      expect(document.querySelector('#main-article p')?.textContent).toBe(
+        persistent ? 'Wait outside.' : '等在外面。',
+      )
+      expect(calls).toBe(2)
+    } finally {
+      r.close()
+    }
+  },
+)
+
+it.each([
+  ['网关超时', () => new Response(null, { status: 504 })],
+  [
+    '整批拒绝',
+    () => Response.json({ choices: [{ message: { refusal: 'Declined' }, finish_reason: 'stop' }] }),
+  ],
+  [
+    '部分闭合后拒绝',
+    (id: string) => replayFrames([`<t id="${id}">向前走。</t>`], 'content_filter'),
+  ],
+] as const)('poe2.com 回放%s，已交付段保留，不自动重发或引导改 Key', async (name, reply) => {
+  const r = reader(
+    'poe2',
+    '<div class="entry-content"><p>Walk forward.</p><p>Read the next page.</p></div>',
+    undefined,
+    (prompt) => reply(prompt.match(/<s id="([^"]+)">/)?.[1] ?? ''),
+  )
+  try {
+    const done = name === '部分闭合后拒绝' ? 1 : 0
+    await vi.waitFor(
+      () =>
+        expect(r.command('status')).toMatchObject({
+          done,
+          failed: 2 - done,
+          remaining: 0,
+          active: false,
+          setup: false,
+        }),
+      { timeout: 2600 },
+    )
+    expect(r.bodies).toHaveLength(1)
+    if (done) expect(document.querySelector('p')?.textContent).toBe('向前走。')
+  } finally {
+    r.close()
+  }
+})
+
+it.each([
+  () => Response.json({ candidates: [] }),
+  () => Response.json({ choices: [{ message: { content: '请求已收到。' } }] }),
+  () =>
+    new Response('data: {"error":{"message":"bad"}}\n\ndata: [DONE]\n\n', {
+      headers: { 'content-type': 'text/event-stream' },
+    }),
+])('接口返回不兼容数据时原页停止，保留英文且只发一次 %#', async (reply) => {
+  const r = reader('maxroll', maxroll('<p>Walk forward.</p>'), undefined, reply)
+  try {
+    await vi.waitFor(() => expect(r.command('status')).toMatchObject({ failed: 1, active: false }))
+    expect(r.bodies).toHaveLength(1)
+    expect(document.body.textContent).toContain('Walk forward.')
+  } finally {
+    r.close()
+  }
+})
+
+it('先收到一段完整译文再报错，保留这一段并停止重发', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Walk forward.</p><p>Use another path.</p>'),
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      const content = `<t id="${id}">继续向前。</t>`
+      const data = JSON.stringify({ choices: [{ delta: { content } }] })
+      return new Response(`data: ${data}\n\ndata: {"error":{"message":"bad"}}\n\n`, {
+        headers: { 'content-type': 'text/event-stream' },
+      })
+    },
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ active: false, failed: 1, setup: true }),
+    )
+    expect(r.bodies).toHaveLength(1)
+    expect(document.body.textContent).toContain('继续向前。')
+    expect(document.body.textContent).toContain('Use another path.')
+  } finally {
+    r.close()
+  }
+})
+
+it('仅在确认后重译定位到的可疑段，原文往返和失败都保留其他译文', async () => {
+  let calls = 0
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Chaotic Monsters</p><p>Increase monster density.</p><p>Walk forward.</p>'),
+    undefined,
+    (prompt) => {
+      calls++
+      if (calls === 2) return new Response(null, { status: 402 })
+      const content = Array.from(
+        prompt.matchAll(/<s id="([^"]+)">([^<]*)<\/s>/g),
+        ([, id, src]) => {
+          const text =
+            src === 'Chaotic Monsters'
+              ? 'Chaotic Monsters'
+              : src === 'Walk forward.'
+                ? '向前走。'
+                : calls === 1
+                  ? '增加稀有度。'
+                  : '增加怪物密度。'
+          return `<t id="${id}">${text}</t>`
+        },
+      ).join('')
+      return Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }] })
+    },
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({
+        done: 3,
+        total: 3,
+        review: 2,
+        preservedNames: 1,
+        remaining: 0,
+        failed: 0,
+        complete: false,
+        settled: true,
+      }),
+    )
+    expect(r.command('review-send').ok).toBe(false)
+    r.command('review-locate')
+    r.command('review-locate')
+    r.command('review-one')
+    expect(r.bodies).toHaveLength(1)
+    r.command('review-send')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({
+        setup: true,
+        review: 2,
+        remaining: 0,
+        failed: 0,
+      }),
+    )
+    expect(document.body.textContent).toContain('增加稀有度。')
+    r.command('toggle')
+    expect(r.command('review-send').ok).toBe(false)
+    r.command('toggle')
+    r.command('review-locate')
+    r.command('review-locate')
+    r.command('review-one')
+    r.command('review-send')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({
+        review: 1,
+        done: 3,
+        failed: 0,
+        following: false,
+      }),
+    )
+    expect(document.body.textContent).toContain('增加怪物密度。')
+    expect(document.body.textContent).toContain('向前走。')
+    expect(r.bodies).toHaveLength(3)
+    for (const body of r.bodies.slice(1)) {
+      expect(body).toContain('Increase monster density.')
+      expect(body).not.toContain('Walk forward.')
+      expect(body).not.toContain('Chaotic Monsters')
+    }
+  } finally {
+    r.close()
+  }
+})
+
+it('单段重译被拒绝后不把其他待译段变成重试目标，下次明确启动才补齐', async () => {
+  let calls = 0
+  const r = reader('maxroll', maxroll('<p>Increase monster density.</p>'), undefined, (prompt) => {
+    if (++calls === 2) return new Response(null, { status: 401 })
+    const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+    const text = calls === 1 ? '提高稀有度。' : '另一段。'
+    const content = `<t id="${id}">${text}</t>`
+    return Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }] })
+  })
+  try {
+    await vi.waitFor(() => expect(r.command('status')).toMatchObject({ review: 1, done: 1 }))
+    r.command('stop')
+    document
+      .querySelector('#main-article')
+      ?.insertAdjacentHTML('beforeend', '<p>New unrelated section.</p>')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({
+        review: 1,
+        remaining: 1,
+        failed: 0,
+        following: false,
+      }),
+    )
+    r.command('review-locate')
+    r.command('review-one')
+    r.command('review-send')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ setup: true, review: 1, requests: 2 }),
+    )
+    expect(r.command('status')).toMatchObject({ remaining: 1, failed: 0 })
+    expect(r.command('retry').ok).toBe(false)
+    expect(r.bodies).toHaveLength(2)
+    r.command('start')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ remaining: 0, done: 2, review: 1 }),
+    )
+    expect(r.bodies[2]).toContain('New unrelated section.')
+    expect(r.bodies[2]).not.toContain('Increase monster density.')
+  } finally {
+    r.close()
+  }
+})
+
+it('全部重试按失败段集合发出，不附带刚展开的正文', async () => {
+  let calls = 0
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Walk straight.</p><p>Turn left.</p>'),
+    undefined,
+    (prompt) => {
+      if (++calls === 1) return new Response(null, { status: 401 })
+      const content = [...prompt.matchAll(/<s id="([^"]+)">/g)]
+        .map(([, id]) => `<t id="${id}">向前走。</t>`)
+        .join('')
+      return Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }] })
+    },
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ failed: 2, following: false }),
+    )
+    document.querySelector('#main-article')?.insertAdjacentHTML('beforeend', '<p>Wait here.</p>')
+    await vi.waitFor(() => expect(r.command('status')).toMatchObject({ remaining: 1 }))
+    r.command('retry')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({
+        failed: 0,
+        done: 2,
+        remaining: 1,
+        following: false,
+      }),
+    )
+    expect(r.bodies).toHaveLength(2)
+    expect(r.bodies[1]).not.toContain('Wait here.')
+  } finally {
+    r.close()
+  }
+})
+
+it('整段英文回显不报完成，也不自动付费重发', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Walk slowly to the next area.</p>'),
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      const content = `<t id="${id}">Walk slowly to the next area.</t>`
+      return Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }] })
+    },
+  )
+  try {
+    await vi.waitFor(() => expect(r.command('status')).toMatchObject({ settled: true }))
+    expect(r.command('status')).toMatchObject({
+      review: 1,
+      complete: false,
+      failed: 0,
+      requests: 1,
+    })
+  } finally {
+    r.close()
+  }
+})
+
+it.each([401, 402])('重译收到 %i 仍显示上次结果，原文往返并在原页重试', async (status) => {
+  let calls = 0
+  const r = reader('maxroll', maxroll('<p>Walk forward.</p>'), undefined, (prompt) => {
+    const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+    if (++calls === 1)
+      return Response.json({
+        choices: [{ message: { content: `<t id="${id}">往前走。</t>` }, finish_reason: 'stop' }],
+      })
+    if (calls === 2) return new Response(null, { status })
+    return Response.json({
+      choices: [{ message: { content: `<t id="${id}">向前走。</t>` }, finish_reason: 'stop' }],
+    })
+  })
+  try {
+    const p = document.querySelector('#main-article p')
+    await vi.waitFor(() => expect(p?.textContent).toBe('往前走。'))
+    r.command('force-start')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({
+        requests: 2,
+        remaining: 0,
+        failed: 0,
+        setup: true,
+        complete: false,
+      }),
+    )
+    expect(p?.textContent).toBe('往前走。')
+    r.command('toggle')
+    expect(p?.textContent).toBe('Walk forward.')
+    r.command('toggle')
+    expect(p?.textContent).toBe('往前走。')
+    expect(r.bodies).toHaveLength(2)
+    expect(r.command('force-start')).toMatchObject({ ok: true })
+    await vi.waitFor(() => expect(r.bodies).toHaveLength(3))
+    await vi.waitFor(() => expect(p?.textContent).toBe('向前走。'))
+  } finally {
+    r.close()
+  }
+})
+
+it('坏帧不能把否定句的前后半句拼成肯定句，保留闭合段并允许手动补译缺段', async () => {
+  let calls = 0
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Walk forward.</p><p>Do not use the orb.</p>'),
+    undefined,
+    (prompt) => {
+      if (++calls > 1) {
+        const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+        return Response.json({
+          choices: [
+            { message: { content: `<t id="${id}">请不要使用通货。</t>` }, finish_reason: 'stop' },
+          ],
+        })
+      }
+      const frame = (content: string) =>
+        `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`
+      return new Response(
+        frame('<t id="b1">继续向前。</t><t id="b2">请') +
+          'data: {"choices":[{"delta":{"content":"不要"}\n\n' +
+          frame('使用通货。</t>') +
+          'data: [DONE]\n\n',
+        { headers: { 'content-type': 'text/event-stream' } },
+      )
+    },
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(document.querySelector('#main-article p')?.textContent).toBe('继续向前。'),
+    )
+    expect(r.command('status')).toMatchObject({ failed: 1, active: false })
+    expect(document.querySelectorAll('#main-article p')[1]?.textContent).toBe('Do not use the orb.')
+    expect(r.bodies).toHaveLength(1)
+    r.command('retry')
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll('#main-article p')[1]?.textContent).toBe('请不要使用通货。'),
+    )
+    expect(r.bodies).toHaveLength(2)
+    expect(r.bodies[1]).not.toContain('Walk forward.')
+  } finally {
+    r.close()
+  }
+})
+
+// 旋风斩攻略的搭配、带编号的辅助、条件后置三种句型。模拟模型先颠倒链接，再按原位置改写。
+it.each([
+  [
+    '搭配',
+    'For bosses use ',
+    ' with ',
+    '.',
+    '["打首领时以","⟦0⟧","为主，搭配","⟦1⟧","。"]',
+    '打首领时以Blue为主，搭配Red。',
+  ],
+  ['辅助', '5. Use ', ' support on ', '', '["⟦0⟧. 用","⟦1⟧","辅助","⟦2⟧",""]', '5. 用Blue辅助Red'],
+  // 句首译文为空时，保留 Lexical 原文字容器的一个空格。
+  [
+    '条件',
+    'The ',
+    ' rotation if you have ',
+    ' is easy.',
+    '["","⟦0⟧","的连招在有","⟦1⟧","时很简单。"]',
+    ' Blue的连招在有Red时很简单。',
+  ],
+])(
+  'Mobalytics 双链接%s句保留点击、悬停、原文及重挂缓存',
+  async (_, prefix, middle, suffix, answer, expected) => {
+    const link = (s: string) =>
+      `<span data-lexical-decorator><span><a href="#${s}"><img alt="">${s}</a></span></span>`
+    const prose = (s: string) =>
+      s ? `<span data-lexical-text>${s}</span>` : '<br data-lexical-managed-linebreak>'
+    const html = prose(prefix) + link('Blue') + prose(middle) + link('Red') + prose(suffix)
+    const numbered = prefix.startsWith('5.')
+    const bad = numbered ? '⟦0⟧. 给⟦2⟧装⟦1⟧' : '用⟦1⟧搭配⟦0⟧。'
+    const r = reader(
+      'mobalytics',
+      `<main><section><h2>Skill Gems</h2><p>${html}</p></section></main>`,
+      undefined,
+      (prompt) => {
+        const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+        return replayFrames([`<t id="${id}">${r.bodies.length === 1 ? bad : answer}</t>`])
+      },
+    )
+    try {
+      const p = document.querySelector('p')
+      if (!p) throw Error('缺少段落')
+      const before = p.innerHTML
+      const nodes = Array.from(p.childNodes)
+      const anchors = Array.from(p.querySelectorAll('a'))
+      const actions: string[] = []
+      for (const a of anchors) {
+        a.onclick = (e) => {
+          e.preventDefault()
+          actions.push(a.hash)
+        }
+        a.onmouseenter = () => {
+          actions.push(a.hash)
+        }
+      }
+      await vi.waitFor(() => expect(p.textContent).toBe(expected))
+      expect(r.bodies).toHaveLength(2)
+      for (const body of r.bodies) {
+        const [system, user] = JSON.parse(body).messages
+        const id = user.content.match(/<s id="([^"]+)">/)?.[1]
+        expect(system.content).toContain(`${id} → ${numbered ? '⟦1⟧ ⟦2⟧' : '⟦0⟧ ⟦1⟧'}`)
+      }
+      for (const [i, a] of p.querySelectorAll('a').entries()) {
+        expect(a).toBe(anchors[i])
+        a.dispatchEvent(new MouseEvent('mouseenter'))
+        a.click()
+      }
+      expect(actions).toEqual(['#Blue', '#Blue', '#Red', '#Red'])
+      r.command('toggle')
+      expect(p.innerHTML).toBe(before)
+      for (const [i, n] of nodes.entries()) expect(p.childNodes[i]).toBe(n)
+      r.command('toggle')
+      p.innerHTML = before
+      await vi.waitFor(() => expect(p.textContent).toBe(expected))
+      expect(r.bodies).toHaveLength(2)
+      r.command('toggle')
+      expect(p.innerHTML).toBe(before)
+    } finally {
+      r.close()
+    }
+  },
+)
+
+it('原页请求固定两个链接的顺序，拒绝换序结果，网页追加后不颠倒原文', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Use <a href="#a">Fireball</a> instead of <a href="#b">Comet</a>.</p>'),
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return Response.json({
+        choices: [
+          { message: { content: `<t id="${id}">把⟦1⟧换成⟦0⟧。</t>` }, finish_reason: 'stop' },
+        ],
+      })
+    },
+  )
+  try {
+    await vi.waitFor(() => expect(r.bodies.length).toBeGreaterThan(0))
+    expect(r.bodies[0]).toContain('行内链接位置固定')
+    await vi.waitFor(() => expect(r.command('status')).toMatchObject({ failed: 1 }))
+    const p = document.querySelector('#main-article p')
+    p?.append(' Use a staff.')
+    await vi.waitFor(() => expect(r.bodies.some((b) => b.includes('Use a staff.'))).toBe(true))
+    r.command('toggle')
+    expect(p?.textContent).toBe('Use Fireball instead of Comet. Use a staff.')
+  } finally {
+    r.close()
+  }
+})
+
+it.each(pages)('%s 仅向模型提交当前攻略正文，原页可写回和还原', async (site, template) => {
+  const r = reader(site, template.replace('BODY', 'Walk forward.').replace('NOISE', excluded))
+  try {
+    await vi.waitFor(() => expect(document.body.textContent).toContain('继续向前。'))
+    expect(r.bodies).toHaveLength(1)
+    expect(r.bodies.join('')).not.toContain('Excluded')
+    expect(r.bodies.join('')).toContain('Walk forward.')
+    expect(r.command('status')).toMatchObject({ remaining: 0, failed: 0 })
+    r.command('toggle')
+    expect(document.body.textContent).toContain('Walk forward.')
+    expect(document.body.textContent).not.toContain('继续向前。')
+  } finally {
+    r.close()
+  }
+})
+
+it('Maxroll 卡片先于正文加载、延迟添加、展开与重挂均不扩大请求范围', async () => {
+  const r = reader('maxroll', `<main>${card}</main>`)
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ localOnly: true, following: false }),
+    )
+    expect(r.bodies).toHaveLength(0)
+    const body =
+      '<p>Walk forward.</p><details><summary>Open</summary><p>Use the side path.</p></details>'
+    document.body.insertAdjacentHTML('afterbegin', maxroll(body))
+    const section = document.getElementById('main-article')
+    if (!section) throw Error('缺少攻略正文')
+    await vi.waitFor(() => expect(section.querySelector('p')?.textContent).toBe('继续向前。'))
+    expect(r.bodies).toHaveLength(1)
+    expect(r.bodies[0]).not.toMatch(/Excluded|side path/)
+    document.body.insertAdjacentHTML('beforeend', card.repeat(5))
+    await new Promise((resolve) => setTimeout(resolve, 330))
+    expect(section.querySelector('p')?.textContent).toBe('继续向前。')
+    expect(r.command('status')).toMatchObject({ following: true, localOnly: false })
+    section.innerHTML = body
+    section.querySelector('details')?.setAttribute('open', '')
+    await vi.waitFor(() => expect(section.querySelectorAll('p')[1]?.textContent).toBe('继续向前。'))
+    expect(r.bodies).toHaveLength(2)
+    expect(r.bodies[1]).toContain('Use the side path.')
+    expect(r.bodies[1]).not.toMatch(/Excluded|Walk forward/)
+  } finally {
+    r.close()
+  }
+})
+
+it('正文暂时不唯一时保留有效译文，暂停新请求，过期节点和新段不能继承原授权', async () => {
+  const r = reader('maxroll', maxroll('<p>Walk forward.</p>'))
+  try {
+    const root = document.getElementById('main-article')
+    const p = root?.querySelector('p')
+    if (!root || !p) throw Error('缺少攻略段落')
+    await vi.waitFor(() => expect(root.textContent).toBe('继续向前。'))
+    document.body.insertAdjacentHTML('beforeend', maxroll('<p>Excluded other build.</p>'))
+    root.insertAdjacentHTML('beforeend', '<p>New section.</p>')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ localOnly: true, following: false }),
+    )
+    expect(root.firstChild?.textContent).toBe('继续向前。')
+    expect(r.bodies).toHaveLength(1)
+    r.command('toggle')
+    expect(root.firstChild?.textContent).toBe('Walk forward.')
+    r.command('toggle')
+    expect(root.firstChild?.textContent).toBe('继续向前。')
+    p.textContent = 'Replacement.'
+    document.body.lastElementChild?.remove()
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ localOnly: false, following: false }),
+    )
+    expect(p.textContent).toBe('Replacement.')
+    expect(r.bodies).toHaveLength(1)
+  } finally {
+    r.close()
+  }
+})
+
+it('无正文标记、两个正文、藏在弹窗或推荐内的正文均只用本地词库', () => {
+  for (const html of [
+    card,
+    maxroll('<p>One.</p>') + maxroll('<p>Two.</p>'),
+    `<div role="dialog">${maxroll('<p>Popup.</p>')}</div>`,
+    '<div class="recommendations"><div class="entry-content"><p>More.</p></div></div>',
+  ]) {
+    document.body.innerHTML = html
+    expect(scanPage(document, 'maxroll', new Map()).some((p) => !p.local)).toBe(false)
+  }
+})
+
+it('请求在途时正文出现歧义，只向仍有效的原节点交付，不继续发下一批', async () => {
+  let finish = () => {}
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  const r = reader(
+    'maxroll',
+    maxroll(`<p>Walk forward.</p><p>Find a sword.</p>
+    <p>Defeat the enemy.</p><p>Wait here.</p>`),
+    pending,
+  )
+  try {
+    await vi.waitFor(() => expect(r.bodies).toHaveLength(1))
+    expect(r.bodies[0]).toContain('Defeat the enemy.')
+    expect(r.bodies[0]).not.toContain('Wait here.')
+    const [kept, changed, removed] = document.querySelectorAll('#main-article p')
+    if (!kept || !changed || !removed) throw Error('缺少在途段落')
+    document.body.insertAdjacentHTML('beforeend', maxroll('<p>Excluded other build.</p>'))
+    changed.textContent = 'A different stage.'
+    removed.remove()
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ localOnly: true, following: false }),
+    )
+    finish()
+    await vi.waitFor(() => expect(kept.textContent).toBe('继续向前。'))
+    expect(changed.textContent).toBe('A different stage.')
+    expect(removed.textContent).toBe('Defeat the enemy.')
+    document.body.lastElementChild?.remove()
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({
+        localOnly: false,
+        following: false,
+        remaining: 2,
+      }),
+    )
+    expect(r.bodies).toHaveLength(1)
+  } finally {
+    finish()
+    r.close()
+  }
+})
+
+it('正文标记消失后只保留原节点的有效译文，恢复标记不自动发送新增段落', async () => {
+  const r = reader('maxroll', maxroll('<p>Walk forward.</p>'))
+  try {
+    const root = document.getElementById('main-article')
+    if (!root) throw Error('缺少攻略正文')
+    await vi.waitFor(() => expect(root.textContent).toBe('继续向前。'))
+    root.removeAttribute('id')
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ localOnly: true, following: false }),
+    )
+    expect(root.textContent).toBe('继续向前。')
+    root.innerHTML = '<p>Walk forward.</p><p>Wait for confirmation.</p>'
+    await new Promise((resolve) => setTimeout(resolve, 330))
+    expect(root.firstChild?.textContent).toBe('Walk forward.')
+    root.id = 'main-article'
+    await vi.waitFor(() => expect(root.firstChild?.textContent).toBe('继续向前。'))
+    expect(r.command('status')).toMatchObject({ localOnly: false, following: false, remaining: 1 })
+    expect(r.bodies).toHaveLength(1)
+  } finally {
+    r.close()
+  }
+})
+
+it('行内链接照常点击，排除内容不混进相邻语境，切回原文保留原节点', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll(`<p>Go towards <a href="#way">Camp</a></p>
+    <p>Walk forward.<span data-ad-slot>Excluded inline.</span> Follow the trail.</p>`),
+  )
+  try {
+    const link = document.querySelector<HTMLAnchorElement>('#main-article a')
+    if (!link) throw Error('缺少攻略链接')
+    const clicked = vi.fn((event: Event) => event.preventDefault())
+    link.addEventListener('click', clicked)
+    await vi.waitFor(() => expect(link.parentElement?.textContent).toBe('继续向前。Camp'))
+    expect(r.bodies.join('')).not.toContain('Excluded')
+    expect(r.bodies.join('')).toContain('Follow the trail.')
+    link.click()
+    expect(clicked).toHaveBeenCalledTimes(1)
+    r.command('toggle')
+    expect(document.querySelector('#main-article a')).toBe(link)
+    expect(link.parentElement?.textContent).toBe('Go towards Camp')
+  } finally {
+    r.close()
+  }
+})
+
+it('Mobalytics 清理空容器后不重译残句，整段重挂复用缓存，原文可还原', async () => {
+  const html =
+    '<span data-lexical-text="true">Raise damage</span><span data-lexical-text="true"> before speed.</span>'
+  const r = reader('mobalytics', `<main><section><h2>Equipment</h2><p>${html}</p></section></main>`)
+  try {
+    const p = document.querySelector('p')
+    if (!p) throw Error('缺少段落')
+    const original = p.innerHTML
+    await vi.waitFor(() => expect(p.textContent?.trim()).toBe('继续向前。'))
+    expect(r.bodies[0]).toContain('Raise damage before speed.')
+    for (const el of p.querySelectorAll('[data-lexical-text]')) if (!el.textContent) el.remove()
+    // 让阅读器实际重扫，不能仅断言第一帧的中文。
+    const next = document.createElement('p')
+    next.textContent = 'Go to town.'
+    p.after(next)
+    await vi.waitFor(() => expect(next.textContent).toBe('继续向前。'))
+    expect(r.bodies).toHaveLength(2)
+    expect(r.bodies[1]).not.toContain('Raise damage')
+    r.command('toggle')
+    expect(p.innerHTML).toBe(original)
+    r.command('toggle')
+    p.innerHTML = original
+    await vi.waitFor(() => expect(p.textContent?.trim()).toBe('继续向前。'))
+    expect(r.command('status')).toMatchObject({ failed: 0, remaining: 0, requests: 2 })
+    r.command('toggle')
+    expect(p.innerHTML).toBe(original)
+    expect(r.bodies).toHaveLength(2)
+  } finally {
+    r.close()
+  }
+})
+
+it('Mobalytics 切换阶段只补当前正文，切回前一阶段复用缓存', async () => {
+  const r = reader(
+    'mobalytics',
+    `<main><section><h2>Skill Gems</h2>
+    <p>Start with this skill.</p><p hidden>Choose another skill.</p></section></main>`,
+  )
+  try {
+    const [first, second] = document.querySelectorAll('p')
+    if (!first || !second) throw Error('缺少两个阶段')
+    await vi.waitFor(() => expect(first.textContent).toBe('继续向前。'))
+    expect(r.bodies.join('')).not.toContain('another skill')
+    first.hidden = true
+    second.hidden = false
+    await vi.waitFor(() => expect(second.textContent).toBe('继续向前。'))
+    expect(first.textContent).toBe('Start with this skill.')
+    expect(r.bodies[1]).toContain('another skill')
+    first.hidden = false
+    second.hidden = true
+    await vi.waitFor(() => expect(first.textContent).toBe('继续向前。'))
+    expect(r.bodies).toHaveLength(2)
+  } finally {
+    r.close()
+  }
+})
