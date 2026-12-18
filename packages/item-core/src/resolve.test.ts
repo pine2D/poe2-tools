@@ -18,7 +18,7 @@ describe('中文装备术语反向识别', () => {
   })
 
   it.each([
-    { ...charmSlot, id: 'explicit.stat_1416292992' },
+    { ...charmSlot, id: 'other.stat_1416292992' },
     { ...charmSlot, en: 'Has # Other Slot' },
     { ...charmSlot, text: '获得 # 个咒符栏' },
     { ...charmSlot, text: '有#個護符欄位' },

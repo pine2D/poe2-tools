@@ -25,7 +25,7 @@ const expected = {
     title: '词缀优先级',
     charm: '咒符栏 (1-3)',
     hasCharm: '具有 (1-3) 个咒符栏',
-    hasCharmId: 'implicit.stat_1416292992',
+    hasCharmId: 'explicit.stat_1416292992',
     single: '咒符栏 1',
     plural: '咒符栏 2',
     life: '+(14-28) 生命上限',
@@ -67,7 +67,7 @@ describe.each(['zh-CN', 'zh-TW'] as const)('公开导出格式的自造 .build�
     )
     expect(
       report.fields[0]?.lines.filter((line) => line.kind === 'mod').map((line) => line.statId),
-    ).toEqual([zh.hasCharmId, 'explicit.stat_2582079000', 'explicit.stat_3299347043'])
+    ).toEqual([zh.hasCharmId, 'explicit.stat_554899692', 'explicit.stat_3299347043'])
     expect(report.modTranslated).toBe(3)
     expect(report.modCandidates).toBe(3)
   })
@@ -96,7 +96,7 @@ describe.each(['zh-CN', 'zh-TW'] as const)('公开导出格式的自造 .build�
     )
     expect(
       report.fields[0]?.lines.filter((line) => line.kind === 'mod').map((line) => line.statId),
-    ).toEqual(['explicit.stat_2582079000', 'explicit.stat_3299347043'])
+    ).toEqual(['explicit.stat_554899692', 'explicit.stat_3299347043'])
     expect(translateBuild(build, index).build).toEqual(build)
   })
 

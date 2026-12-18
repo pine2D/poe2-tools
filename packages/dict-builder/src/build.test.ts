@@ -93,7 +93,7 @@ describe('runBuild', () => {
       expect(items.bases['Cryptic Crown']).toBe('隐秘之冠')
       expect(items.uniques["Beira's Anguish"]).toBe('贝拉的苦楚')
       const ascendancies = JSON.parse(await readFile(join(dir, 'ascendancies.json'), 'utf8'))
-      expect(Object.keys(ascendancies.entries)).toHaveLength(23)
+      expect(Object.keys(ascendancies.entries)).toHaveLength(27)
       expect(
         JSON.parse(await readFile(join(dir, 'classes.json'), 'utf8')).entries.Witch,
       ).toBeDefined()
@@ -109,8 +109,8 @@ describe('runBuild', () => {
         gems: 6,
         bases: 3,
         uniques: 3,
-        ascendancies: 23,
-        classes: 8,
+        ascendancies: 27,
+        classes: 10,
         inventories: 14,
       })
       expect(meta.audit.stats.placeholderMismatch).toEqual(['explicit.stat_charm_slot#0'])
@@ -137,20 +137,24 @@ describe('runBuild', () => {
       expect(meta.coverage.synthetic.rate).toBeCloseTo(2 / 21, 10)
       expect(meta.coverage.local).toBeNull()
       expect(meta.sources.map((s: { name: string }) => s.name)).toContain(`trade2-${locale}-stats`)
-      // 当前三服均为 0.5.5，不应有跨版本 join 或其他告警。
+      // 当前三服均为 1.0，不应有跨版本 join 或其他告警。
       expect(meta.warnings).toEqual([])
       expect(meta.audit.gems.joined).toBe(6)
       expect(meta.audit.items.bases.missingInEn).toBe(5)
       expect(meta.sources.map((s: { name: string }) => s.name)).toContain('poe2db-list-us-Gem')
+      for (const slug of ['Targes', 'Traps']) {
+        for (const lang of ['us', locale === 'zh-CN' ? 'cn' : 'tw'] as const)
+          expect(calls).toContain(poe2dbListUrl(lang, slug))
+      }
       expect(meta.sources.map((s: { name: string }) => s.name)).toContain(
         `poe2db-list-${locale === 'zh-CN' ? 'cn' : 'tw'}-Helmets`,
       )
     }
     const zhCN = JSON.parse(await readFile(join(opts.dictDir, 'zh-CN', 'meta.json'), 'utf8'))
-    expect(zhCN.gameVersion).toBe('0.5.5')
+    expect(zhCN.gameVersion).toBe('1.0')
     expect(zhCN.leagueName).toBe('测试联盟')
     const zhTW = JSON.parse(await readFile(join(opts.dictDir, 'zh-TW', 'meta.json'), 'utf8'))
-    expect(zhTW.gameVersion).toBe('0.5.5')
+    expect(zhTW.gameVersion).toBe('1.0')
     expect(zhTW.leagueName).toBeNull()
     // 每个 URL 只请求一次
     expect(new Set(calls).size).toBe(calls.length)

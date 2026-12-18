@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "locale": "zh-TW",
+    "tier": "gray",
+    "gameVersion": "1.0",
+    "count": 18,
+    "sources": {
+      "quest:Valley of the Titans": "https://poe2db.tw/tw/Valley_of_the_Titans",
+      "quest:Medallion": "https://poe2db.tw/tw/Valley_of_the_Titans",
+      "quest:The Venom Crypts": "https://poe2db.tw/tw/The_Venom_Crypts",
+      "quest:Venom Draught": "https://poe2db.tw/tw/Venom_Draught",
+      "quest:Whakapanu Island": "https://poe2db.tw/tw/Whakapanu_Island",
+      "quest:Great White One": "https://poe2db.tw/tw/Great_White_One",
+      "quest:Halls of the Dead": "https://poe2db.tw/tw/Halls_of_the_Dead",
+      "quest:Tawhoa's Test": "https://poe2db.tw/tw/Act_4",
+      "quest:Tasalio's Test": "https://poe2db.tw/tw/Act_4",
+      "quest:Ngamahu's Test": "https://poe2db.tw/tw/Act_4",
+      "quest:Abandoned Prison": "https://poe2db.tw/tw/Abandoned_Prison",
+      "quest:Goddess of Justice": "https://poe2db.tw/tw/Goddess_of_Justice",
+      "quest:Tribal Medicine": "https://poe2db.tw/tw/Tribal_Medicine",
+      "passive:Vaal Artefacts": "https://poe2db.tw/tw/Vaal_Artefacts",
+      "passive:Traditions of Combat": "https://poe2db.tw/tw/Traditions_of_Combat",
+      "passive:Manifold Master": "https://poe2db.tw/tw/Manifold_Master",
+      "passive:Weapon Mastery: Conviction": "https://poe2db.tw/tw/Master_at_Arms",
+      "passive:Defensive Styles": "https://poe2db.tw/tw/Defensive_Styles"
+    }
+  },
+  "entries": [
+    ["quest:Valley of the Titans", "泰坦之谷"],
+    ["quest:Medallion", "獎章"],
+    ["quest:The Venom Crypts", "劇毒墓穴"],
+    ["quest:Venom Draught", "劇毒藥水"],
+    ["quest:Whakapanu Island", "瓦卡帕努島"],
+    ["quest:Great White One", "大白鯊"],
+    ["quest:Halls of the Dead", "亡者之殿"],
+    ["quest:Tawhoa's Test", "塔赫亞的考驗"],
+    ["quest:Tasalio's Test", "塔薩里奧的考驗"],
+    ["quest:Ngamahu's Test", "拿馬乎的考驗"],
+    ["quest:Abandoned Prison", "廢棄監獄"],
+    ["quest:Goddess of Justice", "正義女神"],
+    ["quest:Tribal Medicine", "部落藥術"],
+    ["passive:Vaal Artefacts", "瓦爾神器"],
+    ["passive:Traditions of Combat", "戰鬥傳統"],
+    ["passive:Manifold Master", "多重大師"],
+    ["passive:Weapon Mastery: Conviction", "武器專精：信念"],
+    ["passive:Defensive Styles", "防禦架勢"]
+  ]
+}

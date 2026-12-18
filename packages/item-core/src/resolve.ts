@@ -92,7 +92,7 @@ export function createStatResolver(
   entries = canonicalStatTemplates(entries)
   // 国服实物文本使用“咒符位”；仅为已核对的固有属性模板派生别名，精确词典仍优先。
   const aliases = entries.flatMap((entry) =>
-    entry.id === 'implicit.stat_1416292992' &&
+    (entry.id === 'implicit.stat_1416292992' || entry.id === 'explicit.stat_1416292992') &&
     entry.en === 'Has # Charm Slot' &&
     entry.text === '具有 # 个咒符栏'
       ? [{ ...entry, text: '具有 # 个咒符位' }]

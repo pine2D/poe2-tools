@@ -140,9 +140,9 @@ it('中文多行条件与绑定观察导入后可替换，原文不随后续Fox�
     />,
   )
   expect(save().operations).toHaveLength(0)
-  expect(screen.getByLabelText('当前镶嵌效果').textContent).toContain(
-    '若你近期没有偏转击中，避免 +5% 的偏转击中伤害',
-  )
+  // 国服 1.0 的 rune.stat_967155385 分两行，展示时合并为同一行。
+  const condition = '若你近期没有受到偏转击中，阻挡+5%受到的偏转击中伤害'
+  expect(screen.getByLabelText('当前镶嵌效果').textContent).toContain(condition)
   expect(screen.getByLabelText('孔位 1 绑定效果').textContent).toContain('已激活')
   change('目标孔位', '1')
   change('选择镶嵌符文', id('Stoat Idol'))
@@ -150,7 +150,7 @@ it('中文多行条件与绑定观察导入后可替换，原文不随后续Fox�
   expect(screen.getByLabelText('孔位 1 绑定效果').textContent).toContain('未激活')
   click('展开前后变化')
   const before = screen.getByLabelText('孔位 1 · 操作前').textContent
-  expect(before).toContain('若你近期没有偏转击中，避免 +5% 的偏转击中伤害')
+  expect(before).toContain(condition)
   expect(before).toContain('绑定（已激活）')
   expect(before).toContain('偏转值提高 8%')
   expect(screen.getByLabelText('孔位 1 · 操作后').textContent).not.toContain('Bonded:')

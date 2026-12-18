@@ -2,11 +2,15 @@
   "_meta": {
     "source": "_overrides/ascendancies.json",
     "tier": "manual",
-    "gameVersion": "0.5.5",
-    "fetchedAt": "2026-09-07",
-    "count": 23
+    "gameVersion": "1.0",
+    "fetchedAt": "2026-12-15",
+    "count": 27
   },
   "entries": {
+    "Shadow2": "潜行者",
+    "Shadow1": "刺客",
+    "Duelist2": "骑士",
+    "Duelist1": "武器大师",
     "Ranger1": "锐眼",
     "Ranger3": "追猎者",
     "Huntress1": "亚马逊",

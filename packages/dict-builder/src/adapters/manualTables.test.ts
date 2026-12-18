@@ -16,8 +16,10 @@ describe('parseOverrideTable', () => {
   it('入库的三张手工表都能解析且行数正确', () => {
     expect(
       Object.keys(parseOverrideTable('ascendancies', read('ascendancies.json')).entries),
-    ).toHaveLength(23)
-    expect(Object.keys(parseOverrideTable('classes', read('classes.json')).entries)).toHaveLength(8)
+    ).toHaveLength(27)
+    expect(Object.keys(parseOverrideTable('classes', read('classes.json')).entries)).toHaveLength(
+      10,
+    )
     expect(
       Object.keys(parseOverrideTable('inventories', read('inventories.json')).entries),
     ).toHaveLength(14)
@@ -44,15 +46,15 @@ describe('toNamesTable', () => {
   it('按 locale 取列', () => {
     const table = parseOverrideTable('ascendancies', read('ascendancies.json'))
     const zhCN = toNamesTable(table, 'zh-CN', '_overrides/ascendancies.json', '0.5')
-    const zhTW = toNamesTable(table, 'zh-TW', '_overrides/ascendancies.json', '0.5.5')
+    const zhTW = toNamesTable(table, 'zh-TW', '_overrides/ascendancies.json', '1.0')
     expect(zhCN.entries.Sorceress3).toBe('瓦拉煞的门徒')
     expect(zhTW.entries.Sorceress3).toBe('瓦拉什塔門徒')
     expect(zhCN._meta).toEqual({
       source: '_overrides/ascendancies.json',
       tier: 'manual',
       gameVersion: '0.5',
-      fetchedAt: '2026-09-07',
-      count: 23,
+      fetchedAt: '2026-12-15',
+      count: 27,
     })
   })
 })
@@ -60,9 +62,9 @@ describe('toNamesTable', () => {
 describe('versions 与 stat-order', () => {
   it('parseVersions 忽略 _meta 并要求字符串', () => {
     expect(parseVersions(read('versions.json'))).toEqual({
-      en: '0.5.5',
-      'zh-CN': '0.5.5',
-      'zh-TW': '0.5.5',
+      en: '1.0',
+      'zh-CN': '1.0',
+      'zh-TW': '1.0',
     })
     expect(() => parseVersions({ 'zh-CN': 1 })).toThrow('zh-CN')
   })
@@ -79,9 +81,11 @@ describe('versions 与 stat-order', () => {
       'zh-CN': {
         '#% increased spirit': 'explicit.stat_1416406066',
         '#% of armour also applies to lightning damage': 'rune.stat_2200571612',
+        'has # charm slot': 'explicit.stat_1416292992',
       },
       'zh-TW': {
         '#% of armour also applies to lightning damage': 'rune.stat_2200571612',
+        'has # charm slot': 'explicit.stat_1416292992',
         '#% increased attack speed per # dexterity': 'explicit.stat_720908147',
       },
     })

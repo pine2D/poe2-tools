@@ -209,3 +209,14 @@ describe('translateNameLine', () => {
     expect(translateNameLine('', miniIndex)).toBeNull()
   })
 })
+
+it('1.0 同一交易 ID 改成 maximum Charges，旧备注仍指原来的充能次数', () => {
+  const changed = {
+    id: 'explicit.stat_1366840608',
+    en: '#% increased maximum Charges',
+    text: '能量球上限提高 #%',
+  }
+  const index = { ...miniIndex, statsByKey: new Map([['#% increased maximum charges', changed]]) }
+  expect(translateModLine('20% increased Charges', index)?.text).toBe('充能次数提高 20%')
+  expect(translateModLine('20% increased maximum Charges', index)?.text).toBe('能量球上限提高 20%')
+})

@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto'
 import { statSignature } from '../../../packages/dict-builder/src/stat-signature.mjs'
 
+export {
+  guideStatEntries,
+  isStatPlaceholder,
+} from '../../../packages/dict-builder/src/stat-signature.mjs'
+
 // 两种投影共用来源和裁决校验，攻略只改变用途，不另维护词缀来源。
 export function validateStatSource(data, decisions, locale) {
   const meta = data._meta

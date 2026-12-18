@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { guideStaticNames } from './static-names.mjs'
 
-// 攻略翻译用的正文术语词典。与 CoE 用的 assets/dictionary.json 分开打包，侧边栏打开时才读取。
+// 攻略翻译用的正文术语词典。与 CoE 用的 assets/dictionary.json 分开打包，攻略页启动时可预读。
 const sha = (text) => createHash('sha256').update(text).digest('hex')
 
 function clean(value) {
@@ -30,7 +31,11 @@ async function readJson(root, file, sources, tierOverride) {
   return { data, tier }
 }
 
-export async function buildGuideDictionary(root, output, { allowGray = true } = {}) {
+export async function buildGuideDictionary(
+  root,
+  output,
+  { allowGray = true, locale = 'zh-CN' } = {},
+) {
   const sources = []
   const entries = []
   const seen = new Set()
@@ -38,6 +43,12 @@ export async function buildGuideDictionary(root, output, { allowGray = true } = 
     const e = clean(en)
     const z = clean(zh)
     if (rejected(e, z)) return
+    // 两侧都明确标阶时，错阶译名不能进入完整标题或正文术语。保留原始快照供复核。
+    if (kind === 'gem') {
+      const rank = / (I|II|III|IV|V)$/.exec(e)?.[1]
+      const translated = /[\s\u3400-\u9fff]([IV]+)$/.exec(z)?.[1]
+      if (rank && translated && rank !== translated) return
+    }
     const key = id
     if (seen.has(key)) return
     seen.add(key)
@@ -55,26 +66,40 @@ export async function buildGuideDictionary(root, output, { allowGray = true } = 
   // 各来源身份均保留；相同表面词的语义由正文匹配器按上下文处理。
   const asc = await readJson(root, 'data/dict/_overrides/ascendancies.json', sources, 'manual')
   for (const [code, v] of Object.entries(asc.data.entries))
-    push(`asc:${code}`, v.en, v['zh-CN'], 'ascendancy', 'manual')
+    push(`asc:${code}`, v.en, v[locale], 'ascendancy', 'manual')
   const cls = await readJson(root, 'data/dict/_overrides/classes.json', sources, 'manual')
   for (const [code, v] of Object.entries(cls.data.entries))
-    push(`class:${code}`, v.en, v['zh-CN'], 'class', 'manual')
-  const gems = await gray('data/dict/zh-CN/gems.json')
+    push(`class:${code}`, v.en, v[locale], 'class', 'manual')
+  const gems = await gray(`data/dict/${locale}/gems.json`)
   if (gems)
     for (const [id, v] of Object.entries(gems.data.entries))
       push(`gem:${id}`, v.en, v.text, 'gem', gems.tier)
-  const passives = await gray('data/dict/zh-CN/passives.json')
+  const passives = await gray(`data/dict/${locale}/passives.json`)
   if (passives)
     for (const [id, v] of Object.entries(passives.data.entries))
       push(`passive:${id}`, v.en, v.text, 'passive', passives.tier)
-  const items = await gray('data/dict/zh-CN/items.json')
+  const items = await gray(`data/dict/${locale}/items.json`)
   if (items) {
     for (const [en, zh] of Object.entries(items.data.bases ?? {}))
       push(`base:${en}`, en, zh, 'base', items.tier)
     for (const [en, zh] of Object.entries(items.data.uniques ?? {}))
       push(`unique:${en}`, en, zh, 'unique', items.tier)
   }
-  const terms = await readJson(root, 'data/l10n/guide/terms.zh-CN.json', sources)
+  async function manual(name) {
+    const data = await readJson(root, `data/l10n/guide/${name}.${locale}.json`, sources)
+    const meta = data.data._meta
+    if (
+      data.tier !== 'manual' ||
+      meta.locale !== locale ||
+      !meta.gameVersion ||
+      [gems, passives, items].some(
+        (source) => source && source.data._meta.gameVersion !== meta.gameVersion,
+      )
+    )
+      throw Error('攻略人工表语言或版本不匹配')
+    return data
+  }
+  const terms = await manual('terms')
   // 排除名单：人工审定为不该作为名称识别的英文（如与修饰词重叠的天赋名），只去掉非手工条目
   const exclude = terms.data.exclude ?? []
   if (!Array.isArray(exclude) || exclude.some((x) => typeof x !== 'string' || !x.trim()))
@@ -110,19 +135,21 @@ export async function buildGuideDictionary(root, output, { allowGray = true } = 
       ...(t.matchWithoutContext === true ? { matchWithoutContext: true } : {}),
     })
   }
-  const abbr = await readJson(root, 'data/l10n/guide/abbreviations.zh-CN.json', sources)
+  const abbr = await manual('abbreviations')
+  if (abbr.data._meta.gameVersion !== terms.data._meta.gameVersion)
+    throw Error('简称与术语版本不匹配')
   const abbreviations = abbr.data.entries.map((a) => ({ en: clean(a.en), note: clean(a.note) }))
   if (abbreviations.some((a) => !a.en || !a.note)) throw new Error('简称表存在空字段')
 
   const sourceFiles = {
     ascendancy: 'data/dict/_overrides/ascendancies.json',
     class: 'data/dict/_overrides/classes.json',
-    gem: 'data/dict/zh-CN/gems.json',
-    passive: 'data/dict/zh-CN/passives.json',
-    base: 'data/dict/zh-CN/items.json',
-    unique: 'data/dict/zh-CN/items.json',
-    keyword: 'data/l10n/guide/terms.zh-CN.json',
-    jargon: 'data/l10n/guide/terms.zh-CN.json',
+    gem: `data/dict/${locale}/gems.json`,
+    passive: `data/dict/${locale}/passives.json`,
+    base: `data/dict/${locale}/items.json`,
+    unique: `data/dict/${locale}/items.json`,
+    keyword: `data/l10n/guide/terms.${locale}.json`,
+    jargon: `data/l10n/guide/terms.${locale}.json`,
   }
   for (const entry of entries) {
     const source = sources.find((s) => s.path === sourceFiles[entry.kind])
@@ -133,19 +160,62 @@ export async function buildGuideDictionary(root, output, { allowGray = true } = 
         ? entry.id
         : entry.id.slice(entry.id.indexOf(':') + 1),
       version: source.version,
-      locale: 'zh-CN',
+      locale,
       purpose: 'guide-name',
     }
   }
+  // 详情只做整句查找，不进入术语匹配或模型提示词。
+  const details = []
+  const readerNames = []
+  async function addDetails(name, expectedTier, version, target = details) {
+    const { data, tier } = await readJson(root, `data/l10n/guide/${name}.${locale}.json`, sources)
+    if (
+      tier !== expectedTier ||
+      data._meta.locale !== locale ||
+      data._meta.gameVersion !== version ||
+      !Array.isArray(data.entries) ||
+      !data.entries.length ||
+      data.entries.length !== data._meta.count ||
+      data.entries.some(
+        (pair) => !Array.isArray(pair) || pair.length !== 2 || pair.some((v) => !clean(v)),
+      ) ||
+      new Map(data.entries).size !== data.entries.length
+    )
+      throw Error('宝石说明或攻略名称版本、条目不匹配')
+    target.push(...data.entries)
+  }
+  const snapshot = await readJson(root, `data/l10n/static-names.${locale}.json`, sources)
+  details.push(...guideStaticNames(snapshot.data, locale))
+  if (gems && allowGray) await addDetails('gem-details', 'gray', gems.data._meta.gameVersion)
+  if (gems && allowGray)
+    await addDetails('reader-names', 'gray', gems.data._meta.gameVersion, readerNames)
+  if (gems && allowGray) {
+    const scoped = new Map(readerNames)
+    for (const [name, scope] of [
+      ['quest-names', 'quest'],
+      ['keyword-names', 'tooltip'],
+    ]) {
+      const pairs = []
+      await addDetails(name, 'gray', gems.data._meta.gameVersion, pairs)
+      for (const [en, zh] of pairs) {
+        const key = `${scope}:${en}`
+        if (!scoped.has(key)) scoped.set(key, zh)
+      }
+    }
+    readerNames.splice(0, readerNames.length, ...scoped)
+  }
+  if (new Map(details).size !== details.length) throw Error('详情词条冲突')
   const ruleVersion = 'guide-terms-v2'
   const hash = sha(JSON.stringify({ ruleVersion, entries, abbreviations })).slice(0, 16)
   const result = {
     schemaVersion: 1,
-    locale: 'zh-CN',
+    locale,
     ruleVersion,
     hash,
     entries,
     abbreviations,
+    details,
+    readerNames,
     sources,
     allowGray,
   }

@@ -60,6 +60,19 @@ function pluralCharmId(key: string, locale: Locale): string | undefined {
 
 function findStat(template: string, hasRange: boolean, index: DictIndex): StatEntry | null {
   const key = templateKey(template)
+  // 交易站 1.0 改写了同一 ID 的英文和中文。旧 .build 只按原始完整模板识别。
+  if (
+    key === '#% increased charges' &&
+    !hasRange &&
+    !index.statsByKey.has(key) &&
+    index.statsByKey.get('#% increased maximum charges')?.id === 'explicit.stat_1366840608'
+  ) {
+    return {
+      id: 'explicit.stat_1366840608',
+      en: '#% increased Charges',
+      text: index.locale === 'zh-CN' ? '充能次数提高 #%' : '增加#%充能',
+    }
+  }
   const charmId = pluralCharmId(key, index.locale)
   if (!hasRange && charmId === undefined) {
     return index.statsByKey.get(key) ?? swapReduced(template, index)
@@ -72,7 +85,9 @@ function findStat(template: string, hasRange: boolean, index: DictIndex): StatEn
   if (charmId === undefined) return null
   const singular = key.slice(0, -1)
   const entry = index.statsByKey.get(singular)
-  return entry?.id === charmId && !index.ambiguousStatKeys.has(singular) ? entry : null
+  if (!entry || index.ambiguousStatKeys.has(singular)) return null
+  const current = key === '# charm slots' ? 'explicit.stat_554899692' : 'explicit.stat_1416292992'
+  return entry.id === charmId || entry.id === current ? entry : null
 }
 
 export function translateModLine(body: string, index: DictIndex): ModTranslation | null {

@@ -1,0 +1,5464 @@
+{
+  "_meta": {
+    "tier": "gray",
+    "locale": "zh-CN",
+    "gameVersion": "1.0",
+    "count": 1359,
+    "sources": [
+      {
+        "url": "https://poe2db.tw/us/Keystone",
+        "sha256": "2c339c57d9e64e6cc7487773831b1863c315d4e03a9a389d02cd39e8cea87c05"
+      },
+      {
+        "url": "https://poe2db.tw/us/Notable",
+        "sha256": "61e59e45b81195edb99ea30da3a28b3832f677d74cb0bf03dbd602e447bdc00d"
+      },
+      {
+        "url": "https://poe2db.tw/cn/Keystone",
+        "sha256": "e930462b81e5a992fbb11831aa4674ebba3513f6d8c185e48eea2a8d8284a64b"
+      },
+      {
+        "url": "https://poe2db.tw/cn/Notable",
+        "sha256": "577b45c660a19f4e8bc78574ec4f7c0ddf663deb19053f7dfe0083bc8c29d86e"
+      }
+    ]
+  },
+  "entries": [
+    [
+      "...and I Shall Rage",
+      "我即怒火"
+    ],
+    [
+      "...and Protect me from Harm",
+      "消灾的庇护"
+    ],
+    [
+      "...and Scatter Them to the Winds",
+      "风卷残云"
+    ],
+    [
+      "A Debt to Darkness",
+      "黑暗之债"
+    ],
+    [
+      "A Solid Plan",
+      "可靠的计划"
+    ],
+    [
+      "A Thirst for More",
+      "贪得无厌"
+    ],
+    [
+      "Abasement",
+      "屈辱"
+    ],
+    [
+      "Acceleration",
+      "加速"
+    ],
+    [
+      "Adaptable Assault",
+      "灵活突袭"
+    ],
+    [
+      "Adaptive Capability",
+      "应变性能"
+    ],
+    [
+      "Adaptive Skin",
+      "应变外观"
+    ],
+    [
+      "Admonisher",
+      "训诫"
+    ],
+    [
+      "Adrenaline Rush",
+      "激情冲动"
+    ],
+    [
+      "Advanced Munitions",
+      "尖端弹药"
+    ],
+    [
+      "Advanced Thaumaturgy",
+      "奇术深造"
+    ],
+    [
+      "Adverse Growth",
+      "逆向增生"
+    ],
+    [
+      "Affliction Enforcer",
+      "腐化执行者"
+    ],
+    [
+      "Afterimage",
+      "残影"
+    ],
+    [
+      "Aftershocks",
+      "余震"
+    ],
+    [
+      "Against the Anvil",
+      "迎砧击打"
+    ],
+    [
+      "Against the Elements",
+      "对抗元素"
+    ],
+    [
+      "Aggravation",
+      "伤口恶化"
+    ],
+    [
+      "Agile Sprinter",
+      "敏捷奔跑者"
+    ],
+    [
+      "Agile Succession",
+      "灵敏连击"
+    ],
+    [
+      "Agonising Calamity",
+      "苦痛血祸"
+    ],
+    [
+      "Alchemical Oil",
+      "炼金秘油"
+    ],
+    [
+      "All For One",
+      "众志成城"
+    ],
+    [
+      "All Natural",
+      "纯粹自然"
+    ],
+    [
+      "Altered Brain Chemistry",
+      "易思换灵"
+    ],
+    [
+      "Altered Flesh",
+      "重塑身躯"
+    ],
+    [
+      "Alternating Current",
+      "交流电涌"
+    ],
+    [
+      "Among the Hordes",
+      "统御兽群"
+    ],
+    [
+      "Ancestral Alacrity",
+      "先祖的敏锐"
+    ],
+    [
+      "Ancestral Artifice",
+      "先祖的巧谋"
+    ],
+    [
+      "Ancestral Blockade",
+      "先祖封锁"
+    ],
+    [
+      "Ancestral Bond",
+      "先祖魂约"
+    ],
+    [
+      "Ancestral Boon",
+      "先祖恩典"
+    ],
+    [
+      "Ancestral Empowerment",
+      "先祖神威"
+    ],
+    [
+      "Ancient Aegis",
+      "上古神盾"
+    ],
+    [
+      "Anger Management",
+      "怒火统御"
+    ],
+    [
+      "Answered Call",
+      "呼求回应"
+    ],
+    [
+      "Anticipation",
+      "秘术预知"
+    ],
+    [
+      "Anvil's Weight",
+      "铁砧的重量"
+    ],
+    [
+      "Apex of the Moment",
+      "巅峰时刻"
+    ],
+    [
+      "Apocalypse",
+      "天启"
+    ],
+    [
+      "Apostle of Decay",
+      "朽坏使徒"
+    ],
+    [
+      "Arcane Alchemy",
+      "秘术炼金"
+    ],
+    [
+      "Arcane Archery",
+      "奥法箭术"
+    ],
+    [
+      "Arcane Blossom",
+      "秘术绽放"
+    ],
+    [
+      "Arcane Intensity",
+      "秘术激荡"
+    ],
+    [
+      "Arcane Mixtures",
+      "秘术灵药"
+    ],
+    [
+      "Arcane Nature",
+      "秘术自然"
+    ],
+    [
+      "Arcane Remnants",
+      "秘术残片"
+    ],
+    [
+      "Archon of Chayula",
+      "夏乌拉执政官"
+    ],
+    [
+      "Archon of Undeath",
+      "亡灵执政官"
+    ],
+    [
+      "Archon of the Blizzard",
+      "暴雪执政官"
+    ],
+    [
+      "Archon of the Storm",
+      "风暴执政官"
+    ],
+    [
+      "Armed Force",
+      "武装力量"
+    ],
+    [
+      "Arohongui's Crescent",
+      "亚欧红古的新月"
+    ],
+    [
+      "Arsonist",
+      "纵火狂"
+    ],
+    [
+      "Artillery Strike",
+      "炮击"
+    ],
+    [
+      "As the Whispers Demand",
+      "如低语所愿"
+    ],
+    [
+      "Asceticism",
+      "清心寡欲"
+    ],
+    [
+      "Aspect of the Sisters",
+      "姐妹之相"
+    ],
+    [
+      "Aspiring Genius",
+      "壮志奇才"
+    ],
+    [
+      "At your Command",
+      "悉听遵命"
+    ],
+    [
+      "Augmented Flesh",
+      "增幅血肉"
+    ],
+    [
+      "Authority",
+      "权威"
+    ],
+    [
+      "Autumn Forest",
+      "深秋森林"
+    ],
+    [
+      "Avalanche",
+      "雪崩"
+    ],
+    [
+      "Avatar of Evolution",
+      "进化具象"
+    ],
+    [
+      "Avatar of Fire",
+      "火之化身"
+    ],
+    [
+      "Avidity",
+      "热望"
+    ],
+    [
+      "Avoiding Deflection",
+      "规避偏转"
+    ],
+    [
+      "Azmeri Brew",
+      "阿兹莫里调制"
+    ],
+    [
+      "Back in Action",
+      "重返战阵"
+    ],
+    [
+      "Backup Plan",
+      "后备方案"
+    ],
+    [
+      "Ball and Chain",
+      "链球强袭"
+    ],
+    [
+      "Bannerlord",
+      "战旗领主"
+    ],
+    [
+      "Bannerman",
+      "旗手"
+    ],
+    [
+      "Barbaric Strength",
+      "蛮族之力"
+    ],
+    [
+      "Barbed Head",
+      "倒刺箭头"
+    ],
+    [
+      "Barrier of Venarius",
+      "维纳留斯壁垒"
+    ],
+    [
+      "Barya of Kelari",
+      "凯拉里硬币"
+    ],
+    [
+      "Barya of Navira",
+      "纳薇拉硬币"
+    ],
+    [
+      "Barya of Ruzhan",
+      "鲁詹硬币"
+    ],
+    [
+      "Baryanic Leylines",
+      "硬币地脉"
+    ],
+    [
+      "Bashing Beast",
+      "猛兽重击"
+    ],
+    [
+      "Bastion of Light",
+      "光明堡垒"
+    ],
+    [
+      "Battle Dance",
+      "战斗之舞"
+    ],
+    [
+      "Battle Fever",
+      "战斗狂热"
+    ],
+    [
+      "Battle Trance",
+      "战斗迷神"
+    ],
+    [
+      "Battle-hardened",
+      "历战老兵"
+    ],
+    [
+      "Bear's Roar",
+      "熊之怒吼"
+    ],
+    [
+      "Beastial Skin",
+      "猛兽之肤"
+    ],
+    [
+      "Beef",
+      "壮汉"
+    ],
+    [
+      "Behemoth",
+      "巨兽"
+    ],
+    [
+      "Beidat's Gaze",
+      "贝达特的凝视"
+    ],
+    [
+      "Beidat's Hand",
+      "贝达特之手"
+    ],
+    [
+      "Beidat's Will",
+      "贝达特的意志"
+    ],
+    [
+      "Bestial Rage",
+      "兽性怒火"
+    ],
+    [
+      "Bhatair's Storm",
+      "巴蒂尔的风暴"
+    ],
+    [
+      "Biting Frost",
+      "刺骨寒意"
+    ],
+    [
+      "Blackened Heart",
+      "黑化之心"
+    ],
+    [
+      "Blackfire Brew",
+      "黑焰陈酿"
+    ],
+    [
+      "Blackflame Covenant",
+      "黑焰血誓"
+    ],
+    [
+      "Blade Capacitor",
+      "刀刃电容"
+    ],
+    [
+      "Blade Catcher",
+      "空手入白刃"
+    ],
+    [
+      "Blade Flurry",
+      "刀刃乱舞"
+    ],
+    [
+      "Blade Transistor",
+      "刀刃晶管"
+    ],
+    [
+      "Blazing Arms",
+      "怒火武装"
+    ],
+    [
+      "Bleeding Out",
+      "失血"
+    ],
+    [
+      "Blessing of the Moon",
+      "月之赐福"
+    ],
+    [
+      "Blighted Barbs",
+      "菌潮倒刺"
+    ],
+    [
+      "Blighted Blade",
+      "菌潮之刃"
+    ],
+    [
+      "Blinding Strike",
+      "致盲打击"
+    ],
+    [
+      "Blistering Sandstorm",
+      "灼热沙暴"
+    ],
+    [
+      "Blood Barbs",
+      "赤红刀锋"
+    ],
+    [
+      "Blood Magic",
+      "祭血术"
+    ],
+    [
+      "Blood Rush",
+      "血脉贲张"
+    ],
+    [
+      "Blood Transfusion",
+      "鲜血输注"
+    ],
+    [
+      "Blood of Rage",
+      "怒火之血"
+    ],
+    [
+      "Blood of the Wolf",
+      "巨狼之血"
+    ],
+    [
+      "Bloodletting",
+      "放血"
+    ],
+    [
+      "Bloodthirsty",
+      "渴饮"
+    ],
+    [
+      "Blur",
+      "模糊身影"
+    ],
+    [
+      "Blurred Motion",
+      "飞身残影"
+    ],
+    [
+      "Bolstering Presence",
+      "振奋气场"
+    ],
+    [
+      "Bolstering Yell",
+      "振奋呐喊"
+    ],
+    [
+      "Bond of the Ape",
+      "狂猿之契"
+    ],
+    [
+      "Bond of the Cat",
+      "捷豹之契"
+    ],
+    [
+      "Bond of the Mamba",
+      "眼镜蛇之契"
+    ],
+    [
+      "Bond of the Owl",
+      "猫头鹰之契"
+    ],
+    [
+      "Bond of the Viper",
+      "毒蛇之契"
+    ],
+    [
+      "Bond of the Wolf",
+      "巨狼之契"
+    ],
+    [
+      "Bone Armour",
+      "白骨装甲"
+    ],
+    [
+      "Bone Spike",
+      "白骨之刺"
+    ],
+    [
+      "Boon of the Beast",
+      "野兽恩泽"
+    ],
+    [
+      "Boundless Growth",
+      "野蛮生长"
+    ],
+    [
+      "Bounty Hunter",
+      "赏金猎人"
+    ],
+    [
+      "Brain Freeze",
+      "脑部冻结"
+    ],
+    [
+      "Brain Storm",
+      "头脑风暴"
+    ],
+    [
+      "Branching Bolts",
+      "分叉闪电"
+    ],
+    [
+      "Bravado",
+      "逞勇之姿"
+    ],
+    [
+      "Breakage",
+      "破甲"
+    ],
+    [
+      "Breaking Blows",
+      "破灭强击"
+    ],
+    [
+      "Breaking Point",
+      "断裂点"
+    ],
+    [
+      "Breath of Fire",
+      "火焰之息"
+    ],
+    [
+      "Breath of Ice",
+      "寒冰之息"
+    ],
+    [
+      "Breath of Lightning",
+      "闪电之息"
+    ],
+    [
+      "Brew Concoction",
+      "酿造灵药"
+    ],
+    [
+      "Brinerot",
+      "布琳洛特"
+    ],
+    [
+      "Brinerot Ferocity",
+      "苦咸之凶"
+    ],
+    [
+      "Bringer of Order",
+      "秩序使者"
+    ],
+    [
+      "Bringer of the Apocalypse",
+      "天启使者"
+    ],
+    [
+      "Briny Carapace",
+      "咸潮背甲"
+    ],
+    [
+      "Brother in Arms",
+      "同袍战友"
+    ],
+    [
+      "Brush Off",
+      "拂扫"
+    ],
+    [
+      "Brutal",
+      "凶残"
+    ],
+    [
+      "Brute Strength",
+      "蛮力"
+    ],
+    [
+      "Building Toxins",
+      "积聚毒素"
+    ],
+    [
+      "Bullseye",
+      "正中靶心"
+    ],
+    [
+      "Bulwark",
+      "壁垒"
+    ],
+    [
+      "Burn Away",
+      "焚灭"
+    ],
+    [
+      "Burning Nature",
+      "性如烈火"
+    ],
+    [
+      "Burning Strikes",
+      "燃烧打击"
+    ],
+    [
+      "Burnout",
+      "焚尽"
+    ],
+    [
+      "Cacophony",
+      "刺耳怒吼"
+    ],
+    [
+      "Calculated Hunter",
+      "谋定猎手"
+    ],
+    [
+      "Call Upon the Deep",
+      "唤于深渊"
+    ],
+    [
+      "Called Shots",
+      "言出箭随"
+    ],
+    [
+      "Cannons, Ready!",
+      "炮兵就位！"
+    ],
+    [
+      "Captivating Companionship",
+      "醉人的友谊"
+    ],
+    [
+      "Careful Aim",
+      "精确瞄准"
+    ],
+    [
+      "Careful Consideration",
+      "深谋远虑"
+    ],
+    [
+      "Careful Planning",
+      "精巧设计"
+    ],
+    [
+      "Casting Cascade",
+      "集联施法"
+    ],
+    [
+      "Cataclysm",
+      "灾变"
+    ],
+    [
+      "Catalysis",
+      "催化反应"
+    ],
+    [
+      "Catalytic Trigger",
+      "催化触发"
+    ],
+    [
+      "Catapult",
+      "投石车"
+    ],
+    [
+      "Catlike Agility",
+      "灵豹矫健"
+    ],
+    [
+      "Cautious Concoctions",
+      "谨慎调和物"
+    ],
+    [
+      "Celestial Concoction",
+      "天界合剂"
+    ],
+    [
+      "Ceremonial Ablution",
+      "净罪礼仪"
+    ],
+    [
+      "Chakra of Breathing",
+      "呼吸脉轮"
+    ],
+    [
+      "Chakra of Elements",
+      "元素脉轮"
+    ],
+    [
+      "Chakra of Impact",
+      "冲击脉轮"
+    ],
+    [
+      "Chakra of Life",
+      "生命脉轮"
+    ],
+    [
+      "Chakra of Rhythm",
+      "韵律脉轮"
+    ],
+    [
+      "Chakra of Sight",
+      "灵视脉轮"
+    ],
+    [
+      "Chakra of Stability",
+      "稳定脉轮"
+    ],
+    [
+      "Chakra of Thought",
+      "思维脉轮"
+    ],
+    [
+      "Champion of Sarn",
+      "萨恩冠军"
+    ],
+    [
+      "Champion of Theopolis",
+      "费欧普罗斯冠军"
+    ],
+    [
+      "Channelled Heritage",
+      "引导传承"
+    ],
+    [
+      "Chaos Inoculation",
+      "异灵之体"
+    ],
+    [
+      "Chayula's Gift",
+      "夏乌拉之赐"
+    ],
+    [
+      "Chilled to the Bone",
+      "寒霜蚀骨"
+    ],
+    [
+      "Chillproof",
+      "防冰缓"
+    ],
+    [
+      "Chronomancy",
+      "时占术"
+    ],
+    [
+      "Cirel of Tarth's Light",
+      "塔斯之光的西雷尔"
+    ],
+    [
+      "Clawed Hammer",
+      "利爪之锤"
+    ],
+    [
+      "Clean Shot",
+      "一击中的"
+    ],
+    [
+      "Clever Construction",
+      "聪明的建设"
+    ],
+    [
+      "Climate Change",
+      "气候变化"
+    ],
+    [
+      "Close Confines",
+      "一步之遥"
+    ],
+    [
+      "Cluster Bombs",
+      "集束炸弹"
+    ],
+    [
+      "Coagulation",
+      "伤口凝结"
+    ],
+    [
+      "Coal Stoker",
+      "司炉的炭火"
+    ],
+    [
+      "Coated Arms",
+      "涂层利器"
+    ],
+    [
+      "Cold Coat",
+      "凝冰为甲"
+    ],
+    [
+      "Cold Nature",
+      "性如寒冰"
+    ],
+    [
+      "Colossal Capacity",
+      "巨人神力"
+    ],
+    [
+      "Colossal Shield",
+      "巨盾"
+    ],
+    [
+      "Colossal Weapon",
+      "巨神兵器"
+    ],
+    [
+      "Combat Alchemy",
+      "战斗炼金术"
+    ],
+    [
+      "Combat Prowess",
+      "战斗英勇"
+    ],
+    [
+      "Coming Calamity",
+      "灾难使者"
+    ],
+    [
+      "Commanding Rage",
+      "掌控怒火"
+    ],
+    [
+      "Commandments of Silence",
+      "缄默戒律"
+    ],
+    [
+      "Comradery",
+      "同舟共济"
+    ],
+    [
+      "Conall the Hunted",
+      "被追杀的康纳尔"
+    ],
+    [
+      "Concussive Attack",
+      "连续攻击"
+    ],
+    [
+      "Conductive Embrace",
+      "电光之拥"
+    ],
+    [
+      "Conduit",
+      "能量连接"
+    ],
+    [
+      "Congelation",
+      "凝冻成冰"
+    ],
+    [
+      "Conjurer's Catalyst",
+      "巫师催化剂"
+    ],
+    [
+      "Conjurer's Cocktail",
+      "巫师药酒"
+    ],
+    [
+      "Conservative Casting",
+      "节能施法"
+    ],
+    [
+      "Consistent Intake",
+      "均匀气息"
+    ],
+    [
+      "Constant Gale",
+      "不息强风"
+    ],
+    [
+      "Constricting",
+      "巨力挤轧"
+    ],
+    [
+      "Convalescence",
+      "康复"
+    ],
+    [
+      "Converging Paths",
+      "万径归流"
+    ],
+    [
+      "Cooked",
+      "小菜一碟"
+    ],
+    [
+      "Core of the Guardian",
+      "守护者的核心"
+    ],
+    [
+      "Corrupted Lifeforce",
+      "被腐化的命能"
+    ],
+    [
+      "Corruption Endures",
+      "腐化耐力"
+    ],
+    [
+      "Counterstancing",
+      "反击架势"
+    ],
+    [
+      "Coursing Energy",
+      "喷流之能"
+    ],
+    [
+      "Cower Before the First Ones",
+      "屈服于初生之子"
+    ],
+    [
+      "Cranial Impact",
+      "裂颅强击"
+    ],
+    [
+      "Crashing Wave",
+      "溅水白浪"
+    ],
+    [
+      "Craving Slaughter",
+      "杀戮之渴"
+    ],
+    [
+      "Cremating Cries",
+      "焚化战吼"
+    ],
+    [
+      "Cremation",
+      "火焚"
+    ],
+    [
+      "Crimson Assault",
+      "猩红强袭"
+    ],
+    [
+      "Crimson Power",
+      "腥红之力"
+    ],
+    [
+      "Crippling Toxins",
+      "致残毒素"
+    ],
+    [
+      "Critical Overload",
+      "致命超载"
+    ],
+    [
+      "Critical Strike",
+      "暴击"
+    ],
+    [
+      "Cross Strike",
+      "交错打击"
+    ],
+    [
+      "Cruel Fate",
+      "命运多舛"
+    ],
+    [
+      "Cruel Methods",
+      "凶残手段"
+    ],
+    [
+      "Crushing Fear",
+      "碾碎恐惧"
+    ],
+    [
+      "Crushing Impacts",
+      "粉碎冲击"
+    ],
+    [
+      "Crushing Judgement",
+      "威压裁决"
+    ],
+    [
+      "Crushing Verdict",
+      "倾力裁决"
+    ],
+    [
+      "Crypt Acolyte",
+      "墓穴侍僧"
+    ],
+    [
+      "Crypt Keeper",
+      "守墓人"
+    ],
+    [
+      "Crystal Elixir",
+      "水晶灵药"
+    ],
+    [
+      "Crystalline Flesh",
+      "结晶之躯"
+    ],
+    [
+      "Crystalline Phylactery",
+      "结晶护命匣"
+    ],
+    [
+      "Crystalline Resistance",
+      "结晶抗性"
+    ],
+    [
+      "Crystallised Immunities",
+      "水晶免疫"
+    ],
+    [
+      "Cull the Hordes",
+      "汰除"
+    ],
+    [
+      "Curved Weapon",
+      "曲刃战械"
+    ],
+    [
+      "Cut to the Bone",
+      "透骨之劲"
+    ],
+    [
+      "Dampening Shield",
+      "抑能护盾"
+    ],
+    [
+      "Danger Close",
+      "危险距离"
+    ],
+    [
+      "Dangerous Blossom",
+      "灾厄绽放"
+    ],
+    [
+      "Dark Entries",
+      "没入黑暗"
+    ],
+    [
+      "Dark Entropy",
+      "黑暗熵增"
+    ],
+    [
+      "Dark Fortune",
+      "黑暗庇佑"
+    ],
+    [
+      "Dead can Dance",
+      "亡魂舞步"
+    ],
+    [
+      "Deadly Current",
+      "致命电流"
+    ],
+    [
+      "Deadly Flourish",
+      "致命剑花"
+    ],
+    [
+      "Deadly Invocations",
+      "致命咒祈"
+    ],
+    [
+      "Deadly Swarm",
+      "群凶毕至"
+    ],
+    [
+      "Deadly Thorns",
+      "致命荆棘"
+    ],
+    [
+      "Deafening Cries",
+      "战吼如雷"
+    ],
+    [
+      "Death from Afar",
+      "远方的死神"
+    ],
+    [
+      "Deceptive Coin",
+      "欺诈钱币"
+    ],
+    [
+      "Decisive Retreat",
+      "果断撤退"
+    ],
+    [
+      "Decrepifying Curse",
+      "朽迈诅咒"
+    ],
+    [
+      "Dedication to Kitava",
+      "敬奉奇塔弗"
+    ],
+    [
+      "Deep Chalice",
+      "无底圣杯"
+    ],
+    [
+      "Deep Freeze",
+      "深度冻结"
+    ],
+    [
+      "Deep Trance",
+      "深度专注"
+    ],
+    [
+      "Defender's Resolve",
+      "守护者的决心"
+    ],
+    [
+      "Defensive Reflexes",
+      "戒备反射"
+    ],
+    [
+      "Defensive Stance",
+      "防御姿态"
+    ],
+    [
+      "Defensive Styles",
+      "防御流派"
+    ],
+    [
+      "Defiance",
+      "抗争"
+    ],
+    [
+      "Dekhara Swiftness",
+      "德卡拉迅捷"
+    ],
+    [
+      "Delayed Danger",
+      "延迟危害"
+    ],
+    [
+      "Demolitionist",
+      "爆破专家"
+    ],
+    [
+      "Demonic Possession",
+      "修罗入魔"
+    ],
+    [
+      "Dependable Ward",
+      "可靠结界"
+    ],
+    [
+      "Desensitisation",
+      "脱敏"
+    ],
+    [
+      "Desert's Scorn",
+      "沙漠之蔑"
+    ],
+    [
+      "Desperate Times",
+      "绝处逢生"
+    ],
+    [
+      "Despoliation",
+      "掠夺"
+    ],
+    [
+      "Deterioration",
+      "退化"
+    ],
+    [
+      "Devastating Devices",
+      "毁灭装置"
+    ],
+    [
+      "Devastation",
+      "摧枯拉朽"
+    ],
+    [
+      "Devoted Protector",
+      "献身卫士"
+    ],
+    [
+      "Devotion to the King",
+      "献身于王"
+    ],
+    [
+      "Dimensional Weakspot",
+      "维度弱点"
+    ],
+    [
+      "Direct Approach",
+      "直来直往"
+    ],
+    [
+      "Disciplined Training",
+      "模范训练"
+    ],
+    [
+      "Disorientation",
+      "头昏眼花"
+    ],
+    [
+      "Dispatch Foes",
+      "大卸八块"
+    ],
+    [
+      "Dissimulation",
+      "欺诈伪装"
+    ],
+    [
+      "Distant Dreamer",
+      "远方的幻梦者"
+    ],
+    [
+      "Distilled Power",
+      "精炼之力"
+    ],
+    [
+      "Distracted Target",
+      "声东击西"
+    ],
+    [
+      "Dizzying Hits",
+      "晕眩击中"
+    ],
+    [
+      "Dizzying Sweep",
+      "荡魂横扫"
+    ],
+    [
+      "Dominion",
+      "主宰"
+    ],
+    [
+      "Dominion of Blood",
+      "鲜血支配"
+    ],
+    [
+      "Dominus' Providence",
+      "神主天意"
+    ],
+    [
+      "Doomsayer",
+      "末日预言者"
+    ],
+    [
+      "Draiocht Cleansing",
+      "德莱契净化"
+    ],
+    [
+      "Dread Engineer's Concoction",
+      "惊惧匠焰"
+    ],
+    [
+      "Dreamcatcher",
+      "捕梦者"
+    ],
+    [
+      "Drenched",
+      "浸湿"
+    ],
+    [
+      "Druidic Champion",
+      "德鲁伊英杰"
+    ],
+    [
+      "Dynamism",
+      "跃动活力"
+    ],
+    [
+      "Eagle Eye",
+      "鹰眼"
+    ],
+    [
+      "Earthbreaker",
+      "裂地之灵"
+    ],
+    [
+      "Easy Going",
+      "随和"
+    ],
+    [
+      "Easy Target",
+      "活靶子"
+    ],
+    [
+      "Echoes of Ferocity",
+      "狂怒回响"
+    ],
+    [
+      "Echoing Flames",
+      "回响烈焰"
+    ],
+    [
+      "Echoing Frost",
+      "回响冰霜"
+    ],
+    [
+      "Echoing Pulse",
+      "回响脉冲"
+    ],
+    [
+      "Echoing Thunder",
+      "回响雷霆"
+    ],
+    [
+      "Effervescent",
+      "沸熔"
+    ],
+    [
+      "Efficient Alchemy",
+      "高效炼金术"
+    ],
+    [
+      "Efficient Casting",
+      "高效施法"
+    ],
+    [
+      "Efficient Contraptions",
+      "高效装置"
+    ],
+    [
+      "Efficient Inscriptions",
+      "高效铭文"
+    ],
+    [
+      "Efficient Killing",
+      "高效溃敌"
+    ],
+    [
+      "Efficient Loading",
+      "高效装填"
+    ],
+    [
+      "Eldritch Battery",
+      "异能魔力"
+    ],
+    [
+      "Eldritch Empowerment",
+      "古神赋力"
+    ],
+    [
+      "Eldritch Will",
+      "古灵意志"
+    ],
+    [
+      "Electric Amplification",
+      "电流增幅"
+    ],
+    [
+      "Electric Blood",
+      "电震之血"
+    ],
+    [
+      "Electrified Claw",
+      "雷电利爪"
+    ],
+    [
+      "Electrifying Daze",
+      "电殛恍惚"
+    ],
+    [
+      "Electrifying Nature",
+      "性如霹雳"
+    ],
+    [
+      "Electrocuting Exposure",
+      "电击曝露"
+    ],
+    [
+      "Electrocution",
+      "触电"
+    ],
+    [
+      "Electrotherapy",
+      "电击疗法"
+    ],
+    [
+      "Elemental Equilibrium",
+      "元素之相"
+    ],
+    [
+      "Elemental Force",
+      "元素之力"
+    ],
+    [
+      "Elemental Surge",
+      "元素涌动"
+    ],
+    [
+      "Embodiment of Death",
+      "死亡化身"
+    ],
+    [
+      "Embodiment of Frost",
+      "冰霜化身"
+    ],
+    [
+      "Embodiment of Lightning",
+      "闪电化身"
+    ],
+    [
+      "Emboldened Avatar",
+      "刚胆化身"
+    ],
+    [
+      "Emboldening Casts",
+      "鼓舞施法"
+    ],
+    [
+      "Emboldening Lead",
+      "鼓舞先导"
+    ],
+    [
+      "Embrace the Night",
+      "拥抱黑夜"
+    ],
+    [
+      "Embracing Frost",
+      "拥抱冰霜"
+    ],
+    [
+      "Emergency Aid",
+      "紧急救护"
+    ],
+    [
+      "Emergency Cork",
+      "紧急瓶塞"
+    ],
+    [
+      "Empowering Infusions",
+      "强化灌注"
+    ],
+    [
+      "Empowering Remains",
+      "强化残骸"
+    ],
+    [
+      "Empowering Remnants",
+      "强化残片"
+    ],
+    [
+      "Encompassing Domain",
+      "统御万象"
+    ],
+    [
+      "Endless Blizzard",
+      "无尽暴风雪"
+    ],
+    [
+      "Endless Circuit",
+      "无穷环路"
+    ],
+    [
+      "Endless Dance",
+      "无尽之舞"
+    ],
+    [
+      "Endless Munitions",
+      "无限弹药"
+    ],
+    [
+      "Endlessly Soaring",
+      "无尽翱翔"
+    ],
+    [
+      "Endurance",
+      "耐力"
+    ],
+    [
+      "Endured Suffering",
+      "忍受之苦"
+    ],
+    [
+      "Enduring Archon",
+      "持久执政官"
+    ],
+    [
+      "Enduring Deflection",
+      "持久偏转"
+    ],
+    [
+      "Enduring Elixirs",
+      "耐久药剂"
+    ],
+    [
+      "Energise",
+      "能量充沛"
+    ],
+    [
+      "Energising Archon",
+      "充能执政官"
+    ],
+    [
+      "Energising Deflection",
+      "充能偏转"
+    ],
+    [
+      "Engineered Blaze",
+      "匠造烈焰"
+    ],
+    [
+      "Engineering Enigma",
+      "工程谜题"
+    ],
+    [
+      "Enhanced Barrier",
+      "强化圣盾"
+    ],
+    [
+      "Enhanced Effectiveness",
+      "强化效能"
+    ],
+    [
+      "Enhanced Reflexes",
+      "强化反射"
+    ],
+    [
+      "Enhancing Attacks",
+      "强化攻击"
+    ],
+    [
+      "Enraged Reaver",
+      "暴怒收割者"
+    ],
+    [
+      "Entropic Incarnation",
+      "熵能化身"
+    ],
+    [
+      "Entwined Realities",
+      "纠缠实相"
+    ],
+    [
+      "Enveloping Presence",
+      "裹挟气场"
+    ],
+    [
+      "Equilibrium",
+      "魔武双修"
+    ],
+    [
+      "Erraticism",
+      "古怪嗜好"
+    ],
+    [
+      "Escalating Mayhem",
+      "混乱四起"
+    ],
+    [
+      "Escalating Toxins",
+      "渐强毒素"
+    ],
+    [
+      "Escalation",
+      "疾升"
+    ],
+    [
+      "Escape Strategy",
+      "逃脱战术"
+    ],
+    [
+      "Escape Velocity",
+      "动如脱兔"
+    ],
+    [
+      "Essence Infusion",
+      "精华灌注"
+    ],
+    [
+      "Essence of Virtue",
+      "美德精华"
+    ],
+    [
+      "Essence of the Mountain",
+      "群山精华"
+    ],
+    [
+      "Essence of the Storm",
+      "风暴精华"
+    ],
+    [
+      "Esteemed Mentor",
+      "尊崇导师"
+    ],
+    [
+      "Eternal Agony",
+      "永恒苦痛"
+    ],
+    [
+      "Eternal Life",
+      "永恒的生命"
+    ],
+    [
+      "Eternal Youth",
+      "青春永驻"
+    ],
+    [
+      "Ether Flow",
+      "以太流动"
+    ],
+    [
+      "Event Horizon",
+      "黑洞界域"
+    ],
+    [
+      "Everlasting Bloom",
+      "永恒绽放"
+    ],
+    [
+      "Everlasting Glory",
+      "永恒荣耀"
+    ],
+    [
+      "Everlasting Infusions",
+      "永恒灌注"
+    ],
+    [
+      "Evocational Practitioner",
+      "召唤践行者"
+    ],
+    [
+      "Excruciation",
+      "酷刑"
+    ],
+    [
+      "Exhaust All Power",
+      "竭尽全力"
+    ],
+    [
+      "Expendable Army",
+      "敢死大军"
+    ],
+    [
+      "Expert Planning",
+      "专家规划"
+    ],
+    [
+      "Exploit",
+      "利用"
+    ],
+    [
+      "Exploit the Elements",
+      "元素利用"
+    ],
+    [
+      "Explosive Empowerment",
+      "爆炸强化"
+    ],
+    [
+      "Explosive Impact",
+      "暴烈冲击"
+    ],
+    [
+      "Exposed Wounds",
+      "伤口外露"
+    ],
+    [
+      "Exposed to the Cosmos",
+      "迎面浩渺"
+    ],
+    [
+      "Exposed to the Inferno",
+      "迎面烈火"
+    ],
+    [
+      "Exposed to the Storm",
+      "迎面风暴"
+    ],
+    [
+      "Extinguishing Exhalation",
+      "镇火之息"
+    ],
+    [
+      "Eye for Trouble",
+      "索敌之眼"
+    ],
+    [
+      "Faith is a Choice",
+      "选择信念"
+    ],
+    [
+      "Falcon Technique",
+      "鹰隼之姿"
+    ],
+    [
+      "Fan the Flames",
+      "煽风点火"
+    ],
+    [
+      "Far Sighted",
+      "远眺之目"
+    ],
+    [
+      "Fast Acting Toxins",
+      "速效毒素"
+    ],
+    [
+      "Fate Finding",
+      "命运的束缚"
+    ],
+    [
+      "Fated End",
+      "命中注定"
+    ],
+    [
+      "Fateful Vision",
+      "命定视界"
+    ],
+    [
+      "Favourable Odds",
+      "有利胜算"
+    ],
+    [
+      "Fearful Paralysis",
+      "恐惧麻痹"
+    ],
+    [
+      "Feathered Fletching",
+      "飞羽流矢"
+    ],
+    [
+      "Feel no Pain",
+      "不惧疼痛"
+    ],
+    [
+      "Feel the Earth",
+      "感触大地"
+    ],
+    [
+      "Fervour",
+      "激情"
+    ],
+    [
+      "Festering Wounds",
+      "溃烂伤口"
+    ],
+    [
+      "Final Barrage",
+      "终结弹幕"
+    ],
+    [
+      "Finality",
+      "殒殁"
+    ],
+    [
+      "Finesse",
+      "娴熟"
+    ],
+    [
+      "Finish Them",
+      "禁锢终结"
+    ],
+    [
+      "Finish the Job",
+      "打完收工"
+    ],
+    [
+      "Firestarter",
+      "引火"
+    ],
+    [
+      "First Approach",
+      "第一次接触"
+    ],
+    [
+      "First Blood",
+      "第一滴血"
+    ],
+    [
+      "First Principle of the Hollow",
+      "虚空第一原理"
+    ],
+    [
+      "First Sting",
+      "原初蛰刺"
+    ],
+    [
+      "First Teachings of the Keeper",
+      "守护者第一教令"
+    ],
+    [
+      "Flamekeeper",
+      "火焰守护者"
+    ],
+    [
+      "Flamewalker",
+      "火焰行者"
+    ],
+    [
+      "Flare",
+      "闪焰"
+    ],
+    [
+      "Flash Storm",
+      "迅闪雷暴"
+    ],
+    [
+      "Flashy Parrying",
+      "飞速格挡"
+    ],
+    [
+      "Flesh Withstands",
+      "血肉承压"
+    ],
+    [
+      "Fleshcrafting",
+      "塑命巨匠"
+    ],
+    [
+      "Flip the Script",
+      "力挽狂澜"
+    ],
+    [
+      "Flow Like Water",
+      "势如流水"
+    ],
+    [
+      "Flow State",
+      "行云流水"
+    ],
+    [
+      "Flow of Life",
+      "生命之流"
+    ],
+    [
+      "Flow of Time",
+      "时间之流"
+    ],
+    [
+      "Flowing Metal",
+      "液态金属"
+    ],
+    [
+      "Flurry",
+      "霜雪疾风"
+    ],
+    [
+      "Focused Channel",
+      "专注吟唱"
+    ],
+    [
+      "Focused Thrust",
+      "专注刺击"
+    ],
+    [
+      "Footprints in the Sand",
+      "涉沙留痕"
+    ],
+    [
+      "For Battle",
+      "为了战斗"
+    ],
+    [
+      "For Honour",
+      "为了荣誉"
+    ],
+    [
+      "For Justice",
+      "为了正义"
+    ],
+    [
+      "Forager",
+      "觅食者"
+    ],
+    [
+      "Forbidden Path",
+      "禁忌之路"
+    ],
+    [
+      "Force of Will",
+      "意志的力量"
+    ],
+    [
+      "Forced Outcome",
+      "命途强塑"
+    ],
+    [
+      "Forces of Nature",
+      "自然之力"
+    ],
+    [
+      "Forcewave",
+      "撼地波"
+    ],
+    [
+      "Forged in Flame",
+      "熔炉炽焰"
+    ],
+    [
+      "Forged in Pain",
+      "以痛铸器"
+    ],
+    [
+      "Formative Years",
+      "成长岁月"
+    ],
+    [
+      "Forthcoming",
+      "绵延不绝"
+    ],
+    [
+      "Fortified Aegis",
+      "强固神盾"
+    ],
+    [
+      "Fortified Flask",
+      "强化药瓶"
+    ],
+    [
+      "Fortified Location",
+      "坚固位置"
+    ],
+    [
+      "Fortifying Blood",
+      "强韧血脉"
+    ],
+    [
+      "Frantic Fighter",
+      "狂热战士"
+    ],
+    [
+      "Frantic Reach",
+      "狂乱之触"
+    ],
+    [
+      "Frantic Swings",
+      "狂热挥击"
+    ],
+    [
+      "Frazzled",
+      "疲乏"
+    ],
+    [
+      "Freedom of Movement",
+      "行动自如"
+    ],
+    [
+      "Frenetic",
+      "狂热"
+    ],
+    [
+      "Friend to Many",
+      "交友广阔"
+    ],
+    [
+      "From the Ashes",
+      "自灰烬而生"
+    ],
+    [
+      "Frostwalker",
+      "冰霜行者"
+    ],
+    [
+      "Frozen Claw",
+      "寒冰利爪"
+    ],
+    [
+      "Frozen Limit",
+      "冻结上限"
+    ],
+    [
+      "Fuel the Fight",
+      "助燃战意"
+    ],
+    [
+      "Full Counter",
+      "全力反击"
+    ],
+    [
+      "Full Recovery",
+      "完全康复"
+    ],
+    [
+      "Full Salvo",
+      "全弹发射"
+    ],
+    [
+      "Fulmination",
+      "轰鸣烈焰"
+    ],
+    [
+      "Furious Wellspring",
+      "狂怒之源"
+    ],
+    [
+      "Gathering Winds",
+      "聚风"
+    ],
+    [
+      "Gelid Fangs",
+      "极寒尖牙"
+    ],
+    [
+      "Gem Enthusiast",
+      "宝石爱好者"
+    ],
+    [
+      "Gem Studded",
+      "嵌宝美玉"
+    ],
+    [
+      "General Electric",
+      "通用电击"
+    ],
+    [
+      "General's Bindings",
+      "将军的铁壁"
+    ],
+    [
+      "Giant's Blood",
+      "巨人之血"
+    ],
+    [
+      "Giants Bellow",
+      "巨人咆哮"
+    ],
+    [
+      "Giantslayer",
+      "巨人克星"
+    ],
+    [
+      "Gift of the Plains",
+      "平原之赐"
+    ],
+    [
+      "Gigantic Following",
+      "庞大侍从"
+    ],
+    [
+      "Give Up Your Essence",
+      "献出你的精华"
+    ],
+    [
+      "Glaciated",
+      "冰屑覆盖"
+    ],
+    [
+      "Glaciation",
+      "冰河世纪"
+    ],
+    [
+      "Glancing Blows",
+      "斗转星移"
+    ],
+    [
+      "Glancing Deflection",
+      "斜掠偏转"
+    ],
+    [
+      "Glazed Flesh",
+      "光洁血肉"
+    ],
+    [
+      "Glorious Anticipation",
+      "荣耀期待"
+    ],
+    [
+      "Glorious Entrance",
+      "荣耀登场"
+    ],
+    [
+      "Goring",
+      "淤血创痕"
+    ],
+    [
+      "Grace of the Ancestors",
+      "先祖之恩"
+    ],
+    [
+      "Grandstanding",
+      "花式杂耍"
+    ],
+    [
+      "Grasp of the Void",
+      "虚空之握"
+    ],
+    [
+      "Grasping Wounds",
+      "弥久伤痕"
+    ],
+    [
+      "Gravedigger",
+      "掘墓人"
+    ],
+    [
+      "Greatest Defence",
+      "卓绝防御"
+    ],
+    [
+      "Greatsword",
+      "巨剑"
+    ],
+    [
+      "Grenadier",
+      "掷弹兵"
+    ],
+    [
+      "Grip of Evil",
+      "邪恶之握"
+    ],
+    [
+      "Grit",
+      "刚毅"
+    ],
+    [
+      "Groundbreaking",
+      "破土"
+    ],
+    [
+      "Grounded Chalice",
+      "理智圣杯"
+    ],
+    [
+      "Grounded in the Earth",
+      "扎根大地"
+    ],
+    [
+      "Growing Peril",
+      "危在旦夕"
+    ],
+    [
+      "Growing Swarm",
+      "成群结队"
+    ],
+    [
+      "Guided Hand",
+      "引导之手"
+    ],
+    [
+      "Guts",
+      "刚胆"
+    ],
+    [
+      "Guttural Roar",
+      "刺耳呐喊"
+    ],
+    [
+      "Hail",
+      "冰雹骤降"
+    ],
+    [
+      "Hale Heart",
+      "壮心不已"
+    ],
+    [
+      "Hale Traveller",
+      "强健旅行者"
+    ],
+    [
+      "Hallowed",
+      "崇敬宗师"
+    ],
+    [
+      "Hard to Kill",
+      "不灭之躯"
+    ],
+    [
+      "Harmonic Generator",
+      "谐波发生器"
+    ],
+    [
+      "Harmony Within",
+      "内境和谐"
+    ],
+    [
+      "Harness the Elements",
+      "驾驭元素"
+    ],
+    [
+      "Harsh Winter",
+      "凛冽寒冬"
+    ],
+    [
+      "Hastening Barrier",
+      "疾速屏障"
+    ],
+    [
+      "Headshot",
+      "命中目标"
+    ],
+    [
+      "Heart Tissue",
+      "心源强健"
+    ],
+    [
+      "Heart of the Brave",
+      "勇者之心"
+    ],
+    [
+      "Heartstopper",
+      "凝心者"
+    ],
+    [
+      "Heartstopping Presence",
+      "凝心气息"
+    ],
+    [
+      "Heat Mirage",
+      "热浪幻影"
+    ],
+    [
+      "Heat of the Forge",
+      "锻炉热浪"
+    ],
+    [
+      "Heatproof",
+      "绝热防护"
+    ],
+    [
+      "Heatproofing",
+      "绝热防护"
+    ],
+    [
+      "Heavy Ammunition",
+      "重装弹药"
+    ],
+    [
+      "Heavy Armour",
+      "全副武装"
+    ],
+    [
+      "Heavy Blade",
+      "重刃无锋"
+    ],
+    [
+      "Heavy Buffer",
+      "高效缓冲"
+    ],
+    [
+      "Heavy Contact",
+      "势大力沉"
+    ],
+    [
+      "Heavy Drinker",
+      "鲸吞豪饮"
+    ],
+    [
+      "Heavy Frost",
+      "深厚霜寒"
+    ],
+    [
+      "Heavy Snows",
+      "漫天雪暴"
+    ],
+    [
+      "Heavy Weaponry",
+      "重武神兵"
+    ],
+    [
+      "Hefty Unit",
+      "魁梧壮士"
+    ],
+    [
+      "Her Final Bite",
+      "绝命之噬"
+    ],
+    [
+      "Herald of the Dreamer",
+      "幻梦者之捷"
+    ],
+    [
+      "Hidden Forms",
+      "隐迹藏形"
+    ],
+    [
+      "Hidden Hand",
+      "隐秘之手"
+    ],
+    [
+      "Hide of the Bear",
+      "巨熊之皮"
+    ],
+    [
+      "High Alert",
+      "高度戒备"
+    ],
+    [
+      "Hindered Capabilities",
+      "机能阻碍"
+    ],
+    [
+      "Hindering Obstacles",
+      "阻挠障碍"
+    ],
+    [
+      "Hinekora's Fury",
+      "辛格拉的愤怒"
+    ],
+    [
+      "Hinekora's Protection",
+      "辛格拉的庇佑"
+    ],
+    [
+      "Hoarfrost",
+      "白霜"
+    ],
+    [
+      "Hollow Focus Technique",
+      "凝虚式"
+    ],
+    [
+      "Hollow Form Technique",
+      "形虚式"
+    ],
+    [
+      "Hollow Palm Technique",
+      "空明之掌"
+    ],
+    [
+      "Hollow Resonance Technique",
+      "鸣虚式"
+    ],
+    [
+      "Holy Protector",
+      "神圣捍卫者"
+    ],
+    [
+      "Honed Blade",
+      "磨砺之刃"
+    ],
+    [
+      "Honed Instincts",
+      "娴熟本能"
+    ],
+    [
+      "Honourbound",
+      "荣誉誓约"
+    ],
+    [
+      "Honourless",
+      "不念荣辱"
+    ],
+    [
+      "Hulking Form",
+      "雄伟英姿"
+    ],
+    [
+      "Hulking Smash",
+      "笨重猛击"
+    ],
+    [
+      "Hunker Down",
+      "蓄势待发"
+    ],
+    [
+      "Hunter",
+      "猎手"
+    ],
+    [
+      "Hunter's Talisman",
+      "猎人的魔符"
+    ],
+    [
+      "Hunting Companion",
+      "狩猎伙伴"
+    ],
+    [
+      "I am the Blizzard...",
+      "我即暴雪"
+    ],
+    [
+      "I am the Thunder...",
+      "我即雷霆"
+    ],
+    [
+      "Ice Storm",
+      "霜冻风暴"
+    ],
+    [
+      "Ice Walls",
+      "寒冰之壁"
+    ],
+    [
+      "Icebreaker",
+      "破冰者"
+    ],
+    [
+      "Ichlotl's Inferno",
+      "伊柯洛塔的狱火"
+    ],
+    [
+      "Idolatry",
+      "偶像崇拜"
+    ],
+    [
+      "Ignore Pain",
+      "无视痛苦"
+    ],
+    [
+      "Ikiaho's Teachings",
+      "伊基阿霍的教诲"
+    ],
+    [
+      "Illuminated Crown",
+      "明光冠冕"
+    ],
+    [
+      "Imbibed Power",
+      "吸收之力"
+    ],
+    [
+      "Immaterial",
+      "超脱实体"
+    ],
+    [
+      "Immolation",
+      "焚化"
+    ],
+    [
+      "Immortal Infamy",
+      "不朽英名"
+    ],
+    [
+      "Immortal Thirst",
+      "不朽渴望"
+    ],
+    [
+      "Impact Area",
+      "震荡中心"
+    ],
+    [
+      "Impact Force",
+      "冲击之力"
+    ],
+    [
+      "Impair",
+      "妨害"
+    ],
+    [
+      "Impending Doom",
+      "末日将至"
+    ],
+    [
+      "Impenetrable Shell",
+      "不破之壳"
+    ],
+    [
+      "Implanted Gems",
+      "植入宝石"
+    ],
+    [
+      "Imploding Impacts",
+      "内爆冲击"
+    ],
+    [
+      "In Your Face",
+      "当头棒喝"
+    ],
+    [
+      "In for the Kill",
+      "直击要害"
+    ],
+    [
+      "In the Thick of It",
+      "刀山火海"
+    ],
+    [
+      "Incendiary",
+      "烈火焚烧"
+    ],
+    [
+      "Incessant Cacophony",
+      "无休嘈杂"
+    ],
+    [
+      "Indomitable Will",
+      "不屈意志"
+    ],
+    [
+      "Inescapable Cold",
+      "寒冬难避"
+    ],
+    [
+      "Inevitability",
+      "无可违逆"
+    ],
+    [
+      "Infernal Covenant",
+      "炼狱之契"
+    ],
+    [
+      "Infernal Limit",
+      "炼狱上限"
+    ],
+    [
+      "Infused Edge",
+      "灌注之刃"
+    ],
+    [
+      "Infused Flesh",
+      "血肉灌注"
+    ],
+    [
+      "Infused Limits",
+      "灌注上限"
+    ],
+    [
+      "Infusing Power",
+      "灌注之力"
+    ],
+    [
+      "Infusion of Power",
+      "力量灌注"
+    ],
+    [
+      "Ingenuity",
+      "奇思妙想"
+    ],
+    [
+      "Inherited Strength",
+      "继承力量"
+    ],
+    [
+      "Initiative",
+      "克敌在先"
+    ],
+    [
+      "Innate Rune",
+      "内生符文"
+    ],
+    [
+      "Inner Faith",
+      "信仰存心"
+    ],
+    [
+      "Insightfulness",
+      "洞察万物"
+    ],
+    [
+      "Inspiring Ally",
+      "协力振作"
+    ],
+    [
+      "Inspiring Leader",
+      "领袖英姿"
+    ],
+    [
+      "Instilled Venom",
+      "注入毒液"
+    ],
+    [
+      "Instruments of Power",
+      "力量法器"
+    ],
+    [
+      "Insulated Treads",
+      "绝能步伐"
+    ],
+    [
+      "Insulating Hide",
+      "抗性毛皮"
+    ],
+    [
+      "Integrated Efficiency",
+      "集成效能"
+    ],
+    [
+      "Intense Dose",
+      "强效药剂"
+    ],
+    [
+      "Intense Flames",
+      "剧烈燃火"
+    ],
+    [
+      "Internal Layer",
+      "内嵌分层"
+    ],
+    [
+      "Into the Shadows",
+      "遁入暗影"
+    ],
+    [
+      "Intricate Sigils",
+      "精巧法印"
+    ],
+    [
+      "Investing Energies",
+      "蓄能聚力"
+    ],
+    [
+      "Invigorating Archon",
+      "欢欣执政官"
+    ],
+    [
+      "Invigorating Hate",
+      "激生恨意"
+    ],
+    [
+      "Invocated Echoes",
+      "祈唤回响"
+    ],
+    [
+      "Invocated Efficiency",
+      "祈唤高效"
+    ],
+    [
+      "Invocated Limit",
+      "祈唤上限"
+    ],
+    [
+      "Iron Reflexes",
+      "霸体"
+    ],
+    [
+      "Iron Slippers",
+      "钢铁重履"
+    ],
+    [
+      "Irreparable",
+      "无可修复"
+    ],
+    [
+      "Jack of all Trades",
+      "万事通"
+    ],
+    [
+      "Jade Heritage",
+      "青玉传承"
+    ],
+    [
+      "Javelin",
+      "标枪"
+    ],
+    [
+      "Judge, Jury, and Executioner",
+      "判罪惩恶人"
+    ],
+    [
+      "Kaom's Blessing",
+      "冈姆祝福"
+    ],
+    [
+      "Kaom's Roar",
+      "冈姆之怒吼"
+    ],
+    [
+      "Kelari's Deception",
+      "凯拉里之诡计"
+    ],
+    [
+      "Kelari's Judgement",
+      "凯拉里之审判"
+    ],
+    [
+      "Kelari's Malediction",
+      "凯拉里之诅咒"
+    ],
+    [
+      "Kept at Bay",
+      "保持距离"
+    ],
+    [
+      "Killer Instinct",
+      "杀手本能"
+    ],
+    [
+      "Kitava's Voracity",
+      "奇塔弗的贪食"
+    ],
+    [
+      "Kitavan Engraving",
+      "奇塔弗铭文"
+    ],
+    [
+      "Kitavan Imprint",
+      "奇塔弗印记"
+    ],
+    [
+      "Kite Runner",
+      "追风筝的人"
+    ],
+    [
+      "Knight of Chitus",
+      "切特斯骑士"
+    ],
+    [
+      "Knight of Izaro",
+      "伊泽洛骑士"
+    ],
+    [
+      "Knight of Tarcus",
+      "塔库斯骑士"
+    ],
+    [
+      "Known by All",
+      "名扬四方"
+    ],
+    [
+      "Last Stand",
+      "背水一战"
+    ],
+    [
+      "Lasting Anguish",
+      "持久苦痛"
+    ],
+    [
+      "Lasting Boons",
+      "持久恩惠"
+    ],
+    [
+      "Lasting Incantations",
+      "持久咒言"
+    ],
+    [
+      "Lasting Toxins",
+      "持久毒素"
+    ],
+    [
+      "Lasting Trauma",
+      "持久创伤"
+    ],
+    [
+      "Lavianga's Brew",
+      "拉维安加的佳酿"
+    ],
+    [
+      "Lay Siege",
+      "重重围困"
+    ],
+    [
+      "Lead by Example",
+      "按图索骥"
+    ],
+    [
+      "Lead me through Grace...",
+      "降恩的指引"
+    ],
+    [
+      "Lead the Crusade",
+      "统御圣战"
+    ],
+    [
+      "Leather Bindings",
+      "皮革绑绳"
+    ],
+    [
+      "Leather Bound Gauntlets",
+      "皮缚手甲"
+    ],
+    [
+      "Leave No Trace",
+      "无迹可寻"
+    ],
+    [
+      "Leeching Toxins",
+      "汲命毒素"
+    ],
+    [
+      "Left Hand of Darkness",
+      "黑暗的左膀"
+    ],
+    [
+      "Left Ventricle",
+      "左心室"
+    ],
+    [
+      "Lessons in War",
+      "战争之课"
+    ],
+    [
+      "Lethal Venom",
+      "致命毒液"
+    ],
+    [
+      "Licking Wounds",
+      "舔舐伤口"
+    ],
+    [
+      "Life from Death",
+      "由死复生"
+    ],
+    [
+      "Lifelong Friend",
+      "终生的好友"
+    ],
+    [
+      "Light on your Feet",
+      "轻盈步伐"
+    ],
+    [
+      "Lightning Quick",
+      "迅如闪电"
+    ],
+    [
+      "Lightning Rod",
+      "引雷针"
+    ],
+    [
+      "Lightning Storm",
+      "闪电风暴"
+    ],
+    [
+      "Lightning Strikes",
+      "雷霆打击"
+    ],
+    [
+      "Limitless Pursuit",
+      "无尽追猎"
+    ],
+    [
+      "Lingering Horror",
+      "延宕恐惧"
+    ],
+    [
+      "Lingering Whispers",
+      "呢喃不散"
+    ],
+    [
+      "Living Death",
+      "鲜活亡躯"
+    ],
+    [
+      "Living Weapon",
+      "活体武器"
+    ],
+    [
+      "Lockdown",
+      "封锁"
+    ],
+    [
+      "Locked On",
+      "锁定"
+    ],
+    [
+      "Lone Warrior",
+      "独行战士"
+    ],
+    [
+      "Long Distance Relationship",
+      "长距离关系"
+    ],
+    [
+      "Loose Flesh",
+      "松弛之躯"
+    ],
+    [
+      "Lord of Horrors",
+      "惊怖主宰"
+    ],
+    [
+      "Lord of the Squall",
+      "狂风领主"
+    ],
+    [
+      "Lord of the Wilds",
+      "荒野之主"
+    ],
+    [
+      "Low Tolerance",
+      "低容忍"
+    ],
+    [
+      "Loyal Hellhound",
+      "忠诚的炽焰猎犬"
+    ],
+    [
+      "Loyal Pack",
+      "忠诚兽群"
+    ],
+    [
+      "Lucid Dreaming",
+      "清明梦"
+    ],
+    [
+      "Lucidity",
+      "明澈"
+    ],
+    [
+      "Lucky Rabbit Foot",
+      "幸运兔脚"
+    ],
+    [
+      "Lunar Boon",
+      "月之恩赐"
+    ],
+    [
+      "Lunaris' Despair",
+      "月影的绝望"
+    ],
+    [
+      "Lust for Power",
+      "渴求力量"
+    ],
+    [
+      "Lust for Sacrifice",
+      "牺牲的渴望"
+    ],
+    [
+      "Made to Last",
+      "经久不衰"
+    ],
+    [
+      "Madness in the Bones",
+      "疯入骨髓"
+    ],
+    [
+      "Magnum Opus",
+      "杰作"
+    ],
+    [
+      "Maiming Strike",
+      "瘫痪打击"
+    ],
+    [
+      "Mana Blessing",
+      "魔力祝福"
+    ],
+    [
+      "Manifold Master",
+      "多面大师"
+    ],
+    [
+      "Marathon Runner",
+      "马拉松能手"
+    ],
+    [
+      "Marked Agility",
+      "标记敏捷"
+    ],
+    [
+      "Marked for Death",
+      "死亡印记"
+    ],
+    [
+      "Marked for Sickness",
+      "弊病印记"
+    ],
+    [
+      "Martial Adept",
+      "武术专精"
+    ],
+    [
+      "Martial Artistry",
+      "武艺之相"
+    ],
+    [
+      "Martial Master",
+      "武术大师"
+    ],
+    [
+      "Mass Hysteria",
+      "群体亢奋"
+    ],
+    [
+      "Mass Rejuvenation",
+      "春回大地"
+    ],
+    [
+      "Master Fletching",
+      "制箭大师"
+    ],
+    [
+      "Master of Hexes",
+      "魔蛊大师"
+    ],
+    [
+      "Master of the Arena",
+      "竞技场大师"
+    ],
+    [
+      "Mastered Darkness",
+      "驾驭黑暗"
+    ],
+    [
+      "Material Solidification",
+      "材料固化"
+    ],
+    [
+      "Mauling Stuns",
+      "重创致晕"
+    ],
+    [
+      "Meat Recycling",
+      "血肉回收"
+    ],
+    [
+      "Mechanical Genius",
+      "机械天才"
+    ],
+    [
+      "Meditative Focus",
+      "冥想专注"
+    ],
+    [
+      "Melding",
+      "融合"
+    ],
+    [
+      "Melting Flames",
+      "熔化烈焰"
+    ],
+    [
+      "Mending Deflection",
+      "愈合偏转"
+    ],
+    [
+      "Mental Alacrity",
+      "敏捷思绪"
+    ],
+    [
+      "Mental Perseverance",
+      "顽强精神"
+    ],
+    [
+      "Mental Toughness",
+      "心灵坚毅"
+    ],
+    [
+      "Mentorship",
+      "亦师亦友"
+    ],
+    [
+      "Might of the Ossuary",
+      "藏骨堂之威"
+    ],
+    [
+      "Mighty Tower",
+      "巍峨高塔"
+    ],
+    [
+      "Mighty Trunk",
+      "巨木擎天"
+    ],
+    [
+      "Mind Eraser",
+      "抹除心智"
+    ],
+    [
+      "Mind Over Matter",
+      "心灵升华"
+    ],
+    [
+      "Mind Phylacteries",
+      "心灵护命"
+    ],
+    [
+      "Mindful Awareness",
+      "机警感知"
+    ],
+    [
+      "Mirage Deadeye",
+      "蜃影神射"
+    ],
+    [
+      "Molten Being",
+      "熔岩化身"
+    ],
+    [
+      "Molten Carapace",
+      "熔岩甲壳"
+    ],
+    [
+      "Molten Claw",
+      "熔岩利爪"
+    ],
+    [
+      "Molten Offering",
+      "熔火献祭"
+    ],
+    [
+      "Molten Symbol",
+      "熔火符印"
+    ],
+    [
+      "Moment of Truth",
+      "求真时刻"
+    ],
+    [
+      "Momentum",
+      "动力势能"
+    ],
+    [
+      "Morgana, the Storm Seer",
+      "莫甘娜，风暴先知"
+    ],
+    [
+      "Morning Star",
+      "流星重锤"
+    ],
+    [
+      "Mountain Splitter",
+      "开山裂地"
+    ],
+    [
+      "Mountain's Favour",
+      "山岳的眷顾"
+    ],
+    [
+      "Multi Shot",
+      "多重射击"
+    ],
+    [
+      "Multiplying Squalls",
+      "倍增飑风"
+    ],
+    [
+      "Multitasking",
+      "多管齐下"
+    ],
+    [
+      "Mutewind",
+      "静风"
+    ],
+    [
+      "Mutewind Agility",
+      "静风之捷"
+    ],
+    [
+      "Myriad Flurry",
+      "千重风雪"
+    ],
+    [
+      "Mysterious Lineage",
+      "神秘血统"
+    ],
+    [
+      "Mystic Attunement",
+      "神秘协调"
+    ],
+    [
+      "Mystic Avalanche",
+      "神秘雪崩"
+    ],
+    [
+      "Mystic Harvest",
+      "神秘收割"
+    ],
+    [
+      "Mystic Stance",
+      "秘术姿态"
+    ],
+    [
+      "Mystical Rage",
+      "神秘狂怒"
+    ],
+    [
+      "Natural Immunity",
+      "天然免疫力"
+    ],
+    [
+      "Nature's Bite",
+      "自然之咬"
+    ],
+    [
+      "Navira's Fracturing",
+      "纳薇拉之裂"
+    ],
+    [
+      "Navira's Oasis",
+      "纳薇拉之绿洲"
+    ],
+    [
+      "Navira's Well",
+      "纳薇拉之井"
+    ],
+    [
+      "Near Sighted",
+      "凝近之视"
+    ],
+    [
+      "Near at Hand",
+      "探囊取物"
+    ],
+    [
+      "Necrolyte",
+      "死灵祭司"
+    ],
+    [
+      "Necromantic Conduit",
+      "通灵导体"
+    ],
+    [
+      "Necromantic Talisman",
+      "通灵魔符"
+    ],
+    [
+      "Necromantic Ward",
+      "灵能结界"
+    ],
+    [
+      "Necrosectomy",
+      "坏死切除"
+    ],
+    [
+      "Necrotic Touch",
+      "通灵之触"
+    ],
+    [
+      "Necrotised Flesh",
+      "腐烂肉身"
+    ],
+    [
+      "Ngamahu's Scorching",
+      "努葛玛呼的灼烧"
+    ],
+    [
+      "Night's Bite",
+      "暗夜之咬"
+    ],
+    [
+      "Nimble Strength",
+      "灵巧力量"
+    ],
+    [
+      "No Mercy",
+      "绝无慈悲"
+    ],
+    [
+      "Non Lethal",
+      "非致命手段"
+    ],
+    [
+      "Nourishing Ally",
+      "滋润的友军"
+    ],
+    [
+      "Now and Again",
+      "周而复始"
+    ],
+    [
+      "Nurturing Guardian",
+      "贴心的守护者"
+    ],
+    [
+      "Nurturing Nature",
+      "哺育万物"
+    ],
+    [
+      "Oasis",
+      "荒漠绿洲"
+    ],
+    [
+      "Oath of the Brotherhood",
+      "兄弟会誓约"
+    ],
+    [
+      "Oathsworn",
+      "誓言所系"
+    ],
+    [
+      "Obsessive Rituals",
+      "痴狂仪式"
+    ],
+    [
+      "Off-Balancing Retort",
+      "失衡反击"
+    ],
+    [
+      "One For All",
+      "舍己为人"
+    ],
+    [
+      "One With Flame",
+      "火焰一体"
+    ],
+    [
+      "One with Winter",
+      "与冬合一"
+    ],
+    [
+      "One with the River",
+      "与水同行"
+    ],
+    [
+      "One with the Storm",
+      "身随狂岚"
+    ],
+    [
+      "Open Mind",
+      "开阔思维"
+    ],
+    [
+      "Order of the Keepers",
+      "守护者教团"
+    ],
+    [
+      "Ossification",
+      "骨化作用"
+    ],
+    [
+      "Overexposure",
+      "过量曝露"
+    ],
+    [
+      "Overflowing Power",
+      "泛滥神力"
+    ],
+    [
+      "Overheating Blow",
+      "超温打击"
+    ],
+    [
+      "Overload",
+      "超载"
+    ],
+    [
+      "Overwhelm",
+      "镇压"
+    ],
+    [
+      "Overwhelming Strike",
+      "压制打击"
+    ],
+    [
+      "Overwhelming Toxicity",
+      "倾压剧毒"
+    ],
+    [
+      "Overzealous",
+      "非凡狂热"
+    ],
+    [
+      "Pack Encouragement",
+      "兽群鼓舞"
+    ],
+    [
+      "Pain Attunement",
+      "苦痛灵曲"
+    ],
+    [
+      "Paragon",
+      "典范"
+    ],
+    [
+      "Paranoia",
+      "偏执"
+    ],
+    [
+      "Passthrough Rounds",
+      "穿透弹药"
+    ],
+    [
+      "Path Seeker",
+      "寻路者"
+    ],
+    [
+      "Path of the Renegade",
+      "叛者之道"
+    ],
+    [
+      "Patient Barrier",
+      "坚忍屏障"
+    ],
+    [
+      "Pefected Priming",
+      "完美预备"
+    ],
+    [
+      "Penetrate",
+      "穿透"
+    ],
+    [
+      "Perandus Heirloom",
+      "普兰德斯传家宝"
+    ],
+    [
+      "Perfect Crime",
+      "完美犯罪"
+    ],
+    [
+      "Perfect Opportunity",
+      "完美机遇"
+    ],
+    [
+      "Perfectly Placed Knife",
+      "绝妙之刃"
+    ],
+    [
+      "Perforation",
+      "崎岖贯穿"
+    ],
+    [
+      "Perpetual Freeze",
+      "永冻"
+    ],
+    [
+      "Personal Touch",
+      "英姿勃发"
+    ],
+    [
+      "Phased Form",
+      "变化多端"
+    ],
+    [
+      "Pierce the Heart",
+      "贯心而过"
+    ],
+    [
+      "Piercing Claw",
+      "洞穿利爪"
+    ],
+    [
+      "Piercing Ice",
+      "冰寒穿刺"
+    ],
+    [
+      "Piercing Shot",
+      "穿射箭矢"
+    ],
+    [
+      "Pile On",
+      "一起上吧"
+    ],
+    [
+      "Pin and Run",
+      "若即若离"
+    ],
+    [
+      "Pin their Motivation",
+      "锁定动机"
+    ],
+    [
+      "Pitiless Killer",
+      "冷血执行者"
+    ],
+    [
+      "Planned Departure",
+      "计划出行"
+    ],
+    [
+      "Pliable Flesh",
+      "坚韧血肉"
+    ],
+    [
+      "Pocket Sand",
+      "袋藏飞沙"
+    ],
+    [
+      "Polish That Gear",
+      "抛光装备"
+    ],
+    [
+      "Polished Iron",
+      "辉光之钢"
+    ],
+    [
+      "Polymathy",
+      "博闻广记"
+    ],
+    [
+      "Potent Incantation",
+      "强力咒语"
+    ],
+    [
+      "Potent Port",
+      "强效红酒"
+    ],
+    [
+      "Power Conduction",
+      "力量传导"
+    ],
+    [
+      "Power Shots",
+      "强能重射"
+    ],
+    [
+      "Power of the Storm",
+      "风暴之力"
+    ],
+    [
+      "Powerful Casting",
+      "强效施法"
+    ],
+    [
+      "Practiced Signs",
+      "娴熟手法"
+    ],
+    [
+      "Practised Hunter",
+      "老练猎手"
+    ],
+    [
+      "Precise Point",
+      "精确要点"
+    ],
+    [
+      "Precision Salvo",
+      "精准齐射"
+    ],
+    [
+      "Predatory Instinct",
+      "掠食本能"
+    ],
+    [
+      "Preemptive Strike",
+      "先发制人"
+    ],
+    [
+      "Presence Present",
+      "慑魂英气"
+    ],
+    [
+      "Preservation",
+      "厚积薄发"
+    ],
+    [
+      "Press the Advantage",
+      "乘胜追击"
+    ],
+    [
+      "Price of Freedom",
+      "自由的价码"
+    ],
+    [
+      "Price of Power",
+      "力量的代价"
+    ],
+    [
+      "Primal Bounty",
+      "枭羽馈赠"
+    ],
+    [
+      "Primal Growth",
+      "原始生长"
+    ],
+    [
+      "Primal Hunger",
+      "原始饥渴"
+    ],
+    [
+      "Primal Protection",
+      "原始防护"
+    ],
+    [
+      "Primal Rage",
+      "原始怒火"
+    ],
+    [
+      "Primal Sundering",
+      "原始裂解"
+    ],
+    [
+      "Primed to Explode",
+      "引爆预备"
+    ],
+    [
+      "Principal Infusion",
+      "主要灌注"
+    ],
+    [
+      "Prism Guard",
+      "棱彩卫士"
+    ],
+    [
+      "Prize of the Hunt",
+      "狩猎之赏"
+    ],
+    [
+      "Profane Commander",
+      "渎神指挥官"
+    ],
+    [
+      "Proficiency",
+      "熟能生巧"
+    ],
+    [
+      "Projectile Bulwark",
+      "防弹坚壁"
+    ],
+    [
+      "Projectile Proximity Specialisation",
+      "投射物近距离专精"
+    ],
+    [
+      "Proliferating Weeds",
+      "疯长藤蔓"
+    ],
+    [
+      "Prolonged Assault",
+      "鏖战不息"
+    ],
+    [
+      "Prolonged Fury",
+      "怒火难平"
+    ],
+    [
+      "Prospero's Blade",
+      "普洛斯彼罗之刃"
+    ],
+    [
+      "Prospero's Due",
+      "普洛斯彼罗的索偿"
+    ],
+    [
+      "Prospero's Pact",
+      "普洛斯彼罗契约"
+    ],
+    [
+      "Protraction",
+      "延继"
+    ],
+    [
+      "Psychic Fragmentation",
+      "念力分裂"
+    ],
+    [
+      "Punctured Lung",
+      "肺部穿刺"
+    ],
+    [
+      "Pure Chaos",
+      "纯粹混沌"
+    ],
+    [
+      "Pure Energy",
+      "纯粹能量"
+    ],
+    [
+      "Pure Power",
+      "纯粹力量"
+    ],
+    [
+      "Pyromancer",
+      "火法师"
+    ],
+    [
+      "Pyromantic Pact",
+      "纵火之契"
+    ],
+    [
+      "Quick Fingers",
+      "巧手连射"
+    ],
+    [
+      "Quick Recovery",
+      "快速回复"
+    ],
+    [
+      "Quick Sand",
+      "致命流沙"
+    ],
+    [
+      "Quicksand Hourglass",
+      "迅时沙漏"
+    ],
+    [
+      "Radial Force",
+      "崩飞之力"
+    ],
+    [
+      "Rallying Form",
+      "集结之姿"
+    ],
+    [
+      "Rallying Icon",
+      "奋发的偶像"
+    ],
+    [
+      "Ramako's Solstice",
+      "雷默科的至日"
+    ],
+    [
+      "Rapid Recharge",
+      "迅速充能"
+    ],
+    [
+      "Rapid Reload",
+      "快速装填"
+    ],
+    [
+      "Rapid Strike",
+      "疾影打击"
+    ],
+    [
+      "Rapier",
+      "轻巧细剑"
+    ],
+    [
+      "Rattled",
+      "尖鸣电浪"
+    ],
+    [
+      "Rattling Ball",
+      "破坏球"
+    ],
+    [
+      "Raw Mana",
+      "源生魔力"
+    ],
+    [
+      "Raw Power",
+      "原始力量"
+    ],
+    [
+      "Reaching Strike",
+      "深远打击"
+    ],
+    [
+      "Reactive Growth",
+      "应激生长"
+    ],
+    [
+      "Readied Recovery",
+      "就绪回复"
+    ],
+    [
+      "Ready to Strike",
+      "蓄势待击"
+    ],
+    [
+      "Reaper's Touch",
+      "死神之触"
+    ],
+    [
+      "Reaving",
+      "掠袭如风"
+    ],
+    [
+      "Redblade",
+      "红刃"
+    ],
+    [
+      "Redblade Discipline",
+      "赤刃之训"
+    ],
+    [
+      "Refills",
+      "灌装"
+    ],
+    [
+      "Refocus",
+      "能量重聚"
+    ],
+    [
+      "Refracted Infusion",
+      "折射灌注"
+    ],
+    [
+      "Regenerative Flesh",
+      "再生躯体"
+    ],
+    [
+      "Reinforced Rallying",
+      "坚韧集结"
+    ],
+    [
+      "Reinvigoration",
+      "振奋活力"
+    ],
+    [
+      "Relentless",
+      "冷酷无情"
+    ],
+    [
+      "Relentless Fallen",
+      "无情陨落"
+    ],
+    [
+      "Relentless Pursuit",
+      "无尽追踪"
+    ],
+    [
+      "Relentless Vindicator",
+      "无休仲裁者"
+    ],
+    [
+      "Relinquish Your Life",
+      "生机尽现"
+    ],
+    [
+      "Remnant Attraction",
+      "残片吸引"
+    ],
+    [
+      "Remorseless",
+      "无情冷面"
+    ],
+    [
+      "Renly's Training",
+      "蓝礼的锤炼"
+    ],
+    [
+      "Repeating Explosives",
+      "连环炸药"
+    ],
+    [
+      "Replenishing Horde",
+      "兽群衍生"
+    ],
+    [
+      "Reprisal",
+      "报偿"
+    ],
+    [
+      "Repulsion",
+      "反斥"
+    ],
+    [
+      "Resilient Soul",
+      "抗争之魂"
+    ],
+    [
+      "Resolute Reach",
+      "决意之触"
+    ],
+    [
+      "Resolute Reprisal",
+      "坚决回敬"
+    ],
+    [
+      "Resolute Technique",
+      "坚毅之心"
+    ],
+    [
+      "Resolution",
+      "刚毅决心"
+    ],
+    [
+      "Resonance",
+      "共鸣"
+    ],
+    [
+      "Restless Dead",
+      "无宁之众"
+    ],
+    [
+      "Resurging Archon",
+      "复兴执政官"
+    ],
+    [
+      "Retaliation",
+      "反击"
+    ],
+    [
+      "Return to Nature",
+      "回归自然"
+    ],
+    [
+      "Reusable Ammunition",
+      "复用式弹药"
+    ],
+    [
+      "Revenge",
+      "报复"
+    ],
+    [
+      "Reverberating Impact",
+      "回荡冲击"
+    ],
+    [
+      "Reverberating Parry",
+      "反射招架"
+    ],
+    [
+      "Reverberation",
+      "回荡"
+    ],
+    [
+      "Rhythm of Fire",
+      "火焰韵律"
+    ],
+    [
+      "Rhythm of Ice",
+      "冰霜韵律"
+    ],
+    [
+      "Ricochet",
+      "弹射"
+    ],
+    [
+      "Right Hand of Darkness",
+      "黑暗的右臂"
+    ],
+    [
+      "Right Where We Want Them",
+      "正中下怀"
+    ],
+    [
+      "Righteous Bastion",
+      "正义堡垒"
+    ],
+    [
+      "Ripping Blade",
+      "裂伤之刃"
+    ],
+    [
+      "Ritual Cadence",
+      "仪式节律"
+    ],
+    [
+      "Rivers of Blood",
+      "鲜血之河"
+    ],
+    [
+      "Roaring Cries",
+      "咆哮战吼"
+    ],
+    [
+      "Roil",
+      "喧腾"
+    ],
+    [
+      "Roll and Strike",
+      "滚滚攻势"
+    ],
+    [
+      "Rongokurai's Grace",
+      "龙戈库莱的优雅"
+    ],
+    [
+      "Rough Carapace",
+      "粗砺甲壳"
+    ],
+    [
+      "Ruin",
+      "摧灭"
+    ],
+    [
+      "Ruination",
+      "毁灭"
+    ],
+    [
+      "Ruinic Helm",
+      "符文战盔"
+    ],
+    [
+      "Run and Gun",
+      "跑轰战术"
+    ],
+    [
+      "Runic Meridians",
+      "符文经脉"
+    ],
+    [
+      "Running Assault",
+      "奔波袭击"
+    ],
+    [
+      "Rupture the Soul",
+      "灵魂破裂"
+    ],
+    [
+      "Rustle of the Leaves",
+      "叶影婆娑"
+    ],
+    [
+      "Ruzhan's Fury",
+      "鲁詹之怒火"
+    ],
+    [
+      "Ruzhan's Gambit",
+      "鲁詹之布局"
+    ],
+    [
+      "Ruzhan's Reckoning",
+      "鲁詹之清算"
+    ],
+    [
+      "Sacred Flow",
+      "神圣之流"
+    ],
+    [
+      "Sacred Rituals",
+      "神圣仪式"
+    ],
+    [
+      "Sacred Unity",
+      "神圣统合"
+    ],
+    [
+      "Sacrificial Blood",
+      "献祭之血"
+    ],
+    [
+      "Sand in the Eyes",
+      "障目飞沙"
+    ],
+    [
+      "Sanguimancy",
+      "滴血为咒"
+    ],
+    [
+      "Sanguimantic Rituals",
+      "赤红仪式"
+    ],
+    [
+      "Sanguine Rite",
+      "鲜血仪式"
+    ],
+    [
+      "Sanguine Tides",
+      "血魔之潮"
+    ],
+    [
+      "Sanguinic Corruption",
+      "血脉腐化"
+    ],
+    [
+      "Sap of Nightmares",
+      "梦魇之液"
+    ],
+    [
+      "Saqawal's Guidance",
+      "萨奇沃的指引"
+    ],
+    [
+      "Saqawal's Hide",
+      "萨奇沃之皮"
+    ],
+    [
+      "Saqawal's Talon",
+      "萨奇沃之爪"
+    ],
+    [
+      "Savagery",
+      "野性之心"
+    ],
+    [
+      "Savoured Blood",
+      "血之回味"
+    ],
+    [
+      "Savouring",
+      "细细品味"
+    ],
+    [
+      "Scales of the Wyvern",
+      "飞龙鳞甲"
+    ],
+    [
+      "Scarred Faith",
+      "创痛信仰"
+    ],
+    [
+      "Scent of Blood",
+      "血之气息"
+    ],
+    [
+      "Searing Heat",
+      "灼热气息"
+    ],
+    [
+      "Secrets of the Orb",
+      "法球之秘"
+    ],
+    [
+      "Seeing Stars",
+      "眼冒金星"
+    ],
+    [
+      "Self Immolation",
+      "自我献祭"
+    ],
+    [
+      "Self Mortification",
+      "自制禁欲"
+    ],
+    [
+      "Self Sacrificing",
+      "舍己为人"
+    ],
+    [
+      "Shadow Dancing",
+      "谜影舞步"
+    ],
+    [
+      "Shaper of Storms",
+      "风暴塑形"
+    ],
+    [
+      "Shaper of Winter",
+      "寒冬塑形"
+    ],
+    [
+      "Shared Teachings",
+      "共同教诲"
+    ],
+    [
+      "Sharpened Claw",
+      "锐利之爪"
+    ],
+    [
+      "Sharpened Storm",
+      "锐化风暴"
+    ],
+    [
+      "Shatter Palm",
+      "溃裂掌"
+    ],
+    [
+      "Shattered Crystal",
+      "碎裂晶体"
+    ],
+    [
+      "Shattering",
+      "碎冰"
+    ],
+    [
+      "Shattering Blow",
+      "碎裂痛击"
+    ],
+    [
+      "Shattering Claws",
+      "破碎利爪"
+    ],
+    [
+      "Shattering Daze",
+      "粉碎恍惚"
+    ],
+    [
+      "Shedding Skin",
+      "蜕落外皮"
+    ],
+    [
+      "Shelter from the Rain",
+      "雨中护所"
+    ],
+    [
+      "Shield Expertise",
+      "盾牌专长"
+    ],
+    [
+      "Shimmering",
+      "光芒万丈"
+    ],
+    [
+      "Shimmering Mirage",
+      "闪烁幻影"
+    ],
+    [
+      "Shocking Limit",
+      "电震上限"
+    ],
+    [
+      "Shockproof",
+      "防感电"
+    ],
+    [
+      "Shockwaves",
+      "震荡波"
+    ],
+    [
+      "Short Shot",
+      "近身射击"
+    ],
+    [
+      "Short Temper",
+      "脾气火爆"
+    ],
+    [
+      "Shrapnel",
+      "破片"
+    ],
+    [
+      "Shredding Force",
+      "粉碎巨力"
+    ],
+    [
+      "Shuriken",
+      "手里剑"
+    ],
+    [
+      "Sic 'Em",
+      "关门放狗"
+    ],
+    [
+      "Sigil of Fire",
+      "火焰法印"
+    ],
+    [
+      "Sigil of Ice",
+      "冰霜法印"
+    ],
+    [
+      "Sigil of Lightning",
+      "闪电法印"
+    ],
+    [
+      "Silent Guardian",
+      "沉默卫士"
+    ],
+    [
+      "Silent Steps",
+      "无声步伐"
+    ],
+    [
+      "Singular Purpose",
+      "屠戮之械"
+    ],
+    [
+      "Siphon",
+      "虹吸"
+    ],
+    [
+      "Sitting Duck",
+      "活靶子"
+    ],
+    [
+      "Skullcrusher",
+      "迎头痛击"
+    ],
+    [
+      "Slicing Stance",
+      "切割姿态"
+    ],
+    [
+      "Sling Shots",
+      "弹弓射击"
+    ],
+    [
+      "Slippery Ice",
+      "如履薄冰"
+    ],
+    [
+      "Slow Burn",
+      "缓慢灼烧"
+    ],
+    [
+      "Smash",
+      "碾碎"
+    ],
+    [
+      "Smith's Masterwork",
+      "匠人的杰作"
+    ],
+    [
+      "Smoke Inhalation",
+      "燎烟窒息"
+    ],
+    [
+      "Sniper",
+      "狙击手"
+    ],
+    [
+      "Solaris' Wrath",
+      "日耀的愤怒"
+    ],
+    [
+      "Soul Bloom",
+      "灵魂盛放"
+    ],
+    [
+      "Soul Collector",
+      "收魂者"
+    ],
+    [
+      "Soulless Form",
+      "无魂形态"
+    ],
+    [
+      "Spaghettification",
+      "扭曲湮没"
+    ],
+    [
+      "Specialised Shots",
+      "专精射击"
+    ],
+    [
+      "Specialty Sapper",
+      "专业工兵"
+    ],
+    [
+      "Spectral Ward",
+      "魂灵结界"
+    ],
+    [
+      "Spell Haste",
+      "迅捷施法"
+    ],
+    [
+      "Spellblade",
+      "碎影魔刃"
+    ],
+    [
+      "Spike Pit",
+      "尖刺深坑"
+    ],
+    [
+      "Spiked Armour",
+      "倒刺护甲"
+    ],
+    [
+      "Spiked Plates",
+      "尖刺衬板"
+    ],
+    [
+      "Spiked Shield",
+      "倒刺护盾"
+    ],
+    [
+      "Spiked Whip",
+      "尖刺长鞭"
+    ],
+    [
+      "Spiral into Depression",
+      "困厄螺旋"
+    ],
+    [
+      "Spiral into Insanity",
+      "疯乱螺旋"
+    ],
+    [
+      "Spiral into Mania",
+      "癫狂螺旋"
+    ],
+    [
+      "Spirit of Daresso",
+      "德瑞索之魂"
+    ],
+    [
+      "Spirit of the Bear",
+      "巨熊之灵"
+    ],
+    [
+      "Spirit of the Wolf",
+      "头狼之灵"
+    ],
+    [
+      "Spirit of the Wyvern",
+      "飞龙之灵"
+    ],
+    [
+      "Splinters",
+      "裂甲"
+    ],
+    [
+      "Split Shot",
+      "分裂射击"
+    ],
+    [
+      "Split the Earth",
+      "撕裂大地"
+    ],
+    [
+      "Splitting Ground",
+      "分裂大地"
+    ],
+    [
+      "Spray and Pray",
+      "枪林弹雨"
+    ],
+    [
+      "Spreading Shocks",
+      "感电传播"
+    ],
+    [
+      "Spring Forest",
+      "暖春森林"
+    ],
+    [
+      "Spring Well",
+      "泉眼"
+    ],
+    [
+      "Stacking Toxins",
+      "层叠毒素"
+    ],
+    [
+      "Staggering Palm",
+      "惊风掌"
+    ],
+    [
+      "Staggering Wounds",
+      "错愕伤痕"
+    ],
+    [
+      "Stalking Panther",
+      "匿影猎豹"
+    ],
+    [
+      "Stand Ground",
+      "不动如山"
+    ],
+    [
+      "Stand and Deliver",
+      "坚守阵地"
+    ],
+    [
+      "Staunch Deflection",
+      "坚定偏转"
+    ],
+    [
+      "Staunching",
+      "止血"
+    ],
+    [
+      "Stay Light, Use Cover",
+      "轻装与掩蔽"
+    ],
+    [
+      "Steadfast Resolve",
+      "坚定决心"
+    ],
+    [
+      "Step Like Mist",
+      "迷踪步履"
+    ],
+    [
+      "Stigmata",
+      "圣痕"
+    ],
+    [
+      "Stimulants",
+      "兴奋鼓舞"
+    ],
+    [
+      "Stolen Sight",
+      "被窃之视"
+    ],
+    [
+      "Stomped",
+      "践踏"
+    ],
+    [
+      "Stone Skin",
+      "磐石之肤"
+    ],
+    [
+      "Stopping Power",
+      "制止力"
+    ],
+    [
+      "Storm Driven",
+      "风暴驱动"
+    ],
+    [
+      "Storm Surge",
+      "风暴激涌"
+    ],
+    [
+      "Storm Swell",
+      "风暴周期"
+    ],
+    [
+      "Storm's Rebuke",
+      "风暴斥责"
+    ],
+    [
+      "Storm's Recollection",
+      "风暴回忆"
+    ],
+    [
+      "Stormbreaker",
+      "风暴克星"
+    ],
+    [
+      "Stormcharged",
+      "风暴随身"
+    ],
+    [
+      "Stormkeeper",
+      "雷霆守护者"
+    ],
+    [
+      "Stormwalker",
+      "风暴行者"
+    ],
+    [
+      "Straight Shot",
+      "直线射击"
+    ],
+    [
+      "Strategic Embankments",
+      "战略堤防"
+    ],
+    [
+      "Strength of the Deep",
+      "深渊之力"
+    ],
+    [
+      "Strike Fast",
+      "快速打击"
+    ],
+    [
+      "Strike True",
+      "精准打击"
+    ],
+    [
+      "Strike Twice",
+      "惊霆复至"
+    ],
+    [
+      "Stripped Defences",
+      "剥夺防御"
+    ],
+    [
+      "Strong Brew",
+      "绝味佳酿"
+    ],
+    [
+      "Strong Chin",
+      "强韧甲壳"
+    ],
+    [
+      "Stupefy",
+      "茫然无措"
+    ],
+    [
+      "Sturdy Ally",
+      "顽强的战友"
+    ],
+    [
+      "Sturdy Metal",
+      "刚毅金属"
+    ],
+    [
+      "Sturdy Mind",
+      "坚韧心灵"
+    ],
+    [
+      "Stylebender",
+      "篡式者"
+    ],
+    [
+      "Substitution",
+      "替身"
+    ],
+    [
+      "Subterfuge Mask",
+      "诡计面纱"
+    ],
+    [
+      "Succour",
+      "救济"
+    ],
+    [
+      "Sudden Escalation",
+      "骤升"
+    ],
+    [
+      "Sudden Infuriation",
+      "无名火起"
+    ],
+    [
+      "Sunder my Enemies...",
+      "所向披靡"
+    ],
+    [
+      "Sunder the Flesh",
+      "皮开肉绽"
+    ],
+    [
+      "Sundering",
+      "断离"
+    ],
+    [
+      "Support Straps",
+      "支承绑带"
+    ],
+    [
+      "Suppressing Fire",
+      "火力抑制"
+    ],
+    [
+      "Surging Avatar",
+      "涌动化身"
+    ],
+    [
+      "Surging Beast",
+      "奔涌兽灵"
+    ],
+    [
+      "Surging Currents",
+      "喷涌电流"
+    ],
+    [
+      "Sustainable Practices",
+      "可持续操作"
+    ],
+    [
+      "Sweeping Flame",
+      "扫荡烈焰"
+    ],
+    [
+      "Swift Blocking",
+      "迅捷格挡"
+    ],
+    [
+      "Swift Claw",
+      "迅捷之爪"
+    ],
+    [
+      "Swift Flight",
+      "迅捷飞掠"
+    ],
+    [
+      "Swift Interruption",
+      "迅捷打断"
+    ],
+    [
+      "Symbol of Defiance",
+      "抗争的象征"
+    ],
+    [
+      "Tactical Retreat",
+      "战术撤退"
+    ],
+    [
+      "Tainted Strike",
+      "污染打击"
+    ],
+    [
+      "Tantalum Alloy",
+      "钽质合金"
+    ],
+    [
+      "Target: Cadigan's Forge",
+      "目标：卡迪甘的锻炉"
+    ],
+    [
+      "Target: Maligaro's Workshop",
+      "目标：马雷格罗的工坊"
+    ],
+    [
+      "Target: The Lord's Labyrinth",
+      "目标：帝王试炼迷宫"
+    ],
+    [
+      "Tasalio's Torrent",
+      "塔萨里奥的洪流"
+    ],
+    [
+      "Taste for Blood",
+      "赤色之味"
+    ],
+    [
+      "Taut Flesh",
+      "紧绷之躯"
+    ],
+    [
+      "Tawhoa's Cultivation",
+      "塔赫亚的耕耘"
+    ],
+    [
+      "Tawhoa's Overgrowth",
+      "塔赫亚的蔓生"
+    ],
+    [
+      "Teachings of the Brotherhood",
+      "兄弟会的教诲"
+    ],
+    [
+      "Tempered Chalice",
+      "温和圣杯"
+    ],
+    [
+      "Tempered Defences",
+      "钢化防御"
+    ],
+    [
+      "Tempered Mind",
+      "淬火之心"
+    ],
+    [
+      "Tempest Caller",
+      "风暴呼唤者"
+    ],
+    [
+      "Temporal Mastery",
+      "时光掌控"
+    ],
+    [
+      "Tenfold Attacks",
+      "十重迅击"
+    ],
+    [
+      "Thaumaturgic Generator",
+      "奇术发生器"
+    ],
+    [
+      "Thaumaturgical Infusion",
+      "奇术灌输"
+    ],
+    [
+      "The Catha's Guidance",
+      "卡莎的指引"
+    ],
+    [
+      "The Cup Runneth Over",
+      "心满意足"
+    ],
+    [
+      "The Fabled Stag",
+      "传说之鹿"
+    ],
+    [
+      "The Fourth Teaching",
+      "第四教义"
+    ],
+    [
+      "The Frenzied Bear",
+      "凶狂巨熊"
+    ],
+    [
+      "The Grand Heist",
+      "惊天劫案"
+    ],
+    [
+      "The Great Boar",
+      "魁梧野猪"
+    ],
+    [
+      "The Hollowkeeper",
+      "虚空守护者"
+    ],
+    [
+      "The Howling Primate",
+      "咆哮狂猿"
+    ],
+    [
+      "The Lesser Harm",
+      "两害从轻"
+    ],
+    [
+      "The Mhacha's Gift",
+      "玛查女神的礼物"
+    ],
+    [
+      "The Molten One's Gift",
+      "熔岩者的馈赠"
+    ],
+    [
+      "The Mórrigan's Balance",
+      "莫丽根的平衡"
+    ],
+    [
+      "The Natural Order",
+      "自然秩序"
+    ],
+    [
+      "The Noble Wolf",
+      "显贵头狼"
+    ],
+    [
+      "The Power Within",
+      "力由心生"
+    ],
+    [
+      "The Quick Fox",
+      "迅捷灵狐"
+    ],
+    [
+      "The Raging Ox",
+      "暴怒蛮牛"
+    ],
+    [
+      "The Soul Meridian",
+      "灵魂子午线"
+    ],
+    [
+      "The Soul Springs Eternal",
+      "意念永存"
+    ],
+    [
+      "The Spring Hare",
+      "春日野兔"
+    ],
+    [
+      "The Storm Lord",
+      "风暴领主"
+    ],
+    [
+      "The Unseen Path",
+      "无踪之道"
+    ],
+    [
+      "The Wild Cat",
+      "荒野之豹"
+    ],
+    [
+      "The Winter Owl",
+      "凛冬之枭"
+    ],
+    [
+      "Thickened Arteries",
+      "粗实血脉"
+    ],
+    [
+      "Thicket Warding",
+      "林荫守御"
+    ],
+    [
+      "Thin Ice",
+      "如履薄冰"
+    ],
+    [
+      "Thirst for Endurance",
+      "耐力饥渴"
+    ],
+    [
+      "Thirst for Power",
+      "暴击饥渴"
+    ],
+    [
+      "Thornhide",
+      "荆棘之肤"
+    ],
+    [
+      "Threads of Chaos",
+      "混沌丝缕"
+    ],
+    [
+      "Thrill of Battle",
+      "激战热血"
+    ],
+    [
+      "Thrill of the Fight",
+      "战斗的快感"
+    ],
+    [
+      "Thrill of the Hunt",
+      "狩猎快感"
+    ],
+    [
+      "Thrilling Chase",
+      "热血追猎"
+    ],
+    [
+      "Throatseeker",
+      "割战者"
+    ],
+    [
+      "Thunderstruck",
+      "天雷轰顶"
+    ],
+    [
+      "Tides of Change",
+      "激变浪潮"
+    ],
+    [
+      "Time Manipulation",
+      "操纵时光"
+    ],
+    [
+      "Titan's Determination",
+      "巨人的决意"
+    ],
+    [
+      "Titanic",
+      "泰坦意志"
+    ],
+    [
+      "Tolerant Equipment",
+      "容错装备"
+    ],
+    [
+      "Torturer's Thrill",
+      "折磨快感"
+    ],
+    [
+      "Total Incineration",
+      "全面焚化"
+    ],
+    [
+      "Touch of the Grave",
+      "坟墓之触"
+    ],
+    [
+      "Touch the Arcane",
+      "触染秘能"
+    ],
+    [
+      "Towering Shield",
+      "耸立坚盾"
+    ],
+    [
+      "Toxic Sludge",
+      "猛毒污泥"
+    ],
+    [
+      "Toxic Tolerance",
+      "剧毒耐受"
+    ],
+    [
+      "Traditions of Combat",
+      "战斗传统"
+    ],
+    [
+      "Trained Deflection",
+      "受训偏转"
+    ],
+    [
+      "Trained Turrets",
+      "训练炮台"
+    ],
+    [
+      "Trarthan Ingenuity",
+      "特拉特斯匠心"
+    ],
+    [
+      "Traveller's Wisdom",
+      "旅人的智慧"
+    ],
+    [
+      "Tribal Fury",
+      "部落之怒"
+    ],
+    [
+      "Tribute to Utula",
+      "供奉尤图拉"
+    ],
+    [
+      "Trick Shot",
+      "诡射"
+    ],
+    [
+      "Trusted Kinship",
+      "情比金坚"
+    ],
+    [
+      "Trusted Partner",
+      "患难之交"
+    ],
+    [
+      "Tsoatha's Blessing",
+      "索阿萨的赐福"
+    ],
+    [
+      "Tukohama's Brew",
+      "图克哈玛的佳酿"
+    ],
+    [
+      "Tukohama's Fury",
+      "图克哈玛的愤怒"
+    ],
+    [
+      "Turn the Clock Back",
+      "时光倒转"
+    ],
+    [
+      "Turn the Clock Forward",
+      "时光跃进"
+    ],
+    [
+      "Turning of the Seasons",
+      "四季流转"
+    ],
+    [
+      "Turtle Charm",
+      "灵龟护符"
+    ],
+    [
+      "Ultimate Command",
+      "极限掌控"
+    ],
+    [
+      "Unbending",
+      "不屈之心"
+    ],
+    [
+      "Unbothering Cold",
+      "无扰冰霜"
+    ],
+    [
+      "Unbound Encore",
+      "不羁再现"
+    ],
+    [
+      "Unbound Forces",
+      "无拘之力"
+    ],
+    [
+      "Unbreakable",
+      "坚不可摧"
+    ],
+    [
+      "Unerring Impact",
+      "精准冲击"
+    ],
+    [
+      "Unexpected Finesse",
+      "非凡矫健"
+    ],
+    [
+      "Unfettered",
+      "无拘无束"
+    ],
+    [
+      "Unforgiving",
+      "愤火铭心"
+    ],
+    [
+      "Unfurled Finger",
+      "伸展的手指"
+    ],
+    [
+      "Unhindered",
+      "无阻畅行"
+    ],
+    [
+      "Unimpeded",
+      "畅通无阻"
+    ],
+    [
+      "Unleash Fire",
+      "火力倾泻"
+    ],
+    [
+      "Unleash Hell!",
+      "倾泻火力！"
+    ],
+    [
+      "Unmoving Craiceann",
+      "不移之肤"
+    ],
+    [
+      "Unnamed Heartwood",
+      "未名心木"
+    ],
+    [
+      "Unnatural Resilience",
+      "超自然坚韧"
+    ],
+    [
+      "Unquenchable Iron",
+      "不泯坚铁"
+    ],
+    [
+      "Unsight",
+      "视若无睹"
+    ],
+    [
+      "Unspoken Bond",
+      "情在不言中"
+    ],
+    [
+      "Unstoppable Barrier",
+      "固若金汤"
+    ],
+    [
+      "Unwavering Stance",
+      "烈士意志"
+    ],
+    [
+      "Unyielding",
+      "不屈"
+    ],
+    [
+      "Urgent Call",
+      "紧急呼喊"
+    ],
+    [
+      "Utility Ordnance",
+      "实用军械"
+    ],
+    [
+      "Utmost Offering",
+      "至高奉献"
+    ],
+    [
+      "Vaal Pact",
+      "瓦尔冥约"
+    ],
+    [
+      "Valako's Tempest",
+      "瓦拉克的风暴"
+    ],
+    [
+      "Vale Dweller",
+      "幽谷栖客"
+    ],
+    [
+      "Vale Shelter",
+      "遮风避雨"
+    ],
+    [
+      "Vampiric Embrace",
+      "吸血之拥"
+    ],
+    [
+      "Vampiric Transfusion",
+      "吸血输注"
+    ],
+    [
+      "Varashta's Intuition",
+      "瓦拉煞的直觉"
+    ],
+    [
+      "Vassal of K'Tash",
+      "科塔席家臣"
+    ],
+    [
+      "Vastiri Storm",
+      "瓦斯提里风暴"
+    ],
+    [
+      "Veil Beyond Death",
+      "彼岸之幕"
+    ],
+    [
+      "Vengeance",
+      "复仇"
+    ],
+    [
+      "Vengeful Fury",
+      "复仇之怒"
+    ],
+    [
+      "Versatile Arms",
+      "全能神兵"
+    ],
+    [
+      "Vial of Blood",
+      "鲜血之瓶"
+    ],
+    [
+      "Vial of Tainted Blood",
+      "污血之瓶"
+    ],
+    [
+      "Viciousness",
+      "穷凶极恶"
+    ],
+    [
+      "Vigilance",
+      "警戒"
+    ],
+    [
+      "Vigorous Remnants",
+      "活力残片"
+    ],
+    [
+      "Vile Mending",
+      "邪恶愈合"
+    ],
+    [
+      "Vile Wounds",
+      "恶毒创伤"
+    ],
+    [
+      "Viridi's Boon",
+      "翠绿恩典"
+    ],
+    [
+      "Viridi's Will",
+      "维里迪的意志"
+    ],
+    [
+      "Vitality Siphon",
+      "活力虹吸"
+    ],
+    [
+      "Vivid Stampede",
+      "雄鹿践踏"
+    ],
+    [
+      "Vivisection",
+      "活体解剖"
+    ],
+    [
+      "Vocal Empowerment",
+      "言出力随"
+    ],
+    [
+      "Void",
+      "虚空"
+    ],
+    [
+      "Volatile Catalyst",
+      "动荡催化剂"
+    ],
+    [
+      "Volatile Grenades",
+      "动荡榴弹"
+    ],
+    [
+      "Volcanic Skin",
+      "熔火皮肤"
+    ],
+    [
+      "Voll's Protection",
+      "福尔的庇护"
+    ],
+    [
+      "Voracious",
+      "欲壑难填"
+    ],
+    [
+      "Vulgar Methods",
+      "粗俗手段"
+    ],
+    [
+      "Waking Dream",
+      "清醒沉梦"
+    ],
+    [
+      "Waning Hindrances",
+      "衰落妨碍"
+    ],
+    [
+      "Warband: Fighting",
+      "军团：实战"
+    ],
+    [
+      "Warband: Introduction",
+      "军团：入门"
+    ],
+    [
+      "Warband: Mastery",
+      "军团：精通"
+    ],
+    [
+      "Warband: Training",
+      "军团：训练"
+    ],
+    [
+      "Warcaller's Bellow",
+      "战争司号的呐喊"
+    ],
+    [
+      "Warding Fetish",
+      "御敌神像"
+    ],
+    [
+      "Warding Potions",
+      "御敌药水"
+    ],
+    [
+      "Warlord Berserker",
+      "督军狂战士"
+    ],
+    [
+      "Warlord Leader",
+      "督军领袖"
+    ],
+    [
+      "Warm the Heart",
+      "温暖心扉"
+    ],
+    [
+      "Wary Dodging",
+      "谨慎闪躲"
+    ],
+    [
+      "Wasting",
+      "损耗"
+    ],
+    [
+      "Wasting Casts",
+      "凋零咏唱"
+    ],
+    [
+      "Watch How I Do It",
+      "给我学着点"
+    ],
+    [
+      "Waters of Life",
+      "生命之水"
+    ],
+    [
+      "Way of the Mountain",
+      "高山之道"
+    ],
+    [
+      "Way of the Stonefist",
+      "石拳之道"
+    ],
+    [
+      "Weapon Master",
+      "武器大师"
+    ],
+    [
+      "Weapon Mastery: Bombardment",
+      "武器专精：轰击"
+    ],
+    [
+      "Weapon Mastery: Consideration",
+      "武器专精：审慎"
+    ],
+    [
+      "Weapon Mastery: Conviction",
+      "武器专精：信念"
+    ],
+    [
+      "Weapon Mastery: Determination",
+      "武器专精：决心"
+    ],
+    [
+      "Weapon Mastery: Malice",
+      "武器专精：恶意"
+    ],
+    [
+      "Weapon Mastery: Pinpoint",
+      "武器专精：精准"
+    ],
+    [
+      "Weapon Mastery: Ruin",
+      "武器专精：毁灭"
+    ],
+    [
+      "Weary Traveller",
+      "疲惫旅者"
+    ],
+    [
+      "Well of Power",
+      "魔力之井"
+    ],
+    [
+      "Wellspring",
+      "灵如泉涌"
+    ],
+    [
+      "Whirling Assault",
+      "旋风击"
+    ],
+    [
+      "Whirling Onslaught",
+      "旋风猛攻"
+    ],
+    [
+      "Whispers from the Dark",
+      "黑暗低语"
+    ],
+    [
+      "Whispers of Doom",
+      "灭世之语"
+    ],
+    [
+      "Whispers of the Flesh",
+      "血肉私语"
+    ],
+    [
+      "Whoever Pays Best",
+      "价高者得"
+    ],
+    [
+      "Wide Barrier",
+      "宽广屏障"
+    ],
+    [
+      "Wild Protector",
+      "野性守护"
+    ],
+    [
+      "Wild Storm",
+      "不羁雷暴"
+    ],
+    [
+      "Wildsurge Incantation",
+      "野性涌动咒言"
+    ],
+    [
+      "Wildwood Persistence",
+      "荒林的韧性"
+    ],
+    [
+      "Wisdom of the Maji",
+      "众神之智"
+    ],
+    [
+      "Witchbane",
+      "女巫克星"
+    ],
+    [
+      "Wither Away",
+      "凋谢"
+    ],
+    [
+      "Withering Disintegration",
+      "枯萎崩解"
+    ],
+    [
+      "Wolf's Claw",
+      "恐狼长爪"
+    ],
+    [
+      "Wooden Wall",
+      "木垒高筑"
+    ],
+    [
+      "Woodland Aspect",
+      "深林守护"
+    ],
+    [
+      "Wrapped Quiver",
+      "封装箭袋"
+    ],
+    [
+      "Wyvern's Breath",
+      "飞龙吐息"
+    ],
+    [
+      "Zealot's Oath",
+      "狂热誓言"
+    ],
+    [
+      "Zealous Inquisition",
+      "狂热审讯"
+    ],
+    [
+      "Zone of Control",
+      "封锁区域"
+    ]
+  ]
+}

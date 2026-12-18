@@ -25,6 +25,36 @@ it('扩展词缀来源与旧 .build 投影分离，并保留三服快照和裁�
       await readFile(path.join(root, `data/l10n/stats/${locale}.json`), 'utf8'),
     )
     expect(catalog._meta.projection).toBe('source-placeholders')
+    expect(catalog.audit.retained).toEqual(['explicit.stat_175767143'])
+    expect(catalog._meta.retained).toEqual({
+      source: '_overrides/recovery-stat.json',
+      ids: catalog.audit.retained,
+    })
+    expect(catalog.entries).toHaveLength(catalog.audit.joined + catalog.audit.retained.length)
+    expect(catalog._meta.count).toBe(catalog.entries.length)
+    // 从原始快照逐项核对排除范围，不能把正常词缀的丢失藏在总数里。
+    const projected = new Set(
+      terms
+        .filter((t) => t.domain === 'stat' && t.source === `data/l10n/stats/${locale}.json`)
+        .map((t) => JSON.stringify([t.sourceId, t.en])),
+    )
+    const excluded = catalog.entries.filter(
+      (e: { id: string; en: string }) => !projected.has(JSON.stringify([e.id, e.en])),
+    )
+    expect(excluded.map((e: { id: string }) => e.id).sort()).toEqual([
+      ...(locale === 'zh-CN'
+        ? [
+            'enchant.stat_2954116742|15435',
+            'enchant.stat_2954116742|32979',
+            'enchant.stat_2954116742|53237',
+            'enchant.stat_2954116742|53600',
+          ]
+        : []),
+      'explicit.stat_3614871769',
+      'sanctum.sanctum_effect_16773',
+      'skill.poison_coating',
+    ])
+    for (const e of excluded) expect(e.en === 'Has UNUSED' || /\bDNT\b/.test(e.text)).toBe(true)
     expect(catalog._meta.sources.map((s: { locale: string }) => s.locale)).toEqual(['en', locale])
     expect(
       catalog._meta.sources.every(
@@ -42,36 +72,39 @@ it('扩展词缀来源与旧 .build 投影分离，并保留三服快照和裁�
     }).toEqual(
       locale === 'zh-CN'
         ? {
-            joined: 3704,
-            missingInTarget: 636,
+            joined: 4491,
+            missingInTarget: 730,
             groupMismatch: 0,
             placeholderMismatch: [],
-            untranslated: 0,
+            untranslated: 2,
             unresolved: 0,
           }
         : {
-            joined: 3714,
-            missingInTarget: 2314,
+            joined: 4506,
+            missingInTarget: 2453,
             groupMismatch: 0,
-            placeholderMismatch: ['explicit.stat_1867725690#0'],
-            untranslated: 33,
-            unresolved: 6,
+            placeholderMismatch: [],
+            untranslated: 7,
+            unresolved: 7,
           },
     )
   }
 })
 
-it('全部简体源模板均能生成译文；固定条件不会被当成同一模板的变量', () => {
+it('简体有效模板均能生成译文，固定条件不会被当成同一模板的变量', () => {
   const source = terms.filter(
     (term) => term.domain === 'stat' && !term.inputOnly && !term.displayOnly,
   )
-  // 这是当前发布快照的分母；变更必须连同来源、裁决和覆盖变化一起审查。
-  expect(source).toHaveLength(3706)
+  // 简中排除六条 DNT 和一条 Has UNUSED，保留两条既有兼容词条。
+  expect(source).toHaveLength(4494 - 7)
   const missing: unknown[] = []
   const overmatched: string[] = []
   for (const term of source) {
     const result = lexicon.resolveStat(term.en)
-    if (result.status !== 'translated') missing.push({ en: term.en, status: result.status })
+    if (term.en === term.zh) {
+      expect(term.sourceId).toBe('explicit.stat_2321178454')
+      expect(result.status).toBe('source-untranslated')
+    } else if (result.status !== 'translated') missing.push({ en: term.en, status: result.status })
     const changed = term.en.replace(/\d+(?:\.\d+)?/, (number) => String(Number(number) + 913))
     if (
       changed !== term.en &&
@@ -85,7 +118,7 @@ it('全部简体源模板均能生成译文；固定条件不会被当成同一�
 
 it('所有简繁原模板的正确反向候选仍在，歧义不能静默变成错误的唯一译文', () => {
   const source = terms.filter((term) => term.domain === 'stat' && !term.displayOnly)
-  expect(source).toHaveLength(7420)
+  expect(source).toHaveLength(9001 - 7 - 3)
   const failures: unknown[] = []
   const values = [13, 29, 47, 61, 83, 97, 113, 131]
   for (const term of source) {

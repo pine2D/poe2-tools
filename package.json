@@ -21,6 +21,7 @@
     "dict:static": "pnpm --filter @poe2-tools/dict-builder exec tsx src/build-socket-names.ts",
     "dict:stats": "pnpm --filter @poe2-tools/dict-builder exec tsx src/build-stat-catalog.ts",
     "dict:format": "biome format --write data/l10n/static-names.*.json data/l10n/stats/*.json data/l10n/guide/*.json",
+    "dict:audit": "node apps/poe2-extension/scripts/guide-audit.mjs",
     "dict:check": "pnpm --filter @poe2-tools/dict-builder run check-dict",
     "craft:build": "pnpm --filter @poe2-tools/dict-builder run build-craft",
     "craft:check": "pnpm --filter @poe2-tools/dict-builder run check-craft",

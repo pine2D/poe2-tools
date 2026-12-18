@@ -37,7 +37,7 @@ export function fixtureBodies(
       read('poe2db-tree-cn-mini.json'),
     ],
   ])
-  // tw 复用 cn 迷你页；31 个分类页都用同一份基底迷你页
+  // tw 复用 cn 迷你页，各分类共用同一份基底迷你页
   for (const lang of ['us', 'cn', 'tw'] as const) {
     const suffix = lang === 'us' ? 'us' : 'cn'
     bodies.set(poe2dbListUrl(lang, POE2DB_GEM_LIST), read(`poe2db-list-gem-${suffix}.html`))

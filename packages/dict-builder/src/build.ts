@@ -241,6 +241,7 @@ async function prepareGray(
 async function buildGray(
   locale: Locale,
   gray: GrayContext,
+  allocations: readonly { id: string; en: string; text: string }[],
   gameVersion: string,
   fetchOptions: FetchOptions,
   options: BuildOptions,
@@ -255,11 +256,50 @@ async function buildGray(
         minIntervalMs: options.poe2dbIntervalMs,
       },
     )
-    const passives = buildPassivesDict(gray.repoe, parsePoe2dbTree(JSON.parse(treeFetched.body)), {
-      source: 'repoe-fork/poe2 + poe2db.tw',
-      gameVersion,
-      fetchedAt: treeFetched.meta.fetchedAt,
-    })
+    const manual =
+      locale === 'zh-CN'
+        ? ((await readJson(join(options.overridesDir, 'passive-titles.zh-CN.json'))) as {
+            _meta: { gameVersion: string }
+            entries: Record<string, string>
+          })
+        : undefined
+    const labels =
+      manual?._meta.gameVersion === gameVersion
+        ? new Map(Object.entries(manual.entries))
+        : undefined
+    const list =
+      locale === 'zh-CN'
+        ? ((await readJson(join(options.overridesDir, 'passive-list.zh-CN.json'))) as {
+            _meta: { tier: string; gameVersion: string; locale: string; count: number }
+            entries: [string, string][]
+          })
+        : undefined
+    if (
+      list &&
+      (list._meta.tier !== 'gray' ||
+        list._meta.locale !== locale ||
+        list.entries.length !== list._meta.count ||
+        new Map(list.entries).size !== list.entries.length)
+    )
+      throw Error('天赋补名列表异常')
+    const passives = buildPassivesDict(
+      gray.repoe,
+      parsePoe2dbTree(JSON.parse(treeFetched.body)),
+      {
+        source: 'repoe-fork/poe2 + poe2db.tw',
+        gameVersion,
+        fetchedAt: treeFetched.meta.fetchedAt,
+      },
+      locale === 'zh-CN' ? allocations : undefined,
+      labels,
+      list?._meta.gameVersion === gameVersion ? new Map(list.entries) : undefined,
+    )
+    if (passives.audit.fromList)
+      passives.dict._meta.source += ' + _overrides/passive-list.zh-CN.json'
+    if (passives.audit.fromTrade || passives.audit.fromManual || passives.audit.untranslated) {
+      passives.dict._meta.source += ' + trade2 zh-CN + _overrides/passive-titles.zh-CN.json'
+      warn('国服天赋树缺少中文，按天赋编号和英文核对官方配置词缀，未命中保留英文')
+    }
     const target = await fetchLists(POE2DB_LANG[locale], fetchOptions, options.poe2dbIntervalMs)
     const conflicts = listConflicts(target.lists)
     if (conflicts.length > 0)
@@ -393,7 +433,17 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
       ),
     }
     const grayOutcome =
-      gray === null ? null : await buildGray(locale, gray, gameVersion, fetchOptions, options, warn)
+      gray === null
+        ? null
+        : await buildGray(
+            locale,
+            gray,
+            stats.dict.entries,
+            gameVersion,
+            fetchOptions,
+            options,
+            warn,
+          )
     if (gray !== null && grayOutcome !== null) {
       bundle.passives = grayOutcome.passives.dict
       bundle.gems = grayOutcome.gems.dict

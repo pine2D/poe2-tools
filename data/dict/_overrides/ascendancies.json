@@ -1,9 +1,13 @@
 {
   "_meta": {
-    "note": "升华代号 → 三语名。白名单来自 PoB2 tree.json（8 职业 23 升华）；Witch3 与 Witch3b 是版本内改版，两条都保留供旧存档兼容。中文名来自 poe2db 树 JSON classes[].ascendancies[]。",
-    "updatedAt": "2026-09-07"
+    "note": "升华代号 → 三语名。白名单来自 PoB2 tree.json（10 职业 27 升华）；Witch3 与 Witch3b 是版本内改版，两条都保留供旧存档兼容。中文名核对 poe2db 树 JSON 和 1.0 职业、升华页面。",
+    "updatedAt": "2026-12-15"
   },
   "entries": {
+    "Shadow2": { "en": "Infiltrator", "class": "Shadow", "zh-CN": "潜行者", "zh-TW": "潛伏者" },
+    "Shadow1": { "en": "Assassin", "class": "Shadow", "zh-CN": "刺客", "zh-TW": "刺客" },
+    "Duelist2": { "en": "Knight", "class": "Duelist", "zh-CN": "骑士", "zh-TW": "斷罪驍騎" },
+    "Duelist1": { "en": "Master at Arms", "class": "Duelist", "zh-CN": "武器大师", "zh-TW": "萬兵之主" },
     "Ranger1": { "en": "Deadeye", "class": "Ranger", "zh-CN": "锐眼", "zh-TW": "銳眼" },
     "Ranger3": { "en": "Pathfinder", "class": "Ranger", "zh-CN": "追猎者", "zh-TW": "追獵者" },
     "Huntress1": { "en": "Amazon", "class": "Huntress", "zh-CN": "亚马逊", "zh-TW": "亞馬遜" },

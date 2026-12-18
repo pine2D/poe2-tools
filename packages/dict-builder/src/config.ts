@@ -36,10 +36,10 @@ export const REPOE_PASSIVES_URL =
 export const REPOE_SKILL_GEMS_URL =
   'https://raw.githubusercontent.com/repoe-fork/poe2/master/data/skill_gems.json'
 
-// poe2db 天赋树：页面里引用的 bundle 文件名带哈希，bundle 里硬编码模板版本（当前 4.5）
+// poe2db 天赋树：页面里引用的 bundle 文件名带哈希，bundle 里硬编码模板版本（当前 1.0）
 export const POE2DB_TREE_PAGE_URL = 'https://poe2db.tw/cn/passive-skill-tree'
 export const POE2DB_JS_BASE = 'https://cdn.poe2db.tw/js/'
-export const POE2DB_TREE_FALLBACK_VERSION = '4.5'
+export const POE2DB_TREE_FALLBACK_VERSION = '1.0'
 export type Poe2dbLang = 'us' | 'cn' | 'tw'
 export const POE2DB_EN_LANG: Poe2dbLang = 'us'
 export const POE2DB_LANG: Record<Locale, Poe2dbLang> = { 'zh-CN': 'cn', 'zh-TW': 'tw' }
@@ -48,9 +48,7 @@ export const POE2DB_LANG: Record<Locale, Poe2dbLang> = { 'zh-CN': 'cn', 'zh-TW':
 export const POE2DB_MIN_INTERVAL_MS = 1500
 export const POE2DB_GEM_LIST = 'Gem'
 export const POE2DB_UNIQUE_LIST = 'Unique_item'
-// 装备分类页：按 trade2 en /items 的装备类分组（accessory / armour / flask / jewel / weapon，1543 个 type）
-// 反查得到的最小完备名单，实测 100% 覆盖；站上另有 Claws / Relics / Traps / Tablet / Waystones 等分类页，
-// 当前没有对应的 trade2 type，不抓
+// 按 trade2 en /items 五类装备的缺名检查分类页。1.0 新增圆盾与陷阱。
 export const POE2DB_BASE_LISTS: readonly string[] = [
   'Amulets',
   'Belts',
@@ -75,10 +73,13 @@ export const POE2DB_BASE_LISTS: readonly string[] = [
   'Quivers',
   'Rings',
   'Sceptres',
-  'Shields',
+  'Crest_Shields',
+  'Tower_Shields',
   'Spears',
   'Staves',
   'Talismans',
+  'Targes',
+  'Traps',
   'Two_Hand_Axes',
   'Two_Hand_Maces',
   'Two_Hand_Swords',

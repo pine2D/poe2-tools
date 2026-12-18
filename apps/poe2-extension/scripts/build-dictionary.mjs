@@ -2,9 +2,14 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { statTerm, validateStatSource } from './stat-source.mjs'
+import { isStatPlaceholder, statTerm, validateStatSource } from './stat-source.mjs'
+import { legacyStaticNames, staticNames } from './static-names.mjs'
 
-export async function buildDictionary(root, output, { allowGray = true } = {}) {
+export async function buildDictionary(
+  root,
+  output,
+  { allowGray = true, includeTaiwan = false } = {},
+) {
   const terms = []
   const sources = []
   async function read(relative) {
@@ -67,8 +72,10 @@ export async function buildDictionary(root, output, { allowGray = true } = {}) {
           )
       }
     } else {
-      for (const stat of entry.data.entries)
+      for (const stat of entry.data.entries) {
+        if (isStatPlaceholder(stat.en, stat.text)) continue
         terms.push(statTerm(stat, entry.path, meta.gameVersion, { inputOnly }))
+      }
     }
   }
   // 从已验证的原始国服结构投影分类名，保留来源身份；不从台服或自由文本猜译。
@@ -139,21 +146,42 @@ export async function buildDictionary(root, output, { allowGray = true } = {}) {
       displayOnly: true,
     })
   }
-  // 官方静态名称的版本独立于制作目录；这里只裁剪名称，不携带规则与候选池。
-  const catalog = await read('data/craft/catalog.json')
-  const nameSources = catalog.data._meta.nameSources.filter(
-    (s) => s.locale === 'en' || s.locale === 'zh-CN',
-  )
-  if (nameSources.length !== 2) throw new Error('缺少英文／国服名称来源')
+  // 同一份静态表供 CoE 和攻略使用。只给旧版独有英文名保留独立的历史对照。
+  const legacy = await read('data/l10n/coe-beta/legacy-static.json')
   sources.push({
-    path: catalog.path,
-    sha256: catalog.sha256,
-    tier: 'primary',
-    source: nameSources,
+    path: legacy.path,
+    sha256: legacy.sha256,
+    tier: legacy.data._meta.tier,
+    source: legacy.data._meta.sources,
     version: 'unknown',
   })
-  for (const [en, zh] of Object.entries(catalog.data.localizedNames['zh-CN']))
-    add(`item:${en}`, en, zh, 'item', catalog.path, 'unknown')
+  async function addItems(locale) {
+    const snapshot = await read(`data/l10n/static-names.${locale}.json`)
+    const active = new Map(staticNames(snapshot.data, locale))
+    sources.push({
+      path: snapshot.path,
+      sha256: snapshot.sha256,
+      tier: 'primary',
+      source: snapshot.data._meta.sources,
+      version: 'unknown',
+    })
+    const tw = locale === 'zh-TW'
+    const insert = (en, zh, path) =>
+      add(
+        `${tw ? 'input:zh-TW:' : ''}item:${en}`,
+        en,
+        zh,
+        'item',
+        path,
+        'unknown',
+        tw ? { inputOnly: true } : {},
+      )
+    for (const [en, zh] of active) insert(en, zh, snapshot.path)
+    for (const [en, zh] of legacyStaticNames(legacy.data, locale)) {
+      if (!active.has(en)) insert(en, zh, legacy.path)
+    }
+  }
+  await addItems('zh-CN')
   const affixes = await read('data/l10n/coe-beta/affix-names.zh-CN.json')
   sources.push({
     path: affixes.path,
@@ -162,8 +190,12 @@ export async function buildDictionary(root, output, { allowGray = true } = {}) {
     source: affixes.data._meta.source,
     version: affixes.data._meta.gameVersion,
   })
+  // 旧制作目录只核验人工前后缀的身份，不提供静态物品名称。
+  const modifiers = affixes.data.entries.length
+    ? (await read('data/craft/catalog.json')).data.modifiers
+    : []
   for (const entry of affixes.data.entries) {
-    const source = catalog.data.modifiers?.find((mod) => mod.id === entry.id)
+    const source = modifiers?.find((mod) => mod.id === entry.id)
     if (
       !source ||
       source.name !== entry.en ||
@@ -205,6 +237,29 @@ export async function buildDictionary(root, output, { allowGray = true } = {}) {
     const term = terms.find((t) => t.id === entry.id)
     if (!term) throw new Error(`别名缺少对应身份：${entry.id}`)
     term.aliases = entry.aliases
+  }
+  if (includeTaiwan) {
+    const tw = await read('data/l10n/coe-beta/ui.zh-TW.json')
+    const localized = tw.data.entries
+    if (
+      tw.data._meta.tier !== 'manual' ||
+      Object.keys(localized).length !== Object.keys(ui.data.entries).length
+    )
+      throw Error('台服界面词条不完整')
+    sources.push({
+      path: tw.path,
+      sha256: tw.sha256,
+      tier: 'manual',
+      source: tw.data._meta.source,
+      version: tw.data._meta.gameVersion,
+    })
+    for (const en of Object.keys(ui.data.entries)) {
+      if (!localized[en]?.trim()) throw Error(`缺少台服界面词条 ${en}`)
+      add(`input:zh-TW:ui:${en}`, en, localized[en], 'ui', tw.path, tw.data._meta.gameVersion, {
+        inputOnly: true,
+      })
+    }
+    await addItems('zh-TW')
   }
   const result = { schemaVersion: 1, locale: 'zh-CN', terms, sources, allowGray }
   await mkdir(path.dirname(output), { recursive: true })

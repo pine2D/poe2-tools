@@ -56,7 +56,8 @@ function rulesFor(original: Term): Rule[] {
     term.en = term.en.replace(' second ', ' seconds ')
   }
   if (
-    term.sourceId === 'implicit.stat_1416292992' &&
+    (term.sourceId === 'implicit.stat_1416292992' ||
+      term.sourceId === 'explicit.stat_1416292992') &&
     term.en === 'Has # Charm Slot' &&
     term.zh === '具有 # 个咒符栏'
   ) {

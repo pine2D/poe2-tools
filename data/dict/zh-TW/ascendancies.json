@@ -2,11 +2,15 @@
   "_meta": {
     "source": "_overrides/ascendancies.json",
     "tier": "manual",
-    "gameVersion": "0.5.5",
-    "fetchedAt": "2026-09-07",
-    "count": 23
+    "gameVersion": "1.0",
+    "fetchedAt": "2026-12-15",
+    "count": 27
   },
   "entries": {
+    "Shadow2": "潛伏者",
+    "Shadow1": "刺客",
+    "Duelist2": "斷罪驍騎",
+    "Duelist1": "萬兵之主",
     "Ranger1": "銳眼",
     "Ranger3": "追獵者",
     "Huntress1": "亞馬遜",

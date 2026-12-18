@@ -200,7 +200,11 @@ export function prepareImport(original: string, terms: readonly Term[]): Prepare
         inspection.base.english === 'Mail Belt' &&
         mod.kind === 'implicit' &&
         resolution.english &&
-        resolution.candidates.some((candidate) => candidate.id === 'implicit.stat_1416292992')
+        resolution.candidates.some(
+          (candidate) =>
+            candidate.id === 'implicit.stat_1416292992' ||
+            candidate.id === 'explicit.stat_1416292992',
+        )
       )
         warnings.push('原站兼容性：环锁腰带的咒符位可能被原站拒绝或丢失，导入后请核对。')
     }

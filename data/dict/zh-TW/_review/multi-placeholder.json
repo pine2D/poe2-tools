@@ -1,6 +1,6 @@
 {
   "locale": "zh-TW",
-  "generatedAt": "2026-09-11T10:57:19.076Z",
+  "generatedAt": "2026-12-17T06:20:07.825Z",
   "note": "多占位符词缀清单（按变体前的英文模板统计；字面数字变体机器推导的 order 不入清单）：逐条核对中英语序，语序不同的把 key 与顺序写进 _overrides/stat-order.json",
   "entries": [
     {
@@ -19,14 +19,14 @@
       "text": "攻擊附加#至#冰冷傷害"
     },
     {
-      "key": "explicit.stat_1573130764#0",
-      "en": "Adds # to # Fire damage to Attacks",
-      "text": "攻擊附加#至#火焰傷害"
-    },
-    {
       "key": "explicit.stat_1940865751#0",
       "en": "Adds # to # Physical Damage",
       "text": "附加#至#物理傷害"
+    },
+    {
+      "key": "explicit.stat_1573130764#0",
+      "en": "Adds # to # Fire damage to Attacks",
+      "text": "攻擊附加#至#火焰傷害"
     },
     {
       "key": "explicit.stat_3336890334#0",
@@ -49,9 +49,9 @@
       "text": "附加#至#冰冷傷害"
     },
     {
-      "key": "explicit.stat_849987426#0",
-      "en": "Allies in your Presence deal # to # added Attack Fire Damage",
-      "text": "處於你存在範圍中的友方造成#至#額外攻擊火焰傷害"
+      "key": "explicit.stat_2854751904#0",
+      "en": "Allies in your Presence deal # to # added Attack Lightning Damage",
+      "text": "處於你存在範圍中的友方造成#至#額外攻擊閃電傷害"
     },
     {
       "key": "explicit.stat_2347036682#0",
@@ -59,19 +59,14 @@
       "text": "處於你存在範圍中的友方造成#至#額外攻擊冰冷傷害"
     },
     {
-      "key": "explicit.stat_2854751904#0",
-      "en": "Allies in your Presence deal # to # added Attack Lightning Damage",
-      "text": "處於你存在範圍中的友方造成#至#額外攻擊閃電傷害"
+      "key": "explicit.stat_849987426#0",
+      "en": "Allies in your Presence deal # to # added Attack Fire Damage",
+      "text": "處於你存在範圍中的友方造成#至#額外攻擊火焰傷害"
     },
     {
       "key": "explicit.stat_1574590649#0",
       "en": "Allies in your Presence deal # to # added Attack Physical Damage",
       "text": "處於你存在範圍中的友方造成#至#額外攻擊物理傷害"
-    },
-    {
-      "key": "explicit.stat_674553446#0",
-      "en": "Adds # to # Chaos Damage to Attacks",
-      "text": "攻擊附加#至#混沌傷害"
     },
     {
       "key": "explicit.stat_3111921451#0",
@@ -84,14 +79,49 @@
       "text": "#至#點火焰荊棘傷害"
     },
     {
-      "key": "explicit.stat_331648983#0",
-      "en": "When you reload, triggers Gemini Surge to alternately gain # Cold Surge or # Fire Surge",
-      "text": "當你裝填時，觸發雙靈波動，交替獲得#冰冷波動或#火焰波動"
+      "key": "explicit.stat_674553446#0",
+      "en": "Adds # to # Chaos Damage to Attacks",
+      "text": "攻擊附加#至#混沌傷害"
     },
     {
       "key": "explicit.stat_258955603#0",
       "en": "Alternating every 5 seconds: Take #% more Damage from Hits Take #% more Damage over time",
       "text": "每隔5秒替換：承受#%更多擊中傷害承受#%更多持續傷害"
+    },
+    {
+      "key": "explicit.stat_331648983#0",
+      "en": "When you Reload, triggers Gemini Surge to alternately gain # Cold Surge or # Fire Surge",
+      "text": "當你裝填時，觸發雙靈波動，交替獲得#冰冷波動或#火焰波動"
+    },
+    {
+      "key": "explicit.stat_446715255#0",
+      "en": "Attacks that consume Blood-Soaked deal # to # Added Physical Damage per 10 Blood Loss on you",
+      "text": "你每擁有10失血，會消耗血浸的攻擊即造成#至#附加物理傷害"
+    },
+    {
+      "key": "explicit.stat_1515531208#0",
+      "en": "# to # Cold Thorns damage",
+      "text": "#至#點冰冷荊棘傷害"
+    },
+    {
+      "key": "explicit.stat_2223678961#0",
+      "en": "Adds # to # Chaos damage",
+      "text": "附加#至#混沌傷害"
+    },
+    {
+      "key": "explicit.stat_1350284505#0",
+      "en": "Spells you cast remove #% of your maximum Life from a nearby Minion to deal #% more Damage",
+      "text": "你施放的法術會從附近一個召喚物身上移除等同於你最大生命 #% 的生命，使該法術造成 #% 更多傷害"
+    },
+    {
+      "key": "explicit.stat_3686924792#0",
+      "en": "Alternating every 5 seconds: #% increased Armour #% increased Evasion Rating",
+      "text": "每5秒，於以下兩者切換：增加#%護甲增加#%閃避值"
+    },
+    {
+      "key": "explicit.stat_3893788785#0",
+      "en": "Bow Attacks consume #% of your maximum Life Flask Charges if possible to deal added Physical damage equal to #% of Flask's Life Recovery amount",
+      "text": "情況許可時，弓的攻擊會消耗你所擁有最大生命藥劑充能的#%，造成等同於藥劑生命恢復量#%的附加物理傷害"
     },
     {
       "key": "explicit.stat_2163764037#0",
@@ -104,14 +134,9 @@
       "text": "每層符文鎧甲附加#至#物理荊棘傷害"
     },
     {
-      "key": "explicit.stat_2223678961#0",
-      "en": "Adds # to # Chaos damage",
-      "text": "附加#至#混沌傷害"
-    },
-    {
-      "key": "explicit.stat_1515531208#0",
-      "en": "# to # Cold Thorns damage",
-      "text": "#至#點冰冷荊棘傷害"
+      "key": "explicit.stat_1955786041#0",
+      "en": "Has # to # Physical damage, # to # per Boss's Face Broken",
+      "text": "擁有#至#物理傷害，頭目每被打爛一張臉即#至#"
     },
     {
       "key": "explicit.stat_3835522656#0",
@@ -119,19 +144,9 @@
       "text": "空手近戰擊中附加#至#閃電傷害"
     },
     {
-      "key": "explicit.stat_4186798932#0",
-      "en": "# to # Added Attack Fire Damage per 25 Strength",
-      "text": "每25力量附加#至#攻擊火焰傷害"
-    },
-    {
-      "key": "explicit.stat_1955786041#0",
-      "en": "Has # to # Physical damage, # to # per Boss's Face Broken",
-      "text": "擁有#至#物理傷害，頭目每被打爛一張臉即#至#"
-    },
-    {
-      "key": "explicit.stat_3893788785#0",
-      "en": "Bow Attacks consume #% of your maximum Life Flask Charges if possible to deal added Physical damage equal to #% of Flask's Life Recovery amount",
-      "text": "情況許可時，弓的攻擊會消耗你所擁有最大生命藥劑充能的#%，造成等同於藥劑生命恢復量#%的附加物理傷害"
+      "key": "explicit.stat_2949855061#0",
+      "en": "Gain Redblade Ferocity for # second when your Warcry counts at least # Power",
+      "text": "當你的戰吼視為擁有至少#強度時，獲得紅刃殘惡，持續#秒"
     },
     {
       "key": "explicit.stat_2036307261#0",
@@ -139,14 +154,14 @@
       "text": "每擁有1%格擋機率，以此武器造成的擊中即附加#至#物理傷害"
     },
     {
-      "key": "explicit.stat_566086661#0",
-      "en": "Attacks with this Weapon have Added Cold Damage equal to #% to #% of maximum Mana",
-      "text": "以此武器攻擊時會附加等同於#%至#%最大魔力的冰冷傷害"
+      "key": "explicit.stat_276836516#0",
+      "en": "Gain #% increased Critical Hit Chance each second, up to #%. This Critical Hit Chance is lost whenever you Critically Hit",
+      "text": "每秒增加#%暴擊率，至多#%。以此方式獲得的暴擊率會於造成暴擊時失去"
     },
     {
-      "key": "explicit.stat_1695767482#0",
-      "en": "Inflict Corrupted Blood for # second on Block, dealing #% of your maximum Life as Physical damage per second",
-      "text": "格擋時對目標造成持續#秒的腐化之血每秒造成等同於你最大生命#%的物理傷害"
+      "key": "explicit.stat_4186798932#0",
+      "en": "# to # Added Attack Fire Damage per 25 Strength",
+      "text": "每25力量附加#至#攻擊火焰傷害"
     },
     {
       "key": "explicit.stat_262946222#0",
@@ -154,9 +169,54 @@
       "text": "處於你存在範圍中的友方造成#至#附加攻擊混沌傷害"
     },
     {
+      "key": "explicit.stat_1593330890#0",
+      "en": "Hits with this weapon have # to # Added Physical Damage per 10 Spirit",
+      "text": "以此武器造成的擊中每有10精魂，即擁有#至#附加物理傷害"
+    },
+    {
+      "key": "explicit.stat_555644318#0",
+      "en": "Lose #% of current Runic Ward when Effect ends to gain #% of that amount as Guard for # seconds",
+      "text": "當效果結束時，失去等同於當前符文保護的#%，以獲得等同於該數值#%的守護，持續#秒"
+    },
+    {
+      "key": "explicit.stat_1004313259#0",
+      "en": "Allies in your Presence gain #% of the total Armour on your equipped Armour Items Allies in your Presence gain #% of the total Evasion on your equipped Armour Items",
+      "text": "你存在範圍內的友方 獲得等同於#%總裝備護甲物品的護甲你存在範圍內的友方 獲得等同於#%總裝備護甲物品的閃避"
+    },
+    {
+      "key": "explicit.stat_566086661#0",
+      "en": "Attacks with this Weapon have Added Cold Damage equal to #% to #% of maximum Mana",
+      "text": "以此武器攻擊時會附加等同於#%至#%最大魔力的冰冷傷害"
+    },
+    {
+      "key": "explicit.stat_1893592604#0",
+      "en": "Hits with this Weapon have # to # Added Cold Damage per Player Level",
+      "text": "每一玩家等級，以此武器造成的擊中即擁有#至#附加冰冷傷害"
+    },
+    {
       "key": "explicit.stat_287294012#0",
       "en": "# to # Fire Thorns damage per 100 maximum Life",
       "text": "每100點最大生命，附加#至#點火焰荊棘傷害"
+    },
+    {
+      "key": "explicit.stat_1356088065#0",
+      "en": "#% chance for Recouped Life or Mana to have #% increased Recoup Speed",
+      "text": "#% 機率使補償的生命或魔力擁有增加 #% 補償速度"
+    },
+    {
+      "key": "explicit.stat_2760493352#0",
+      "en": "Every Rage also grants # to # Added Physical Damage to Melee Attacks",
+      "text": "每1盛怒同時會賦予近戰攻擊附加#至#物理傷害"
+    },
+    {
+      "key": "implicit.stat_3397399321#0",
+      "en": "Gains # to # Added Chaos damage per Rage",
+      "text": "每1盛怒獲得#至#附加混沌傷害"
+    },
+    {
+      "key": "rune.stat_90012347#0",
+      "en": "Adds # to # Lightning Damage against Shocked Enemies",
+      "text": "對感電的敵人附加#至#閃電傷害"
     },
     {
       "key": "rune.stat_3738367433#0",
@@ -169,19 +229,14 @@
       "text": "命定: 攻擊附加#至#火焰傷害"
     },
     {
-      "key": "rune.stat_90012347#0",
-      "en": "Adds # to # Lightning Damage against Shocked Enemies",
-      "text": "對感電的敵人附加#至#閃電傷害"
+      "key": "rune.stat_627339348#0",
+      "en": "Adds # to # Fire Damage to Attacks against Ignited Enemies",
+      "text": "對點燃敵人的攻擊附加#至#火焰傷害"
     },
     {
       "key": "rune.stat_3734640451#0",
       "en": "Adds # to # Cold Damage against Chilled Enemies",
       "text": "對冰緩敵人附加#至#冰冷傷害"
-    },
-    {
-      "key": "rune.stat_627339348#0",
-      "en": "Adds # to # Fire Damage to Attacks against Ignited Enemies",
-      "text": "對點燃敵人的攻擊附加#至#火焰傷害"
     },
     {
       "key": "rune.stat_757050353#0",

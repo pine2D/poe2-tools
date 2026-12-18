@@ -23,6 +23,13 @@ export function buildDictIndex(bundle: DictBundle): DictIndex {
   const ambiguousStatKeys = new Set<string>()
   for (const entry of bundle.stats?.entries ?? []) {
     const key = templateKey(entry.en)
+    // 1.0 两种 Has 译名已由双服词典明确裁决，复数范围同样使用带数量单位的词条。
+    if (
+      key === 'has # charm slot' &&
+      entry.id === 'explicit.stat_2582079000' &&
+      statsByKey.get(key)?.id === 'explicit.stat_1416292992'
+    )
+      continue
     if (statsByKey.has(key)) ambiguousStatKeys.add(key)
     else statsByKey.set(key, entry)
   }

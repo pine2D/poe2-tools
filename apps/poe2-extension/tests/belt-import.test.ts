@@ -42,7 +42,7 @@ it('咒符位提示跟随已识别属性身份，不凭模糊中文触发', () =
   expect(
     prepareImport(
       sample,
-      terms.filter((t) => t.sourceId !== 'implicit.stat_1416292992'),
+      terms.filter((t) => !t.sourceId?.endsWith('.stat_1416292992')),
     ).warnings.some((i) => i.includes('咒符位曾被')),
   ).toBe(false)
 })

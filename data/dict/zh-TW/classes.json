@@ -2,11 +2,13 @@
   "_meta": {
     "source": "_overrides/classes.json",
     "tier": "manual",
-    "gameVersion": "0.5.5",
-    "fetchedAt": "2026-09-07",
-    "count": 8
+    "gameVersion": "1.0",
+    "fetchedAt": "2026-12-15",
+    "count": 10
   },
   "entries": {
+    "Shadow": "暗影刺客",
+    "Duelist": "決鬥者",
     "Ranger": "遊俠",
     "Huntress": "女獵人",
     "Warrior": "戰士",

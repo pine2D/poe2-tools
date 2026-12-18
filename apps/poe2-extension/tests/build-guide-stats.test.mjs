@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, expect, it } from 'vitest'
+import { routeBlock } from '../../../packages/guide-core/src/route'
 import { createGameLexicon } from '../../../packages/l10n-core/src/stats'
 import { buildGuideStats } from '../scripts/build-guide-stats.mjs'
 
@@ -29,6 +30,7 @@ async function fixture() {
       { id: 'local', en: '#% increased Spirit', text: '该装备精魂提高 #%', preferred: true },
       { id: 'global', en: '#% increased Spirit', text: '精魂提高 #%' },
       { id: 'missing', en: 'Gain # Unknown', text: 'Gain # Unknown' },
+      { id: 'placeholder', en: 'From # to #', text: 'DNT # 至 #', order: [1, 0] },
     ],
   }
   await writeFile(path.join(root, 'data/l10n/stats/zh-CN.json'), JSON.stringify(data))
@@ -38,6 +40,36 @@ async function fixture() {
   )
   return root
 }
+it.each(['zh-CN', 'zh-TW'])('%s 攻略词缀不投放占位，另一服正常译名保留', async (locale) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'guide-stat-marker-'))
+  roots.push(dir)
+  const dict = await buildGuideStats(
+    path.resolve(import.meta.dirname, '../../..'),
+    path.join(dir, 'stats.json'),
+    locale,
+  )
+  expect(dict.terms.some((t) => /\bDNT\b/.test(t.zh))).toBe(false)
+  const lex = createGameLexicon(dict.terms)
+  expect.soft(lex.resolveStat('Has UNUSED').text).toBeNull()
+  for (const [name, tw] of [
+    ['Throne of Blades', '配置刀刃王座'],
+    ['Blademaster', null],
+    ['Perpetual Motion', '配置永動機'],
+    ['Bladekeeper', '配置護刃者'],
+  ]) {
+    const r = lex.resolveStat(`Allocates ${name}`)
+    expect(r.text).toBe(locale === 'zh-CN' ? null : tw)
+    if (locale === 'zh-CN')
+      expect
+        .soft(
+          routeBlock({ id: 'b', kind: 'paragraph', text: `Allocates ${name}` }, (s) =>
+            lex.resolveStat(s),
+          ),
+        )
+        .toEqual({ kind: 'preserved', reason: 'source-untranslated' })
+  }
+})
+
 it('独立攻略投影复用新核心，固定条件与明确未译保留', async () => {
   const root = await fixture()
   const out = path.join(root, 'out.json')
@@ -50,6 +82,8 @@ it('独立攻略投影复用新核心，固定条件与明确未译保留', asyn
   })
   expect(lex.resolveStat('Recover 3% of Life every 5 seconds').status).toBe('unmatched')
   expect(lex.resolveStat('Gain 3 Unknown').status).toBe('source-untranslated')
+  expect(lex.resolveStat('From 17 to 31').status).toBe('source-untranslated')
+  expect(dict.terms.find((t) => t.sourceId === 'placeholder')?.order).toBeUndefined()
   expect(JSON.parse(await readFile(out, 'utf8'))).toEqual(dict)
 })
 it('CoE 展示优选不能消除攻略词缀的真实语义歧义', async () => {

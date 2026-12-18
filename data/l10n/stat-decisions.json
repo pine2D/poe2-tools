@@ -1,7 +1,7 @@
 {
   "_meta": {
     "tier": "manual",
-    "updatedAt": "2026-10-20",
+    "updatedAt": "2026-12-15",
     "source": "official trade2 same-English variants reviewed for display; other translations retained for input"
   },
   "entries": {
@@ -25,18 +25,19 @@
         "signature": "c47e84c8491e22013b15273a99c99feabeacecfaf041b337364edf8191fe60d5"
       },
       {
-        "en": "Zealot's Oath",
-        "sourceId": "explicit.stat_1315418254",
-        "reason": "官方同名关键天赋的直接属性译作狂热誓言，选项值译作狂热者誓言；展示采用直接属性名称，两种官方输入都保留。",
-        "signature": "74e06cd43bdee415763ecebb9efc2a5a5894195e0a7b492dda3485d180346951"
-      },
-      {
-        "en": "Vaal Pact",
-        "sourceId": "explicit.stat_2257118425",
-        "reason": "官方同名关键天赋的直接属性译作瓦尔冥约，选项值译作瓦尔契约；展示采用直接属性名称，两种官方输入都保留。",
-        "signature": "e71304ba859d6162697c7d68f27cdcebfd700928d5814d7ae1d1676bc59e1d47"
+        "en": "Has # Charm Slot",
+        "sourceId": "explicit.stat_1416292992",
+        "reason": "1.0 的 Has 模板保留「具有／有」及数量单位，区别于不带 Has 的独立咒符栏词条。",
+        "signature": "fdad472f0b4e77098860a07a48a1d45cd0022086ddc6375acb6e01c9507b7332"
       }
     ],
-    "zh-TW": []
+    "zh-TW": [
+      {
+        "en": "Has # Charm Slot",
+        "sourceId": "explicit.stat_1416292992",
+        "reason": "1.0 的 Has 模板保留「具有／有」及数量单位，区别于不带 Has 的独立咒符栏词条。",
+        "signature": "aa41eaa759d7c53796a96eec1524e5948d2f27e9732c978f6ef2c01f7c7dd0e7"
+      }
+    ]
   }
 }
