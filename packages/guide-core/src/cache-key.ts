@@ -6,7 +6,7 @@ export interface CacheKeyParts {
   protectedText: string
   tokens: readonly string[]
   game: 'poe2'
-  locale: 'zh-CN'
+  locale: 'zh-CN' | 'zh-TW'
   dictHash: string
   terms: readonly TermSpan[]
   provider: string

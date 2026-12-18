@@ -49,7 +49,18 @@ function markedSource(block: PreparedBlock): string {
   })
 }
 
-export function buildMessages(chunk: readonly PreparedBlock[], delimiter: string): ChatMessage[] {
+export function buildMessages(
+  chunk: readonly PreparedBlock[],
+  delimiter: string,
+  locale: 'zh-CN' | 'zh-TW' = 'zh-CN',
+): ChatMessage[] {
+  if (locale === 'zh-TW') {
+    const terms = { increased: '增加', reduced: '減少', more: '更多', less: '更少' }
+    chunk = chunk.map((b) => ({
+      ...b,
+      modifiers: b.modifiers.map((m) => ({ ...m, zh: terms[m.word] })),
+    }))
+  }
   const glossaryLines: string[] = []
   const modifiers: string[] = []
   const abbreviations = new Set<string>()
@@ -107,7 +118,18 @@ export function buildMessages(chunk: readonly PreparedBlock[], delimiter: string
   }
   lines.push(`<<<END-${delimiter}>>>`)
   return [
-    { role: 'system', content: SYSTEM_PROMPT },
+    {
+      role: 'system',
+      content:
+        locale === 'zh-TW'
+          ? `${SYSTEM_PROMPT.replaceAll('国服', '台服')
+              .replaceAll('简体中文', '繁體中文')
+              .replaceAll('总增', '更多')
+              .replaceAll('总降', '更少')
+              .replaceAll('提高', '增加')
+              .replaceAll('降低', '減少')}\n使用台灣玩家慣用語和台服正式譯名。`
+          : SYSTEM_PROMPT,
+    },
     { role: 'user', content: lines.join('\n') },
   ]
 }

@@ -94,7 +94,7 @@ export interface GuideEntry {
     sha256: string
     sourceId: string
     version: string
-    locale: 'zh-CN'
+    locale: 'zh-CN' | 'zh-TW'
     purpose: 'guide-name'
   }
   aliasesEn?: string[]
@@ -110,8 +110,10 @@ export interface Abbreviation {
 export interface GuideDictionary {
   schemaVersion: 1
   ruleVersion?: string
-  locale: 'zh-CN'
+  locale: 'zh-CN' | 'zh-TW'
   hash: string
+  readerNames?: [string, string][]
+  details?: [string, string][]
   entries: GuideEntry[]
   abbreviations: Abbreviation[]
 }

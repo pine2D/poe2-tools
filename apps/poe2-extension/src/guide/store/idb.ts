@@ -57,6 +57,21 @@ export function createIdbStore(options: {
       tx.objectStore('meta').delete('key')
       await done(tx)
     },
+    async getCachedBatch(hashes) {
+      if (!hashes.length) return []
+      const tx = (await db()).transaction('cache', 'readwrite')
+      const store = tx.objectStore('cache')
+      const completed = done(tx)
+      const now = options.now()
+      const rows = hashes.map(async (hash) => {
+        const row = (await req(store.get(hash))) as Row | undefined
+        if (!row) return null
+        store.put({ ...row, lastUsed: now })
+        return { hash: row.hash, text: row.text, issues: row.issues }
+      })
+      const [values] = await Promise.all([Promise.all(rows), completed])
+      return values
+    },
     async getCached(hash) {
       const tx = (await db()).transaction('cache', 'readwrite')
       const store = tx.objectStore('cache')
@@ -101,10 +116,27 @@ export function createIdbStore(options: {
       const tx = (await db()).transaction('meta')
       return usageIn(tx.objectStore('meta'))
     },
-    async clearCache() {
+    async clearCache(site) {
       const tx = (await db()).transaction(['cache', 'meta'], 'readwrite')
-      tx.objectStore('cache').clear()
-      tx.objectStore('meta').put(0, 'usage')
+      const cache = tx.objectStore('cache')
+      const meta = tx.objectStore('meta')
+      if (site) {
+        let bytes = await usageIn(meta)
+        const cursor = cache.openCursor(IDBKeyRange.bound(`${site}:`, `${site}:~`))
+        cursor.onsuccess = () => {
+          const row = cursor.result
+          if (!row) {
+            meta.put(Math.max(0, bytes), 'usage')
+            return
+          }
+          bytes -= (row.value as Row).size
+          row.delete()
+          row.continue()
+        }
+      } else {
+        cache.clear()
+        meta.put(0, 'usage')
+      }
       await done(tx)
     },
     async clearAll() {

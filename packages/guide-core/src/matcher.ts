@@ -1,4 +1,4 @@
-export const MATCHER_VERSION = 'guide-matcher-v2'
+export const MATCHER_VERSION = 'guide-matcher-v3'
 
 import { normalizeName, sentenceInitial, type Word, words } from './text'
 import type { AbbrSpan, GuideDictionary, GuideEntry, Range, TermSpan, TermStatus } from './types'
@@ -44,6 +44,10 @@ const isManual = (e: GuideEntry) =>
   e.tier === 'manual' && (e.kind === 'keyword' || e.kind === 'jargon')
 const within = (ranges: readonly Range[] | undefined, start: number, end: number) =>
   !!ranges?.some(([a, b]) => a <= start && end <= b)
+
+// 小天赋的通用标题只在站点明确标注实体时参与正文匹配。
+// 独立控件仍查完整词库，长词（如 Fire Damage）按原规则优先。
+const entityOnlyPassives = new Set(['Damage'])
 
 export function createMatcher(dict: GuideDictionary): Matcher {
   const index = new Map<string, Hit[]>()
@@ -178,6 +182,13 @@ export function createMatcher(dict: GuideDictionary): Matcher {
           const last = ws[i + n - 1] as Word
           const hit = lookup(text, first.start, last.end)
           if (!hit) continue
+          if (
+            hit.list.every(
+              ({ entry }) => entry.kind === 'passive' && entityOnlyPassives.has(entry.en),
+            ) &&
+            !ctx?.entities?.some(([start, end]) => start === first.start && end === hit.end)
+          )
+            continue
           const a = ws[i + 1]
           const b = ws[i + 2]
           const unknownTitleTail =

@@ -1,8 +1,8 @@
 import { resolveConfig } from './config'
 import type { EngineHandle } from './controller'
-import { streamChat } from './engines/openai'
+import { endpoint, requestParams, streamChat } from './engines/openai'
 import { DEEPSEEK, deepseekPeak, estimateCost, REQUEST_PARAMS } from './engines/presets'
-import type { GuidePrefs } from './prefs'
+import { type GuidePrefs, localDigest } from './prefs'
 import { keyForConfig } from './store/keys'
 import type { GuideStore } from './store/types'
 
@@ -28,17 +28,27 @@ export async function guideEngine(
   )
   if (!resolved.ok) return null
   const cfg = resolved.config
+  const params = requestParams(cfg)
+  const limit = params.max_completion_tokens ?? params.max_tokens
+  const url = new URL(endpoint(cfg.baseUrl))
   return {
     provider: cfg.provider,
     model: cfg.model,
-    params: JSON.stringify([REQUEST_PARAMS, cfg.extraBody ?? null]),
-    host: new URL(cfg.baseUrl).host,
-    outputLimit: Math.max(
-      REQUEST_PARAMS.max_tokens,
-      ...[cfg.extraBody?.max_tokens, cfg.extraBody?.max_completion_tokens].filter(
-        (n): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n > 0,
-      ),
+    // 同一网关可按路径或查询参数分流，只共享摘要，不把完整地址传给调度器。
+    params: await localDigest(
+      JSON.stringify([
+        url.href,
+        Object.keys(params)
+          .sort()
+          .map((k) => [k, params[k]]),
+      ]),
     ),
+    host: url.host,
+    origin: url.origin,
+    outputLimit:
+      typeof limit === 'number' && Number.isSafeInteger(limit) && limit > 0
+        ? limit
+        : REQUEST_PARAMS.max_tokens,
     runner: {
       run: (messages, onText, signal) => streamChat(cfg, messages, { signal, onText }),
     },

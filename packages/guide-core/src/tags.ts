@@ -2,6 +2,7 @@
 // 兼容实测的 <s id="…">译文</t>；不接受输入 <s>…</s> 回显或嵌套段落。
 export interface TagSplitter {
   push(text: string): void
+  hasOpening(id: string): boolean
   end(): string[]
 }
 
@@ -26,6 +27,9 @@ export function createTagSplitter(
         onBlock(id, (match[2] ?? '').trim())
       }
       buffer = buffer.slice(consumed)
+    },
+    hasOpening(id) {
+      return buffer.includes(`<t id="${id}">`)
     },
     end() {
       return expected.filter((id) => !done.has(id))

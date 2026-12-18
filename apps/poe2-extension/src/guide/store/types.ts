@@ -21,10 +21,11 @@ export interface GuideStore {
   getKey(): Promise<KeyRecord | null>
   putKey(record: KeyRecord): Promise<void>
   deleteKey(): Promise<void>
+  getCachedBatch?(hashes: string[]): Promise<(CachedTranslation | null)[]>
   getCached(hash: string): Promise<CachedTranslation | null>
   putCached(entry: CachedTranslation): Promise<void>
   usage(): Promise<number>
-  clearCache(): Promise<void>
+  clearCache(site?: string): Promise<void>
   clearAll(): Promise<void>
 }
 

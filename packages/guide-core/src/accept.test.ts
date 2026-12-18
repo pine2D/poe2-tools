@@ -13,6 +13,35 @@ const block = (text: string) => core.prepareBlock({ id: 'b0', kind: 'paragraph',
 describe('输出格式接纳', () => {
   const prepared = block('Pay 500% more Tribute.')
   it.each([
+    '<前往森林。',
+    '前往森林。&amp;lt;',
+    '前往<b>森林</b>。',
+    '前往森林〚+1〛。',
+    '前往森林。〛',
+    '前往森林。&#62;',
+    '先前往森林再击败首领。先前往森林再击败首领。',
+    '前往森林。击败守桥的稀有怪物。 击败守桥的稀有怪物。开启大门。',
+  ])('原始输出与已恢复缓存均拦截新增标记或重复句 %s', (text) => {
+    const b = block('Travel to the forest and defeat the boss.')
+    expect(core.acceptTranslation(b, text, 'stop').accepted).toBe(false)
+    expect(core.acceptCachedTranslation(b, text, []).accepted).toBe(false)
+  })
+  it('占位号不允许补零，源文的比较符、路径、重复句和受保护内容不误伤', () => {
+    expect(core.acceptTranslation(prepared, '需支付 ⟦00⟧ 贡品。', 'stop').accepted).toBe(false)
+    for (const [source, text] of [
+      ['Use <10% and >5% life.', '生命 <⟦0⟧ 且 >⟦1⟧。'],
+      ['Skills > Support', '技能 > 辅助'],
+      ['Keep this link: https://example.org/path?a=1&b=2', '链接 ⟦0⟧'],
+      ['Stay behind the boss. Stay behind the boss.', '请保持在首领的背后。请保持在首领的背后。'],
+      ['Reach the bridge.', '走，走，走！'],
+    ] as const) {
+      const b = block(source)
+      const r = core.acceptTranslation(b, text, 'stop')
+      expect(r.accepted, source).toBe(true)
+      if (r.accepted) expect(core.acceptCachedTranslation(b, r.text, []).accepted).toBe(true)
+    }
+  })
+  it.each([
     '需支付 ⟦0⟧ <m zh="总增">总增</m>贡品。',
     '需支付 ⟦0⟧ &lt;m zh="总增"&gt;总增&lt;/m&gt;贡品。',
     '需支付 ⟦0⟧ &#60;context&#62;其他段落&#60;/context&#62;。',

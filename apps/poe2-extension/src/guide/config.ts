@@ -1,4 +1,4 @@
-import type { EngineConfig, Provider } from './engines/openai'
+import { type EngineConfig, extraBodyError, type Provider } from './engines/openai'
 import { DEEPSEEK } from './engines/presets'
 import { keyForConfig, originOf } from './store/keys'
 import type { KeyRecord } from './store/types'
@@ -27,6 +27,18 @@ export function resolveConfig(
   const origin = originOf(baseUrl)
   if (!origin)
     return { ok: false, error: '地址必须是 https，或本机的 http://localhost、http://127.0.0.1。' }
+  const url = new URL(baseUrl)
+  if (
+    url.hostname === 'generativelanguage.googleapis.com' &&
+    (!/^\/v1beta\/openai(\/chat\/completions)?\/?$/.test(url.pathname) || url.search || url.hash)
+  )
+    return { ok: false, error: '请选择 Gemini 预设，接口地址应以 /v1beta/openai/ 结尾。' }
+  if (
+    custom &&
+    !url.pathname.includes('/openai/') &&
+    /(^|[.-])aiplatform\.googleapis\.com$/.test(url.hostname)
+  )
+    return { ok: false, error: '这是 Vertex AI 地址，请改用 Gemini API 的兼容地址和对应的 Key。' }
   if (!model) return { ok: false, error: '请填写模型名。' }
   let extraBody: Record<string, unknown> | undefined
   if (custom && values.extraBody.trim()) {
@@ -34,6 +46,8 @@ export function resolveConfig(
       const parsed: unknown = JSON.parse(values.extraBody)
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error()
       extraBody = parsed as Record<string, unknown>
+      const error = extraBodyError(extraBody)
+      if (error) return { ok: false, error }
     } catch {
       return { ok: false, error: '额外请求参数必须是 JSON 对象。' }
     }

@@ -16,8 +16,14 @@ const sse = (events: string[]) =>
   )
 const cfg = { ...DEEPSEEK, apiKey: 'sk-secret-123456' }
 const msgs = [{ role: 'user' as const, content: 'hi' }]
+const okEvent = 'data: {"choices":[{"delta":{"content":"译文"}}]}\n\n'
 
 describe('endpoint', () => {
+  it('按路径补全自定义网关地址，保留路由查询参数', () => {
+    const result = 'https://x.example/v1/chat/completions?route=small'
+    expect(endpoint('https://x.example/v1/?route=small#ignored')).toBe(result)
+    expect(endpoint(result)).toBe(result)
+  })
   it('补全或保留 /chat/completions', () => {
     expect(endpoint('https://api.deepseek.com')).toBe('https://api.deepseek.com/chat/completions')
     expect(endpoint('https://x.example/v1/')).toBe('https://x.example/v1/chat/completions')
@@ -28,6 +34,104 @@ describe('endpoint', () => {
 })
 
 describe('streamChat', () => {
+  it.each(
+    [null, ['不要'], { choices: 'bad' }, { choices: [{ delta: { content: ['不要'] } }] }].map(
+      (broken) => ({ broken }),
+    ),
+  )('不跨过损坏的正文事件继续拼接 %#', async ({ broken }) => {
+    const onText = vi.fn()
+    await expect(
+      streamChat(cfg, msgs, {
+        signal: new AbortController().signal,
+        onText,
+        fetchImpl: async () =>
+          sse([okEvent, `data: ${JSON.stringify(broken)}\n\n`, okEvent, 'data: [DONE]\n\n']),
+      }),
+    ).rejects.toMatchObject({ kind: 'bad-request' })
+    expect(onText).toHaveBeenCalledTimes(1)
+  })
+  it.each([
+    () => Response.json({ candidates: [{ content: '意外格式' }] }),
+    () => Response.json(null),
+    () => Response.json({ choices: [{ message: { content: '   ' } }] }),
+    () => Response.json({ error: { message: 'sensitive-provider-message' } }),
+    () => sse(['data: {"choices":[{"delta":{"reasoning_content":"推理"}}]}\n\ndata: [DONE]\n\n']),
+    () => sse(['data: [DONE]\n\n']),
+    () => sse(['data: {"error":{"message":"sensitive-provider-message"}}\n\n']),
+  ])('不兼容的成功响应转为不可自动重试的错误 %#', async (response) => {
+    await expect(
+      streamChat(cfg, msgs, {
+        signal: new AbortController().signal,
+        onText: vi.fn(),
+        fetchImpl: async () => response(),
+      }),
+    ).rejects.toMatchObject({
+      kind: 'bad-request',
+      message: expect.not.stringContaining('sensitive-provider-message'),
+    })
+  })
+  it('按需删除自定义服务的两个默认字段，保留零值参数', async () => {
+    let body: Record<string, unknown> = {}
+    await streamChat(
+      {
+        ...cfg,
+        provider: 'custom',
+        baseUrl: 'https://third.example',
+        extraBody: { temperature: 0, max_tokens: null, stream: null },
+      },
+      msgs,
+      {
+        signal: new AbortController().signal,
+        onText: vi.fn(),
+        fetchImpl: async (_, init) => {
+          body = JSON.parse(String(init?.body))
+          return Response.json({ choices: [{ message: { content: '译文' } }] })
+        },
+      },
+    )
+    expect(body).toEqual({ model: cfg.model, messages: msgs, temperature: 0 })
+  })
+  it('Gemini 兼容流跨字节、跨行返回时，结束前就能显示正文', async () => {
+    const onText = vi.fn()
+    let stream!: ReadableStreamDefaultController<Uint8Array>
+    const response = new Response(
+      new ReadableStream<Uint8Array>({
+        start(c) {
+          stream = c
+        },
+      }),
+      { headers: { 'content-type': 'text/event-stream; charset=utf-8' } },
+    )
+    const task = streamChat(
+      {
+        ...cfg,
+        provider: 'custom',
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+        model: 'gemini-4-hydrogen',
+      },
+      msgs,
+      {
+        signal: new AbortController().signal,
+        onText,
+        fetchImpl: async (_, init) => {
+          expect(JSON.parse(String(init?.body)).stream).toBe(true)
+          return response
+        },
+      },
+    )
+    const push = (s: string) => {
+      for (const b of new TextEncoder().encode(s)) stream.enqueue(Uint8Array.of(b))
+    }
+    try {
+      push(': 心跳\r\n\r\ndata: {"choices":\r\ndata: [{"delta":{"content":"第一段"}}]}\r\n\r\n')
+      await vi.waitFor(() => expect(onText).toHaveBeenCalledWith('第一段'))
+      push('data: {"choices":[{"delta":{"content":"第二段"}}]}\r\n\r\n')
+    } finally {
+      push('data: [DONE]\r\n\r\n')
+      await task
+    }
+    expect(onText.mock.calls).toEqual([['第一段'], ['第二段']])
+  })
   it('拼接流式增量，返回结束原因与用量；DeepSeek 关闭思考', async () => {
     const fetchImpl = vi.fn(async () =>
       sse([
@@ -58,7 +162,7 @@ describe('streamChat', () => {
     })
   })
   it('自定义接口不带 thinking，合并额外参数', async () => {
-    const fetchImpl = vi.fn(async () => sse(['data: [DONE]\n\n']))
+    const fetchImpl = vi.fn(async () => sse([okEvent, 'data: [DONE]\n\n']))
     await streamChat(
       {
         provider: 'custom',
@@ -98,7 +202,7 @@ describe('streamChat', () => {
     expect(text).toBe('<t id="a">一</t>')
     expect(r.finishReason).toBe('length')
   })
-  it('非流式响应无法解析或读取时归类为引擎错误', async () => {
+  it('非流式响应格式不兼容和中途取消分别处理', async () => {
     const bad = vi.fn(
       async () =>
         new Response('not json', { status: 200, headers: { 'content-type': 'application/json' } }),
@@ -109,7 +213,7 @@ describe('streamChat', () => {
         onText: () => {},
         fetchImpl: bad,
       }),
-    ).rejects.toMatchObject({ kind: 'network' })
+    ).rejects.toMatchObject({ kind: 'bad-request' })
     const ac = new AbortController()
     const aborted = vi.fn(async () => {
       const res = new Response('{}', {
@@ -151,7 +255,7 @@ describe('streamChat', () => {
     })
     await expect(
       streamChat(cfg, msgs, { signal: ac.signal, onText: () => {}, fetchImpl: slow }),
-    ).rejects.toMatchObject({ kind: 'network', message: '连接超时' })
+    ).rejects.toMatchObject({ kind: 'timeout', message: '连接超时' })
   })
   it('服务地址发生跳转时拒绝发送，归类为网络错误', async () => {
     const redirected = vi.fn(async () => {
@@ -276,6 +380,7 @@ it('用量字段缺失或非法时不补零，保持未知供调用方保守估�
 
 it('最后一帧用量不完整时不沿用早先帧的旧计数', async () => {
   const body =
+    okEvent +
     'data: {"choices":[],"usage":{"prompt_tokens":10,"completion_tokens":1}}\n\ndata: {"choices":[{"finish_reason":"stop"}],"usage":{"prompt_tokens":10}}\n\ndata: [DONE]\n\n'
   const r = await streamChat(cfg, msgs, {
     signal: new AbortController().signal,
@@ -283,4 +388,162 @@ it('最后一帧用量不完整时不沿用早先帧的旧计数', async () => {
     fetchImpl: async () => new Response(body, { headers: { 'content-type': 'text/event-stream' } }),
   })
   expect(r.usage).toBeNull()
+})
+
+it('服务发出 DONE 但保持连接时立即结束并释放流', async () => {
+  const cancel = vi.fn()
+  const stream = new ReadableStream({
+    start(c) {
+      c.enqueue(new TextEncoder().encode(`${okEvent}data: [DONE]\n\n`))
+    },
+    cancel,
+  })
+  await streamChat(cfg, msgs, {
+    signal: new AbortController().signal,
+    onText: vi.fn(),
+    fetchImpl: async () =>
+      new Response(stream, { headers: { 'content-type': 'text/event-stream' } }),
+  })
+  expect(cancel).toHaveBeenCalledOnce()
+}, 500)
+
+function delayedStream() {
+  let write = (_text: string) => {}
+  const onText = vi.fn()
+  const task = streamChat(cfg, msgs, {
+    signal: new AbortController().signal,
+    onText,
+    fetchImpl: async (_, init) =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            init?.signal?.addEventListener('abort', () => controller.error(init.signal?.reason))
+            write = (text) => controller.enqueue(new TextEncoder().encode(text))
+          },
+        }),
+        { headers: { 'content-type': 'text/event-stream' } },
+      ),
+  })
+  return {
+    task,
+    onText,
+    delta: (s: string) =>
+      write(`data: ${JSON.stringify({ choices: [{ delta: { content: s } }] })}\n\n`),
+    done: () => write('data: [DONE]\n\n'),
+    ping: () => write(': waiting\n\n'),
+  }
+}
+
+it('缺少结束标记和结束原因的流按断线处理，有结束原因时兼容无 DONE 的服务', async () => {
+  const run = (reason?: string) =>
+    streamChat(cfg, msgs, {
+      signal: new AbortController().signal,
+      onText: vi.fn(),
+      fetchImpl: async () =>
+        sse([
+          `data: ${JSON.stringify({
+            choices: [{ delta: { content: '部分译文' }, finish_reason: reason }],
+          })}\n\n`,
+        ]),
+    })
+  await expect(run()).rejects.toMatchObject({ kind: 'network' })
+  await expect(run('stop')).resolves.toMatchObject({ finishReason: 'stop' })
+})
+it('响应头到达后第 81 秒才有正文仍可交付，心跳不影响首段时限', async () => {
+  vi.useFakeTimers()
+  try {
+    const s = delayedStream()
+    const result = expect(s.task).resolves.toMatchObject({ finishReason: null })
+    await vi.advanceTimersByTimeAsync(81000)
+    s.delta('第一段')
+    s.done()
+    await result
+    expect(s.onText).toHaveBeenCalledWith('第一段')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+it.each(['first', 'idle', 'total'])('只有实际正文能续期，始终遵守截止时间 %s', async (mode) => {
+  vi.useFakeTimers()
+  try {
+    const s = delayedStream()
+    const failed = expect(s.task).rejects.toMatchObject({ kind: 'timeout' })
+    if (mode === 'first') {
+      for (let i = 0; i < 4; i++) {
+        s.ping()
+        s.delta('')
+        await vi.advanceTimersByTimeAsync(30000)
+      }
+    } else if (mode === 'idle') {
+      s.delta('第一段')
+      await vi.advanceTimersByTimeAsync(40000)
+      s.ping()
+      await vi.advanceTimersByTimeAsync(5000)
+    } else {
+      for (let i = 0; i < 6; i++) {
+        s.delta('一')
+        await vi.advanceTimersByTimeAsync(30000)
+      }
+    }
+    await failed
+    expect(vi.getTimerCount()).toBe(0)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('没有收到响应头时结束请求并提示连接超时', async () => {
+  vi.useFakeTimers()
+  try {
+    const task = streamChat(cfg, msgs, {
+      signal: new AbortController().signal,
+      onText: vi.fn(),
+      fetchImpl: async (_, init) =>
+        new Promise<Response>((_, reject) =>
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)),
+        ),
+    })
+    const result = expect(task).rejects.toMatchObject({ kind: 'timeout', message: '连接超时' })
+    await vi.advanceTimersByTimeAsync(75000)
+    await result
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it.each([408, 504])('HTTP %i 视为超时，不自动重发已交付网关的请求', (status) => {
+  const error = classifyStatus(status, null, '', '')
+  expect(error.kind).toBe('timeout')
+  expect(error.message).toContain('超时')
+})
+
+it('Google 官方 Hydrogen 默认低推理，尊重手动参数，第三方接口不添加', async () => {
+  for (const [host, extraBody, expected] of [
+    ['generativelanguage.googleapis.com', {}, 'low'],
+    ['generativelanguage.googleapis.com', { reasoning_effort: 'high' }, 'high'],
+    ['generativelanguage.googleapis.com', { reasoning_effort: null }, undefined],
+    ['generativelanguage.googleapis.com', { extra_body: { google: {} } }, undefined],
+    ['example.com', {}, undefined],
+  ] as const) {
+    let body: Record<string, unknown> = {}
+    await streamChat(
+      {
+        provider: 'custom',
+        apiKey: 'test',
+        model: 'gemini-4-hydrogen',
+        baseUrl: `https://${host}/v1beta/openai/`,
+        extraBody,
+      },
+      msgs,
+      {
+        signal: new AbortController().signal,
+        onText: () => {},
+        fetchImpl: async (_, init) => {
+          body = JSON.parse(String(init?.body))
+          return sse([okEvent, 'data: [DONE]\n\n'])
+        },
+      },
+    )
+    expect(body.reasoning_effort).toBe(expected)
+  }
 })

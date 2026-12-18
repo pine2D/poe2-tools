@@ -252,3 +252,16 @@ it('疑似名称规则不覆盖 Support、人工例外与行话', () => {
   expect(mk.find('Use Waystone Amber Crown')[0]?.status).toBe('confirmed')
   expect(mk.find('Then Exalt Amber Crown')[0]?.status).toBe('confirmed')
 })
+
+it('通用天赋标题不改变正文的术语和缓存身份，保留明确标记和长词', () => {
+  const matcher = createMatcher({
+    ...dict,
+    entries: [
+      e('passive:d', 'Damage', '伤害', 'passive'),
+      e('kw:fire', 'Fire Damage', '火焰伤害', 'keyword', 'manual'),
+    ],
+  })
+  expect(matcher.find('Damage? Deal damage without damaging yourself.')).toEqual([])
+  expect(matcher.find('Fire Damage')).toMatchObject([{ entryId: 'kw:fire' }])
+  expect(matcher.find('Damage', { entities: [[0, 6]] })).toMatchObject([{ entryId: 'passive:d' }])
+})

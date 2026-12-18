@@ -1067,3 +1067,22 @@ describe('发送摘要（复盘 B2-08）', () => {
     expect(message).toContain('超过设定的 1000')
   })
 })
+
+it('用户选择逐段重试时每次只请求一段', async () => {
+  const { run, handle } = fakeEngine()
+  const { d } = deps({
+    engine: async () => handle,
+    raw: doc(
+      ['first', 'second', 'third'].map((word, i) => ({
+        id: `p${i}`,
+        kind: 'paragraph',
+        text: `Use Contagion in the ${word} chapter of the campaign.`,
+      })),
+    ),
+    quick: { single: true, reserve: async () => true, preview: vi.fn() },
+  })
+  await readAndBegin(createController(d))
+  expect(run).toHaveBeenCalledTimes(3)
+  for (const [messages] of run.mock.calls)
+    expect(messages[1]?.content.match(/<s id=/g)).toHaveLength(1)
+})

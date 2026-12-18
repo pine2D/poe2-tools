@@ -54,11 +54,19 @@ export interface EngineHandle {
   params: string
   costText(prompt: number, completion: number): string
   outputLimit?: number
+  /** 仅用于同源限流，地址不含路径和凭据。 */
+  origin?: string
   /** 发送目标主机，用于开始翻译旁的发送摘要与超限确认 */
   host?: string
 }
 
 export interface ControllerDeps {
+  locale?: 'zh-CN' | 'zh-TW'
+  quick?: {
+    single?: boolean
+    reserve(chars: number): Promise<boolean>
+    preview(id: string, text: string): void
+  }
   extract(scope: ReadScope): Promise<unknown>
   page?: PageBridge
   dictionary(): Promise<GuideDictionary>
@@ -170,7 +178,7 @@ export function createController(deps: ControllerDeps): Controller {
       ...(b.restoreTokens ? { restoreTokens: b.restoreTokens } : {}),
       ...(b.processing ? { processing: b.processing } : {}),
       game: 'poe2',
-      locale: 'zh-CN',
+      locale: deps.locale ?? 'zh-CN',
       dictHash,
       terms: b.terms,
       provider: e.provider,
@@ -369,9 +377,12 @@ export function createController(deps: ControllerDeps): Controller {
         } else pending.push(b)
       }
       // 实际准备的提示只构造一次；估算包含术语、语境、协议，并预留每批完整输出上限。
-      const requests = chunkBlocks(pending).map((chunk) => ({
+      const requests = chunkBlocks(
+        pending,
+        deps.quick ? { maxBlocks: deps.quick.single ? 1 : 4, maxChars: 1200 } : undefined,
+      ).map((chunk) => ({
         chunk,
-        messages: buildMessages(chunk, deps.random()),
+        messages: buildMessages(chunk, deps.random(), deps.locale),
       }))
       const chars = sendChars(pending)
       const promptEstimate = requests.reduce(
@@ -394,7 +405,9 @@ export function createController(deps: ControllerDeps): Controller {
         return
       }
       if (!live()) return
-      if (chars > prefs.charLimit) {
+      if (deps.quick) {
+        if (chars && !(await deps.quick.reserve(chars))) return
+      } else if (chars > prefs.charLimit) {
         const ok = await view.ask(
           `本次将发送 ${pending.length} 段到 ${engine.host ?? engine.provider}，正文和原文语境约 ${chars} 个字符，超过设定的 ${prefs.charLimit}，继续吗？`,
           '继续翻译',
@@ -423,7 +436,10 @@ export function createController(deps: ControllerDeps): Controller {
             received.set(id, raw)
             const accepted = acceptTranslation(b, raw, null)
             if (!accepted.accepted) markFailed(run, id, 'failed', accepted.reason)
-            else view.setBlockState(id, 'pending')
+            else {
+              view.setBlockState(id, 'pending')
+              deps.quick?.preview(id, accepted.text)
+            }
           },
         )
         try {
@@ -484,7 +500,7 @@ export function createController(deps: ControllerDeps): Controller {
           }
           const message = error instanceof Error ? error.message : '翻译失败'
           for (const b of unfinished) markFailed(run, b.id, 'failed', message)
-          if (kind === 'auth') {
+          if (kind === 'auth' || kind === 'bad-request') {
             view.setBanner('setup', message) // 横幅带“配置翻译服务”按钮，直达设置
             break
           }
