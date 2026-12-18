@@ -1,0 +1,56 @@
+import { unescapeHtml } from './poe2dbList'
+
+type Names = Map<string, Set<string>>
+function add(map: Names, key: string, value: string) {
+  const values = map.get(key) ?? new Set<string>()
+  values.add(value)
+  map.set(key, values)
+}
+export function parseNames(
+  html: string,
+  group: 'quest' | 'passive' | 'keyword' = 'quest',
+  names: Names = new Map(),
+) {
+  const classes =
+    group === 'keyword'
+      ? ['strong fontinSmallCaps']
+      : group === 'passive'
+        ? ['PassiveSkills']
+        : [
+            'WorldAreas',
+            'NPCs',
+            'MonsterVarieties',
+            'Quest',
+            'questitem QuestItem',
+            'PassiveSkills',
+          ]
+  for (const [, attrs, body] of html.matchAll(/<a\s+([^>]+)>([^<>]+)<\/a>/g)) {
+    const kind = attrs?.match(/(?:^|\s)class="([^"]+)"/)?.[1]
+    const slug = attrs?.match(/(?:^|\s)href="([^"]+)"/)?.[1]
+    if (!kind || !classes.includes(kind) || !slug || /[/?#]/.test(slug) || !body) continue
+    add(names, `${kind}:${slug}`, unescapeHtml(body).trim())
+  }
+  return names
+}
+export function alignNames(en: Names, local: Names) {
+  const matches: Names = new Map()
+  for (const [key, names] of en) {
+    const translations = local.get(key)
+    if (!translations || names.size !== 1) continue
+    for (const name of names) for (const text of translations) add(matches, name, text)
+  }
+  const pairs: [string, string][] = []
+  for (const [name, values] of matches) {
+    const [text] = values
+    if (
+      values.size === 1 &&
+      text &&
+      /[一-龥]/.test(text) &&
+      /[a-z]/i.test(name) &&
+      name !== text &&
+      !/[{}<>[\]]/.test(name + text)
+    )
+      pairs.push([name, text])
+  }
+  return pairs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+}

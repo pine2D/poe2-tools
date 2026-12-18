@@ -1,5 +1,5 @@
 import type { StatEntry } from '@poe2-tools/build-core'
-import { statSignature } from '../stat-signature.mjs'
+import { isStatPlaceholder, statSignature } from '../stat-signature.mjs'
 import { buildStatsDict, type StatsBuildInput } from './trade2Stats'
 
 export interface StatSnapshot {
@@ -57,6 +57,7 @@ export function buildStatCatalog(
   const entries: (StatEntry & { preferred?: boolean })[] = dict.entries
   const groups = new Map<string, typeof entries>()
   for (const entry of entries) {
+    if (isStatPlaceholder(entry.en, entry.text)) continue
     const key = statKey(entry.en)
     groups.set(key, [...(groups.get(key) ?? []), entry])
   }
@@ -98,6 +99,7 @@ export function buildStatCatalog(
     },
     entries,
     audit: {
+      ...(audit.retained ? { retained: audit.retained } : {}),
       joined: audit.joined,
       missingInTarget: audit.missingInTarget,
       groupMismatch: audit.groupMismatch,

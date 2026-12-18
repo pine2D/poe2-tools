@@ -15,6 +15,7 @@
     "@poe2-tools/item-core": "workspace:*"
   },
   "devDependencies": {
+    "@poe2-tools/l10n-core": "workspace:*",
     "@types/node": "26.4.1",
     "tsx": "4.23.13"
   }

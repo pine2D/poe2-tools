@@ -107,6 +107,9 @@ importers:
         specifier: workspace:*
         version: link:../item-core
     devDependencies:
+      '@poe2-tools/l10n-core':
+        specifier: workspace:*
+        version: link:../l10n-core
       '@types/node':
         specifier: 26.4.1
         version: 26.4.1

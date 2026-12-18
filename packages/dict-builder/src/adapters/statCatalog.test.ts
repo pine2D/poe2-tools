@@ -46,6 +46,14 @@ const decision: CanonicalDecision = {
 }
 
 describe('扩展原始词缀契约', () => {
+  it('同名模板中的占位保留在来源中，不算翻译冲突或可裁决的译名', () => {
+    const target = response(['DNT #% 精魂', '精魂提高 #%', '每 4 秒回复 #% 生命'])
+    const catalog = buildStatCatalog({ ...input, target, decisions: [] })
+    expect(catalog.entries.some((e) => e.text.startsWith('DNT'))).toBe(true)
+    expect(catalog.audit.unresolved).toEqual([])
+    expect(() => buildStatCatalog({ ...input, target, decisions: [decision] })).toThrow('裁决')
+  })
+
   it('保留两侧快照、固定条件及显式裁决，不删除另一语境', () => {
     const catalog = buildStatCatalog({ ...input, decisions: [decision] })
     expect(catalog._meta.sources).toEqual(input.sources)

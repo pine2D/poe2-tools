@@ -26,6 +26,10 @@ export interface PassivesAudit {
   missingInTree: number
   idMismatch: number
   emptyName: number
+  untranslated?: number
+  fromTrade?: number
+  fromManual?: number
+  fromList?: number
   duplicateId: number
   // repoe 或树节点的 name 以 "[DNT"（Do Not Translate）开头：占位/未使用节点，跳过并计数
   dntSkipped: number
@@ -66,8 +70,13 @@ export function buildPassivesDict(
   repoe: RepoePassives,
   tree: Poe2dbTree,
   meta: { source: string; gameVersion: string; fetchedAt: string },
+  allocations?: readonly { id: string; en: string; text: string }[],
+  labels: ReadonlyMap<string, string> = new Map(),
+  listed: ReadonlyMap<string, string> = new Map(),
 ): { dict: NamedDict; audit: PassivesAudit } {
   const entries: Record<string, NamedEntry> = {}
+  const byHash = new Map(allocations?.map((e) => [e.id, e]))
+
   const audit: PassivesAudit = {
     repoeNodes: 0,
     joined: 0,
@@ -92,7 +101,32 @@ export function buildPassivesDict(
       audit.idMismatch += 1
       continue
     }
-    const text = node.name ?? ''
+    let text = node.name ?? ''
+    if (allocations && !/[一-龥]/.test(text)) {
+      const match =
+        byHash.get(`explicit.stat_2954116742|${hash}`) ??
+        byHash.get(`enchant.stat_2954116742|${hash}`)
+      const fallback = text === passive.name ? labels.get(text) : undefined
+      const title = text === passive.name ? listed.get(text) : undefined
+      if (
+        match &&
+        match.en === `Allocates ${passive.name}` &&
+        text === passive.name &&
+        /^配置\s+[一-龥]/.test(match.text)
+      ) {
+        text = match.text.replace(/^配置\s+/, '')
+        audit.fromTrade = (audit.fromTrade ?? 0) + 1
+      } else if (fallback) {
+        text = fallback
+        audit.fromManual = (audit.fromManual ?? 0) + 1
+      } else if (title && /[一-龥]/.test(title)) {
+        text = title
+        audit.fromList = (audit.fromList ?? 0) + 1
+      } else if (text && passive.name) {
+        audit.untranslated = (audit.untranslated ?? 0) + 1
+        continue
+      }
+    }
     if (passive.name === '' || text === '') {
       audit.emptyName += 1
       continue

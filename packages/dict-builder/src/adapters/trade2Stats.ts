@@ -1,5 +1,6 @@
 // 官方交易站 /api/trade2/data/stats：三服 stat id 同构，按 id 对齐即可得到 en → 目标语言的词缀模板。
 import { type Locale, type StatEntry, type StatsDict, templateKey } from '@poe2-tools/build-core'
+import recovery from '../../../../data/dict/_overrides/recovery-stat.json' with { type: 'json' }
 import { countPlaceholders } from '../util/json'
 import { toLiteralVariant } from './literalNumbers'
 import { stripTradeSuffix } from './tradeSuffix'
@@ -37,6 +38,7 @@ export interface LiteralSkip extends MultiPlaceholderEntry {
 
 // 键形式 <id>#<k>：k 是该 id 在组内第几次出现（Area / Map 语境变体）
 export interface StatsAudit {
+  retained?: string[]
   enIds: number
   targetIds: number
   joined: number
@@ -280,6 +282,17 @@ export function buildStatsDict(input: StatsBuildInput): { dict: StatsDict; audit
       audit.joined += 1
     }
   }
+  // 1.0.0c 跨服换号，旧装备仍有变量。严格限定新 ID 和整句，不改写当前来源。
+  const replacement = en.get(recovery.replacement.id)
+  if (
+    replacement?.length === 1 &&
+    replacement[0]?.text === recovery.replacement.en &&
+    !en.has(recovery.id) &&
+    !entries.some((row) => row.en === recovery.en)
+  ) {
+    entries.push({ id: recovery.id, en: recovery.en, text: recovery[input.locale] })
+    audit.retained = [recovery.id]
+  }
   for (const orderKey of Object.keys(input.orderOverrides)) {
     if (!usedOrderKeys.has(orderKey)) audit.unusedOrderKeys.push(orderKey)
   }
@@ -300,7 +313,17 @@ export function buildStatsDict(input: StatsBuildInput): { dict: StatsDict; audit
     }
   }
   return {
-    dict: { _meta: { ...input.meta, tier: 'primary', count: entries.length }, entries },
+    dict: {
+      _meta: {
+        ...input.meta,
+        tier: 'primary',
+        count: entries.length,
+        ...(audit.retained
+          ? { retained: { source: '_overrides/recovery-stat.json', ids: audit.retained } }
+          : {}),
+      },
+      entries,
+    },
     audit,
   }
 }

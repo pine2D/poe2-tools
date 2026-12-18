@@ -6,6 +6,8 @@ import { buildStatCatalog, type CanonicalDecision, type StatSnapshot } from './a
 import { parseTrade2Stats } from './adapters/trade2Stats'
 import { fetchCached } from './cache'
 import { CACHE_DIR, LOCALES, REPO_ROOT, trade2Url, USER_AGENT } from './config'
+import { compareStatCoverage, statSamples } from './stat-replay'
+import { sha256 } from './util/json'
 
 export async function buildStatCatalogs(
   options: { root?: string; cacheDir?: string; offline?: boolean; today?: string } = {},
@@ -28,6 +30,8 @@ export async function buildStatCatalogs(
       ua: USER_AGENT,
       minIntervalMs: 1500,
     })
+    if (result.meta.url !== url || result.meta.sha256 !== sha256(result.body))
+      throw Error(`${locale} 交易站词缀缓存不匹配`)
     snapshots.set(locale, {
       locale,
       url,
@@ -41,6 +45,7 @@ export async function buildStatCatalogs(
   const en = await fetchRealm('en')
   const output = join(root, 'data/l10n/stats')
   await mkdir(output, { recursive: true })
+  const plans = []
   for (const locale of LOCALES) {
     const target = await fetchRealm(locale)
     const sources = [snapshots.get('en'), snapshots.get(locale)].filter(
@@ -54,10 +59,46 @@ export async function buildStatCatalogs(
       orderOverrides: order.entries[locale],
       decisions: decisions.entries[locale] ?? [],
     })
-    await writeFile(join(output, `${locale}.json`), `${JSON.stringify(catalog, null, 2)}\n`)
-    console.log(
-      `${locale}: ${catalog.entries.length} 原始词缀；${catalog.audit.unresolved.length} 未裁决冲突`,
+    const file = join(output, `${locale}.json`)
+    const old = await readFile(file, 'utf8').catch((err: NodeJS.ErrnoException) => {
+      if (err.code === 'ENOENT') return null
+      throw err
+    })
+    const previous = old === null ? [] : (JSON.parse(old).entries as typeof catalog.entries)
+    plans.push({ locale, previous, catalog, file })
+  }
+  // 先比较双服，再落盘。台服检查失败时不能留下半套更新。
+  const samples = statSamples(plans.flatMap((p) => [p.previous, p.catalog.entries]))
+  const failures = []
+  for (const { locale, previous, catalog } of plans) {
+    const { added, addedWithLatinWords, lost, changed } = compareStatCoverage(
+      previous,
+      catalog.entries,
+      samples,
     )
+    console.log(
+      locale,
+      catalog.entries.length,
+      '条词缀，回放',
+      samples.length,
+      '条，新增命中',
+      added.length,
+      '其中译文含连续英文字母',
+      addedWithLatinWords.length,
+      '改译',
+      changed.length,
+      '丢失',
+      lost.length,
+      '未裁决',
+      catalog.audit.unresolved.length,
+    )
+    if (changed.length) console.log('改译样例', changed.slice(0, 5))
+    if (lost.length)
+      failures.push(`${locale} 漏译 ${lost.length} 条，如 ${lost.slice(0, 5).join('、')}`)
+  }
+  if (failures.length) throw Error(`词缀未更新，请核对来源。\n${failures.join('\n')}`)
+  for (const { file, catalog } of plans) {
+    await writeFile(file, `${JSON.stringify(catalog, null, 2)}\n`)
   }
 }
 

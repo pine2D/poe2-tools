@@ -5,6 +5,40 @@ const table = (entries: unknown[], id = 'Runes') => ({ result: [{ id, entries }]
 const row = (id: string, text: string, image = '/rune.png') => ({ id, text, image })
 
 describe('官方制作名称关联', () => {
+  it('符文按官方分组保留，缺失或换图冲突不从同名的其他组补入', () => {
+    const en = table([row('a', 'Passion of Aldur'), row('b', 'Spirit')])
+    const cn = table([row('a', '奥杜尔之热情')])
+    const tw = table([row('a', '阿德爾的熱情', '/old.png'), row('b', '靈魂')])
+    for (const t of [en, cn, tw])
+      t.result.push(
+        ...table([row('f', 'Fake Rune'), row('x', t === tw ? '靈魂' : 'Spirit')], 'Other').result,
+      )
+    const result = buildCraftNames(
+      { en, 'zh-CN': cn, 'zh-TW': tw },
+      { isolateImageConflicts: true },
+    )
+    expect([...result.runes['zh-CN']]).toEqual(['Passion of Aldur'])
+    expect([...result.runes['zh-TW']]).toEqual(['Spirit'])
+  })
+
+  it('扩展隔离单服换图冲突，保留另一服和无关符文，制作目录仍严格拒绝', () => {
+    const en = table([row('storm', 'Storm Rune')])
+    const cn = table([row('storm', '风暴符文')])
+    const tw = table([row('storm', '暴風符文')])
+    for (const [target, text, image] of [
+      [en, 'Sanguar Resin', '/new'],
+      [cn, '赤红之铜', '/old'],
+      [tw, '腥紅銅錠', '/new'],
+    ] as const)
+      target.result.push(...table([row('crimson-copper', text, image)], 'Forgemarks').result)
+    const input = { en, 'zh-CN': cn, 'zh-TW': tw }
+    expect(() => buildCraftNames(input)).toThrow(/图片身份冲突/)
+    const result = buildCraftNames(input, { isolateImageConflicts: true })
+    expect(result.audit['zh-CN'].imageConflicts).toEqual(['["Forgemarks","crimson-copper"]'])
+    expect(result.localizedNames['zh-CN']).toEqual({ 'Storm Rune': '风暴符文' })
+    expect(result.localizedNames['zh-TW']['Sanguar Resin']).toBe('腥紅銅錠')
+  })
+
   it('按分组与条目 ID 关联，忽略分隔和次序，简繁独立保留', () => {
     const en = table([row('storm', 'Storm Rune'), { id: 'sep' }, row('desert', 'Desert Rune')])
     const cn = table([row('desert', '沙漠符文'), { id: 'sep' }, row('storm', '风暴符文')])

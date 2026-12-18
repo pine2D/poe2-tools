@@ -10,6 +10,11 @@ describe('poe2db 天赋树发现', () => {
       'https://cdn.poe2db.tw/js/passive-skill-tree.e0cc6da0156e37d5.js',
     )
   })
+  it('识别新版 canvas 天赋树入口', () => {
+    expect(findTreeBundleFile('passive-skill-tree-canvas.123abc.js')).toBe(
+      'passive-skill-tree-canvas.123abc.js',
+    )
+  })
   it('从 bundle 找到模板版本', () => {
     expect(
       findTreeVersion('new PassiveSkillTree({poe1version:"3.29",poe2version:"4.5",x:1})'),

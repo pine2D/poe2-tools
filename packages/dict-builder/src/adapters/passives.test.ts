@@ -44,3 +44,42 @@ describe('buildPassivesDict', () => {
     })
   })
 })
+
+it('国服树返回英文时只接受同编号、同英文的官方配置天赋词缀', () => {
+  const source = { passives: { '23': { id: 'test', name: 'Test' } } }
+  const english = { nodes: { '23': { id: 'test', name: 'Test' } } }
+  const row = { id: 'explicit.stat_2954116742|23', en: 'Allocates Test', text: '配置 测试' }
+  expect(buildPassivesDict(source, english, meta, [row]).dict.entries.test?.text).toBe('测试')
+  expect(
+    buildPassivesDict(source, english, meta, [{ ...row, en: 'Allocates Other' }]).dict.entries.test,
+  ).toBeUndefined()
+  expect(
+    buildPassivesDict(source, english, meta, [{ ...row, id: 'explicit.stat_2954116742|24' }]).dict
+      .entries.test,
+  ).toBeUndefined()
+})
+
+it('列表补名只接受树与英文源同名同身份的节点，保留现有中文', () => {
+  const input = {
+    passives: {
+      1: { id: 'a', name: 'First' },
+      2: { id: 'b', name: 'First' },
+      3: { id: 'c', name: 'First' },
+      4: { id: 'd', name: 'First' },
+    },
+  }
+  const source = {
+    nodes: {
+      1: { id: 'a', name: 'First' },
+      2: { id: 'b', name: 'Other' },
+      3: { id: 'wrong', name: 'First' },
+      4: { id: 'd', name: '已有' },
+    },
+  }
+  const r = buildPassivesDict(input, source, meta, [], new Map(), new Map([['First', '标题']]))
+  expect(r.dict.entries).toEqual({
+    a: { en: 'First', text: '标题' },
+    d: { en: 'First', text: '已有' },
+  })
+  expect(r.audit.fromList).toBe(1)
+})

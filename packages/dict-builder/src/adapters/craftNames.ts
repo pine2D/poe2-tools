@@ -2,6 +2,7 @@ import type { CraftCatalog } from '@poe2-tools/item-core'
 
 type Locale = 'zh-CN' | 'zh-TW'
 interface StaticEntry {
+  group: string
   text: string
   image?: string
 }
@@ -10,6 +11,7 @@ interface NameAudit {
   joined: number
   missing: string[]
   extra: string[]
+  imageConflicts?: string[]
   names: number
 }
 
@@ -42,6 +44,7 @@ function parseStatic(value: unknown, locale: string): Map<string, StaticEntry> {
       const key = JSON.stringify([group.id, entry.id])
       if (entries.has(key)) throw new Error(`${locale} static 重复稳定键：${key}`)
       entries.set(key, {
+        group: group.id,
         text: entry.text,
         ...(entry.image === undefined ? {} : { image: entry.image }),
       })
@@ -51,12 +54,17 @@ function parseStatic(value: unknown, locale: string): Map<string, StaticEntry> {
 }
 
 /** 只做精确身份关联；简繁独立生成，缺项审计，不猜名称。 */
-export function buildCraftNames(input: { en: unknown; 'zh-CN': unknown; 'zh-TW': unknown }): {
+export function buildCraftNames(
+  input: { en: unknown; 'zh-CN': unknown; 'zh-TW': unknown },
+  { isolateImageConflicts = false } = {},
+): {
   localizedNames: NonNullable<CraftCatalog['localizedNames']>
+  runes: Record<Locale, Set<string>>
   audit: Record<Locale, NameAudit>
 } {
   const en = parseStatic(input.en, 'en')
   const localizedNames = { 'zh-CN': {}, 'zh-TW': {} }
+  const runes = { 'zh-CN': new Set<string>(), 'zh-TW': new Set<string>() }
   const audit = {} as Record<Locale, NameAudit>
   for (const locale of ['zh-CN', 'zh-TW'] as const) {
     const target = parseStatic(input[locale], locale)
@@ -74,11 +82,17 @@ export function buildCraftNames(input: { en: unknown; 'zh-CN': unknown; 'zh-TW':
         counts.missing.push(key)
         continue
       }
-      if (source.image !== undefined && match.image !== undefined && source.image !== match.image)
-        throw new Error(`${locale} static 图片身份冲突：${key}`)
+      if (source.image !== undefined && match.image !== undefined && source.image !== match.image) {
+        // 制作目录仍从严。扩展只省略该服的冲突项，不依据旧图或旧名猜译。
+        if (!isolateImageConflicts) throw new Error(`${locale} static 图片身份冲突：${key}`)
+        counts.imageConflicts ??= []
+        counts.imageConflicts.push(key)
+        continue
+      }
       if (names.has(source.text) && names.get(source.text) !== match.text)
         throw new Error(`${locale} static 英文名称冲突：${source.text}（${key}）`)
       names.set(source.text, match.text)
+      if (source.group === 'Runes') runes[locale].add(source.text)
       counts.joined += 1
     }
     counts.missing.sort()
@@ -88,5 +102,5 @@ export function buildCraftNames(input: { en: unknown; 'zh-CN': unknown; 'zh-TW':
     )
     audit[locale] = counts
   }
-  return { localizedNames, audit }
+  return { localizedNames, runes, audit }
 }
