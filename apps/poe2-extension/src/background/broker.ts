@@ -3,6 +3,7 @@ import {
   parseSelectionRequest,
   REQUEST_TIMEOUT_MS,
   SELECTION_PORT,
+  type SelectionAction,
   type SelectionResult,
 } from '../selection/protocol'
 
@@ -36,7 +37,7 @@ export interface BrokerDeps {
     setPaused(tabId: number, documentId: string | null): Promise<void>
   }
   guideAllowed?(sender: Sender): boolean
-  run(block: GuideBlock, signal: AbortSignal, localOnly?: boolean): Promise<SelectionResult>
+  run(block: GuideBlock, signal: AbortSignal, action: SelectionAction): Promise<SelectionResult>
 }
 const tabNumber = (id: unknown): id is number =>
   typeof id === 'number' && Number.isSafeInteger(id) && id >= 0
@@ -212,7 +213,7 @@ export function createSelectionBroker(deps: BrokerDeps) {
         // 仅在用户已发起的有界请求期间通信；结束或截止后清理，不维持空闲后台。
         pulse = setInterval(() => send({ type: 'working', id: request.id }), 20000)
         try {
-          const result = await deps.run(request.block, controller.signal, request.type === 'lookup')
+          const result = await deps.run(request.block, controller.signal, request.type)
           send({ type: 'result', id: request.id, result })
         } catch {
           send({

@@ -14,6 +14,7 @@ import {
 import type { ControllerDeps, EngineHandle } from '../guide/controller'
 import { EngineError } from '../guide/engines/openai'
 import { MAX_RETRY_WAIT_MS } from '../guide/engines/retry'
+import { protectGameNames, readerDictionary } from '../guide/names'
 import type { Locale, ReaderScope, Site } from '../guide/sites'
 import type { SelectionPort } from './broker'
 import { gameDetail } from './details'
@@ -229,7 +230,7 @@ export function runQuick(
   const local = labels(locale)
   let consecutiveFailures = 0
   const deps = load().then(async (d) => {
-    const dict = await d.dictionary()
+    const dict = readerDictionary(await d.dictionary())
     const names = new Map<string, string>()
     const gems = new Map<string, string>()
     const passives = new Map<string, string>()
@@ -777,6 +778,12 @@ export function runQuick(
           d.matcher,
           d.stats.resolve,
         )
+        protectGameNames(block)
+        // 只剩一个受保护的原名（例如没有本服译名的完整阶级），无需付费翻译。
+        if (block.protectedText === '⟦0⟧' && block.restoreTokens?.[0] === text) {
+          emit(id, { type: 'skip' })
+          continue
+        }
         if (inline) {
           if (!verbatim.length || block.tokens.filter(isInlineToken).length !== verbatim.length) {
             emit(id, { type: 'failed', message: '无法保留行内链接' })

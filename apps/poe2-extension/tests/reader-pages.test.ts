@@ -1028,6 +1028,44 @@ it('正文标记消失后只保留原节点的有效译文，恢复标记不自�
   }
 })
 
+it('原页保留缺词英文名，能单独选中查词，链接与切回英文都不变', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Use Veyrith Nox with <a href="#gem">Cyclone</a>.</p>'),
+    undefined,
+    (prompt) =>
+      replayFrames(
+        [...prompt.matchAll(/<s id="([^"]+)">([^<]*)<\/s>/g)].map(
+          (m) => `<t id="${m[1]}">使用⟦0⟧搭配⟦1⟧。</t>`,
+        ),
+      ),
+  )
+  try {
+    const link = document.querySelector('#main-article a')
+    const p = link?.parentElement
+    if (!p) throw Error('缺少攻略段落')
+    await vi.waitFor(() => expect(p.textContent).toBe('使用Veyrith Nox搭配Cyclone。'))
+    expect(r.bodies).toHaveLength(1)
+    expect(r.bodies[0]).toContain('Use ⟦0⟧ with ⟦1⟧.')
+    const node = p.firstChild
+    if (!node) throw Error('缺少正文')
+    const range = document.createRange()
+    range.setStart(node, 2)
+    range.setEnd(node, 13)
+    expect(range.toString()).toBe('Veyrith Nox')
+    const lookup = (globalThis as { __guideEnglish?: (r: Range) => string }).__guideEnglish
+    expect(lookup?.(range)).toBe('')
+    range.setEnd(node, 2)
+    range.setStart(node, 0)
+    expect(lookup?.(range)).toContain('Use Veyrith Nox')
+    r.command('toggle')
+    expect(p.textContent).toBe('Use Veyrith Nox with Cyclone.')
+    expect(p.querySelector('a')).toBe(link)
+  } finally {
+    r.close()
+  }
+})
+
 it('行内链接照常点击，排除内容不混进相邻语境，切回原文保留原节点', async () => {
   const r = reader(
     'maxroll',

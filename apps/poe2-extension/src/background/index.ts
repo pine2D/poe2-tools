@@ -155,7 +155,7 @@ const broker = createSelectionBroker({
       .sendMessage(tabId, { type: 'selection-deactivate' }, { documentId })
       .catch(() => {})
   },
-  async run(block, signal, localOnly) {
+  async run(block, signal, action) {
     const d = await dependencies()
     const engine = await d.engine()
     return translateSelection(
@@ -176,7 +176,7 @@ const broker = createSelectionBroker({
           },
       },
       signal,
-      localOnly,
+      action,
     )
   },
 })

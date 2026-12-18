@@ -5,7 +5,7 @@ import { TERM_STYLE, translatedText } from '../guide/translated-text'
 import { disclosure, icon, labelIcon } from '../ui/icons'
 import { captureSelection } from './capture'
 import { bubbleWidth, entryPosition } from './entry-position'
-import { MAX_SELECTION_CHARS, type SelectionResult } from './protocol'
+import { MAX_SELECTION_CHARS, type SelectionAction, type SelectionResult } from './protocol'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -30,7 +30,7 @@ function brandMark(doc: Document, size: number): SVGSVGElement {
 export type SelectionTranslator = (
   block: GuideBlock,
   signal: AbortSignal,
-  localOnly?: boolean,
+  action: SelectionAction,
 ) => Promise<SelectionResult>
 declare const chrome: {
   storage: {
@@ -116,7 +116,12 @@ export function installSelection(
   doc: Document,
   win: Window,
   translate: SelectionTranslator,
-  options: { translated?: (range: Range) => string; guide?: boolean; preferences?: boolean } = {},
+  options: {
+    translated?: (range: Range) => string
+    gameName?: (range: Range) => boolean
+    guide?: boolean
+    preferences?: boolean
+  } = {},
 ) {
   let mode = 'flag',
     consent = false,
@@ -415,24 +420,26 @@ export function installSelection(
       el(doc, 'p', { class: 'source' }, block.text),
     )
     const issues = el(doc, 'p', { class: 'meta', hidden: true })
+    let explain = false
     const copyText = () => {
       const seq = ++copySeq
       const text = output.textContent ?? ''
-      labelIcon(copy, 'copy', '复制译文')
+      const what = english || explain ? '英文' : '译文'
+      labelIcon(copy, 'copy', `复制${what}`)
       card.clearNotice()
       void Promise.resolve()
         .then(() => win.navigator.clipboard.writeText(text))
         .then(
           () => {
             if (live() && seq === copySeq && !copy.hidden) {
-              labelIcon(copy, 'check', '已复制译文')
-              card.notify('已复制译文。', 'ok')
+              labelIcon(copy, 'check', `已复制${what}`)
+              card.notify(`已复制${what}。`, 'ok')
             }
           },
           () => {
             if (live() && seq === copySeq && !copy.hidden) {
-              labelIcon(copy, 'copy', '复制译文')
-              card.notify('复制失败，请选中译文手动复制。', 'error')
+              labelIcon(copy, 'copy', `复制${what}`)
+              card.notify(`复制失败，请选中${what}手动复制。`, 'error')
             }
           },
         )
@@ -447,9 +454,9 @@ export function installSelection(
       abort?.abort()
       abort = null
       status.hidden = false
-      status.textContent = '已取消翻译。'
+      status.textContent = explain ? '已取消解释。' : '已取消翻译。'
       start.disabled = false
-      start.textContent = '重新翻译'
+      start.textContent = explain ? 'AI 解释' : '重新翻译'
       if (doc.activeElement === host) start.focus({ preventScroll: true })
       cancel.hidden = true
     })
@@ -463,7 +470,7 @@ export function installSelection(
         void chrome.runtime.sendMessage({ type: 'quick-settings' })
         return
       }
-      const localOnly = auto || (!!preferences && !consent && !!consentRow.hidden)
+      const localOnly = auto || (!explain && !!preferences && !consent && !!consentRow.hidden)
       if (!localOnly && !consentRow.hidden && remember.checked && preferences) {
         consent = true
         void preferences.set({ readerConsent: true })
@@ -503,7 +510,7 @@ export function installSelection(
       card.entry = false
       card.clearNotice()
       copySeq++
-      labelIcon(copy, 'copy', '复制译文')
+      labelIcon(copy, 'copy', explain ? '复制英文' : '复制译文')
       raise(card)
       abort?.abort()
       const request = new AbortController()
@@ -514,11 +521,11 @@ export function installSelection(
       start.removeAttribute('title')
       source.hidden = true
       status.hidden = true
-      output.hidden = true
+      output.hidden = !explain
       issues.hidden = true
-      copy.hidden = true
+      copy.hidden = !explain
       start.disabled = true
-      start.textContent = '翻译中…'
+      start.textContent = explain ? '解释中…' : '翻译中…'
       panel.style.visibility = 'hidden'
       delay = win.setTimeout(() => {
         if (!live() || abort !== request) return
@@ -526,7 +533,13 @@ export function installSelection(
         cancel.hidden = false
         position()
       }, 300)
-      void translate(block, request.signal, localOnly)
+      // 只传选区内的名称范围，不把用于辨认名称的邻文带入划词请求。
+      if (options.gameName?.(range)) current.entities = [[0, current.text.length]]
+      void translate(
+        current,
+        request.signal,
+        localOnly ? 'lookup' : explain ? 'explain' : 'translate',
+      )
         .then(
           (result) => {
             if (!live() || request.signal.aborted) return
@@ -535,6 +548,23 @@ export function installSelection(
               return
             }
             if (result.ok) {
+              if (result.explainable || result.origin === 'explanation') {
+                // 英文始终可复制，模型说明只放在当前气泡内。
+                explain = true
+                output.textContent = block.text.trim()
+                output.hidden = copy.hidden = false
+                labelIcon(copy, 'copy', '复制英文')
+                start.hidden = result.origin === 'explanation'
+                start.textContent = 'AI 解释'
+                consentRow.hidden = start.hidden || consent || !preferences
+                status.textContent = start.hidden
+                  ? `AI 解释 · ${result.text}`
+                  : consent
+                    ? ''
+                    : '发送选中名称可能产生费用。'
+                status.hidden = !status.textContent
+                return
+              }
               output.replaceChildren(translatedText(doc, result.text, result.terms))
               output.hidden = false
               copy.hidden = false
@@ -559,14 +589,14 @@ export function installSelection(
             } else {
               status.hidden = false
               status.textContent = result.message
-              start.textContent = '重试翻译'
+              start.textContent = explain ? '重试解释' : '重试翻译'
             }
           },
           () => {
             if (live() && !request.signal.aborted) {
               status.hidden = false
-              status.textContent = '翻译中断，请手动重试。'
-              start.textContent = '重试翻译'
+              status.textContent = explain ? '解释中断。' : '翻译中断，请手动重试。'
+              start.textContent = explain ? '重试解释' : '重试翻译'
             }
           },
         )

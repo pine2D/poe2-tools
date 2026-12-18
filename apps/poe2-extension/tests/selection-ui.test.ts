@@ -16,8 +16,9 @@ const trusted = (event: Event) => {
   Object.defineProperty(event, 'isTrusted', { value: true })
   return event
 }
-function setup() {
-  document.body.innerHTML = '<p>Keep moving through this area.</p>'
+function setup(text = 'Keep moving through this area.') {
+  document.body.innerHTML = '<p></p>'
+  required(document.querySelector('p')).textContent = text
   const range = document.createRange()
   range.selectNodeContents(required(document.querySelector('p')))
   const selection = required(window.getSelection())
@@ -37,6 +38,41 @@ function setup() {
   const root = required(required(document.querySelector('[data-poe2-selection]')).shadowRoot)
   return { root, run, range }
 }
+it('保留的英文名可复制，只有单独点 AI 解释后才显示说明，正文不变化', async () => {
+  const { root, run } = setup('Veyrith Nox')
+  const button = required(root.querySelector<HTMLButtonElement>('[data-action=translate]'))
+  run.mockResolvedValueOnce({
+    ok: true,
+    origin: 'preserved',
+    text: 'Veyrith Nox',
+    explainable: true,
+    usage: '',
+    issues: [],
+  })
+  button.dispatchEvent(trusted(new MouseEvent('click')))
+  await vi.waitFor(() => expect(button.textContent).toBe('AI 解释'))
+  expect(button.hidden).toBe(false)
+  expect(root.querySelector('.output')?.textContent).toBe('Veyrith Nox')
+  button.click()
+  expect(run).toHaveBeenCalledTimes(1)
+  run.mockResolvedValueOnce({
+    ok: true,
+    origin: 'explanation',
+    text: '无法确认具体效果。',
+    usage: '',
+    issues: [],
+  })
+  button.dispatchEvent(trusted(new MouseEvent('click')))
+  await vi.waitFor(() => expect(root.textContent).toContain('无法确认具体效果。'))
+  expect(run).toHaveBeenLastCalledWith(
+    expect.objectContaining({ text: 'Veyrith Nox' }),
+    expect.any(AbortSignal),
+    'explain',
+  )
+  expect(root.querySelector('.output')?.textContent).toBe('Veyrith Nox')
+  expect(document.querySelector('p')?.textContent).toBe('Veyrith Nox')
+  expect(button.hidden).toBe(true)
+})
 it('选择与伪造点击零请求，真实点击才请求；只按纯文本显示', async () => {
   const { root, run } = setup()
   expect(run).not.toHaveBeenCalled()

@@ -23,6 +23,7 @@ import type { PageNotice, PageResult, PageTranslation } from '../extract/inline'
 import type { ReadingMode } from '../extract/session'
 import { type ChunkResult, EngineError } from './engines/openai'
 import { estimateTokens, REQUEST_PARAMS } from './engines/presets'
+import { protectGameNames, readerDictionary } from './names'
 import type { GuidePrefs } from './prefs'
 import type { GuideStore } from './store/types'
 import type { Origin, ReadingView } from './view-reading'
@@ -569,7 +570,12 @@ export function createController(deps: ControllerDeps): Controller {
       translations.clear()
       clearRetries()
       blocks = []
-      const prepared = await prepareGuideBlocks(raw, createMatcher(dictionary), deps.stats)
+      const prepared = await prepareGuideBlocks(
+        raw,
+        createMatcher(readerDictionary(dictionary)),
+        deps.stats,
+      )
+      for (const block of prepared) if (sendable(block)) protectGameNames(block)
       if (gen !== generation) return
       blocks = prepared
       view.showDocument(

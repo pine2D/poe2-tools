@@ -115,6 +115,148 @@ describe('划词范围与消息边界', () => {
 })
 
 describe('划词复用完整接纳管线', () => {
+  it('完整选名本地查词，缺阶保留英文。只有主动解释才发送选中名称，结果不进入译文缓存', async () => {
+    const d = deps()
+    const signal = new AbortController().signal
+    const dict: GuideDictionary = {
+      ...dictionary,
+      locale: 'zh-TW',
+      entries: [
+        { id: 'r', en: 'Remnant Potency', zh: '痕跡強度', kind: 'gem', tier: 'gray' },
+        { id: 'c', en: 'Cyclone', zh: '旋風斬', kind: 'gem', tier: 'gray' },
+      ],
+      readerNames: [['quest:The Azak Bog', '阿札克泥沼']],
+    }
+    d.dictionary = async () => dict
+    for (const [text, zh] of [
+      ['Cyclone', '旋風斬'],
+      ['The Azak Bog', '阿札克泥沼'],
+    ] as const)
+      expect(await translateSelection({ ...block, text }, d, signal, 'lookup')).toMatchObject({
+        ok: true,
+        origin: 'dictionary',
+        text: zh,
+      })
+    const name = { ...block, text: 'Remnant Potency III' }
+    const marked: GuideBlock = { ...block, text: 'Veyrith Nox', entities: [[0, 11]] }
+    for (const selected of [name, marked])
+      expect(await translateSelection(selected, d, signal)).toMatchObject({
+        ok: true,
+        origin: 'preserved',
+        text: selected.text,
+        explainable: true,
+      })
+    expect(d.run).not.toHaveBeenCalled()
+    d.run.mockImplementation(async (_, emit) => {
+      emit('可能與殘留物有關，無法確認效果。')
+      return { finishReason: 'stop', usage: null }
+    })
+    const result = await translateSelection(name, d, signal, 'explain')
+    expect(result).toMatchObject({
+      ok: true,
+      origin: 'explanation',
+      text: '可能與殘留物有關，無法確認效果。',
+    })
+    expect(d.run.mock.calls[0]?.[0][0]?.content).toContain('繁體中文')
+    expect(d.run.mock.calls[0]?.[0][1]?.content).toBe(name.text)
+    expect(await d.store.usage()).toBe(0)
+    expect(await translateSelection(name, d, signal, 'lookup')).toMatchObject({
+      ok: true,
+      text: name.text,
+      origin: 'preserved',
+    })
+    expect(d.run).toHaveBeenCalledOnce()
+  })
+  it('解释不可绕过禁发范围、用量上限或取消', async () => {
+    const d = deps()
+    const abort = new AbortController()
+    const name: GuideBlock = { ...block, text: 'Veyrith Nox', entities: [[0, 11]] }
+    const unsafe: GuideBlock[] = [
+      block,
+      { ...name, kind: 'verbatim' },
+      { ...name, verbatim: [[0, 7]] },
+    ]
+    for (const b of unsafe) {
+      expect((await translateSelection(b, d, abort.signal, 'explain')).ok).toBe(false)
+    }
+    expect(
+      (
+        await translateSelection(
+          name,
+          { ...d, prefs: async () => ({ ...DEFAULT_PREFS, charLimit: 5 }) },
+          abort.signal,
+          'explain',
+        )
+      ).ok,
+    ).toBe(false)
+    abort.abort()
+    expect((await translateSelection(name, d, abort.signal, 'explain')).ok).toBe(false)
+    expect(d.run).not.toHaveBeenCalled()
+  })
+  it('普通标题和单词保留翻译入口，词典别名直接本地查到', async () => {
+    const d = deps()
+    d.dictionary = async () => ({
+      ...dictionary,
+      entries: [
+        {
+          id: 'b',
+          en: 'Body Armour',
+          aliasesEn: ['Body Armor'],
+          zh: '胸甲',
+          kind: 'keyword',
+          tier: 'manual',
+        },
+      ],
+    })
+    const signal = new AbortController().signal
+    expect(
+      await translateSelection({ ...block, text: 'Body Armor' }, d, signal, 'lookup'),
+    ).toMatchObject({ ok: true, origin: 'dictionary', text: '胸甲' })
+    for (const text of ['Build Overview', 'Hello']) {
+      expect(await translateSelection({ ...block, text }, d, signal, 'lookup')).toMatchObject({
+        ok: false,
+        needsAction: true,
+      })
+      expect(await translateSelection({ ...block, text }, d, signal, 'explain')).toMatchObject({
+        ok: false,
+      })
+      expect(await translateSelection({ ...block, text }, d, signal)).toMatchObject({
+        ok: true,
+        origin: 'engine',
+      })
+    }
+    expect(d.run).toHaveBeenCalledTimes(2)
+  })
+  it('只选名称可解释，选中带动作的短句仍翻译叙述，部分匹配不拆译', async () => {
+    const d = deps()
+    d.dictionary = async () => ({
+      ...dictionary,
+      entries: [
+        { id: 'c', en: 'Cyclone', zh: '旋风斩', kind: 'gem', tier: 'gray' },
+        { id: 's', en: 'Charged Slash', zh: '充能挥砍', kind: 'gem', tier: 'gray' },
+      ],
+    })
+    d.run.mockImplementation(async (_messages, emit) => {
+      emit('<t id="b0">使用⟦0⟧</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    const signal = new AbortController().signal
+    for (const [text, zh] of [
+      ['Use Cyclone', '使用旋风斩'],
+      ['Use Cyclone Pro', '使用Cyclone Pro'],
+      ['Use charged slash', '使用充能挥砍'],
+    ] as const) {
+      expect(await translateSelection({ ...block, text }, d, signal, 'explain')).toMatchObject({
+        ok: false,
+      })
+      expect(await translateSelection({ ...block, text }, d, signal)).toMatchObject({
+        ok: true,
+        text: zh,
+        origin: 'engine',
+      })
+    }
+    expect(d.run).toHaveBeenCalledTimes(3)
+  })
   it('共享缓存，第二次不调用模型；词缀零请求', async () => {
     const d = deps()
     const first = await translateSelection(block, d, new AbortController().signal)
@@ -253,8 +395,9 @@ it('气泡结果携带术语映射，缓存命中也重新计算标注', async (
     ...dictionary,
     entries: [{ id: 'gem:C', en: 'Contagion', zh: '瘟疫', kind: 'gem', tier: 'primary' }],
   })
-  d.run.mockImplementation(async (_messages, onText) => {
-    onText('<t id="b0">使用瘟疫清理区域。</t>')
+  d.run.mockImplementation(async (messages, onText) => {
+    expect(messages[1]?.content).toContain('Use ⟦0⟧ to clear the area.')
+    onText('<t id="b0">使用⟦0⟧清理区域。</t>')
     return { finishReason: 'stop', usage: null }
   })
   const first = await translateSelection(withTerm, d, new AbortController().signal)
@@ -273,13 +416,13 @@ it('气泡结果携带术语映射，缓存命中也重新计算标注', async (
 it('选中即查只能使用本地数据，不启动模型；显式翻译后可复用缓存', async () => {
   const d = deps()
   const signal = new AbortController().signal
-  expect(await translateSelection(block, d, signal, true)).toMatchObject({
+  expect(await translateSelection(block, d, signal, 'lookup')).toMatchObject({
     ok: false,
     needsAction: true,
   })
   expect(d.run).not.toHaveBeenCalled()
   await translateSelection(block, d, signal)
-  expect(await translateSelection(block, d, signal, true)).toMatchObject({
+  expect(await translateSelection(block, d, signal, 'lookup')).toMatchObject({
     ok: true,
     origin: 'cache',
   })

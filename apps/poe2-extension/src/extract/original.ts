@@ -1,3 +1,4 @@
+import { equippedNames, nameOnly } from '../guide/names'
 import { installSelection } from '../selection/bubble'
 import { requestSelection } from '../selection/client'
 import { Paragraph, type Part } from './native'
@@ -14,6 +15,8 @@ export function originalSelection(
       (p) => p.written && p.intersects(r) && p.valid(),
     )
     const selected = r.toString().trim()
+    // 译文中保留的英文名仍可单独查词，不把整段原文当作选中的名称。
+    if (nameOnly.test(selected)) return ''
     const names = new Set(
       matches.flatMap((p) => p.terms?.filter(([zh]) => zh === selected).map(([, en]) => en) ?? []),
     )
@@ -37,14 +40,30 @@ export function originalSelection(
   const selection = installSelection(
     document,
     window,
-    async (block, signal, localOnly) => {
+    async (block, signal, action) => {
       // 后台休眠后要先恢复当前文档的攻略连接，再由原来的划词通道核对授权。
       if (!(await ensureConnected())) return { ok: false, message: '无法连接扩展，请刷新攻略页。' }
-      return requestSelection(block, signal, localOnly)
+      return requestSelection(block, signal, action)
     },
     {
       guide: true,
       translated,
+      gameName(range) {
+        const name = range.toString().trim()
+        if (!nameOnly.test(name)) return false
+        for (const p of parts.values()) {
+          if (!p.intersects(range) || !p.valid()) continue
+          if (p.written && p.english.includes(name)) return true
+          if (
+            p.local &&
+            p.text === name &&
+            (p.scope || p.gem || p.node.parentElement?.closest('a'))
+          )
+            return true
+          for (const match of p.english.matchAll(equippedNames)) if (match[1] === name) return true
+        }
+        return false
+      },
     },
   )
   return () => {

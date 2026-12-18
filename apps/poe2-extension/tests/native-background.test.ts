@@ -55,6 +55,7 @@ function fixture(
         locale,
         readerNames: [
           ['quest:Medallion', '浮雕纹饰'],
+          ['quest:The Azak Bog', locale === 'zh-CN' ? '阿扎卡泥沼' : '阿札克泥沼'],
           ['passive:Vaal Artefacts', '瓦尔神器'],
           ['tooltip:Sacrifice', '献祭'],
           ['tooltip:Phased Form', '迷踪形态'],
@@ -82,6 +83,18 @@ function fixture(
             tier: 'gray',
           },
           { id: 'slash', kind: 'gem', en: 'Charged Slash', zh: '充能挥砍', tier: 'gray' },
+          { id: 'rp', kind: 'gem', en: 'Remnant Potency', zh: '痕跡強度', tier: 'gray' },
+          ...(locale === 'zh-CN'
+            ? [
+                {
+                  id: 'rp3',
+                  kind: 'gem' as const,
+                  en: 'Remnant Potency III',
+                  zh: '残片效能 III',
+                  tier: 'gray' as const,
+                },
+              ]
+            : []),
           { id: 'duelist', kind: 'class', en: 'Duelist', zh: '决斗者', tier: 'manual' },
           {
             id: 'passive:sword18',
@@ -155,6 +168,66 @@ function fixture(
     vi.waitFor(() => expect(messages).toHaveBeenCalledWith(expect.objectContaining({ type, id })))
   return { send, close, messages, run, sync, wait, store, loadEngine, service }
 }
+
+it('台服标题与链接只查完整名称，缺阶无请求，多词地名在正文和链接共用', async () => {
+  const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, 'zh-TW')
+  try {
+    const items = [
+      { id: 'title', local: true, scope: 'gem-title', text: 'Remnant Potency III' },
+      { id: 'link', local: true, gem: true, text: 'Remnant Potency III' },
+      { id: 'bare', local: false, text: 'Remnant Potency III' },
+      { id: 'place', local: true, text: 'The Azak Bog' },
+    ]
+    send({ type: 'sync', ids: items.map((t) => t.id), items })
+    send({ type: 'start' })
+    for (const id of ['title', 'link', 'bare']) await wait('skip', id)
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'place', text: '阿札克泥沼', origin: 'dictionary' }),
+    )
+    expect(run).not.toHaveBeenCalled()
+  } finally {
+    close()
+  }
+})
+
+it.each(['zh-CN', 'zh-TW'] as const)(
+  '%s 只让模型翻译叙述，按原阶恢复名称，缓存复用同一结果',
+  async (locale) => {
+    const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, locale)
+    const cn = locale === 'zh-CN'
+    const tier = cn ? '残片效能 III' : 'Remnant Potency III'
+    const area = cn ? '阿扎卡泥沼' : '阿札克泥沼'
+    const cyclone = cn ? '旋风斩' : '旋風斬'
+    const text =
+      'Use Veyrith Nox with Cyclone. Visit The Azak Bog before using Remnant Potency III.'
+    try {
+      run.mockImplementation(async (input, emit) => {
+        const request = input[1]?.content ?? ''
+        for (const m of request.matchAll(/<s id="([^"]+)">(.+?)<\/s>/g))
+          emit(`<t id="${m[1]}">用⟦0⟧搭配⟦1⟧。前往⟦2⟧再用⟦3⟧。</t>`)
+        return { finishReason: 'stop', usage: null }
+      })
+      for (const id of ['a', 'b']) {
+        send({ type: 'sync', ids: [id], items: [{ id, text, local: false }] })
+        if (id === 'a') send({ type: 'start' })
+        await wait('text', id)
+        const row = messages.mock.calls.find(([m]) => m.id === id)?.[0]
+        expect(row).toMatchObject({
+          origin: id === 'a' ? 'engine' : 'cache',
+          text: `用Veyrith Nox搭配${cyclone}。前往${area}再用${tier}。`,
+        })
+        expect(row.review).toBeUndefined()
+        expect(row.terms).toContainEqual([area, 'The Azak Bog'])
+      }
+      expect(run).toHaveBeenCalledOnce()
+      expect(run.mock.calls[0]?.[0][1]?.content).toContain(
+        'Use ⟦0⟧ with ⟦1⟧. Visit ⟦2⟧ before using ⟦3⟧.',
+      )
+    } finally {
+      close()
+    }
+  },
+)
 
 it.each(['zh-CN', 'zh-TW'] as const)(
   '%s 复数石板与通货使用本服术语，错译在交付和缓存命中时都能核对，不自动重发',
@@ -1689,12 +1762,12 @@ it('请求在途时才加载技能栏，用新证据核对原请求，不为同�
   }
 })
 
-it('核对完整术语时保留同名异译、专名、网址、代码和行内控件', async () => {
+it('缓存核对完整名称，保留专名、网址、代码和行内控件，拒绝缺失名称的旧译文', async () => {
   const { send, close, messages, wait, store, run } = fixture()
   try {
     const literal = '〚Cyclone〛 `Cyclone` https://example.net/Cyclone example.net/Cyclone'
     const values = [
-      `使用 Cyclone 和 Charged Slash，保留 Cyclone Pro、Cyclone-X、MyCyclone、${literal}`,
+      `使用 旋风斩 和 充能挥砍，保留 Cyclone Pro、Cyclone-X、MyCyclone、${literal}`,
       '搭配 Momentum，保留 ES 和 QoL。',
       '直接用 ES 和 QoL。',
       '请使用旋风攻击。',
@@ -1727,20 +1800,18 @@ it('核对完整术语时保留同名异译、专名、网址、代码和行内�
       expect.objectContaining({ id: '1', text: values[1], unresolved: 'Momentum' }),
     )
     expect(messages.mock.calls.find(([m]) => m.id === '2')?.[0].unresolved).toBeUndefined()
-    expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({ id: '3', text: values[3], unresolved: 'Cyclone' }),
-    )
+    expect(messages).not.toHaveBeenCalledWith(expect.objectContaining({ id: '3', type: 'text' }))
     expect(run).not.toHaveBeenCalled()
   } finally {
     close()
   }
 })
 
-it('缓存批量命中时保留原段术语，当前词典可修复残留职业名', async () => {
+it('缓存批量命中时保留已还原的职业与技能，仍能划词回查原名', async () => {
   const { send, close, messages, wait, run, store } = fixture()
   try {
     const get = vi.fn(async (hashes: string[]) =>
-      hashes.map((hash) => ({ hash, text: 'Duelist 使用旋风斩。', issues: [] })),
+      hashes.map((hash) => ({ hash, text: '决斗者 使用旋风斩。', issues: [] })),
     )
     Object.assign(store, { getCachedBatch: get })
     send({
@@ -2094,7 +2165,7 @@ it('正文根据紧邻的技能和辅助标签修复留英文的职业与技能�
         hashes.map((hash, i) => ({
           hash,
           text: [
-            '推荐 Duelist 旋风斩。',
+            '推荐 决斗者 旋风斩。',
             '辅助：Cyclone - 〚Momentum〛，https://example.org/Cyclone',
             'Duelist Mystery Alliance',
           ][i],

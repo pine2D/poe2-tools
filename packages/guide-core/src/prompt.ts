@@ -73,7 +73,8 @@ export function buildMessages(
       glossary.set(en, values)
     }
     for (const t of b.terms) {
-      if (t.status === 'hint') continue
+      if (t.status === 'hint' || b.protectedRanges.some(([a, z]) => a <= t.start && t.end <= z))
+        continue
       const candidates = t.status === 'candidates' && t.candidates ? t.candidates : [t.zh]
       addTerm(t.en, candidates)
       // 仅把已由词典确认的命中词形补入表，不把任意原文摘录放到数据分隔符外。

@@ -1,6 +1,11 @@
 import type { GuideBlock } from '@poe2-tools/guide-core'
 import type { SelectionPort } from '../background/broker'
-import { REQUEST_TIMEOUT_MS, SELECTION_PORT, type SelectionResult } from './protocol'
+import {
+  REQUEST_TIMEOUT_MS,
+  SELECTION_PORT,
+  type SelectionAction,
+  type SelectionResult,
+} from './protocol'
 
 declare const chrome: {
   runtime: { connect(options: { name: string }): SelectionPort; lastError?: { message?: string } }
@@ -9,7 +14,7 @@ declare const chrome: {
 export function requestSelection(
   block: GuideBlock,
   signal: AbortSignal,
-  localOnly = false,
+  action: SelectionAction = 'translate',
 ): Promise<SelectionResult> {
   if (signal.aborted) return Promise.resolve({ ok: false, message: '已取消翻译。' })
   return new Promise((resolve) => {
@@ -53,7 +58,7 @@ export function requestSelection(
         void chrome.runtime.lastError
         finish({ ok: false, message: '后台连接中断，请重新启用本页划词或手动重试。' })
       })
-      port.postMessage({ type: localOnly ? 'lookup' : 'translate', id, block })
+      port.postMessage({ type: action, id, block })
     } catch {
       finish({ ok: false, message: '扩展已更新或不可用，请刷新页面后重新启用划词。' })
     }

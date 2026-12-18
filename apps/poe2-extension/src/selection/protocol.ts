@@ -10,8 +10,9 @@ import {
 export const MAX_SELECTION_CHARS = 6000
 export const SELECTION_PORT = 'poe2-selection'
 export const REQUEST_TIMEOUT_MS = 90000
+export type SelectionAction = 'translate' | 'lookup' | 'explain'
 export interface SelectionRequest {
-  type: 'translate' | 'lookup'
+  type: SelectionAction
   id: string
   block: GuideBlock
 }
@@ -20,7 +21,8 @@ export type SelectionResult =
       ok: true
       text: string
       terms?: readonly TranslatedTerm[]
-      origin: 'engine' | 'cache' | 'dictionary' | 'preserved'
+      origin: 'engine' | 'cache' | 'dictionary' | 'preserved' | 'explanation'
+      explainable?: boolean
       issues: readonly Issue[]
       usage: string
       message?: string
@@ -92,7 +94,7 @@ export function parseSelectionRequest(raw: unknown): SelectionRequest | null {
   const v = raw as Record<string, unknown>
   if (
     Object.keys(v).some((k) => !['type', 'id', 'block'].includes(k)) ||
-    (v.type !== 'translate' && v.type !== 'lookup') ||
+    (v.type !== 'translate' && v.type !== 'lookup' && v.type !== 'explain') ||
     typeof v.id !== 'string' ||
     !/^[a-zA-Z0-9-]{1,80}$/.test(v.id)
   )

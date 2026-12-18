@@ -54,7 +54,9 @@ export function createMatcher(dict: GuideDictionary): Matcher {
   let maxWords = 1
   for (const entry of dict.entries) {
     for (const name of [entry.en, ...(entry.aliasesEn ?? [])]) {
-      for (const { form, derived } of inflect(name)) {
+      // 章节专名只认原名，不派生动词和复数。
+      const forms = entry.kind === 'quest' ? [{ form: name, derived: false }] : inflect(name)
+      for (const { form, derived } of forms) {
         const key = normalizeName(form)
         if (!key) continue
         const list = index.get(key)

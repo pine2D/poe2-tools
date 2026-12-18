@@ -914,11 +914,11 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 
 ### Mobalytics 攻略章节名称（2026-12-16）
 
-`data/l10n/guide/reader-names.{zh-CN,zh-TW}.json` 为 PoE 2 1.0 的 gray 人工核对表。按 PoE2DB 的 us、cn、tw 同页名称分别核对，逐项来源见文件内 sources。仅在任务奖励、天赋章节的本地控件做全文匹配，不进入模型提示、全局词库或 .build。Medallion 取巨人之谷场景。未确认的旧名不映射。无自动抓取，构建沿用 --no-gray 开关。
+`data/l10n/guide/reader-names.{zh-CN,zh-TW}.json` 为 PoE 2 1.0 的 gray 人工核对表。按 PoE2DB 的 us、cn、tw 同页名称分别核对，逐项来源见文件内 sources。任务奖励、天赋章节的本地控件做全文匹配。任务表中完整的多词专名也用于攻略正文、链接与划词，不进入全局词库或 .build。Medallion 取巨人之谷场景。未确认的旧名不映射。无自动抓取，构建沿用 --no-gray 开关。
 
 ### 1.0 双服攻略核对与天赋补名（2026-12-16）
 
-- PoE2DB（gray）的 us、cn、tw 列表页 Quest、Act_1 至 Act_4、Keywords 按相同类别与链接标识对齐。仅提取标题；任务、区域、NPC、怪物和任务物品限定在任务奖励控件，机制名限定在本地游戏详情。歧义、缺译和只有单服证据的配对不加入。保留 reader-names 中已核对的章节特例。构建关闭 gray 时不加载。
+- PoE2DB（gray）的 us、cn、tw 列表页 Quest、Act_1 至 Act_4、Keywords 按相同类别与链接标识对齐。仅提取标题。任务、区域、NPC、怪物和任务物品按上面的任务表范围使用，机制名限定在本地游戏详情。歧义、缺译和只有单服证据的配对不加入。保留 reader-names 中已核对的章节特例。构建关闭 gray 时不加载。
 - 简中树的英文标题先按 RePoE 编号、ID、全名核对。官方配置词缀和人工表仍优先；缺口再按 us/cn 的 Keystone、Notable 同标识、唯一英文全名补译。灰区名称快照不使用台服译文。小天赋由人工按国服机制、词缀与职业术语编写。
 - 攻略人工表及简称为 manual。按本服 1.0 交易站词缀、静态通货、技能及天赋表和 Keywords 核对。攻略俗语、泛称按语境人工处理，非官方译名。两服仅共享英文身份和匹配规则。
 

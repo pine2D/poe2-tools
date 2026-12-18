@@ -80,6 +80,7 @@ export type EntryKind =
   | 'class'
   | 'base'
   | 'unique'
+  | 'quest'
   | 'keyword'
   | 'jargon'
 // 攻略词典条目
