@@ -1,0 +1,958 @@
+import {
+  acceptCachedTranslation,
+  acceptTranslation,
+  buildMessages,
+  cacheKey,
+  createMatcher,
+  createTagSplitter,
+  type Issue,
+  PROMPT_VERSION,
+  type PreparedBlock,
+  prepareBlock,
+  type StatResult,
+} from '@poe2-tools/guide-core'
+import type { ControllerDeps, EngineHandle } from '../guide/controller'
+import { EngineError } from '../guide/engines/openai'
+import { MAX_RETRY_WAIT_MS } from '../guide/engines/retry'
+import type { Locale, ReaderScope, Site } from '../guide/sites'
+import type { SelectionPort } from './broker'
+import { gameDetail } from './details'
+import { labels, mobLabel } from './labels'
+import { pool } from './pool'
+import { confirmSkills, reviewTerms } from './reader-terms'
+
+type Deps = Omit<ControllerDeps, 'extract' | 'view'>
+type Input = {
+  id: string
+  retranslate?: boolean
+  text: string
+  scope?: ReaderScope
+  gem?: boolean
+  skills?: string[]
+  local: boolean
+  inline?: boolean | 'fixed'
+  context?: string
+}
+type Task = {
+  block: PreparedBlock
+  hash: string
+  force: boolean
+  previousHash?: string | undefined
+  // 有值表示已用掉一次自动补发机会，同时限制补发的批量。
+  retryLimit?: number
+  slots?: string[]
+}
+type Result = { text: string; issues: Issue[] }
+// 单批诊断只带计数与相对毫秒数，缺失值不推算，不收集正文、地址或请求头。
+export interface BatchTiming {
+  count: number
+  chars: number
+  used: number
+  chunks: number
+  delta: number | null
+  closed: number | null
+  accepted: number | null
+  elapsed: number
+  prompt: number | null
+  completion: number | null
+}
+function isInlineToken(token: string) {
+  return /^〚[^〚〛]+〛$/.test(token)
+}
+
+function inlineMarks(block: PreparedBlock) {
+  return block.tokens.flatMap((t, i) => (isInlineToken(t) ? [`⟦${i}⟧`] : []))
+}
+
+// 只列原页必须保序的标记。编号仍按整段取，不能把步骤号、数值或引用误当成链接。
+function fixedOrderHint(batch: readonly Task[], locale: Locale) {
+  const rows: string[] = []
+  const repair: string[] = []
+  for (const { block: b, slots } of batch) {
+    if (b.context?.fingerprint !== 'inline-fixed') continue
+    const marks = inlineMarks(b)
+    if (marks.length > 1) rows.push(`${b.id} → ${marks.join(' ')}`)
+    if (slots) repair.push(b.id)
+  }
+  if (!rows.length) return ''
+  return (
+    '\n以下段落的行内链接位置固定。所列占位符（含强调边界和换行）必须按给定顺序各出现一次。其余占位符也要保留。调整两端和中间的中文，不输出顺序表。\n' +
+    rows.join('\n') +
+    (repair.length
+      ? `\n仅段号 ${repair.join('、')} 按格补译。原数组交替排列文字、链接、文字、链接、文字。按原位置改写中文，可在文字格之间调整表达。两个链接必须留在原下标，作用方向不能变，数字占位符照抄。在对应的 <t> 内只输出含五个字符串的 JSON 数组，空位用空字符串。例如 ["用","⟦0⟧","${locale === 'zh-TW' ? '替換' : '替换'}","⟦1⟧","。"]。其他段仍输出正文。`
+      : '\n遇到倒装，可先说第一项，再说明它与第二项的关系或适用条件。')
+  )
+}
+
+// 只对确实换序的双链接句换一种补译方式。强调、换行、带标注的词缀仍走原流程。
+function linkSlots(block: PreparedBlock) {
+  if (
+    block.context?.fingerprint !== 'inline-fixed' ||
+    block.modifiers.length ||
+    block.statEvidence?.length
+  )
+    return
+  const marks = inlineMarks(block)
+  if (marks.length !== 2 || block.tokens.some((s) => /^〚(?:[+-]\d+|line break)〛$/.test(s))) return
+  const slots = ['']
+  for (const part of block.protectedText.split(/(⟦\d+⟧)/)) {
+    if (marks.includes(part)) slots.push(part, '')
+    else slots[slots.length - 1] += part
+  }
+  return slots.length === 5 ? slots : undefined
+}
+
+// 不能靠交换链接、补缺项来凑齐译文。拼好后仍由原来的占位、格式和行内顺序检查验收。
+function readLinkSlots(value: string, source: string[]) {
+  try {
+    const slots: unknown = JSON.parse(value)
+    if (
+      !Array.isArray(slots) ||
+      slots.length !== 5 ||
+      slots.some((s) => typeof s !== 'string') ||
+      slots[1] !== source[1] ||
+      slots[3] !== source[3]
+    )
+      return
+    const text = slots.join('')
+    if (/\p{Script=Han}/u.test(text)) return text
+  } catch {
+    return
+  }
+}
+
+// 已恢复文本还要校验行内标记，防止错误的强调边界或额外控件进入预览和缓存。
+function validInline(block: PreparedBlock, text: string) {
+  const fixed = block.context?.fingerprint === 'inline-fixed'
+  if (!fixed && block.context?.fingerprint !== 'inline-v1') return true
+  const expected = block.tokens.filter(isInlineToken)
+  const actual = text.match(/〚[^〚〛]+〛/g) ?? []
+  if (!fixed) {
+    expected.sort()
+    actual.sort()
+  }
+  if (actual.length !== expected.length || actual.some((t, i) => t !== expected[i])) return false
+  return !/[〚〛]/.test(
+    text.replace(/〚\+(\d+)〛[^〚〛]+〚-\1〛/g, '').replace(/〚(?![+-]\d+〛)[^〚〛]+〛/g, ''),
+  )
+}
+type Incomplete = EngineError | { retryLimit: number; slots?: string[] } | null
+type SharedResult = Result | Incomplete
+const shared = new Map<
+  string,
+  { owner: symbol; service: string; promise: Promise<SharedResult>; result?: Result }
+>()
+// 所有队列都可能在第一个请求发出前完成预览。认领时同步通知已排队的其他端口。
+const readers = new Set<() => void>()
+
+// 普通装备卡不采用圣所遗物词缀。保留一条且仅一条原始显式候选时才能消歧。
+function equipmentStat(stat: StatResult) {
+  if (stat.status !== 'ambiguous') return
+  const candidates = stat.candidates
+  if (
+    !candidates.every(
+      (c) => c.path === 'source' && /^(explicit|sanctum)\./.test(c.term.sourceId ?? ''),
+    )
+  )
+    return
+  const explicit = candidates.filter((c) => c.term.sourceId?.startsWith('explicit.'))
+  if (explicit.length === 1) return explicit[0]?.text
+}
+
+function add(map: Map<string, string>, key: string, zh: string) {
+  map.set(key, map.has(key) && map.get(key) !== zh ? '' : zh)
+}
+
+// 原键优先。仅撇号不同的多个键若有异译，空串表示冲突，不能再借用别类的同名译文。
+function withApostrophes(exact: Map<string, string>) {
+  const folded = new Map<string, string>()
+  const fold = (s: string) => s.replace(/’/g, "'")
+  for (const [key, zh] of exact) if (/['’]/.test(key)) add(folded, fold(key), zh)
+  return (key: string) => exact.get(key) ?? folded.get(fold(key))
+}
+
+function detailText(lookup: (s: string) => string | undefined, text: string, title?: string) {
+  const clean = text.replace(/\s+/g, ' ')
+  const direct = lookup(clean)
+  if (direct) return direct
+  if (title) {
+    const scoped = lookup(`${title.replace(/\s+/g, ' ')}\n${clean}`)
+    if (scoped) return scoped
+  }
+  // 宝石表以逗号列出完整标签，站点用间隔号独立显示第一个标签。
+  if (/^Support\s*·/.test(clean)) {
+    const tags = lookup(clean.replace(/^Support\s*·\s*/, 'Support, '))
+    return tags?.replace(/^([辅輔]助)、/, '$1 · ')
+  }
+}
+
+// 每个端口只属于一个文档。切换阶段移除旧队列，已发出的结果仍可入缓存。
+export function runQuick(
+  port: SelectionPort,
+  load: () => Promise<Deps>,
+  site: Site,
+  locale: Locale,
+  usage?: { initial: number; save(n: number): void },
+) {
+  let closed = false,
+    active = false,
+    foreground = true,
+    used = usage?.initial ?? 0,
+    ticket = 0,
+    epoch = 0,
+    first = true
+  let current = new Set<string>()
+  let only: Set<string> | undefined
+  let visible = new Set<string>()
+  let ranks = new Map<string, number>()
+  const pending = new Map<string, Task>()
+  // 追加确认只对应这一次请求。任务对象包含原文、语境和重试次数，不随视口重排。
+  let offer: { ticket: number; batch: Task[]; chars: number; approved: boolean } | undefined
+  const send = (data: object) => {
+    if (!closed) port.postMessage(data)
+  }
+  function withdraw() {
+    if (offer && !offer.approved) send({ type: 'withdraw', ticket: offer.ticket })
+    offer = undefined
+  }
+  const emit = (id: string, data: object) => {
+    if (current.has(id)) send({ id, ...data })
+  }
+  const deliver = (
+    block: PreparedBlock,
+    text: string,
+    origin: 'cache' | 'engine',
+    issues?: Issue[],
+  ) => {
+    emit(block.id, { type: 'text', origin, ...reviewTerms(block, text, issues) })
+  }
+  const local = labels(locale)
+  let consecutiveFailures = 0
+  const deps = load().then(async (d) => {
+    const dict = await d.dictionary()
+    const names = new Map<string, string>()
+    const gems = new Map<string, string>()
+    const passives = new Map<string, string>()
+    const ascendancies = new Map<string, string>()
+    const equipmentNames = new Map<string, string>()
+    for (const e of dict.entries) {
+      const key = e.en.toLowerCase()
+      add(names, key, e.zh)
+      if (e.kind === 'passive') add(passives, key, e.zh)
+      if (e.kind === 'ascendancy') add(ascendancies, key, e.zh)
+      if (e.kind === 'base' || e.kind === 'unique') add(equipmentNames, key, e.zh)
+      if (e.kind === 'gem') {
+        add(gems, key, e.zh)
+        const rank = / (I|II|III|IV|V)$/.exec(e.en)
+        const translatedRank = rank && / ?([IV]+)$/.exec(e.zh)
+        if (rank && translatedRank && rank[1] === translatedRank[1])
+          add(gems, key.slice(0, rank.index), e.zh.slice(0, translatedRank.index))
+      }
+    }
+    const readerNames = new Map(dict.readerNames)
+    // Mobalytics 的天赋链接仍使用改名前的标签，悬停详情已显示同一节点的新名称。
+    const sword = dict.entries.find(
+      (e) => e.id === 'passive:sword18' && e.en === 'Spirit of Daresso',
+    )
+    if (sword && !names.has('stance breaker'))
+      for (const scope of ['passive', 'tooltip']) {
+        const key = `${scope}:Stance Breaker`
+        if (!readerNames.has(key)) readerNames.set(key, sword.zh)
+      }
+    return {
+      ...d,
+      matcher: createMatcher(dict),
+      details: withApostrophes(new Map(dict.details)),
+      readerNames: withApostrophes(readerNames),
+      names: withApostrophes(names),
+      equipmentNames: withApostrophes(equipmentNames),
+      gems: withApostrophes(gems),
+      passives: withApostrophes(passives),
+      ascendancies: withApostrophes(ascendancies),
+      limit: (await d.prefs()).charLimit,
+    }
+  })
+  // 不为命中缓存的页面启动模型。更换同一服务的 Key 后，回到原页也能刷新状态。
+  function checkService() {
+    void deps
+      .then((d) => d.store.getKey())
+      .then((k) => send({ type: 'service', available: !!k }))
+      .catch(() => {})
+  }
+  checkService()
+  let engine: EngineHandle | null = null
+  let loadingEngine = false
+  let queued = 0
+  let inflight = 0
+  let preparing = 0
+  let waitForResults = false
+  // 第一批先发，收到可读正文就放行同篇后续请求。慢请求最多只挡八秒。
+  let headTimer: ReturnType<typeof setTimeout> | undefined
+  function clearHead() {
+    clearTimeout(headTimer)
+    headTimer = undefined
+  }
+  function continuePage() {
+    if (headTimer === undefined) return
+    clearHead()
+    schedule()
+  }
+  // 连接连续失败后不再开新请求，已付费的其他批次仍有机会返回。
+  let stopping: { error: string; setup: boolean } | undefined
+  let abort = new AbortController()
+  function halt(error?: string, setup = false) {
+    const targets = only
+    const unsent = stopping
+      ? Array.from(pending.values())
+          .filter((t) => !t.retryLimit)
+          .map((t) => t.block.id)
+      : []
+    clearHead()
+    first = true
+    active = false
+    only = undefined
+    engine = null
+    loadingEngine = false
+    pending.clear()
+    stopping = undefined
+    waitForResults = false
+    withdraw()
+    epoch++
+    abort.abort()
+    abort = new AbortController()
+    // 用户点停止时页面已经切换状态，不用迟到的回执打断下一次启动。
+    // failed 可能已经让页面退出单段模式，仍需携带本次操作的范围。
+    if (error)
+      send({
+        type: 'halt',
+        error,
+        setup,
+        ...(targets && { only: [...targets] }),
+        ...(unsent.length && { unsent }),
+      })
+  }
+  // 优先投递尚未尝试的正文，失败项在本轮其余内容后合并补发。
+  const rank = (id: string) =>
+    (foreground ? 0 : 200000) +
+    (pending.get(id)?.retryLimit ? 100000 : 0) +
+    (ranks.get(id) ?? 50000)
+  const sorted = () =>
+    Array.from(pending.keys())
+      .filter((id) => current.has(id) && (!only || only.has(id)))
+      .sort((a, b) => rank(a) - rank(b))
+  function schedule() {
+    if (closed) return
+    if (stopping) {
+      if (!inflight && !preparing) halt(stopping.error, stopping.setup)
+      return
+    }
+    if (headTimer !== undefined || !active || (offer && !offer.approved) || !pending.size) return
+    // 授权范围决定发哪些段，只有单段操作才始终只需一个队列名额。
+    const count = only ? sorted().length : pending.size
+    if (!count) return
+    if (waitForResults && (inflight || preparing)) return
+    waitForResults = false
+    // 仅对用户允许发送且缓存未命中的正文初始化模型；全命中时保持本地跟随。
+    if (!engine) {
+      if (loadingEngine) return
+      loadingEngine = true
+      const gen = epoch
+      void deps
+        .then((d) => d.engine())
+        .then((e) => {
+          if (closed || gen !== epoch) return
+          loadingEngine = false
+          if (!active || !pending.size) return
+          if (!e) {
+            send({ type: 'service', available: false })
+            return halt('请先配置翻译服务', true)
+          }
+          engine = e
+          schedule()
+        })
+        .catch(() => {
+          if (closed || gen !== epoch) return
+          loadingEngine = false
+          if (active && pending.size) halt('无法读取翻译服务', true)
+        })
+      return
+    }
+    joinShared()
+    // 每页只排一个尚未取到名额的任务。真正发出后即可并发派下一批。
+    if (pending.size && queued === inflight && queued < 6 && (!first || !queued)) {
+      queued++
+      const gen = epoch
+      void pool
+        .submit(
+          () => rank(sorted()[0] ?? ''),
+          () => execute(gen),
+          engine.origin,
+        )
+        .catch((e) => {
+          // 其他批次或划词收到长时间限流时，任务可能尚未进入 execute。
+          if (
+            gen === epoch &&
+            e instanceof EngineError &&
+            (e.retryAfterMs ?? 0) > MAX_RETRY_WAIT_MS
+          )
+            stopping ??= { error: e.message, setup: false }
+        })
+        .finally(() => {
+          queued--
+          schedule()
+        })
+    }
+  }
+  function incomplete(task: Task, outcome: Incomplete) {
+    const id = task.block.id
+    if (outcome && 'retryLimit' in outcome && !task.retryLimit)
+      pending.set(id, { ...task, ...outcome })
+    else
+      emit(id, {
+        type: 'failed',
+        message: outcome instanceof EngineError ? outcome.message : '译文不完整',
+      })
+  }
+  function follow(task: Task, result: Promise<SharedResult>, gen: number) {
+    const { block } = task
+    preparing++
+    return result
+      .then((r) => {
+        if (closed || gen !== epoch || !current.has(block.id)) return
+        if (r && 'text' in r && validInline(block, r.text)) return deliver(block, r.text, 'cache')
+        // 跟随同一请求的标签页也继承其重试上限，不能把最后一次失败重新当成首发。
+        incomplete(task, r && 'text' in r ? null : r)
+        if (r instanceof EngineError && (r.kind === 'bad-request' || r.kind === 'refused'))
+          stopping = { error: r.message, setup: r.kind === 'bad-request' }
+      })
+      .finally(() => {
+        preparing--
+        schedule()
+      })
+  }
+  function serviceKey(service: EngineHandle) {
+    return JSON.stringify([service.provider, service.host, service.model, service.params])
+  }
+  function joinShared() {
+    if (!active || closed || stopping || !engine || !shared.size) return
+    for (const [id, task] of pending) {
+      if (only && !only.has(id)) continue
+      const entry = shared.get(task.hash)
+      if (!entry || (task.force && entry.service !== serviceKey(engine))) continue
+      if (offer?.batch.includes(task)) withdraw()
+      pending.delete(id)
+      void follow(task, entry.promise, epoch)
+    }
+  }
+  readers.add(joinShared)
+  async function execute(gen: number) {
+    const d = await deps
+    const ready = () =>
+      gen === epoch &&
+      headTimer === undefined &&
+      active &&
+      !closed &&
+      !stopping &&
+      (!offer || offer.approved)
+    if (!ready() || !engine) return false
+    const service = engine
+    // 普通阅读共用已译内容；用户指定重译时仅合并同一接口、模型和有效参数的在途请求。
+    const identity = serviceKey(service)
+    joinShared()
+    // 同步消费这一次确认。任务被替换或已有共享请求时，重新取队列并重新核算。
+    const confirmed = offer
+    const batch: Task[] = confirmed?.batch ?? []
+    let chars = confirmed?.chars ?? 0
+    let markers = 0
+    const signal = abort.signal
+    for (const id of confirmed ? [] : sorted()) {
+      const t = pending.get(id)
+      if (!t) continue
+      const size = t.block.source.length + (t.block.context?.text.length ?? 0)
+      // prepareBlock 已保护链接、强调边界、数值等。固定顺序额外占一个名额，
+      // 只影响分批，不影响字数、用量确认或缓存。超长单段仍可独立发出。
+      const cost = t.block.tokens.length + Number(t.block.context?.fingerprint === 'inline-fixed')
+      const head = batch[0]
+      if (
+        head &&
+        (t.retryLimit !== head.retryLimit ||
+          (first && visible.has(head.block.id) && !visible.has(id)) ||
+          chars + size > (first ? 240 : t.retryLimit ? 1400 : 2600) ||
+          markers + cost > (first ? 6 : t.retryLimit ? 8 : 18) ||
+          batch.length >= Math.min(first ? 3 : 18, t.retryLimit ?? 18))
+      )
+        break
+      // 先用完仍在限额内的批次。下一段已超限时才组合待确认的一批。
+      if (batch.length && used + chars <= d.limit && used + chars + size > d.limit) break
+      batch.push(t)
+      chars += size
+      markers += cost
+    }
+    if (!batch.length) return false
+    // 页面可能预览后才启动，或在另一页写完缓存后才出队。扣字数前只复查本批普通段落。
+    const normal = batch.filter((t) => !t.force)
+    if (normal.length) {
+      const hits = d.store.getCachedBatch
+        ? await d.store.getCachedBatch(normal.map((t) => t.hash)).catch(() => [])
+        : await Promise.all(normal.map((t) => d.store.getCached(t.hash).catch(() => null)))
+      if (!ready() || offer !== confirmed) return false
+      for (const [i, t] of normal.entries()) {
+        const hit = hits[i]
+        if (pending.get(t.block.id) !== t || !hit || !validInline(t.block, hit.text)) continue
+        const checked = acceptCachedTranslation(t.block, hit.text, hit.issues)
+        if (!checked.accepted) continue
+        pending.delete(t.block.id)
+        deliver(t.block, checked.text, 'cache', checked.issues)
+      }
+    }
+    offer = undefined
+    if (batch.some((t) => pending.get(t.block.id) !== t || (only && !only.has(t.block.id))))
+      return false
+    if (!confirmed && used + chars > d.limit) {
+      // 已发出的结果应先交付。否则此时拒绝下一批，会连带中止上一批。
+      if (inflight || preparing) {
+        waitForResults = true
+        return false
+      }
+      offer = { ticket: ++ticket, batch, chars, approved: false }
+      send({
+        type: 'ask',
+        ticket,
+        used,
+        chars,
+        count: batch.length,
+        provider: service.host ?? service.provider,
+      })
+      return false
+    }
+    // 单段重试不消耗随后整篇翻译的首屏机会。
+    const opening = first && only?.size !== 1
+    if (opening) first = false
+    used += chars
+    usage?.save(used)
+    const owner = Symbol()
+    const finish = new Map<string, (v: SharedResult) => void>()
+    const writes: Promise<void>[] = []
+    const blocks = batch.map(({ block, slots }) =>
+      slots ? { ...block, protectedText: JSON.stringify(slots) } : block,
+    )
+    const hasSlots = batch.some((t) => t.slots)
+    const reordered = new Map<string, string[]>()
+    for (const {
+      block: { id },
+      hash,
+    } of batch) {
+      pending.delete(id)
+      shared.set(hash, {
+        owner,
+        service: identity,
+        promise: new Promise((resolve) => finish.set(id, resolve)),
+      })
+    }
+    for (const join of readers) if (join !== joinShared) join()
+    const sample: BatchTiming = {
+      count: batch.length,
+      chars,
+      used,
+      chunks: 0,
+      delta: null,
+      closed: null,
+      accepted: null,
+      elapsed: 0,
+      prompt: null,
+      completion: null,
+    }
+    const started = performance.now()
+    const elapsed = () => Math.round(performance.now() - started)
+    const stream = createTagSplitter(
+      blocks.map((b) => b.id),
+      (id, value) => {
+        const task = batch.find((t) => t.block.id === id)
+        if (!task || closed || epoch !== gen) return
+        sample.closed ??= elapsed()
+        // 分隔器只交付显式闭合的段落。尾段断流或被截断不能撤回前面通过校验的译文。
+        const { block, hash } = task
+        // 同批普通段可能受示例影响也被写成数组，不能把数组当正文交付。
+        if (hasSlots && !task.slots && /^\s*(?:```|~~~|\[\s*["'])/.test(value)) return
+        const text = task.slots ? readLinkSlots(value, task.slots) : value
+        if (!text) return
+        const r = acceptTranslation(block, text, null)
+        if (!r.accepted) return
+        if (!validInline(block, r.text)) {
+          const slots = !task.retryLimit && linkSlots(block)
+          if (slots) reordered.set(id, slots)
+          return
+        }
+        sample.accepted ??= elapsed()
+        deliver(block, r.text, 'engine', r.issues)
+        const entry = shared.get(hash)
+        // 旧请求仍可交付给原标签页，但不能覆盖后来主动重译的结果。
+        if (entry?.owner === owner) {
+          entry.result = r
+          writes.push(d.store.putCached({ hash, text: r.text, issues: r.issues }).catch(() => {}))
+        }
+        finish.get(id)?.(r)
+        finish.delete(id)
+        if (opening && current.has(id) && headTimer !== undefined) {
+          // 先处理同一帧携带的拒绝信号，再开放后续批次。
+          clearHead()
+          headTimer = setTimeout(continuePage, 0)
+        }
+      },
+    )
+    let failure: EngineError | undefined
+    inflight++
+    try {
+      if (opening) headTimer = setTimeout(continuePage, 8000)
+      send({ type: 'request', chars, used, retry: !!batch[0]?.retryLimit })
+      if (!opening) schedule()
+      const messages = buildMessages(blocks, d.random(), locale)
+      if (messages[0] && blocks.some((b) => b.tokens.some((t) => /^〚[+-]\d+〛$/.test(t))))
+        messages[0].content +=
+          '\n正文中每个编号占位符逐字复制一次，保留其前后的文字位置。例如「⟦0⟧Example⟦1⟧」译成「⟦0⟧示例⟦1⟧」。段内只写纯文本和原有占位符，勿添加尖括号或标签。'
+      if (messages[0]) messages[0].content += fixedOrderHint(batch, locale)
+      let last = 0
+      const result = await service.runner.run(
+        messages,
+        (delta) => {
+          if (gen !== epoch) return
+          const content = /\S/.test(delta)
+          if (content) {
+            sample.chunks++
+            sample.delta ??= elapsed()
+          }
+          if (content && Date.now() - last >= 1500) {
+            send({ type: 'stream' })
+            last = Date.now()
+          }
+          stream.push(delta)
+        },
+        signal,
+      )
+      stream.end()
+      if (signal.aborted) return false
+      sample.elapsed = elapsed()
+      sample.prompt = result.usage?.prompt ?? null
+      sample.completion = result.usage?.completion ?? null
+      send({ type: 'batch', sample })
+      // 按格补译前服务已正确返回过段号。此时漏掉外层标签只拒收本批缺段。
+      if (
+        !hasSlots &&
+        sample.chunks &&
+        sample.closed === null &&
+        result.finishReason !== 'length' &&
+        !(blocks.length === 1 && blocks[0] && stream.hasOpening(blocks[0].id))
+      )
+        throw new EngineError('bad-request', '模型未按段落返回译文，请检查模型和请求参数。')
+      consecutiveFailures = 0
+    } catch (error) {
+      if (signal.aborted || gen !== epoch) return false
+      const e = error instanceof EngineError ? error : new EngineError('network', '连接中断')
+      failure = e
+      if (e.kind === 'rate') {
+        send({ type: 'rate' })
+        if ((e.retryAfterMs ?? 0) > MAX_RETRY_WAIT_MS)
+          stopping ??= { error: e.message, setup: false }
+      } else if (['auth', 'bad-request', 'balance', 'refused'].includes(e.kind))
+        stopping = { error: e.message, setup: e.kind !== 'refused' }
+      if (finish.size < batch.length) consecutiveFailures = 0
+      else if (
+        ['network', 'timeout', 'server', 'rate'].includes(e.kind) &&
+        ++consecutiveFailures >= 4
+      )
+        stopping ??= { error: '连续连接失败，请检查翻译服务后重试', setup: false }
+    } finally {
+      if (opening && gen === epoch) clearHead()
+      // 共享结果一直保留到写入完成，重访不在这段时间内重复请求。
+      await Promise.all(writes)
+      inflight--
+      // 正常结束但缺段、格式不合格或输出截断时缩批补一次。传输结果不明则交给用户。
+      const canRetry =
+        !signal.aborted &&
+        !stopping &&
+        !batch[0]?.retryLimit &&
+        (!failure || (!sample.chunks && (failure.kind === 'rate' || failure.kind === 'server')))
+      const outcome: Incomplete = canRetry
+        ? { retryLimit: failure ? 8 : Math.min(4, Math.ceil(batch.length / 2)) }
+        : (failure ?? null)
+      for (const t of batch) {
+        const id = t.block.id
+        if (shared.get(t.hash)?.owner === owner) shared.delete(t.hash)
+        if (!finish.has(id)) continue
+        const slots = reordered.get(id)
+        const next = slots && outcome && 'retryLimit' in outcome ? { ...outcome, slots } : outcome
+        finish.get(id)?.(next)
+        if (gen !== epoch || !current.has(id) || closed) continue
+        incomplete(t, next)
+      }
+    }
+    if (failure) throw failure
+    return finish.size === 0
+  }
+  async function prepare(input: Input[], force: boolean, gen: number) {
+    const d = await deps
+    // 本地标签不占首批正文的缓存查询名额。
+    input.sort((a, b) => Number(a.local) - Number(b.local) || rank(a.id) - rank(b.id))
+    for (let offset = 0; offset < input.length; offset += 48) {
+      if (closed || epoch !== gen) return
+      const tasks: Promise<Task>[] = []
+      for (const {
+        id,
+        text,
+        local: only,
+        context,
+        inline,
+        gem,
+        scope,
+        skills,
+        retranslate,
+      } of input.slice(offset, offset + 48)) {
+        if (!current.has(id)) continue
+        // 仅在标题或天赋链接已经确认含义时，兼容攻略作者的异拼。
+        const choice =
+          site === 'mobalytics' &&
+          inline &&
+          /^〚Traditions of Combat〛 - Vaal Art[ie]facts$/.test(text) &&
+          d.readerNames('passive:Vaal Artefacts')
+        const equipment = only && site === 'mobalytics' && scope === 'equipment'
+        const support = only && site === 'mobalytics' && scope === 'support'
+        const key = text.toLowerCase()
+        if (
+          only &&
+          site === 'mobalytics' &&
+          (scope === 'gem-title' || scope === 'passive-title' || (support && !context))
+        ) {
+          // 只有缺项才允许天赋专名和升华补位。辅助卡标题不回落到机制词。
+          const title =
+            scope === 'passive-title'
+              ? (d.passives(key) ?? d.readerNames(`passive:${text}`) ?? d.ascendancies(key))
+              : d.gems(key)
+          emit(id, title ? { type: 'text', text: title, origin: 'dictionary' } : { type: 'skip' })
+          continue
+        }
+        const term =
+          (choice && `〚Traditions of Combat〛 - ${choice}`) ||
+          (site === 'mobalytics' &&
+            scope === 'ascendancy' &&
+            text === 'Master of Arms' &&
+            d.names('master at arms')) ||
+          (equipment && d.equipmentNames(key)) ||
+          (only &&
+            site === 'mobalytics' &&
+            scope &&
+            d.readerNames(`${equipment || support ? 'tooltip' : scope}:${text}`)) ||
+          (only &&
+            detailText(d.details, text, support || scope === 'tooltip' ? context : undefined)) ||
+          (only && site === 'mobalytics' && mobLabel(text, locale)) ||
+          (only && gem && d.gems(key)) ||
+          local(text) ||
+          d.names(key)
+        const stat = term ? null : d.stats.resolve(text)
+        const value =
+          term ||
+          (stat?.status === 'source-untranslated' ? undefined : stat?.text) ||
+          (equipment && stat && equipmentStat(stat)) ||
+          (only && stat?.status !== 'source-untranslated' && gameDetail(text, locale))
+        if (value) {
+          emit(id, { type: 'text', text: value, origin: 'dictionary' })
+          continue
+        }
+        if (
+          only ||
+          stat?.status === 'ambiguous' ||
+          stat?.status === 'source-untranslated' ||
+          text.length > 5000
+        ) {
+          emit(id, { type: text.length > 5000 ? 'failed' : 'skip', message: '原文过长' })
+          continue
+        }
+        const verbatim = inline
+          ? Array.from(
+              text.matchAll(/〚[^〚〛]+〛/g),
+              (m) => [m.index, m.index + m[0].length] as const,
+            )
+          : []
+        const block = prepareBlock(
+          { id, text, kind: 'paragraph', verbatim },
+          d.matcher,
+          d.stats.resolve,
+        )
+        if (inline) {
+          if (!verbatim.length || block.tokens.filter(isInlineToken).length !== verbatim.length) {
+            emit(id, { type: 'failed', message: '无法保留行内链接' })
+            continue
+          }
+          // 仅向模型解释真实链接。强调边界已经占位，再命名会诱使服务把它改写成格式标签。
+          const entities = block.tokens.flatMap((token, i) =>
+            isInlineToken(token) && !/^〚[+-]\d+〛$/.test(token)
+              ? [{ placeholder: `⟦${i}⟧`, name: token.slice(1, -1) }]
+              : [],
+          )
+          block.context = {
+            text: entities.length ? JSON.stringify({ entities }) : '[]',
+            fingerprint: inline === 'fixed' ? 'inline-fixed' : 'inline-v1',
+          }
+        } else if (context)
+          block.context = {
+            text: JSON.stringify([{ relation: 'paragraph', text: context }]),
+            fingerprint: context,
+          }
+        const original = block.terms
+        block.terms = confirmSkills(block, skills)
+        const hashFor = (terms: PreparedBlock['terms']) =>
+          cacheKey({
+            text,
+            protectedText: block.protectedText,
+            tokens: block.tokens,
+            game: 'poe2',
+            locale,
+            dictHash: JSON.stringify([
+              block.context?.fingerprint,
+              block.modifiers,
+              block.abbreviations,
+              block.restoreTokens,
+            ]),
+            terms,
+            provider: 'native',
+            model: '',
+            params: '',
+            promptVersion: PROMPT_VERSION,
+          }).then((key) => `${site}:${key}`)
+        // 新请求按确认后的术语隔离。旧版本仅缺句首证据的同段缓存仍可读，按当前词库复核。
+        tasks.push(
+          Promise.all([
+            hashFor(block.terms),
+            !force && !retranslate && original !== block.terms ? hashFor(original) : undefined,
+          ]).then(([hash, previousHash]) => ({
+            block,
+            hash,
+            previousHash,
+            force: force || !!retranslate,
+          })),
+        )
+      }
+      const work = (await Promise.all(tasks)).filter((t) => current.has(t.block.id))
+      if (closed || epoch !== gen) return
+      const hits =
+        !force && d.store.getCachedBatch && work.length
+          ? await d.store.getCachedBatch(work.map((t) => t.hash)).catch(() => undefined)
+          : undefined
+      await Promise.all(
+        work.map(async (t, i) => {
+          const cached = t.force
+            ? null
+            : hits
+              ? hits[i]
+              : await d.store.getCached(t.hash).catch(() => null)
+          let hit = t.force ? null : (cached ?? shared.get(t.hash)?.result)
+          if (!hit && t.previousHash) {
+            // 技能栏比正文晚挂载时，复用已发出的同段请求，其他段照常读缓存、排队。
+            const prior = shared.get(t.previousHash)
+            if (prior) {
+              void follow(t, prior.promise, gen)
+              return
+            }
+            hit = await d.store.getCached(t.previousHash).catch(() => null)
+          }
+          if (closed || epoch !== gen || !current.has(t.block.id)) return
+          const checked =
+            hit && validInline(t.block, hit.text)
+              ? acceptCachedTranslation(t.block, hit.text, hit.issues)
+              : null
+          if (checked?.accepted) deliver(t.block, checked.text, 'cache', checked.issues)
+          else {
+            if (offer?.batch.some((task) => task.block.id === t.block.id)) withdraw()
+            pending.set(t.block.id, t)
+          }
+        }),
+      )
+      schedule()
+    }
+  }
+  const pulse = setInterval(() => {
+    if (inflight || (active && (queued || preparing || loadingEngine))) send({ type: 'working' })
+  }, 15000)
+  port.onDisconnect.addListener(() => {
+    readers.delete(joinShared)
+    clearHead()
+    closed = true
+    epoch++
+    abort.abort()
+    clearInterval(pulse)
+    pending.clear()
+  })
+  port.onMessage.addListener((data) => {
+    const m = data as {
+      type: string
+      only?: string | string[]
+      ids: string[]
+      visible?: string[]
+      items: Input[]
+      foreground: boolean
+      used?: number
+      ticket?: number
+      force?: boolean
+    }
+    if (
+      m.type === 'usage' &&
+      typeof m.used === 'number' &&
+      Number.isSafeInteger(m.used) &&
+      m.used > used
+    ) {
+      used = m.used
+      usage?.save(used)
+      withdraw()
+      schedule()
+    }
+    if (m.type === 'sync') {
+      current = new Set(m.ids)
+      for (const id of pending.keys()) if (!current.has(id)) pending.delete(id)
+      // 切阶段时先移除上一阶段的待译项，再判断是否需要优先翻译新首屏。
+      if (!inflight && (m.force || (!pending.size && !preparing && m.items.some((e) => !e.local))))
+        first = true
+      if (
+        offer?.batch.some(
+          ({ block }) => !current.has(block.id) || m.items.some((item) => item.id === block.id),
+        )
+      )
+        withdraw()
+      for (const item of m.items) pending.delete(item.id)
+      const gen = epoch
+      preparing++
+      void prepare(m.items, !!m.force, gen)
+        .catch(() => {
+          if (!closed && gen === epoch) halt('无法读取词库或缓存')
+        })
+        .finally(() => {
+          preparing--
+          schedule()
+        })
+      schedule()
+    } else if (m.type === 'rank') {
+      if (!foreground && m.foreground && !active) checkService()
+      foreground = m.foreground
+      visible = new Set(m.visible)
+      ranks = new Map(m.ids.map((id, i) => [id, i]))
+    } else if (m.type === 'start') {
+      if (only && !m.only && !inflight) first = true
+      only = m.only ? new Set(typeof m.only === 'string' ? [m.only] : m.only) : undefined
+      consecutiveFailures = 0
+      active = true
+      schedule()
+    } else if (m.type === 'pause') {
+      active = false
+      withdraw()
+    } else if (m.type === 'stop') {
+      halt()
+    } else if (
+      m.type === 'approve' &&
+      active &&
+      offer &&
+      !offer.approved &&
+      m.ticket === offer.ticket
+    ) {
+      offer.approved = true
+      schedule()
+    }
+  })
+}
