@@ -1,10 +1,9 @@
 import { platform, type Settings } from '../platform'
-import { setupGuideButton } from './guide-button'
+import { openPopup } from './context'
 import { guidePlatform } from './guide-platform'
 import { stateIcon } from './icons'
 import { type PageProbe, watchPage } from './page-query'
 import { type PageView, pageView } from './page-view'
-import { setupSelectionButton } from './selection-button'
 import './popup.css'
 
 function required<T extends HTMLElement>(selector: string): T {
@@ -43,9 +42,6 @@ function syncStates() {
   if (bilingualState)
     bilingualState.textContent = bilingual.disabled ? '已停用' : bilingual.checked ? '开启' : '关闭'
 }
-// 页脚版本号读自 manifest；测试替身页面没有页脚时跳过
-const versionLabel = document.querySelector<HTMLElement>('#version')
-if (versionLabel) versionLabel.textContent = `版本 ${platform.version()}`
 enabled.disabled = true
 bilingual.disabled = true
 
@@ -61,7 +57,7 @@ let recheckTimer: ReturnType<typeof setTimeout> | undefined
 
 function paint(block: HTMLElement, view: PageView) {
   block.dataset.kind = view.kind
-  // 不在 CoE 页面时压缩 CoE 区（复盘 B1-01）：开关保留可用，只隐藏说明、降低行高
+  // 当前页范围也用于无地址时的 CoE 应答兜底。
   block.dataset.scope = view.scope
   const icon = stateIcon(document, view.kind)
   icon.classList.add('page__icon')
@@ -227,33 +223,14 @@ function readSettings() {
 retry.addEventListener('click', readSettings)
 readSettings()
 
-// 攻略翻译入口独立运行，失败不影响上面的 CoE 状态与设置
-void setupGuideButton(
-  document,
-  {
-    activeTab: () => platform.activeTab(),
-    ...guidePlatform,
-  },
-  () => window.close(),
-).catch(() => {})
-
-void setupSelectionButton(
-  document,
-  { activeTab: () => platform.activeTab(), selection: guidePlatform.selection },
-  () => window.close(),
-).catch(() => {})
-
 // 切换台服后，CoE 开关描述也跟随当前词库。
-if (document.querySelector('#enabled-label'))
-  void guidePlatform
-    .read('guideLocale')
-    .then((locale) => {
-      if (locale !== 'zh-TW') return
-      taiwan = true
-      paintPage()
-      const label = document.querySelector('#enabled-label')
-      const description = document.querySelector('#enabled-desc')
-      if (label) label.textContent = '启用繁体中文'
-      if (description) description.textContent = '台服术语显示与中文搜索'
-    })
-    .catch(() => {})
+if (document.querySelector('#current'))
+  void openPopup(document, platform, guidePlatform, (locale) => {
+    if (locale !== 'zh-TW') return
+    taiwan = true
+    paintPage()
+    const label = document.querySelector('#enabled-label')
+    const description = document.querySelector('#enabled-desc')
+    if (label) label.textContent = '启用繁体中文'
+    if (description) description.textContent = '台服术语显示与中文搜索'
+  })

@@ -333,7 +333,10 @@ describe('安装与确认生效（L0）', () => {
     ) as { entries: Record<string, string> }
     expect(ui.entries['Search for a craftable item']).toBe(L1_DEMO_LABEL)
     const popup = readFileSync(resolve(here, '../../../../poe2-extension/popup.html'), 'utf8')
-    for (const label of ['启用简体中文', '显示中英对照', '检查更新']) expect(popup).toContain(label)
+    for (const label of ['启用简体中文', '显示中英对照']) expect(popup).toContain(label)
+    expect(readFileSync(resolve(here, '../../../../poe2-extension/sites.html'), 'utf8')).toContain(
+      '检查更新',
+    )
   })
 
   // B4-16：弹窗示意的开关名、副文案与状态字和真实弹窗一致
@@ -450,7 +453,7 @@ describe('参考信息与删除项', () => {
       expect(section.classList.contains('pt-forge-well')).toBe(false)
     }
     expect(texts(container.querySelectorAll('#update p'))).toEqual([
-      '下载新版 zip，解压覆盖原文件夹里的文件，在扩展页点该扩展的“重新加载”（圆形箭头），再刷新 CoE 页面；弹窗里的“检查更新”会打开本页对比版本。',
+      '下载新版 zip，解压覆盖原文件夹里的文件，在扩展页点该扩展的“重新加载”（圆形箭头），再刷新 CoE 页面；设置页里的“检查更新”会打开本页对比版本。',
       '关闭汉化可恢复原文。禁用或卸载扩展后，也请刷新原站页面。',
     ])
     expect(texts(container.querySelectorAll('#privacy p'))).toEqual([
@@ -460,16 +463,10 @@ describe('参考信息与删除项', () => {
     ])
     // B4-10：划词翻译写明发送时机、单次上限、按站授权与 CoE 不启用
     const selection = texts(container.querySelectorAll('#selection p')).join('')
-    for (const fact of [
-      '整句要点“翻译”才会发送',
-      '6000',
-      '启用本页划词',
-      '管理自动划词站点',
-      '撤回',
-    ])
+    for (const fact of ['整句要点“翻译”才会发送', '6000', '启用本页划词', '始终启用…', '撤回'])
       expect(selection, fact).toContain(fact)
     const popup = readFileSync(resolve(here, '../../../../poe2-extension/popup.html'), 'utf8')
-    for (const label of ['启用本页划词', '管理自动划词站点']) expect(popup).toContain(label)
+    for (const label of ['启用本页划词', '始终启用…']) expect(popup).toContain(label)
     expect(screen.getByRole('link', { name: '查看权限与隐私说明' }).getAttribute('href')).toBe(
       'https://github.com/pine2D/poe2-tools/blob/main/docs/chrome-extension/privacy.md',
     )

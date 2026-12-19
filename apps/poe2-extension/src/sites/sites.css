@@ -231,14 +231,74 @@ body {
 .native-settings strong {
   margin-right: auto;
 }
-.native-settings select {
-  font: inherit;
-  color: inherit;
-  background: #201d19;
-  border: 1px solid #816741;
-  padding: var(--sp-2);
-}
 .native-settings input {
   accent-color: #d6af6d;
   vertical-align: middle;
+}
+
+.options-nav {
+  flex-wrap: wrap;
+}
+.native-settings > .option-row {
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.choice-message:empty {
+  display: none;
+}
+.choices {
+  display: flex;
+  padding: calc(var(--sp-1) / 2);
+  background: #0f0e0d;
+  border: 1px solid #554933;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 4px #0007;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.choices button {
+  min-width: 34px;
+  min-height: 34px;
+  cursor: pointer;
+  font: 500 var(--fs-body) / 1.35 var(--font-zh-cn);
+  background: none;
+  color: #ccc1b1;
+  border: 1px solid transparent;
+  padding: var(--sp-1) var(--sp-2);
+}
+.choices button:hover {
+  color: #fff0d2;
+}
+.choices button[aria-pressed="true"] {
+  background: linear-gradient(#493b28, #302619);
+  color: #ffe0a3;
+  box-shadow: inset 0 1px #ffedad24;
+  border-color: #a27c47;
+}
+.choices button:focus-visible {
+  outline: 2px solid #efd085;
+  outline-offset: 2px;
+  z-index: 1;
+}
+.settings-about {
+  max-width: 840px;
+  margin: var(--sp-5) auto;
+  padding-inline: var(--sp-4);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.settings-about a {
+  color: var(--title-gold);
+}
+@media (pointer: coarse) {
+  .choices button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .choices button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

@@ -4,6 +4,7 @@ import type { Site } from '../guide/sites'
 import { articleScope, Paragraph, type Part, scanPage, tooltipRegion } from './native'
 import { orb, type Position } from './orb'
 import { originalSelection } from './original'
+import { type PopupState, popupPlans, type Scope } from './popup-state'
 import { type Phase, readingState, reviewReason, unknownName, waitLabel } from './reader-state'
 
 declare const chrome: {
@@ -58,12 +59,23 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
   let ready = false,
     closed = false,
     enabled = true,
+    initialized = false,
     active = false,
     paused = false,
     original = initialOriginal,
     missingService = false,
     setup = false
   let ticket: number | undefined
+  let offer: PopupState['offer']
+  let provider = '',
+    limit = 0,
+    serviceKnown = false
+  let popupSession = crypto.randomUUID()
+  let baseline: Set<string> | undefined
+  let grant: unknown
+  let realm = 'zh-CN'
+  const manualScope = () => JSON.stringify([realm, provider])
+  const approvedGuide = () => consent || (!!provider && grant === manualScope())
   let rewardTimer = 0
   let rewardExpired = false
   let localOnly = site !== 'mobalytics'
@@ -140,6 +152,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       reviewed = confirming = undefined
     if (paused && !state().remaining) {
       paused = false
+      post({ type: 'pause' })
       message = ''
     }
     const v = state()
@@ -173,7 +186,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       ticket,
       original,
       paused,
-      consent,
+      consent: approvedGuide(),
       following: active,
       missingService,
       cached,
@@ -625,6 +638,8 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       return
     }
     port = current
+    popupSession = crypto.randomUUID()
+    serviceKnown = false
     connecting = new Promise((resolve) => {
       const timer = window.setTimeout(() => {
         disconnected(current)
@@ -659,9 +674,12 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         ticket: number
         count: number
         provider: string
+        limit: number
+        locale?: string
         sample: BatchTiming
       }
       if (m.type === 'ready') {
+        realm = m.locale ?? 'zh-CN'
         timing.ready = performance.now()
         ready = true
         finishConnection?.(true)
@@ -674,6 +692,9 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         return
       }
       if (m.type === 'service') {
+        serviceKnown = true
+        provider = m.provider ?? ''
+        limit = m.limit ?? 0
         // 本地没有可用服务才拦截发送。远端拒绝、余额不足或协议中止允许用户主动再试。
         missingService = setup = !m.available
         update()
@@ -694,6 +715,13 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       if (m.type === 'ask') {
         if (!active || original || !Number.isSafeInteger(m.ticket)) return
         ticket = m.ticket
+        offer = {
+          ticket,
+          provider: m.provider,
+          chars: m.chars,
+          count: m.count,
+          stamp: popupSession + ':' + ticket,
+        }
         used = m.used
         message = `已用 ${m.used} 字。再向 ${m.provider} 发送 ${m.count} 段，共 ${m.chars} 字？`
         ui.host.hidden = false
@@ -704,6 +732,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         ticket = undefined
         message = ''
       } else if (m.type === 'halt') {
+        baseline ??= new Set(entries.keys())
         const targets = m.only ?? targetIds()
         targetKeys = undefined
         setup = m.setup
@@ -767,7 +796,104 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       update()
     })
   }
-  function command(action: string, approvedTicket?: number) {
+  function popup(action = 'status', stamp?: string, remember = false): PopupState {
+    if (!live()) return { ok: false }
+    if (!initialized) return { ok: action === 'status', loading: true }
+    if (!enabled) return { ok: true, disabled: true }
+    if (!port) connect()
+    // 只有确认时强制重扫。普通进度查询复用原页的合并扫描，不能反复打断懒加载。
+    if (stamp && ready && !settling) scan()
+    const status = command('status')
+    const v = state()
+    const locked =
+      !ready ||
+      !serviceKnown ||
+      settling ||
+      localOnly ||
+      missingService ||
+      v.busy ||
+      paused ||
+      original ||
+      ticket !== undefined
+    const { plans, ids }: ReturnType<typeof popupPlans> = locked
+      ? { plans: {}, ids: {} }
+      : popupPlans(entries, baseline, popupSession, v.canRetranslate)
+    if (action === 'status') {
+      const result: PopupState = {
+        ok: true,
+        active: v.busy,
+        paused,
+        original,
+        localOnly,
+        settled: v.settled,
+        used,
+        local: status.local ?? 0,
+        done: v.done - (status.local ?? 0),
+        total: v.total - (status.local ?? 0),
+        remaining: v.remaining,
+        failed: v.failed,
+        preservedNames: v.preservedNames,
+        cached: status.cached ?? 0,
+        orbHidden: !!ui.host.hidden,
+        missingService,
+        provider,
+        limit,
+        plans,
+        loading: (!ready || !serviceKnown || settling || (!localOnly && !timing.scan)) && !!port,
+        consent: approvedGuide(),
+        error: !v.busy && !paused && ticket === undefined ? message : '',
+      }
+      if (ticket !== undefined && offer?.ticket === ticket) result.offer = offer
+      return result
+    }
+    if (action === 'show') {
+      ui.host.hidden = false
+      update()
+      return { ok: true }
+    }
+    if (action === 'approve') {
+      if (!ticket || !stamp || offer?.stamp !== stamp || offer.ticket !== ticket)
+        return { ok: false }
+      return command('approve', ticket)
+    }
+    if (action === 'resume') {
+      if (!paused || missingService || !ready) return { ok: false }
+      if (original) command('toggle')
+      return command('resume')
+    }
+    if (['toggle', 'pause', 'stop', 'locate', 'review-locate'].includes(action)) {
+      const result = command(action)
+      if (result.ok && action === 'locate') ui.show('issues')
+      if (result.ok && action === 'review-locate') ui.show('review')
+      return result
+    }
+    const scope = action as Scope
+    if (!stamp || !Object.hasOwn(plans, scope) || plans[scope]?.stamp !== stamp)
+      return { ok: false }
+    const selected =
+      scope === 'added' || scope === 'kept' || scope === 'force' ? new Set(ids[scope]) : undefined
+    const result = command(
+      scope === 'kept' || scope === 'force'
+        ? 'force-start'
+        : scope === 'added'
+          ? 'remaining'
+          : scope,
+      undefined,
+      true,
+      selected,
+    )
+    if (result.ok && remember && scope !== 'force' && scope !== 'kept') {
+      grant = manualScope()
+      void chrome.storage.local.set({ readerGuideConsent: grant })
+    }
+    return result
+  }
+  function command(
+    action: string,
+    approvedTicket?: number,
+    approved = false,
+    selectedIds?: Set<string>,
+  ) {
     if (!enabled || !live()) return { ok: false }
     flush()
     if (action === 'status') {
@@ -875,7 +1001,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         ui.show('settings')
         return { ok: true }
       }
-      if (!paused && !consent) {
+      if (!paused && !approvedGuide() && !approved) {
         pendingStart = action
         ui.show('confirm')
         return { ok: true }
@@ -883,7 +1009,8 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     }
     if (action === 'forget') {
       consent = false
-      void chrome.storage.local.set({ readerConsent: false })
+      grant = undefined
+      void chrome.storage.local.set({ readerConsent: false, readerGuideConsent: false })
     }
     if (action === 'remember-start') {
       consent = true
@@ -913,7 +1040,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       if (action === 'hide-all') void chrome.storage.local.set({ readerHiddenAll: true })
       action = 'hide'
     }
-    ui.host.hidden = false
+    if (['show', 'locate', 'review-locate'].includes(action)) ui.host.hidden = false
     if (action === 'show') {
       void chrome.storage.local.set({
         readerHiddenAll: false,
@@ -932,11 +1059,12 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       autoPending = false
       original = !original
       if (original) {
+        baseline ??= new Set(entries.keys())
         paused = (paused || active) && !state().settled
         active = false
         ticket = undefined
         message = ''
-        post({ type: 'pause' })
+        post({ type: 'pause', ...(paused && { hold: true }) })
       }
       preserve(() => {
         for (const e of entries.values()) apply(e)
@@ -949,8 +1077,9 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       paused = true
       ticket = undefined
       message = ''
-      post({ type: 'pause' })
+      post({ type: 'pause', hold: true })
     } else if (action === 'stop') {
+      baseline ??= new Set(entries.keys())
       const targets = targetIds()
       targetKeys = undefined
       forceOnReady = false
@@ -1022,12 +1151,17 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       paused = setup = original = false
       message = ''
       if (!resuming) {
+        if (!selectedIds && action === 'start') baseline = undefined
         targetKeys =
-          action === 'one' || action === 'retry' || reviewTarget || remainingOnly
+          action === 'one' || action === 'retry' || reviewTarget || remainingOnly || selectedIds
             ? new Set()
             : undefined
         if (targetKeys) post({ type: 'pause' })
         for (const [key, e] of entries) {
+          if (selectedIds) {
+            if (selectedIds.has(e.id)) targetKeys?.add(key)
+            continue
+          }
           if (remainingOnly) {
             if (!e.value && !e.error && !e.skip && !e.local) targetKeys?.add(key)
             continue
@@ -1071,15 +1205,18 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       'readerHiddenAll',
       'readerHidden',
       'readerConsent',
+      'readerGuideConsent',
     ])
     .then((v) => {
       if (!live()) return
+      initialized = true
       if ((v.guideDisabled as string[] | undefined)?.includes(site)) {
         enabled = false
         ui.host.hidden = true
         return
       }
       consent = v.readerConsent === true
+      grant = v.readerGuideConsent
       full = v.readerFull === true
       ui.full(full)
       hiddenSites = Array.isArray(v.readerHidden) ? v.readerHidden : []
@@ -1140,10 +1277,15 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     })
   return {
     command,
+    popup,
     get original() {
       return original
     },
     preferences(changes: Record<string, { newValue?: unknown }>) {
+      if (changes.readerGuideConsent) {
+        grant = changes.readerGuideConsent.newValue
+        update()
+      }
       if (changes.readerConsent) {
         consent = changes.readerConsent.newValue === true
         update()

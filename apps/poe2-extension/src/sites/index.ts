@@ -4,12 +4,17 @@ import { serviceSettings } from '../guide/settings'
 import { sites as guideSites, localeOf } from '../guide/sites'
 import { createIdbStore } from '../guide/store/idb'
 
-import { readSites, SITES_KEY } from '../selection/sites'
+import { normalizeSite, readSites, SITES_KEY, siteKey } from '../selection/sites'
 import { createSitesView } from './view'
 import '../guide/guide.css'
 import './sites.css'
 
 declare const chrome: {
+  runtime: { getManifest(): { version: string } }
+  tabs: {
+    getCurrent(): Promise<{ openerTabId?: number } | undefined>
+    get(id: number): Promise<{ url?: string }>
+  }
   storage: {
     local: {
       get(key: string): Promise<Record<string, unknown>>
@@ -30,7 +35,19 @@ const view = createSitesView(document, {
   contains: (origin) => chrome.permissions.contains({ origins: [origin] }),
   remove: (origin) => chrome.permissions.remove({ origins: [origin] }),
 })
-document.body.append(view.root)
+document.body.prepend(view.root)
+const version = document.querySelector('#version')
+if (version) version.textContent = '版本 ' + chrome.runtime.getManifest().version
+// 用户选择“始终启用”后只预填来源路径。查询串和片段不进入设置地址或历史。
+async function prefill() {
+  const opener = (await chrome.tabs.getCurrent())?.openerTabId
+  if (opener === undefined) return
+  const site = normalizeSite((await chrome.tabs.get(opener)).url ?? '')
+  const input = view.root.querySelector<HTMLInputElement>('input[type=url]')
+  if (!site || !input || input.value || location.hash !== '#add') return
+  input.value = siteKey(site)
+  if (document.activeElement === document.body) input.focus()
+}
 chrome.permissions.onRemoved.addListener(() => {
   void view.refresh()
 })
@@ -43,14 +60,17 @@ async function showOptions() {
     now: Date.now,
   })
   const fromGuide = location.hash === '#guide'
-  const back = el(document, 'button', { class: 'pt-btn', type: 'button', hidden: true }, '返回攻略')
+  const back = el(
+    document,
+    'button',
+    { class: 'pt-btn', type: 'button', hidden: !fromGuide },
+    '返回攻略',
+  )
   back.onclick = () => window.close()
   const { settings, fillSettings } = serviceSettings(store, guideChrome.writePrefs, {
     standalone: true,
     loaded() {},
-    cleared() {
-      back.hidden = true
-    },
+    cleared() {},
     close() {},
     async saved() {
       back.hidden = !fromGuide
@@ -63,26 +83,78 @@ async function showOptions() {
   const native = el(document, 'section', { class: 'native-settings sites-settings' })
   const read = async (key: string) => (await chrome.storage.local.get(key))[key]
   const write = (key: string, value: unknown) => chrome.storage.local.set({ [key]: value })
-  const locale = el(
-    document,
-    'select',
-    { 'aria-label': '翻译语言' },
-    el(document, 'option', { value: 'zh-CN' }, '国服简体'),
-    el(document, 'option', { value: 'zh-TW' }, '台服繁体'),
-  )
-  locale.value = localeOf(await read('guideLocale'))
-  locale.onchange = () => void write('guideLocale', locale.value)
-  const limit = el(
-    document,
-    'select',
-    { 'aria-label': '最大并发请求数' },
-    ...[1, 2, 3, 4, 5, 6].map((n) => el(document, 'option', { value: String(n) }, String(n))),
-  )
-  limit.value = String((await read('guideMaximum')) ?? 6)
-  limit.onchange = () => void write('guideMaximum', Number(limit.value))
+  const note = el(document, 'p', { role: 'status', class: 'choice-message' })
+  function choices(
+    title: string,
+    values: string[][],
+    selected: string,
+    save: (value: string) => Promise<void>,
+    requiresIdle = false,
+  ) {
+    const box = el(document, 'div', { role: 'group', 'aria-label': title, class: 'choices' })
+    for (const [value, label] of values) {
+      if (!label || !value) continue
+      const button = el(
+        document,
+        'button',
+        { type: 'button', 'aria-pressed': String(value === selected) },
+        label,
+      )
+      button.onclick = async () => {
+        if (box.ariaBusy === 'true' || button.getAttribute('aria-pressed') === 'true') return
+        box.ariaBusy = 'true'
+        note.textContent = ''
+        try {
+          if (requiresIdle) {
+            try {
+              await guideChrome.requireIdle()
+            } catch (e) {
+              note.textContent = (e as Error).message
+              return
+            }
+          }
+          await save(value)
+          for (const item of box.children)
+            item.setAttribute('aria-pressed', String(item === button))
+        } catch {
+          note.textContent = '未能保存' + title + '，请重试。'
+        } finally {
+          box.removeAttribute('aria-busy')
+        }
+      }
+      box.append(button)
+    }
+    return el(document, 'div', { class: 'option-row' }, el(document, 'strong', {}, title), box)
+  }
   native.append(
-    el(document, 'label', {}, '翻译语言 ', locale),
-    el(document, 'label', {}, '最大并发请求数 ', limit),
+    el(document, 'h1', {}, '攻略汉化'),
+    choices(
+      '游戏服务器',
+      [
+        ['zh-CN', '国服简体'],
+        ['zh-TW', '台服繁体'],
+      ],
+      localeOf(await read('guideLocale')),
+      (v) => write('guideLocale', v),
+      true,
+    ),
+    choices(
+      '最大并发请求数',
+      [1, 2, 3, 4, 5, 6].map((n) => [String(n), String(n)]),
+      String((await read('guideMaximum')) ?? 6),
+      (v) => write('guideMaximum', Number(v)),
+    ),
+    choices(
+      '划词方式',
+      [
+        ['flag', '点击浮标'],
+        ['auto', '选中即查本地'],
+        ['key', '仅快捷键'],
+      ],
+      String((await read('readerSelection')) ?? 'flag'),
+      (v) => write('readerSelection', v),
+    ),
+    note,
   )
   const usage = el(document, 'p')
   async function refreshUsage() {
@@ -100,6 +172,8 @@ async function showOptions() {
       else values.delete(site)
       await write(key, [...values])
     }
+    local.setAttribute('aria-label', name + ' 本地汉化')
+    auto.setAttribute('aria-label', name + ' 自动 AI 翻译')
     local.checked = !(await list('guideDisabled')).includes(site)
     auto.checked = (await list('guideAuto')).includes(site)
     auto.disabled = !local.checked
@@ -122,6 +196,7 @@ async function showOptions() {
       void set('guideAuto', auto.checked)
     }
     const clear = el(document, 'button', { type: 'button', class: 'pt-btn' }, '清除缓存')
+    clear.setAttribute('aria-label', '清除 ' + name + ' 缓存')
     clear.onclick = async () => {
       if (confirm(`清除 ${name} 的攻略译文缓存？`)) {
         await store.clearCache(site)
@@ -148,7 +223,11 @@ async function showOptions() {
   for (const [id, title] of sections) nav.append(el(document, 'a', { href: `#${id}` }, title))
   const select = () => {
     const current =
-      location.hash === '#sites' ? 'sites' : location.hash === '#native' ? 'native' : 'service'
+      location.hash === '#sites' || location.hash === '#add'
+        ? 'sites'
+        : location.hash === '#native'
+          ? 'native'
+          : 'service'
     for (const [id, , root] of sections) {
       const active = current === id
       root.hidden = !active
@@ -160,6 +239,7 @@ async function showOptions() {
   await fillSettings()
   document.body.prepend(nav, service, native)
   select()
+  if (location.hash === '#add') void prefill().catch(() => {})
   window.addEventListener('hashchange', select)
   window.addEventListener('beforeunload', (e) => {
     if (service.querySelector('.unsaved-service:not([hidden]),.unsaved-limits:not([hidden])'))

@@ -1088,7 +1088,7 @@ it('查看原文即暂停跟随，切阶段、恢复中文和迟到的追加确�
     r.receive({ type: 'ask', ticket: 1, used: 4995, chars: 84, count: 3 })
     r.send.mockClear()
     r.command('toggle')
-    expect(r.send).toHaveBeenCalledWith({ type: 'pause' })
+    expect(r.send).toHaveBeenCalledWith({ type: 'pause', hold: true })
     r.receive({ type: 'text', id, text: '第一阶段。', origin: 'engine' })
     r.receive({ type: 'ask', ticket: 2, used: 4995, chars: 84, count: 3 })
     r.command('approve')
@@ -1130,6 +1130,72 @@ it('追加用量提示撤销后旧按钮无效，确认只发当前票据，统�
     expect(r.send).toHaveBeenCalledWith({ type: 'approve', ticket: 2 })
     r.receive({ type: 'request', chars: 52 })
     expect(r.command('status')).toMatchObject({ used: 5047, ask: false })
+  } finally {
+    r.close()
+  }
+})
+
+const popupArticle =
+  '<main><div class="entry-content"><p>Read this guide.</p><p>Next step.</p></div></main>'
+it('弹窗原位确认绑定本篇和段落，即使同字数换段也要重新核对', async () => {
+  const r = await start({}, 'maxroll', popupArticle)
+  try {
+    r.receive({ type: 'service', available: true, provider: 'api.example', limit: 20000 })
+    const state = r.popup()
+    expect(state.plans?.start).toMatchObject({ count: 2, chars: 26 })
+    expect(state.provider).toBe('api.example')
+    expect(r.send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'start' }))
+    document.querySelector('p')!.textContent = 'Open this guide.'
+    expect(r.popup('start', state.plans?.start?.stamp).ok).toBe(false)
+    expect(r.send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'start' }))
+    const current = r.popup()
+    expect(r.popup('start', current.plans?.start?.stamp).ok).toBe(true)
+    expect(r.send).toHaveBeenCalledWith({ type: 'start' })
+    expect(shown).not.toHaveBeenCalledWith('confirm')
+  } finally {
+    r.close()
+  }
+})
+
+it('弹窗分开新展开、失败、全部未译，新增授权不能带出前两种旧段', async () => {
+  const r = await start({}, 'maxroll', popupArticle)
+  try {
+    r.receive({ type: 'service', available: true, provider: 'api.example' })
+    r.receive({ type: 'failed', id: 'b1', message: '超时' })
+    r.command('toggle')
+    document
+      .querySelector('p')!
+      .parentElement!.insertAdjacentHTML('beforeend', '<p>New paragraph.</p>')
+    r.command('toggle')
+    const { plans } = r.popup()
+    expect(plans?.start?.count).toBe(3)
+    expect(plans?.retry?.count).toBe(1)
+    expect(plans?.added?.count).toBe(1)
+    expect(r.popup('added', plans?.added?.stamp).ok).toBe(true)
+    expect(r.send).toHaveBeenCalledWith({ type: 'start', only: 'b3' })
+    expect(r.popup('retry', plans?.retry?.stamp).ok).toBe(false)
+  } finally {
+    r.close()
+  }
+})
+
+it('弹窗只有当前追加单可以批准，手动显球不撤销全局隐藏', async () => {
+  const r = await start({ readerHiddenAll: true, readerConsent: true }, 'maxroll', popupArticle)
+  try {
+    r.receive({ type: 'service', available: true, provider: 'api.example' })
+    expect(r.popup().orbHidden).toBe(true)
+    r.popup('show')
+    expect(r.set).not.toHaveBeenCalled()
+    r.command('start')
+    const ask = { type: 'ask', ticket: 17, count: 2, chars: 26, used: 999, provider: 'api.example' }
+    r.receive(ask)
+    const state = r.popup()
+    expect(state.offer).toMatchObject({ ticket: 17, count: 2, chars: 26, provider: 'api.example' })
+    r.receive({ type: 'withdraw', ticket: 17 })
+    r.receive({ ...ask, ticket: 18 })
+    expect(r.popup('approve', state.offer?.stamp).ok).toBe(false)
+    expect(r.popup('approve', r.popup().offer?.stamp).ok).toBe(true)
+    expect(r.send).toHaveBeenCalledWith({ type: 'approve', ticket: 18 })
   } finally {
     r.close()
   }

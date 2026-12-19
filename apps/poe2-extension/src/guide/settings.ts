@@ -7,7 +7,7 @@ import { createSettingsView } from './view-settings'
 
 export function serviceSettings(
   store: GuideStore,
-  savePrefs: (prefs: GuidePrefs) => Promise<void>,
+  savePrefs: (prefs: GuidePrefs, credentialsChanged?: boolean) => Promise<void>,
   options: {
     standalone: boolean
     saved(): Promise<void>
@@ -21,24 +21,33 @@ export function serviceSettings(
     {
       async onSave(values) {
         const prefs = await guideChrome.readPrefs()
-        const resolved = resolveConfig(values, await store.getKey(), prefs.confirmedOrigins)
+        const previous = await store.getKey()
+        const resolved = resolveConfig(values, previous, prefs.confirmedOrigins)
         if (!resolved.ok) return resolved.error
+        const changed =
+          previous?.apiKey !== resolved.record.apiKey ||
+          previous.baseUrl !== resolved.record.baseUrl
+        await guideChrome.requireIdle()
         await store.putKey(resolved.record)
-        await savePrefs({
-          ...prefs,
-          provider: values.provider,
-          customBaseUrl:
-            values.provider === 'custom' ? resolved.config.baseUrl : prefs.customBaseUrl,
-          customModel: values.provider === 'custom' ? resolved.config.model : prefs.customModel,
-          extraBody: values.extraBody,
-          confirmedOrigins: [...new Set([...prefs.confirmedOrigins, resolved.origin])],
-        })
+        await savePrefs(
+          {
+            ...prefs,
+            provider: values.provider,
+            customBaseUrl:
+              values.provider === 'custom' ? resolved.config.baseUrl : prefs.customBaseUrl,
+            customModel: values.provider === 'custom' ? resolved.config.model : prefs.customModel,
+            extraBody: values.extraBody,
+            confirmedOrigins: [...new Set([...prefs.confirmedOrigins, resolved.origin])],
+          },
+          changed,
+        )
         await options.saved()
         return null
       },
       async onSaveLimits(charLimit, cacheLimitMb) {
         const error = limitError('charLimit', charLimit) ?? limitError('cacheLimitMb', cacheLimitMb)
         if (error) throw new Error(error)
+        await guideChrome.requireIdle()
         await savePrefs({ ...(await guideChrome.readPrefs()), charLimit, cacheLimitMb })
       },
       async onTest(values, signal) {
@@ -79,15 +88,19 @@ export function serviceSettings(
         await store.clearCache()
       },
       async onClearAll() {
+        await guideChrome.requireIdle()
         await store.clearAll()
         const prefs = await guideChrome.readPrefs()
-        await savePrefs({
-          ...prefs,
-          confirmedOrigins: [],
-          customBaseUrl: '',
-          customModel: '',
-          extraBody: '',
-        })
+        await savePrefs(
+          {
+            ...prefs,
+            confirmedOrigins: [],
+            customBaseUrl: '',
+            customModel: '',
+            extraBody: '',
+          },
+          true,
+        )
         options.cleared()
       },
       onRefresh: () => fillSettings(),

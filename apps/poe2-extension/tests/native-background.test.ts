@@ -3,7 +3,7 @@ import { resolve as resolvePath } from 'node:path'
 import type { ChatMessage, StatResolver } from '@poe2-tools/guide-core'
 import { expect, it, vi } from 'vitest'
 import { pool } from '../src/background/pool'
-import { runQuick } from '../src/background/quick'
+import { readerBusy, runQuick } from '../src/background/quick'
 import { EngineError } from '../src/guide/engines/openai'
 import { DEFAULT_PREFS } from '../src/guide/prefs'
 import { createMemoryStore } from '../src/guide/store/memory'
@@ -168,6 +168,34 @@ function fixture(
     vi.waitFor(() => expect(messages).toHaveBeenCalledWith(expect.objectContaining({ type, id })))
   return { send, close, messages, run, sync, wait, store, loadEngine, service }
 }
+
+it('在途响应返回前禁止改服务，暂停也不放行，交付完成后允许保存', async () => {
+  const r = fixture()
+  let finish = () => {}
+  const wait = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  try {
+    r.run.mockImplementationOnce(async (_, emit) => {
+      await wait
+      emit('<t id="b1">请仔细阅读第一段。</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    r.sync(['b1'])
+    expect(readerBusy()).toBe(false)
+    r.send({ type: 'start' })
+    await vi.waitFor(() => expect(r.run).toHaveBeenCalledOnce())
+    expect(readerBusy()).toBe(true)
+    r.send({ type: 'pause' })
+    expect(readerBusy()).toBe(true)
+    finish()
+    await r.wait('text', 'b1')
+    await vi.waitFor(() => expect(readerBusy()).toBe(false))
+  } finally {
+    finish()
+    r.close()
+  }
+})
 
 it('台服标题与链接只查完整名称，缺阶无请求，多词地名在正文和链接共用', async () => {
   const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, 'zh-TW')

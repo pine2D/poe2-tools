@@ -48,8 +48,7 @@ afterEach(() => {
 
 // 真实弹窗：标题栏到页脚整段，不含模块脚本
 const POPUP =
-  readFileSync('apps/poe2-extension/popup.html', 'utf8').match(/<header[\s\S]*<\/footer>/)?.[0] ??
-  ''
+  readFileSync('apps/poe2-extension/popup.html', 'utf8').match(/<header[\s\S]*<\/main>/)?.[0] ?? ''
 // 精简替身：状态块、两个开关、设置提示行与重试（id、class 与 popup.html 一致）
 const PAGE =
   '<div id="page" class="page" data-kind="reading" role="status" aria-live="polite">' +
@@ -322,25 +321,20 @@ it('外部停用令原焦点开关不可用时返回启用开关', async () => {
   expect(document.activeElement).toBe(enabled)
 })
 
-it('页脚两段：manifest 版本与检查更新；完整非官方声明与版权句，不再写短署名与“预览版”', async () => {
+it('设置页保留更新入口和完整声明，弹窗打开设置不离开原站', () => {
   document.body.innerHTML = POPUP
-  storage.read.mockResolvedValue({ enabled: true, bilingual: false })
-  storage.version.mockReturnValue('0.4.0')
-  await import('../src/popup/index')
-  expect(document.querySelector('#version')?.textContent).toBe('版本 0.4.0')
+  expect(document.querySelector('#options')?.getAttribute('href')).toBe('sites.html')
+  document.body.innerHTML =
+    readFileSync('apps/poe2-extension/sites.html', 'utf8').match(/<footer[\s\S]*<\/footer>/)?.[0] ??
+    ''
   const link = document.querySelector<HTMLAnchorElement>('#check-update')
   expect(link?.getAttribute('href')).toBe('https://poe2-tools.pine2d.com/extension/')
   expect(link?.getAttribute('target')).toBe('_blank')
   expect(link?.getAttribute('rel')).toBe('noopener noreferrer')
   expect(link?.textContent).toBe('检查更新')
-  const paragraphs = document.querySelectorAll('footer p')
-  expect(paragraphs).toHaveLength(2)
-  expect(paragraphs[1]?.textContent).toBe(
+  expect(document.querySelector('footer')?.textContent).toContain(
     '非官方工具，与 Grinding Gear Games、腾讯及 Craft of Exile 无关联，也未获其认可。游戏文本版权归各权利方所有。',
   )
-  const footer = document.querySelector('footer')?.textContent ?? ''
-  expect(footer).not.toContain('PoE2 中文助手 · 非官方')
-  expect(footer).not.toContain('预览')
 })
 
 async function setupFull(settings = { enabled: true, bilingual: false }) {

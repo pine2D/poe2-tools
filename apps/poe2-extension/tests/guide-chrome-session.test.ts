@@ -55,5 +55,20 @@ it('更换接收攻略的服务后重新确认，普通设置保留授权', asyn
     customBaseUrl: 'https://example.org/api',
   }
   await guideChrome.writePrefs(next)
-  expect(set).toHaveBeenLastCalledWith({ guide: next, guideAuto: [], readerConsent: false })
+  expect(set).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      guide: next,
+      guideAuto: [],
+      readerConsent: false,
+      readerGuideConsent: false,
+    }),
+  )
+  await guideChrome.writePrefs(ordinary, true)
+  expect(set).toHaveBeenLastCalledWith({
+    guide: ordinary,
+    guideAuto: [],
+    readerConsent: false,
+    readerGuideConsent: false,
+    readerServiceRevision: expect.any(String),
+  })
 })

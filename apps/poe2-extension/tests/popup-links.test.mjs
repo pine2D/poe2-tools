@@ -16,6 +16,9 @@ it('只接受包内 assets 资源与“检查更新”链接', () => {
   expect(POPUP_LINKS).toEqual([
     'sites.html',
     'sites.html#sites',
+    'sites.html#native',
+    'sites.html#add',
+    'sites.html#guide',
     'https://poe2-tools.pine2d.com/extension/',
   ])
   expect(popupReferences(`${ASSETS}${UPDATE}`)).toEqual([
@@ -59,7 +62,15 @@ it.each([
 it('源码 popup.html 的链接都在名单里', async () => {
   const html = await readFile(new URL('../popup.html', import.meta.url), 'utf8')
   const links = [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((match) => match[1])
-  expect(links).toEqual(POPUP_LINKS)
+  for (const href of links) expect(POPUP_LINKS).toContain(href)
+  expect(links).toEqual(
+    expect.arrayContaining([
+      'sites.html',
+      'sites.html#sites',
+      'sites.html#native',
+      'sites.html#add',
+    ]),
+  )
 })
 
 it('弹窗样式里的 @import 与外部 url() 都被找出，包内与 data: 引用不算', () => {

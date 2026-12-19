@@ -40,8 +40,8 @@ async function boot(root: Element) {
   // controller 在下方创建；这些回调只会在用户操作时执行，届时已经赋值。
   let controller: Controller
   let readScope: ReadScope = 'full'
-  const savePrefs = async (next: typeof prefs) => {
-    await guideChrome.writePrefs(next)
+  const savePrefs = async (next: typeof prefs, credentialsChanged?: boolean) => {
+    await guideChrome.writePrefs(next, credentialsChanged)
     prefs = next
   }
 

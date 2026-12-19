@@ -7,6 +7,7 @@ import { parseRules } from '../../../packages/ui-theme/src/testing/css.ts'
 import * as provenance from '../src/provenance.ts'
 
 const html = await readFile(new URL('../popup.html', import.meta.url), 'utf8')
+const settings = await readFile(new URL('../sites.html', import.meta.url), 'utf8')
 const css = await readFile(new URL('../src/popup/popup.css', import.meta.url), 'utf8')
 const coverage = JSON.parse(
   await readFile(
@@ -28,8 +29,11 @@ it('实际使用衬线的标题与分组由独立 popup 字体覆盖', async () 
     ...html.matchAll(
       /<(?:h1|h2)\b[^>]*class="(?:titlebar__title|popup-heading)"[^>]*>([^<]*)<\/(?:h1|h2)>/g,
     ),
-  ].map((m) => m[1])
-  expect(serif).toEqual(['PoE2 中文助手', 'CoE 中文显示', '网页翻译'])
+  ]
+    .map((m) => m[1])
+    .filter(Boolean)
+  expect(serif).toEqual(['PoE2 中文助手', '选择游戏服务器', '当前页面'])
+  serif.push('浏览器内部页', '升级攻略')
   for (const value of serif)
     for (const ch of value.replace(/\s/g, '')) expect(chars.has(ch), ch).toBe(true)
   const popupText = await readFile(
@@ -62,22 +66,11 @@ it('去掉副标题、“使用前”框、左侧色条与 ✓ 字形（第三�
   expect(code).not.toMatch(/left\s*\/\s*2px\s+100%/)
 })
 
-it('页脚恰为两段：版本与检查更新；宝石母题、完整声明与版权句（第三期 A）', () => {
-  const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'))
-  expect(footer.match(/<p\b/g)).toHaveLength(2)
-  const order = [
-    'id="version"',
-    'id="check-update"',
-    'pt-motif--gem',
-    FULL_DISCLAIMER,
-    '游戏文本版权归各权利方所有。',
-  ]
-  const at = order.map((s) => footer.indexOf(s))
-  expect(at.every((i) => i >= 0)).toBe(true)
-  expect([...at].sort((a, b) => a - b)).toEqual(at)
-  expect(footer).toContain(`${FULL_DISCLAIMER}游戏文本版权归各权利方所有。</p>`)
-  expect(footer).not.toContain('PoE2 中文助手 · 非官方')
-  expect(footer).not.toContain('pt-provenance')
+it('工具栏含简短署名，版本、更新和完整声明移到设置，保留版权句', () => {
+  expect(html).toContain('class="unofficial">非官方')
+  expect(html).not.toContain('<footer')
+  expect(settings).toContain(FULL_DISCLAIMER + '游戏文本版权归各权利方所有。')
+  expect(settings).toMatch(/id="version".*id="check-update"/)
 })
 
 it('两个开关是 role=switch 的 checkbox，右侧状态文字 aria-hidden', () => {
@@ -94,21 +87,16 @@ it('弹窗不套 pt-frame、没有 pt-forge-btn（spec §4.2 白名单）', () =
   expect(html).not.toMatch(/pt-frame|pt-forge-btn/)
 })
 
-it('根节点给出 360×600 自然尺寸，正文在较矮视口内滚动；不用视口单位决定窗口宽度', () => {
-  const body = parseRules(css).findLast((r) => r.selectors.includes('body'))
-  const root = parseRules(css).findLast((r) => r.selectors.includes(':root'))
-  expect(root?.declarations.get('width')).toBe('360px')
-  expect(root?.declarations.get('height')).toBe('600px')
-  expect(root?.declarations.has('max-height')).toBe(false)
-  expect(root?.declarations.get('overflow')).toBe('hidden')
-  expect(root?.declarations.get('scrollbar-width')).toBe('none')
-  expect(body?.declarations.get('width')).toBe('100%')
-  expect(body?.declarations.get('height')).toBe('100%')
-  expect(body?.declarations.get('max-height')).toBe('100vh')
-  expect(body?.declarations.get('overflow-y')).toBe('auto')
-  for (const rule of parseRules(css))
-    for (const prop of ['width', 'min-width', 'max-width'])
-      expect(rule.declarations.get(prop) ?? '').not.toMatch(/\d(?:d|s|l)?v(?:w|h|i|b|min|max)\b/)
+it('360px 弹窗随内容伸缩，600px 以上能滚动，不受 Chrome 初始矮视口限制', () => {
+  const rules = parseRules(css)
+  const root = rules.find((r) => r.selectors.includes(':root')).declarations
+  const body = rules.find((r) => r.selectors.includes('body')).declarations
+  expect(root.get('width')).toBe('360px')
+  expect(root.has('height')).toBe(false)
+  expect(body.has('height')).toBe(false)
+  expect(body.get('max-height')).toBe('600px')
+  expect(body.get('overflow-y')).toBe('auto')
+  expect(css).not.toMatch(/\d(?:d|s|l)?v(?:w|h|i|b|min|max)\b/)
 })
 
 it('“重试读取”在 hidden 时不被 pt-btn 的 display 覆盖', () => {
@@ -119,12 +107,7 @@ it('弹窗样式只引入 ui-theme 的令牌、母题、所需组件与 popup �
   const imports = [...css.matchAll(/@import\s+"([^"]+)"/g)].map((m) => m[1])
   expect(imports).toEqual([
     '@poe2-tools/ui-theme/tokens.css',
-    '@poe2-tools/ui-theme/motif.css',
-    '@poe2-tools/ui-theme/components/motif.css',
-    '@poe2-tools/ui-theme/components/divider.css',
-    '@poe2-tools/ui-theme/components/btn.css',
     '@poe2-tools/ui-theme/components/switch.css',
-    '@poe2-tools/ui-theme/components/provenance.css',
     '@poe2-tools/ui-theme/popup-fonts.css',
   ])
   expect(css).not.toMatch(/#192330|#223142|#42566d|#a7d7fa/)
@@ -137,28 +120,13 @@ it('开关禁用时右侧状态文字也降到 --ink-3（B.12 修订 3）', () =
   expect(rule?.declarations.get('color')).toBe('var(--ink-3)')
 })
 
-// ---- 0.10.1：网页翻译与 CoE 中文显示分别命名 ----
-it('网页翻译与 CoE 中文显示独立分组，状态块和开关归于 CoE', () => {
-  const main = html.slice(html.indexOf('<main>') + '<main>'.length, html.indexOf('</main>'))
-  expect(main).toContain('<section aria-labelledby="reading-heading">')
-  expect(main).toContain('<section aria-labelledby="coe-heading">')
-  const groupStyle = parseRules(css).findLast((r) => r.selectors.includes('.popup-heading'))
-  expect(groupStyle?.declarations.get('font')).toContain('var(--pt-serif)')
-  const order = [
-    'id="coe-heading"',
-    'id="page"',
-    'id="enabled"',
-    'id="bilingual"',
-    'id="status"',
-    'id="retry"',
-    'class="pt-divider popup-divider"',
-    'id="reading-heading"',
-    'id="translate"',
-    'id="translate-error"',
-  ]
-  const at = order.map((s) => main.indexOf(s))
-  expect(at.every((i) => i >= 0)).toBe(true)
-  expect([...at].sort((a, b) => a - b)).toEqual(at)
+it('按页面启用独立面板，默认不露出错误页面的操作', () => {
+  for (const id of ['coe', 'web', 'guide', 'restricted'])
+    expect(html).toContain('<section id="' + id + '" aria-label=')
+  expect(html.match(/<section [^>]+hidden>/g)).toHaveLength(5)
+  expect(html).not.toContain('<select')
+  expect(html).toMatch(/id="coe"[^>]+>[\s\S]+id="page"[\s\S]+id="enabled"[\s\S]+id="bilingual"/)
+  expect(html).toContain('aria-label="打开设置"')
 })
 
 it('状态块是 polite 的 status 区域；唯一动作是默认隐藏的安静按钮“刷新页面”；图标由脚本插入', () => {
@@ -170,30 +138,9 @@ it('状态块是 polite 的 status 区域；唯一动作是默认隐藏的安静
   expect(reload?.[0]).toContain('type="button"')
   expect(reload?.[0]).toMatch(/\shidden[\s>]/)
   expect(reload?.[1]).toBe('刷新页面')
-  expect(html).not.toContain('<svg')
+  expect(html).toContain('<svg class="titlebar__logo" aria-hidden="true"')
   expect(html.match(/<h2\b/g)).toHaveLength(2)
   expect(css.replace(/\s+/g, '')).toContain('.page__action[hidden]{display:none')
-})
-
-it('主操作仅翻译此页使用绯红锻金，划词使用锻铁次操作，其余保留安静次入口', () => {
-  const buttons = [...html.matchAll(/<button\b[^>]*class="([^"]*)"/g)].map((m) => m[1])
-  expect(buttons).toHaveLength(4)
-  expect(buttons.filter((cls) => cls.includes('pt-btn--primary'))).toHaveLength(1)
-  expect(buttons.filter((cls) => cls.includes('pt-btn--quiet'))).toHaveLength(2)
-  expect(html).not.toContain('pt-motif--logo')
-  expect(html).not.toContain('pt-motif--knot')
-})
-
-it('翻译此页按钮默认隐藏，移除旧侧栏说明', () => {
-  const translate = html.match(/<button[^>]*id="translate"[^>]*>/)?.[0] ?? ''
-  expect(translate).toContain('class="pt-btn pt-btn--primary translate"')
-  expect(translate).toMatch(/\shidden[\s>]/)
-  expect(html).not.toContain('id="guide-notice"')
-  const rules = parseRules(css)
-  for (const selector of ['.translate[hidden]', '.guide-notice[hidden]']) {
-    const rule = rules.find((r) => r.selectors.includes(selector))
-    expect(rule?.declarations.get('display')).toBe('none')
-  }
 })
 
 it('状态图标颜色：生效中 --ok、部分生效 --miss、未生效 --danger、已关闭 --ink-2、读取中 --ink-3（形状另行区分）', () => {
@@ -218,28 +165,21 @@ it('设置提示行平时不占高度：不设 min-height，只在有字时留�
   expect(html).toMatch(/<p id="status"[^>]*data-tone="idle"[^>]*><\/p>/)
 })
 
-it('Zone B 桌面紧凑开关行（38px，非 CoE 页 34px 并隐藏说明）；触控设备（pointer: coarse）升回 48px / 44px；正文滚动条细窄低调', () => {
+it('桌面与触控保持紧凑阶梯、按键焦点和减弱动态效果', () => {
   const rules = parseRules(css)
-  const base = (selector) =>
-    rules.findLast((r) => r.atRules.length === 0 && r.selectors.includes(selector))
-  const coarse = (selector) =>
-    rules.findLast(
-      (r) => r.atRules.some((a) => /pointer:\s*coarse/.test(a)) && r.selectors.includes(selector),
-    )
-  expect(base('.setting')?.declarations.get('min-height')).toBe('38px')
-  const compactSmall = base('section:has(.page[data-scope="elsewhere"]) .setting small')
-  expect(compactSmall?.declarations.get('display')).toBe('none')
-  expect(
-    base('section:has(.page[data-scope="elsewhere"]) .setting')?.declarations.get('min-height'),
-  ).toBe('34px')
-  expect(coarse('.setting')?.declarations.get('min-height')).toBe('48px')
-  expect(
-    coarse('section:has(.page[data-scope="elsewhere"]) .setting')?.declarations.get('min-height'),
-  ).toBe('44px')
-  const body = rules.findLast(
-    (r) => r.selectors.includes('body') && r.declarations.has('scrollbar-width'),
-  )
-  expect(body?.declarations.get('scrollbar-width')).toBe('thin')
-  expect(body?.declarations.get('scrollbar-color')).toBe('var(--line-2) transparent')
-  expect(html).toMatch(/<a class="site-settings-link" href="sites.html"/)
+  const height = (selector, coarse) =>
+    rules
+      .filter(
+        (r) =>
+          r.selectors.includes(selector) &&
+          r.atRules.some((a) => a.includes('pointer: coarse')) === coarse,
+      )
+      .map((r) => r.declarations.get('min-height'))
+      .filter(Boolean)
+  expect(height('button', false)).toContain('34px')
+  expect(height('button', true)).toContain('44px')
+  expect(height('.setting', true)).toContain('48px')
+  expect(css).toContain('prefers-reduced-motion: reduce')
+  expect(css).toContain('forced-colors: active')
+  expect(css).toContain(':focus-visible')
 })

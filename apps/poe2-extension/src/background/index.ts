@@ -8,7 +8,7 @@ import { createIdbStore } from '../guide/store/idb'
 import { readSites, SITES_KEY, siteMatches, sitePermission } from '../selection/sites'
 import { createSelectionBroker, type SelectionPort, type Sender } from './broker'
 import { pool } from './pool'
-import { runQuick } from './quick'
+import { readerBusy, runQuick } from './quick'
 
 interface BackgroundChrome {
   runtime: {
@@ -258,6 +258,10 @@ chrome.runtime.onConnect.addListener((port) => {
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const m = message as { type?: string } | null
   if (!m || sender.id !== chrome.runtime.id) return
+  if (m.type === 'reader-busy' && sender.url?.startsWith(chrome.runtime.getURL(''))) {
+    reply({ busy: readerBusy() })
+    return
+  }
   const fromGuide =
     sender.frameId === 0 && !!sender.documentId && !!sender.url?.startsWith('https://')
   if (fromGuide && sender.tab?.id !== undefined && m.type === 'quick-warm') {

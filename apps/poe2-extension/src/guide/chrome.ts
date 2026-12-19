@@ -19,7 +19,11 @@ interface GuideChrome {
       args?: [PageCommand]
     }): Promise<Array<{ result?: unknown }>>
   }
-  runtime: { getURL(path: string): string; getManifest(): { version: string } }
+  runtime: {
+    getURL(path: string): string
+    getManifest(): { version: string }
+    sendMessage(m: object): Promise<{ busy: boolean }>
+  }
 }
 declare const chrome: GuideChrome
 
@@ -76,19 +80,33 @@ async function command<T>(tabId: number, payload: PageCommand): Promise<T> {
 }
 
 export const guideChrome = {
+  async requireIdle() {
+    const state = await chrome.runtime.sendMessage({ type: 'reader-busy' }).catch(() => null)
+    if (state?.busy) throw Error('请先停止攻略翻译，或等翻译结束后再试。')
+    if (state?.busy !== false) throw Error('无法确认翻译进度，请重新打开设置。')
+  },
   tabId(): number | null {
     return parseTabId(location.href)
   },
   async readPrefs(): Promise<GuidePrefs> {
     return prefsFrom((await chrome.storage.local.get('guide')).guide)
   },
-  async writePrefs(prefs: GuidePrefs): Promise<void> {
+  async writePrefs(prefs: GuidePrefs, credentialsChanged = false): Promise<void> {
     const previous = await guideChrome.readPrefs()
     const changed =
       previous.provider !== prefs.provider ||
       (prefs.provider === 'custom' && previous.customBaseUrl !== prefs.customBaseUrl)
     await chrome.storage.local.set(
-      changed ? { guide: prefs, guideAuto: [], readerConsent: false } : { guide: prefs },
+      changed || credentialsChanged
+        ? {
+            guide: prefs,
+            guideAuto: [],
+            readerConsent: false,
+            readerGuideConsent: false,
+            // 同地址换 Key 也要让旧确认和连接失效，只写随机版本号。
+            readerServiceRevision: crypto.randomUUID(),
+          }
+        : { guide: prefs },
     )
   },
   // 注入只注册页面会话；后续命令只传范围/文本/编号，不传服务设置。

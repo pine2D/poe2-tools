@@ -1,3 +1,4 @@
+import type { PopupState } from '../extract/popup-state'
 import { type GuidePrefs, prefsFrom } from '../guide/prefs'
 
 // 只给弹窗用：不放进 platform.ts，否则 CoE 的 content.js 会把攻略翻译代码一起打包，产物字节随之改变。
@@ -7,11 +8,12 @@ interface GuideChromeApi {
   }
   storage: {
     local: {
-      get(key: string): Promise<Record<string, unknown>>
+      get(key: string | string[]): Promise<Record<string, unknown>>
       set(value: Record<string, unknown>): Promise<void>
     }
   }
   tabs: {
+    create(options: { url: string; openerTabId: number }): Promise<unknown>
     sendMessage(
       id: number,
       m: object,
@@ -31,6 +33,9 @@ interface GuideChromeApi {
 declare const chrome: GuideChromeApi
 
 export const guidePlatform = {
+  startup: () =>
+    chrome.storage.local.get(['guideLocale', 'guide', 'settings', 'selectionSites', 'guideAuto']),
+  openAdd: (openerTabId: number) => chrome.tabs.create({ url: 'sites.html#add', openerTabId }),
   selection: (tabId: number, action: 'status' | 'enable' | 'disable') =>
     chrome.runtime.sendMessage({ type: `selection-${action}`, tabId }),
   /** 当前活动标签页地址；没有 activeTab 授权或拿不到时为 undefined */
@@ -46,6 +51,14 @@ export const guidePlatform = {
   },
   command: (id: number, path: string, action: string) =>
     chrome.tabs.sendMessage(id, { action, path }),
+  popup: (
+    id: number,
+    path: string,
+    action: string,
+    stamp?: string,
+    remember?: boolean,
+  ): Promise<PopupState> =>
+    chrome.tabs.sendMessage(id, { popup: true, action, path, stamp, remember }),
   read: async (key: string) => (await chrome.storage.local.get(key))[key],
   write: (key: string, value: unknown) => chrome.storage.local.set({ [key]: value }),
   readGuidePrefs: async (): Promise<GuidePrefs> =>

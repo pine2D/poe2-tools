@@ -1,0 +1,77 @@
+// 工具栏只取计数和本次操作的标识，不读取网页正文、服务地址或凭据。
+export type Scope = 'start' | 'retry' | 'added' | 'force' | 'kept'
+export interface Estimate {
+  count: number
+  chars: number
+  stamp: string
+}
+export interface PopupState {
+  ok: boolean
+  disabled?: boolean
+  loading?: boolean
+  active?: boolean
+  paused?: boolean
+  original?: boolean
+  settled?: boolean
+  localOnly?: boolean
+  missingService?: boolean
+  orbHidden?: boolean
+  consent?: boolean
+  error?: string
+  provider?: string
+  done?: number
+  total?: number
+  failed?: number
+  remaining?: number
+  cached?: number
+  local?: number
+  preservedNames?: number
+  used?: number
+  limit?: number
+  offer?: Estimate & { ticket: number; provider: string }
+  plans?: Partial<Record<Scope, Estimate>>
+}
+
+interface Row {
+  id: string
+  local: boolean
+  text: string
+  context?: string | undefined
+  value?: string
+  origin?: string
+  skip?: boolean
+  error?: string
+  refresh?: string
+}
+
+export function popupPlans(
+  rows: Map<string, Row>,
+  baseline: Set<string> | undefined,
+  session: string,
+  canRewrite: boolean,
+) {
+  const plans: NonNullable<PopupState['plans']> = {}
+  const ids: Partial<Record<Scope, string[]>> = {}
+  const add = (name: Scope, row: Row) => {
+    plans[name] ??= { count: 0, chars: 0, stamp: '' }
+    const item = plans[name]
+    item.count++
+    item.chars += row.text.length + (row.context?.length ?? 0)
+    ids[name] ??= []
+    ids[name].push(row.id)
+  }
+  for (const [key, row] of rows) {
+    if (row.skip || row.local || row.origin === 'dictionary') continue
+    if (canRewrite) add('force', row)
+    if (row.refresh === 'kept') add('kept', row)
+    if (row.value && !row.error) continue
+    add('start', row)
+    if (row.error) add('retry', row)
+    else if (baseline && !baseline.has(key)) add('added', row)
+  }
+  for (const name of Object.keys(plans) as Scope[]) {
+    const plan = plans[name]
+    if (plan) plan.stamp = session + ':' + name + ':' + ids[name]?.join(',')
+  }
+  return { plans, ids }
+}

@@ -821,6 +821,7 @@ async function runSurface({
   mobile = false,
   fullPage = false,
   zone = 'A',
+  beforeLoad,
   setup,
   verify,
 }) {
@@ -839,6 +840,8 @@ async function runSurface({
     { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] },
     sessionId,
   )
+  if (beforeLoad)
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: beforeLoad }, sessionId)
   await send('Page.navigate', { url }, sessionId)
   await delay(120)
   await waitForCondition(
@@ -1461,59 +1464,71 @@ try {
   )
 
   // 4. 真实扩展多表面（桌面非 mobile 视口：弹窗默认 / 弹窗网页翻译操作态 / 站点管理 / 攻略侧栏 / 翻译设置 / CoE Shadow DOM / 浅深划词气泡）
-  results.push(
-    await runSurface({
-      id: 'ext-popup-360',
-      label: '扩展 · 工具栏弹窗默认态（360px）',
-      url: `chrome-extension://${extId}/popup.html`,
-      width: 360,
-      height: 600,
-      zone: 'B',
-      verify: async (sid) =>
-        (await waitForCondition(
-          sid,
-          `(() => {
-            ${IS_VISIBLE_FN}
-            const h1 = document.querySelector('h1');
-            const sw = document.querySelector('#enabled');
-            return isVis(h1) && (h1.textContent ?? '').includes('PoE2 中文助手') && isVis(sw);
-          })()`,
-        ))
-          ? null
-          : '弹窗未渲染正确标题或可见主开关 (#enabled)',
-    }),
-  )
-  results.push(
-    await runSurface({
-      id: 'ext-popup-web-360',
-      label: '扩展 · 弹窗网页翻译操作态（360px）',
-      url: `chrome-extension://${extId}/popup.html`,
-      width: 360,
-      height: 600,
-      zone: 'B',
-      setup: async (sid) => {
-        const shown = await evalJs(
-          sid,
-          `(() => {
-            const btn = document.querySelector('#translate');
-            if (!btn) return false;
-            btn.hidden = false;
-            const sel = document.querySelector('#selection');
-            if (sel) sel.hidden = false;
-            return true;
-          })()`,
-        )
-        return shown ? null : '弹窗未找到网页翻译主按钮 (#translate)'
-      },
-      verify: async (sid) =>
-        (await evalJs(
-          sid,
-          `(() => { ${IS_VISIBLE_FN} return isVis(document.querySelector('#translate')); })()`,
-        ))
-          ? null
-          : '弹窗网页翻译主按钮 (#translate) 实际未绘制可见',
-    }),
-  )
+  // 导航前只替换活动页与消息快照。由实际弹窗脚本分流和绘制，不再强行取消按钮隐藏。
+  for (const [id, label, tab, selector, phrase] of [
+    ['ext-popup-first-360', '首次选服', '', '#begin', '开始使用'],
+    [
+      'ext-popup-360',
+      'CoE 已连接',
+      'https://beta.craftofexile.com/',
+      '#enabled-label',
+      '启用简体中文',
+    ],
+    [
+      'ext-popup-web-360',
+      '攻略待译',
+      'https://mobalytics.gg/poe-2/builds/test',
+      '#guide .primary',
+      '翻译当前攻略',
+    ],
+    [
+      'ext-popup-selection-360',
+      '普通网页',
+      'https://example.org/guide',
+      '#selection',
+      '启用本页划词',
+    ],
+    [
+      'ext-popup-restricted-360',
+      '受限页',
+      'chrome://extensions/',
+      '#restricted',
+      '此页无法启用划词',
+    ],
+  ]) {
+    results.push(
+      await runSurface({
+        id,
+        label: '扩展 · ' + label + '（360px）',
+        url: `chrome-extension://${extId}/popup.html`,
+        width: 360,
+        height: 600,
+        zone: 'B',
+        beforeLoad: `(() => {
+        const url=${JSON.stringify(tab)}
+        const prefs=url?{guideLocale:'zh-CN',settings:{enabled:true,bilingual:false}}:{}
+        chrome.storage.local.get=async key=>Object.fromEntries(Object.entries(prefs).filter(([k])=>Array.isArray(key)?key.includes(k):key===k))
+        chrome.tabs.query=async()=>[{id:9,url,status:'complete'}]
+        chrome.tabs.sendMessage=async (id,query)=>query.popup
+          ? {ok:true,provider:'DeepSeek',local:4,total:18,remaining:18,plans:{start:{stamp:'fixture',count:18,chars:1800}}}
+          : {v:1,phase:'ready',page:'supported',error:null,enabled:true,translated:120,search:'ok',searchMissing:[]}
+        chrome.runtime.sendMessage=async()=>({ok:true,enabled:false})
+      })()`,
+        verify: async (sid) =>
+          (await waitForCondition(
+            sid,
+            `(()=>{
+        ${IS_VISIBLE_FN}
+        const target=document.querySelector('${selector}')
+        const visible=Array.from(document.querySelectorAll('main>section')).filter(isVis)
+        return isVis(document.querySelector('h1')) && visible.length===1 && isVis(target) && target.textContent.includes('${phrase}')
+      })()`,
+          ))
+            ? null
+            : '未按当前页面展示唯一可用面板或缺少对应操作',
+      }),
+    )
+  }
   for (const [id, route, current, selector] of [
     ['default', '', 'service', 'form.settings-form input[type=password]'],
     ['service', '#service', 'service', 'form.settings-form input[type=password]'],

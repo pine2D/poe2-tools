@@ -148,7 +148,9 @@
   --fs-small: 0.8125rem;
   --fs-body: 0.875rem;
   --fs-data: 0.9375rem;
+  --fs-popup-brand: 1rem;
   --fs-lead: 1.0625rem;
+  --fs-popup-context: 1.25rem;
   --fs-title: 1.3125rem;
   --fs-display-s: 1.75rem;
   --fs-display: 2.25rem;

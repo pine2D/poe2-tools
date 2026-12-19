@@ -47,6 +47,9 @@ async function loadLexiconModule() {
 export const POPUP_LINKS = [
   'sites.html',
   'sites.html#sites',
+  'sites.html#native',
+  'sites.html#add',
+  'sites.html#guide',
   'https://poe2-tools.pine2d.com/extension/',
 ]
 // 下面识别引用属性的口径一致：属性名前只要不是字母、数字、_、-（空白、引号、/、: 都算），等号两侧可有空白，

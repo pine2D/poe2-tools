@@ -7,6 +7,7 @@ vi.mock('../src/guide/chrome', () => ({
     tabId: () => 1,
     readPrefs: vi.fn(),
     writePrefs: vi.fn(async () => {}),
+    requireIdle: vi.fn(async () => {}),
     extract: vi.fn(),
     cancelPicker: vi.fn(async () => {}),
     resource: (path: string) => path,
@@ -103,6 +104,21 @@ async function openSettings() {
 }
 
 describe('设置往返的阅读位置', () => {
+  it('另一篇攻略翻译时保留换 Key 草稿和原配置，结束后才可保存', async () => {
+    await openSettings()
+    const input = node<HTMLInputElement>('[name="apiKey"]')
+    input.value = 'local-test-only'
+    vi.mocked(guideChrome.requireIdle).mockRejectedValueOnce(Error('请先停止攻略翻译'))
+    vi.mocked(guideChrome.writePrefs).mockClear()
+    node<HTMLButtonElement>('.save').click()
+    await vi.waitFor(() => expect(document.body.textContent).toContain('请先停止攻略翻译'))
+    expect(input.value).toBe('local-test-only')
+    expect(guideChrome.writePrefs).not.toHaveBeenCalled()
+    node<HTMLButtonElement>('.save').click()
+    await vi.waitFor(() =>
+      expect(guideChrome.writePrefs).toHaveBeenCalledWith(expect.anything(), true),
+    )
+  })
   it('无编辑返回保留正文位置，同时恢复设置入口焦点', async () => {
     await openSettings()
     node<HTMLButtonElement>('.settings-back').click()

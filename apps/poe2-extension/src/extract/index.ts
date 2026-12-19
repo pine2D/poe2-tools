@@ -22,7 +22,7 @@ declare const chrome: {
     onMessage: {
       addListener(
         fn: (
-          m: { action: string; path: string },
+          m: { action: string; path: string; popup?: boolean; stamp?: string; remember?: boolean },
           s: { id: string; url: string },
           reply: (v: unknown) => void,
         ) => void,
@@ -41,19 +41,25 @@ chrome.runtime.onMessage.addListener((m, s, reply) => {
   }
   if (m.path !== location.pathname) return
   navigate()
-  reply(session?.command(m.action) ?? { ok: false })
+  reply(
+    (m.popup ? session?.popup(m.action, m.stamp, m.remember) : session?.command(m.action)) ?? {
+      ok: false,
+    },
+  )
 })
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return
   session?.preferences(changes as Record<string, { newValue?: unknown }>)
-  if (
-    'guideLocale' in changes ||
-    'guideAuto' in changes ||
-    'guide' in changes ||
-    'guideDisabled' in changes
-  ) {
-    navigate(!('guideLocale' in changes || 'guide' in changes), true)
+  const site = guideSite(location.href)
+  const membershipChanged = (key: string) => {
+    const change = changes[key] as { oldValue?: unknown; newValue?: unknown } | undefined
+    const includes = (value: unknown) => Array.isArray(value) && value.includes(site)
+    return includes(change?.oldValue) !== includes(change?.newValue)
   }
+  const changed =
+    'guideLocale' in changes || 'guide' in changes || 'readerServiceRevision' in changes
+  if (site && (changed || membershipChanged('guideDisabled') || membershipChanged('guideAuto')))
+    navigate(!changed, true)
 })
 let timer = 0
 function resume() {

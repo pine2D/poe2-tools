@@ -14,7 +14,9 @@ const FONT = {
   '--fs-small': '0.8125rem',
   '--fs-body': '0.875rem',
   '--fs-data': '0.9375rem',
+  '--fs-popup-brand': '1rem',
   '--fs-lead': '1.0625rem',
+  '--fs-popup-context': '1.25rem',
   '--fs-title': '1.3125rem',
   '--fs-display-s': '1.75rem',
   '--fs-display': '2.25rem',
@@ -47,7 +49,7 @@ describe('尺寸阶梯（tokens.css）', () => {
   const { count, tokens } = rootTokens(read('./tokens.css'))
   const ladder = Object.fromEntries([...tokens].filter(([name]) => LADDER.test(name)))
 
-  it('tokens.css 只有一个 :root，其中的 --fs-* / --sp-* 包含固定字号 9 档、营销流体字号与间距 8 档', () => {
+  it('tokens.css 只有一个 :root，其中的 --fs-* / --sp-* 包含固定字号 11 档、营销流体字号与间距 8 档', () => {
     expect(count).toBe(1)
     expect(ladder).toEqual({ ...FONT, ...FLUID, ...SPACE })
   })

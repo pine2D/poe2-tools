@@ -144,7 +144,9 @@ const shared = new Map<
   { owner: symbol; service: string; promise: Promise<SharedResult>; result?: Result }
 >()
 // 所有队列都可能在第一个请求发出前完成预览。认领时同步通知已排队的其他端口。
-const readers = new Set<() => void>()
+const readers = new Map<() => void, () => boolean>()
+// 当前标签页的进度无法说明其他攻略是否已结束，设置页只取一个布尔值。
+export const readerBusy = () => Array.from(readers.values()).some((busy) => busy())
 
 // 普通装备卡不采用圣所遗物词缀。保留一条且仅一条原始显式候选时才能消歧。
 function equipmentStat(stat: StatResult) {
@@ -197,6 +199,7 @@ export function runQuick(
 ) {
   let closed = false,
     active = false,
+    paused = false,
     foreground = true,
     used = usage?.initial ?? 0,
     ticket = 0,
@@ -276,9 +279,19 @@ export function runQuick(
   // 不为命中缓存的页面启动模型。更换同一服务的 Key 后，回到原页也能刷新状态。
   function checkService() {
     void deps
-      .then((d) => d.store.getKey())
-      .then((k) => send({ type: 'service', available: !!k }))
-      .catch(() => {})
+      .then(async (d) => {
+        const k = await d.store.getKey()
+        // 只给受信任的扩展界面显示收件方，不暴露私有路径和查询参数。
+        const host = k?.origin ? new URL(k.origin).host : ''
+        const provider =
+          host === 'api.deepseek.com'
+            ? 'DeepSeek'
+            : host === 'generativelanguage.googleapis.com'
+              ? 'Google Gemini'
+              : host
+        send({ type: 'service', available: !!k, provider, limit: d.limit })
+      })
+      .catch(() => send({ type: 'service', available: false }))
   }
   checkService()
   let engine: EngineHandle | null = null
@@ -310,7 +323,7 @@ export function runQuick(
       : []
     clearHead()
     first = true
-    active = false
+    active = paused = false
     only = undefined
     engine = null
     loadingEngine = false
@@ -445,7 +458,13 @@ export function runQuick(
       void follow(task, entry.promise, epoch)
     }
   }
-  readers.add(joinShared)
+  readers.set(
+    joinShared,
+    () =>
+      !!inflight ||
+      ((active || paused) &&
+        !!(preparing || loadingEngine || queued || (only ? sorted().length : pending.size))),
+  )
   async function execute(gen: number) {
     const d = await deps
     const ready = () =>
@@ -550,7 +569,7 @@ export function runQuick(
         promise: new Promise((resolve) => finish.set(id, resolve)),
       })
     }
-    for (const join of readers) if (join !== joinShared) join()
+    for (const join of readers.keys()) if (join !== joinShared) join()
     const sample: BatchTiming = {
       count: batch.length,
       chars,
@@ -897,6 +916,7 @@ export function runQuick(
       items: Input[]
       foreground: boolean
       used?: number
+      hold?: boolean
       ticket?: number
       force?: boolean
     }
@@ -941,12 +961,14 @@ export function runQuick(
       visible = new Set(m.visible)
       ranks = new Map(m.ids.map((id, i) => [id, i]))
     } else if (m.type === 'start') {
+      paused = false
       if (only && !m.only && !inflight) first = true
       only = m.only ? new Set(typeof m.only === 'string' ? [m.only] : m.only) : undefined
       consecutiveFailures = 0
       active = true
       schedule()
     } else if (m.type === 'pause') {
+      paused = m.hold === true
       active = false
       withdraw()
     } else if (m.type === 'stop') {

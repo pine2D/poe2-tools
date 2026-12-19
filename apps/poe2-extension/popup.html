@@ -3,12 +3,27 @@
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PoE2 中文助手</title></head>
 <body>
 <header class="titlebar">
-  <span class="pt-motif pt-motif--gem pt-attr-ext titlebar__logo" aria-hidden="true"></span>
+  <svg class="titlebar__logo" aria-hidden="true" viewBox="0 0 32 32" width="24" height="24"></svg>
   <h1 class="titlebar__title">PoE2 中文助手</h1>
+  <span class="unofficial">非官方</span>
+  <a id="locale" class="link" href="sites.html#native" target="_blank" hidden>国服简体</a>
+  <a id="options" href="sites.html" aria-label="打开设置" title="打开设置" target="_blank" hidden></a>
 </header>
 <main>
-  <section aria-labelledby="coe-heading">
-  <h2 class="popup-heading" id="coe-heading">CoE 中文显示</h2>
+  <section class="welcome" aria-labelledby="welcome-title" hidden>
+    <h2 class="popup-heading" id="welcome-title">选择游戏服务器</h2>
+    <p>攻略和装备用该服译名</p>
+    <fieldset class="realms" aria-label="游戏服务器">
+      <button type="button" data-realm="zh-CN" aria-pressed="true">国服简体</button>
+      <button type="button" data-realm="zh-TW" aria-pressed="false">台服繁体</button>
+    </fieldset>
+    <button id="begin" class="primary full" type="button">开始使用</button>
+  </section>
+  <div class="context" hidden>
+    <h2 class="popup-heading" id="current">当前页面</h2>
+    <a id="site" class="link" href="sites.html#sites" target="_blank">站点设置</a>
+  </div>
+  <section id="coe" aria-label="CoE 中文显示" hidden>
   <div id="page" class="page" data-kind="reading" role="status" aria-live="polite">
     <p class="page__head" hidden><strong class="page__word"></strong><span class="page__reason"></span></p>
     <p class="page__hint">正在读取当前页…</p>
@@ -29,23 +44,19 @@
   <p id="status" role="status" aria-live="polite" data-tone="idle"></p>
   <button id="retry" class="pt-btn pt-btn--quiet retry" type="button" hidden>重试读取</button>
   </section>
-  <div class="pt-divider popup-divider" aria-hidden="true"></div>
-  <section aria-labelledby="reading-heading">
-  <h2 class="popup-heading" id="reading-heading">网页翻译</h2>
-  <button id="translate" class="pt-btn pt-btn--primary translate" type="button" hidden>翻译此页</button>
-  <p id="translate-error" class="guide-notice guide-notice--error" role="status" hidden></p>
-  <button id="selection" class="pt-btn translate" type="button" hidden>启用本页划词</button>
-  <p id="selection-notice" class="guide-notice" role="status" hidden></p>
-  <div class="popup-links">
-  <a class="site-settings-link" href="sites.html" target="_blank">翻译服务与 Key</a>
-  <a class="site-settings-link" href="sites.html#sites" target="_blank">管理自动划词站点</a>
-  </div>
+  <section id="guide" aria-label="攻略翻译" hidden></section>
+  <section id="web" aria-label="本页划词" hidden>
+    <div class="summary"><span id="selection-state" class="flag" role="status">正在读取</span><a id="trigger" class="link" href="sites.html#native" target="_blank">划词方式</a></div>
+    <button id="selection" class="full" type="button" hidden>启用本页划词</button>
+    <p id="selection-notice" class="issue" role="status" hidden></p>
+    <a id="always" class="link" href="sites.html#add" target="_blank">始终启用…</a>
   </section>
+  <section id="restricted" aria-label="浏览器限制" hidden>
+    <p class="issue">此页无法启用划词</p>
+    <a class="link" href="sites.html#sites" target="_blank">划词设置</a>
+  </section>
+  <p id="popup-error" class="issue" role="alert" hidden></p>
 </main>
-<footer>
-  <p><span id="version">版本</span> · <a id="check-update" href="https://poe2-tools.pine2d.com/extension/" target="_blank" rel="noopener noreferrer">检查更新</a></p>
-  <p class="pt-disclaimer"><span class="pt-motif pt-motif--gem pt-attr-ext footer__gem" aria-hidden="true"></span>非官方工具，与 Grinding Gear Games、腾讯及 Craft of Exile 无关联，也未获其认可。游戏文本版权归各权利方所有。</p>
-</footer>
 <script type="module" src="/src/popup/index.ts"></script>
 </body>
 </html>

@@ -1,3 +1,5 @@
+import { icon } from '../ui/icons'
+
 interface SelectionButtonApi {
   activeTab(): Promise<{ id: number } | null>
   selection(
@@ -13,15 +15,26 @@ export async function setupSelectionButton(
   const button = doc.querySelector<HTMLButtonElement>('#selection')
   const notice = doc.querySelector<HTMLElement>('#selection-notice')
   if (!button || !notice) return
+  const flag = doc.querySelector<HTMLElement>('#selection-state')
+  const unavailable = () => {
+    if (flag) flag.textContent = '此页无法启用划词'
+    const always = doc.querySelector<HTMLElement>('#always')
+    if (always) always.hidden = true
+  }
   try {
     const tab = await api.activeTab()
-    if (!tab) return
+    if (!tab) return unavailable()
     const status = await api.selection(tab.id, 'status')
-    if (!status.ok) return
+    if (!status.ok) return unavailable()
     let enabled = status.enabled === true
     // 按钮文字随状态变化，所以不再写 aria-pressed，避免读成“关闭本页划词，已按下”
     const render = () => {
-      button.textContent = enabled ? '关闭本页划词' : '启用本页划词'
+      button.replaceChildren(icon(doc, 'selection'), enabled ? '关闭本页划词' : '启用本页划词')
+      button.classList.toggle('primary', !enabled)
+      if (flag) {
+        flag.textContent = enabled ? '划词已启用' : '划词未启用'
+        flag.classList.toggle('ok', enabled)
+      }
     }
     button.hidden = false
     render()
@@ -40,8 +53,7 @@ export async function setupSelectionButton(
               render()
               if (enabled) close()
               else {
-                notice.hidden = false
-                notice.textContent = '本页划词已关闭。'
+                notice.hidden = true
               }
             } else {
               notice.hidden = false
@@ -60,5 +72,6 @@ export async function setupSelectionButton(
     })
   } catch {
     button.hidden = true
+    unavailable()
   }
 }
