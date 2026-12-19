@@ -20,7 +20,7 @@ export const sources = {
   custom: { name: '自定义接口', label: '自定义接口', baseUrl: '', model: '' },
 }
 export type Slot = keyof typeof sources
-export type Access = { manual: boolean; selection: boolean; automatic: string[] }
+export type Access = { manual: boolean; selection: boolean; automatic: string[]; paused?: string[] }
 export interface Profile extends KeyRecord {
   slot: Slot
   extraBody: string
@@ -68,6 +68,7 @@ type Publication = {
   readerGuideConsent: string | false
   readerSelectionConsent: boolean
   guideAuto: string[]
+  pausedGuideSites: string[]
   readerServiceRevision: string
 }
 export interface Catalogue {
@@ -111,6 +112,7 @@ export function catalogue(
             local.readerGuideConsent === JSON.stringify([locale, recipient(key)]),
           selection: (local.readerSelectionConsent ?? local.readerConsent) === true,
           automatic: list(local.guideAuto),
+          paused: list(local.pausedGuideSites),
         }
       : empty()
   result.active = {
@@ -128,6 +130,31 @@ export type Change =
   | { kind: 'activate'; slot: Slot; restore?: boolean }
   | { kind: 'delete'; slot: Slot }
   | { kind: 'erase' }
+
+// 全局关闭站点时，同时暂停备用服务与另一游戏服的同站授权。
+export function siteAccess(before: Catalogue, site: string, enabled: boolean, restore: boolean) {
+  const disabled = new Set(before.disabled)
+  if (enabled) disabled.delete(site)
+  else disabled.add(site)
+  function update(p: Profile) {
+    const grants = structuredClone(p.grants ?? {})
+    for (const access of Object.values(grants)) {
+      const automatic = new Set(access.automatic),
+        paused = new Set(access.paused)
+      if (!enabled && automatic.delete(site)) paused.add(site)
+      if (enabled && paused.delete(site) && restore) automatic.add(site)
+      access.automatic = [...automatic]
+      access.paused = [...paused]
+    }
+    return { ...p, grants }
+  }
+  return {
+    ...before,
+    active: before.active ? update(before.active) : null,
+    others: before.others.map(update),
+    disabled: [...disabled],
+  }
+}
 export function transition(before: Catalogue, change: Change): Catalogue {
   let { active, locale, others } = before
   const slot =
@@ -184,6 +211,13 @@ export function transition(before: Catalogue, change: Change): Catalogue {
       active && access.manual ? JSON.stringify([locale, recipient(active)]) : false,
     readerSelectionConsent: !!active && access.selection,
     guideAuto: access.automatic.filter((site) => !before.disabled.includes(site)),
+    pausedGuideSites: [
+      ...new Set(
+        [...(access.paused ?? []), ...access.automatic].filter((site) =>
+          before.disabled.includes(site),
+        ),
+      ),
+    ],
     readerServiceRevision: revision,
   }
   return { ...next, active, others, locale, prefs: guide, publish }

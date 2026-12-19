@@ -3,7 +3,7 @@ import { DEEPSEEK } from '../src/guide/engines/presets'
 import { DEFAULT_PREFS } from '../src/guide/prefs'
 import { guideEngine } from '../src/guide/runtime'
 import { createMemoryStore } from '../src/guide/store/memory'
-import { catalogue, configure, type Profile, transition } from '../src/sites/profiles'
+import { catalogue, configure, type Profile, siteAccess, transition } from '../src/sites/profiles'
 
 const previous = { ...DEEPSEEK, origin: DEEPSEEK.baseUrl, apiKey: 'old' }
 const prefs = {
@@ -22,6 +22,21 @@ const gem: Profile = {
   extraBody: '',
 }
 const active = () => catalogue(previous, [], prefs)
+it('某站暂停本地汉化时，备用服务在另一个游戏服的同站授权也应暂停，恢复默认不勾选', () => {
+  const saved = {
+    ...gem,
+    grants: { 'zh-TW': { manual: false, selection: false, automatic: ['maxroll', 'vault'] } },
+  }
+  const paused = siteAccess(catalogue(previous, [saved], prefs), 'maxroll', false, false)
+  expect(paused.others[0]?.grants?.['zh-TW']).toMatchObject({
+    automatic: ['vault'],
+    paused: ['maxroll'],
+  })
+  const unpaused = siteAccess(paused, 'maxroll', true, false)
+  expect(unpaused.others[0]?.grants?.['zh-TW']?.automatic).toEqual(['vault'])
+  const restored = siteAccess(paused, 'maxroll', true, true)
+  expect(restored.others[0]?.grants?.['zh-TW']?.automatic).toContain('maxroll')
+})
 it('旧单服务无损升级，保存第二个来源不覆盖或通知当前阅读器', () => {
   const before = active()
   const next = transition(before, { kind: 'save', profile: gem })
