@@ -126,11 +126,11 @@ describe('下载区：标准主操作与真实下载信息', () => {
     const { container } = setup()
     const lead = container.querySelector('.ext-gate__lead') as HTMLElement
     expect(lead.textContent).toBe(
-      'PoE2 中文助手在 Craft of Exile 的英文界面上显示国服简体术语，可以用中文搜基底和词缀；部分装备的国服文本可转成英文导入。',
+      'PoE2 中文助手在 Craft of Exile 的英文界面上显示国服或台服术语，支持中文搜索基底和词缀。部分装备的中文文本可转成英文导入。',
     )
     expect(texts(lead.querySelectorAll('.nw'))).toEqual([
       'Craft of Exile',
-      '部分装备的国服文本',
+      '部分装备的中文文本',
       '可转成英文导入。',
     ])
     const nav = screen.getByRole('navigation', { name: '安装与使用' })
@@ -161,7 +161,7 @@ describe('下载区：标准主操作与真实下载信息', () => {
     expect(texts(env.querySelectorAll('dd'))).toEqual([
       'beta.craftofexile.com 新版 Beta',
       'PoE2 → English',
-      '国服简体中文 暂无台服繁体',
+      '国服简体或台服繁体',
     ])
     expect(env.querySelector('.ext-env__not')?.textContent).toBe(
       '不支持旧版 www 站和 PoE1，也不会翻译所有英文段落。',
@@ -190,8 +190,8 @@ describe('下载区：标准主操作与真实下载信息', () => {
     )
     expect(texts(download.querySelectorAll('.ext-facts > li'))).toEqual([
       `发布于 ${EXTENSION_RELEASE.date}`,
-      '固定权限：本机存储、当前页读取与侧边栏（storage、activeTab、scripting、sidePanel）',
-      '自动划词只在你授权的站点申请访问，安装时不取得全站权限',
+      '使用本机存储、当前页访问和脚本注入权限（storage、activeTab、scripting）',
+      '安装时可访问 CoE Beta、poe2.com 全站及另外四个攻略站的 PoE2 页面。其他站点的自动划词需单独授权。',
       '已装旧版？看更新方法',
     ])
     expect(
@@ -205,16 +205,16 @@ describe('下载区：标准主操作与真实下载信息', () => {
     expect(download.querySelectorAll('.pt-subhead')).toHaveLength(0)
   })
 
-  // B4-10：权限与 manifest 逐项一致（固定四项 + 按站授予的可选 host 权限）
+  // B4-10：权限与 manifest 逐项一致（固定三项 + 按站授予的可选 host 权限）
   it('下载区写全 manifest 的固定权限，并说明按站授予的可选权限', () => {
     const { container } = setup()
     const manifest = JSON.parse(
       readFileSync(resolve(here, '../../../../poe2-extension/manifest.json'), 'utf8'),
     ) as { permissions: string[]; optional_host_permissions: string[] }
     const facts = container.querySelector('#download .ext-facts')?.textContent ?? ''
-    for (const permission of manifest.permissions) expect(facts, permission).toContain(permission)
+    expect(facts.match(/（([a-zA-Z、]+)）/)?.[1]?.split('、')).toEqual(manifest.permissions)
     expect(manifest.optional_host_permissions.length).toBeGreaterThan(0)
-    expect(facts).toContain('自动划词只在你授权的站点申请访问')
+    expect(facts).toContain('其他站点的自动划词需单独授权')
   })
 })
 
@@ -240,7 +240,7 @@ describe('安装与确认生效（L0）', () => {
       ['点“加载已解压的扩展程序”，选刚才解压的文件夹。'],
       [
         '点工具栏的拼图图标，在展开的列表里点“PoE2 中文助手”打开弹窗。',
-        '在 CoE Beta 选 PoE2 → English 并刷新，再打开“启用简体中文”；读攻略时点“预览此页翻译范围”。',
+        '首次打开时选择游戏服。在 CoE Beta 选 PoE2 → English，刷新后在弹窗选“中文”。',
       ],
     ])
     expect(install.querySelector('.ext-guide__note')?.textContent).toBe(
@@ -265,7 +265,7 @@ describe('安装与确认生效（L0）', () => {
     expect(see).toEqual([
       [
         '导航、按钮等已收录的界面文字显示为中文',
-        '未收录词条保持英文；可在弹窗打开“显示中英对照”。',
+        '未收录的词条保留英文。选“中英对照”可同时查看原文。',
       ],
       [
         '首页的基底搜索框输入“水晶”，出现中英对照的候选',
@@ -333,38 +333,26 @@ describe('安装与确认生效（L0）', () => {
     ) as { entries: Record<string, string> }
     expect(ui.entries['Search for a craftable item']).toBe(L1_DEMO_LABEL)
     const popup = readFileSync(resolve(here, '../../../../poe2-extension/popup.html'), 'utf8')
-    for (const label of ['启用简体中文', '显示中英对照']) expect(popup).toContain(label)
+    for (const label of ['启用 Craft of Exile 助手', '中英对照']) expect(popup).toContain(label)
     expect(readFileSync(resolve(here, '../../../../poe2-extension/sites.html'), 'utf8')).toContain(
       '检查更新',
     )
   })
 
-  // B4-16：弹窗示意的开关名、副文案与状态字和真实弹窗一致
-  it('弹窗示意的开关行逐字对应真实弹窗', () => {
+  it('静态示意的顺序和文字来自浏览器弹窗，不暗示已连接', () => {
     const { container } = setup()
-    const rows = [...container.querySelectorAll('.ext-popup__rows > div')].map((row) => [
-      row.querySelector('dt')?.textContent,
-      row.querySelector('dd')?.firstChild?.textContent,
-      row.querySelector('dd span')?.textContent,
-    ])
-    expect(rows).toEqual([
-      ['启用简体中文', '开启', '国服术语显示与中文搜索'],
-      ['显示中英对照', '关闭', '同时显示英文原名'],
-    ])
     const popup = readFileSync(resolve(here, '../../../../poe2-extension/popup.html'), 'utf8')
-    const script = readFileSync(
-      resolve(here, '../../../../poe2-extension/src/popup/index.ts'),
-      'utf8',
+    const choices = [...popup.matchAll(/data-display="(\w+)"[^>]*>([^<]+)</g)].map((m) => m[2])
+    expect(choices).toEqual(['中文', '中英对照', '英文'])
+    expect(texts(container.querySelectorAll('.ext-popup__rows > span'))).toEqual(choices)
+    expect(container.querySelector('.ext-popup')?.textContent).not.toContain('生效中')
+    expect(container.textContent).not.toMatch(
+      /预览此页翻译范围|侧边栏|侧栏|暂无台服|sidePanel|启用简体中文/,
     )
-    for (const [label, state, desc] of rows) {
-      expect(popup).toContain(`>${label}</span>`)
-      expect(popup).toContain(`>${desc}</small>`)
-      expect(script).toContain(`'${state}'`)
-    }
-    expect(popup).toContain('CoE 中文显示')
+    expect(container.querySelector('#guide')?.textContent).toContain('翻译当前攻略')
   })
 
-  it('三种状态与 0.4.0 弹窗同词：判据用弹窗状态词与带署名的候选，未生效三个原因的做法与弹窗状态 5、3、6 一致', () => {
+  it('按实际现象排查显示与搜索问题，保留三种原因和原站入口', () => {
     const { container } = setup()
     const states = [...container.querySelectorAll('#verify .ext-states > .ext-state')]
     expect(states.map((state) => state.className)).toEqual([
@@ -382,15 +370,15 @@ describe('安装与确认生效（L0）', () => {
     }
     const [ok, part, off] = states as [Element, Element, Element]
     expect(ok.querySelector('dd')?.textContent).toBe(
-      '两处都对上了。未收录的内容保持英文原文。转换装备文本后，仍要在原站核对导入结果。',
+      '切到“英文”后仍能中文搜索和转换装备文本。新开或刷新页面会沿用最近一次选择。',
     )
     expect(part.querySelector('dd')?.textContent).toBe(
-      '弹窗显示“部分生效”，或界面已有中文但基底搜索框输入“水晶”不出候选，或某一整块区域的界面文字仍全是英文。先刷新页面；仍不行请反馈，并写明是哪个区域。',
+      '如果弹窗提示搜索框暂不支持中文，可先用英文搜索。刷新后仍有问题，请反馈具体页面和搜索框。',
     )
     const offDd = off.querySelector('dd') as HTMLElement
     // 不再用“页面有没有中文”判断：语言不是 English 时扩展会显示中文提示，原站自带中文界面时页面本来就是中文
     expect(offDd.firstChild?.textContent).toBe(
-      '扩展弹窗顶部显示“未生效”；或者在搜索框输入“水晶”，没有出现带“PoE2 中文助手 · 非官方”署名的候选。原站自带的中文界面不算生效。',
+      '如果弹窗显示“已关闭”，点“启用 Craft of Exile 助手”。提示未连接时，先点“重新连接”。',
     )
     const causes = [...offDd.querySelectorAll('.ext-causes > li.ext-cause')].map((cause) => [
       cause.querySelector('.ext-cause__why')?.textContent,
@@ -404,15 +392,11 @@ describe('安装与确认生效（L0）', () => {
       ['没切到 PoE2 + English', '在原站选 PoE2，右上角语言选 English，再刷新页面。'],
       ['扩展未启用', '在 chrome://extensions 确认开发者模式和这个扩展都开着，开启后刷新页面。'],
     ])
-    // 不为“初始化失败”单列第四条：弹窗状态 7 自带做法句与“刷新页面”按钮
-    expect(offDd.querySelectorAll('.ext-causes > li')).toHaveLength(3)
-    // 状态词与弹窗同源：0.4.0 弹窗的状态词是 page-view.ts 里 PageView['word'] 的字面量
-    const pageView = readFileSync(
-      resolve(here, '../../../../poe2-extension/src/popup/page-view.ts'),
-      'utf8',
-    )
-    for (const word of ['生效中', '部分生效', '未生效'])
-      expect(pageView, word).toContain(`'${word}'`)
+    const popup = readFileSync(resolve(here, '../../../../poe2-extension/popup.html'), 'utf8')
+    expect(popup).toContain('启用 Craft of Exile 助手')
+    expect(
+      readFileSync(resolve(here, '../../../../poe2-extension/src/popup/index.ts'), 'utf8'),
+    ).toContain('重新连接')
   })
 })
 
@@ -457,13 +441,13 @@ describe('参考信息与删除项', () => {
       '关闭汉化可恢复原文。禁用或卸载扩展后，也请刷新原站页面。',
     ])
     expect(texts(container.querySelectorAll('#privacy p'))).toEqual([
-      '术语显示和装备文本转换都在你的浏览器里完成，设置也保存在本机。攻略翻译只在你点击后读取当前页；只有配置了翻译服务并开始翻译，侧边栏才把所选段落、必要原文语境和术语发给你自己选择的服务商。',
-      '划词翻译在你点“翻译”后，由扩展后台发送选中的文字和相关术语，不附带页面地址。设置里的“测试连接”只发送一句简短的测试消息，不含攻略文字。',
-      '扩展不内置任何 Key，Key 与译文缓存只保存在本机，Key 未加密保存；可在侧边栏设置里一键清除。扩展不需要游戏账号登录，也不代替你执行原站导入。',
+      '查词和装备转换在本机完成。开始翻译或启用本站自动翻译后，扩展会将已展开的攻略正文、相关术语和必要语境发给你选的服务商。切换阶段或展开章节可能产生额外费用。',
+      '划词翻译和 AI 解释只发送选文和相关术语。“测试连接”只发送一句测试消息。',
+      'API Key 未加密保存在本机。可在设置的“数据与隐私”中删除服务配置与缓存。装备需由你在原站确认导入。',
     ])
     // B4-10：划词翻译写明发送时机、单次上限、按站授权与 CoE 不启用
     const selection = texts(container.querySelectorAll('#selection p')).join('')
-    for (const fact of ['整句要点“翻译”才会发送', '6000', '启用本页划词', '始终启用…', '撤回'])
+    for (const fact of ['翻译选文', '6000', '启用本页划词', '始终启用…', '撤回'])
       expect(selection, fact).toContain(fact)
     const popup = readFileSync(resolve(here, '../../../../poe2-extension/popup.html'), 'utf8')
     for (const label of ['启用本页划词', '始终启用…']) expect(popup).toContain(label)
@@ -501,7 +485,7 @@ describe('参考信息与删除项', () => {
     }
   })
 
-  // 首页写“部分装备的国服文本可转成英文导入（支持范围见介绍页）”，落点就是这一节；
+  // 首页写“部分装备的中文文本可转成英文导入（支持范围见介绍页）”，落点就是这一节；
   // 按钮名逐字取自扩展实际渲染的文字（import-controller.ts）与扩展对原站按钮的译名（ui.zh-CN.json）
   it('装备文本转换：在“确认生效”之后，有序步骤写明入口、快捷键、预览与由玩家在原站确认，限制写明咒符和传奇', () => {
     const { container, main } = setup()
@@ -515,7 +499,7 @@ describe('参考信息与删除项', () => {
     expect(verify.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
     const steps = texts(section.querySelectorAll('ol > li'))
     expect(steps).toEqual([
-      '在 CoE Beta 点原站的“导入装备”，粘贴在游戏里按 Ctrl+Alt+C 复制的国服装备文本。',
+      '在 CoE Beta 点原站的“导入装备”，粘贴在游戏里按 Ctrl+Alt+C 复制的中文装备文本。',
       '点“预览中文转换”，对照原文与英文两栏核对。',
       '显示“可以填入”时，点“填入英文到原站导入框”；显示“需先核对 N 行”时，点“第 N 行”定位核对后再预览。',
       '在原站点“继续”（Proceed）完成导入，结果以原站为准。',

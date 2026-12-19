@@ -6,7 +6,7 @@
 
 - **CoE 中文显示、中文搜索与装备文本转换**完全在你的浏览器内完成，不向任何外部服务器发送请求。
 - CoE 脚本仅在 `https://beta.craftofexile.com/*` 顶层页面加载，读取随扩展打包的词典与衬线字体。搜索选择和英文装备填入仅操作当前页面输入框，后续行为遵循 CoE 自身隐私政策。
-- 攻略脚本在 Mobalytics、Maxroll、poe2.com、PoE Vault 和 Domistae 的指定路径加载。识别攻略范围、查词和读取缓存都在本地完成。
+- 攻略脚本在 poe2.com（含 www）全站，以及 Mobalytics、Maxroll、PoE Vault 和 Domistae 的 PoE2 路径加载。识别攻略范围、查词和读取缓存都在本地完成。
 - 打开弹窗时，扩展在本地查询当前页的功能与翻译进度。“检查更新”会在新标签页打开网站介绍页。
 
 ## 何时会发送文字（联网边界）
@@ -34,9 +34,9 @@
 ## 浏览器权限说明
 
 - `storage`：在本机保存开关设置、翻译偏好、站点规则及当前标签页的临时划词状态。
-- `activeTab`、`scripting` 用于在当前标签页临时启用划词等功能。关闭标签页或跳转到其他网站后，临时授权失效。上面列出的固定站点脚本随网页加载。
-- **可选网站访问权限**（自动划词）：安装时不申请全站访问权限。仅当你在设置的“站点管理”中主动开启某个常用站或添加自定义网址时，才向 Chrome 申请对应网站的访问权限；删除该站最后一条规则时会自动撤回该权限。
+- `activeTab`、`scripting` 用于临时启用本页划词。刷新、离开当前页或关闭标签页后，本页划词失效。上面列出的固定站点脚本随网页加载。
+- **其他网站的自动划词**需要单独授权。在目标页的扩展弹窗点“始终启用…”，或在“站点管理”点“添加网站”，选择范围并启用。Chrome 授予整个网站的访问权限，扩展只在启用的目录或整站提供自动划词。移除该网站的最后一条规则时，扩展会请求 Chrome 收回可选权限。若权限已被撤销，点“重新启用”会再次申请。
 
 ## 权利与来源声明
 
-自有代码采用 MIT 许可；游戏文本与第三方素材权利归 Grinding Gear Games、腾讯等各自权利人所有，详见仓库 `docs/data-sources.md` 与 `NOTICE`。本扩展为非官方工具，与 Grinding Gear Games、腾讯、Craft of Exile、Mobalytics 及 poe2.com 无关联，也未获其认可。
+自有代码采用 MIT 许可。游戏文本与第三方素材权利归 Grinding Gear Games、腾讯等各自权利人所有，详见仓库 `docs/data-sources.md` 与 `NOTICE`。本扩展为非官方工具，与 Grinding Gear Games、腾讯、Craft of Exile、Mobalytics、poe2.com、Maxroll、PoE Vault 及 Domistae 无关联，也未获其认可。

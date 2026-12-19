@@ -3,6 +3,12 @@
 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 版本号对应仓库整体（根 `package.json`），`apps/site` 与之同步；`build-core` / `dict-builder` / `ui-theme` / `l10n-core` 是私有内部包，不单独计版本；扩展 `apps/poe2-extension` 独立计版本，更新日志见 `apps/poe2-extension/CHANGELOG.md`。
 
+## [0.15.2] - 2026-12-20
+
+### Changed
+
+- 更新中文助手下载页的弹窗示意和使用说明，说明国服与台服选择、CoE 三种显示方式、原页阅读和划词授权。
+
 ## [0.15.1] - 2026-12-04
 
 大幅降低全站 CPU 与内存占用，并从底层重构聚焦环归属机制、修复全端多处焦点高亮缺陷；构筑汉化仍只改写备注与描述字段，两服词典独立维护，下载 `.build` 的游戏内加载效果仍待实测。

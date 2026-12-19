@@ -1,6 +1,6 @@
 # PoE2 Tools
 
-面向《流放之路 2》玩家的中文辅助工具：在首页快速检视装备词缀与通货／预兆规则、用国服术语浏览 Craft of Exile、对照阅读英文攻略，或将官方 Build Planner 的 `.build` 构筑文件汉化并按阶段对比配装。
+面向《流放之路 2》玩家的中文辅助工具：在首页快速检视装备词缀与通货／预兆规则、用国服或台服术语浏览 Craft of Exile、在英文攻略原页阅读中文译文，或将官方 Build Planner 的 `.build` 构筑文件汉化并按阶段对比配装。
 
 [打开工具网站](https://poe2-tools.pine2d.com/) · [下载 Chrome 中文助手](https://poe2-tools.pine2d.com/extension/) · [反馈问题](https://github.com/pine2D/poe2-tools/issues)
 
@@ -23,7 +23,7 @@
 
 安装后，打开 [CoE Beta](https://beta.craftofexile.com/?game=poe2&language=us)，选择 **PoE2、English**，即可使用已支持的中文显示、搜索和装备文本转换。这些功能不需要翻译服务 Key。
 
-阅读攻略时，在攻略页点击扩展图标 → “预览此页翻译范围”，核对正文范围，在“设置”中配置自己的翻译服务后再点击“开始翻译”。也可以临时启用本页划词，或授权常用网站自动显示划词入口；选中文字后点击翻译才会发送。
+在扩展设置的“翻译服务”中配置自己的 API Key。打开支持的攻略，点扩展图标，再点“翻译当前攻略”。原页星标可查看进度、停止翻译或切回英文。只想查词时，可在当前页临时启用划词。
 
 扩展尚未上架 Chrome 应用商店，当前版本与更新日期以[网站下载页](https://poe2-tools.pine2d.com/extension/)为准，详细说明见[安装与使用](docs/chrome-extension/install.md)。
 
@@ -41,7 +41,7 @@
 
 - **攻略长句译文仍可能出错。** 动作、条件和数值关系请结合原文核对；术语命中不代表整句准确。
 - **CoE 适配限新版 Beta 的 PoE2 英文界面。** 不覆盖旧版 CoE、PoE1 或全部装备格式；转换后的装备能否导入由原站判断，导入后请核对数值。详见[兼容性记录](docs/chrome-extension/compatibility.md)。
-- **整段翻译使用你自己的服务。** 默认支持 DeepSeek，也可填写 OpenAI 兼容接口，费用由对应服务商收取。扩展不内置 Key，仅在你点击翻译时发送所选文字及必要语境（“测试连接”发送一条简短测试消息）；Key 保存在本机扩展存储中，未加密。详见[隐私与权限](docs/chrome-extension/privacy.md)。
+- **整段翻译使用你自己的服务。** 可以选择 DeepSeek、Google Gemini 或自定义兼容接口。手动开始或启用本站自动翻译后，正文与必要语境会发送到所选服务商，可能产生费用。Key 保存在本机，未加密。详见[隐私与权限](docs/chrome-extension/privacy.md)。
 - **构筑汉化支持官方 `.build` 格式。** 暂不支持 PoB 的 XML 或分享码。中文文件尚未在游戏里实测加载，放入前请备份原文件。
 
 ## 更多帮助

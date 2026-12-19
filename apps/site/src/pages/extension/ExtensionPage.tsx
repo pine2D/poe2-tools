@@ -69,12 +69,12 @@ export function ExtensionPage(): ReactElement {
               </h1>
               <p className="ext-gate__lead">
                 PoE2 中文助手在 <span className="nw">Craft of Exile</span>
-                {' 的英文界面上显示国服简体术语，可以用中文搜基底和词缀；'}
-                <span className="nw">部分装备的国服文本</span>
+                {' 的英文界面上显示国服或台服术语，支持中文搜索基底和词缀。'}
+                <span className="nw">部分装备的中文文本</span>
                 <span className="nw">可转成英文导入。</span>
               </p>
               <p className="ext-gate__reading">
-                也能预览攻略范围，在原文旁或侧栏读译文；整段翻译需自备服务 Key。
+                支持在攻略原页阅读译文、切回英文和划词查词。翻译正文需自备 API Key。
               </p>
             </header>
             <div className="ext-gate__split">
@@ -102,10 +102,11 @@ export function ExtensionPage(): ReactElement {
                     发布于 <b>{date}</b>
                   </li>
                   {/* 权限逐项对应 manifest.json 的 permissions 与 optional_host_permissions */}
+                  <li>使用本机存储、当前页访问和脚本注入权限（storage、activeTab、scripting）</li>
                   <li>
-                    固定权限：本机存储、当前页读取与侧边栏（storage、activeTab、scripting、sidePanel）
+                    安装时可访问 CoE Beta、poe2.com 全站及另外四个攻略站的 PoE2
+                    页面。其他站点的自动划词需单独授权。
                   </li>
-                  <li>自动划词只在你授权的站点申请访问，安装时不取得全站权限</li>
                   <li>
                     <a className="text-link" href="#update">
                       已装旧版？看更新方法
@@ -130,9 +131,7 @@ export function ExtensionPage(): ReactElement {
                   <dt>原站设置</dt>
                   <dd>PoE2 → English</dd>
                   <dt>术语</dt>
-                  <dd>
-                    国服简体中文 <small>暂无台服繁体</small>
-                  </dd>
+                  <dd>国服简体或台服繁体</dd>
                 </dl>
                 <p className="ext-env__not">
                   不支持旧版 www 站和 PoE1，也不会翻译所有<span className="nw">英文段落</span>。
@@ -204,8 +203,8 @@ export function ExtensionPage(): ReactElement {
               {/* Chrome 的拼图图标先展开扩展列表，要再点一次扩展名才打开弹窗（样稿把两次点击写成了一次） */}
               <p>点工具栏的拼图图标，在展开的列表里点“PoE2 中文助手”打开弹窗。</p>
               <p>
-                在 CoE Beta 选 <strong>PoE2 → English</strong> 并刷新，再打开“
-                <strong>启用简体中文</strong>”；读攻略时点“预览此页翻译范围”。
+                首次打开时选择游戏服。在 CoE Beta 选 <strong>PoE2 → English</strong>
+                ，刷新后在弹窗选“中文”。
               </p>
             </li>
           </ol>
@@ -232,7 +231,7 @@ export function ExtensionPage(): ReactElement {
                   <Icon name="check" />
                   <span>
                     导航、按钮等已收录的界面文字显示为中文
-                    <small>未收录词条保持英文；可在弹窗打开“显示中英对照”。</small>
+                    <small>未收录的词条保留英文。选“中英对照”可同时查看原文。</small>
                   </span>
                 </li>
                 <li>
@@ -265,9 +264,7 @@ export function ExtensionPage(): ReactElement {
                   <StateIcon kind="ok" />
                   <span className="ext-state__name">生效中</span>
                 </dt>
-                <dd>
-                  两处都对上了。未收录的内容保持英文原文。转换装备文本后，仍要在原站核对导入结果。
-                </dd>
+                <dd>切到“英文”后仍能中文搜索和转换装备文本。新开或刷新页面会沿用最近一次选择。</dd>
               </div>
               <div className="ext-state ext-state--part">
                 <dt>
@@ -275,7 +272,7 @@ export function ExtensionPage(): ReactElement {
                   <span className="ext-state__name">部分生效</span>
                 </dt>
                 <dd>
-                  弹窗显示“部分生效”，或界面已有中文但基底搜索框输入“水晶”不出候选，或某一整块区域的界面文字仍全是英文。先刷新页面；仍不行请反馈，并写明是哪个区域。
+                  如果弹窗提示搜索框暂不支持中文，可先用英文搜索。刷新后仍有问题，请反馈具体页面和搜索框。
                 </dd>
               </div>
               <div className="ext-state ext-state--off">
@@ -284,8 +281,7 @@ export function ExtensionPage(): ReactElement {
                   <span className="ext-state__name">未生效</span>
                 </dt>
                 <dd>
-                  扩展弹窗顶部显示“未生效”；或者在搜索框输入“水晶”，没有出现带“PoE2 中文助手 ·
-                  非官方”署名的候选。原站自带的中文界面不算生效。
+                  如果弹窗显示“已关闭”，点“启用 Craft of Exile 助手”。提示未连接时，先点“重新连接”。
                   <ul className="ext-causes">
                     <li className="ext-cause">
                       <span className="ext-cause__why">不是 CoE Beta 页面</span>
@@ -334,7 +330,7 @@ export function ExtensionPage(): ReactElement {
                 <ol className="ext-convert">
                   <li>
                     在 CoE Beta 点原站的“<strong>导入装备</strong>”，粘贴在游戏里按{' '}
-                    <kbd>Ctrl+Alt+C</kbd> 复制的国服装备文本。
+                    <kbd>Ctrl+Alt+C</kbd> 复制的中文装备文本。
                   </li>
                   <li>
                     点“<strong>预览中文转换</strong>”，对照原文与英文两栏核对。
@@ -362,15 +358,14 @@ export function ExtensionPage(): ReactElement {
                   攻略翻译
                 </h2>
                 <p>
-                  在攻略页点扩展图标，再点“预览此页翻译范围”，先核对正文、选区或点选区域。预览不发送正文；核对章节和用量后点“开始翻译”才发送。译文默认放在原文旁，也可仅在侧栏阅读、定位原文或恢复页面。
+                  在支持的攻略页打开扩展，点“翻译当前攻略”。当前屏幕的正文优先翻译。用原页星标切回英文、暂停或重试。
                 </p>
                 <p>
-                  整段翻译需要你自备翻译服务的 Key：默认 DeepSeek，也可以填写 OpenAI
-                  兼容接口。没有配置时，侧边栏仍会显示原文和术语标注。
+                  在设置的“翻译服务”中添加自己的 API
+                  Key。没有配置服务时，已收录的游戏术语仍可在本机查到。
                 </p>
                 <p>
-                  首版适配 Mobalytics 的 PoE2 构筑页与
-                  poe2.com，其他网站使用通用正文读取；只支持桌面 Chrome，不支持 PoE1。
+                  支持 Mobalytics、Maxroll、poe2.com、PoE Vault 和 Domistae 的指定 PoE2 攻略页。
                 </p>
               </section>
               <section
@@ -384,11 +379,11 @@ export function ExtensionPage(): ReactElement {
                   划词翻译
                 </h2>
                 <p>
-                  在已启用划词的网页上选中一段文字，会出现“翻译”入口。术语先按国服词典对照，整句要点“翻译”才会发送；单次最多
-                  6000 字符，输入框和密码框里的文字不会被选用。
+                  选中文字后点浮标查词。点“翻译选文”可翻译英文句子，选中译文可回查原文。未收录的专名保留英文，可按需点“AI
+                  解释”。单次最多 6000 字符。
                 </p>
                 <p>
-                  在弹窗里点“启用本页划词”可临时开启当前页；点“始终启用…”添加常用站点并授予该站访问权限后，打开这些站点会自动启用。移除站点会撤回只供它使用的权限。Craft
+                  其他网页可点“启用本页划词”。点“始终启用…”可授权常用目录或整站。移除同一网站的最后一条规则时会撤回权限。Craft
                   of Exile 页面不启用划词。
                 </p>
               </section>
@@ -424,15 +419,12 @@ export function ExtensionPage(): ReactElement {
                   文本处理与隐私
                 </h2>
                 <p>
-                  术语显示和装备文本转换都在你的浏览器里完成，设置也保存在本机。攻略翻译只在你点击后读取当前页；只有配置了翻译服务并开始翻译，侧边栏才把所选段落、必要原文语境和术语发给你自己选择的服务商。
+                  查词和装备转换在本机完成。开始翻译或启用本站自动翻译后，扩展会将已展开的攻略正文、相关术语和必要语境发给你选的服务商。切换阶段或展开章节可能产生额外费用。
                 </p>
+                <p>划词翻译和 AI 解释只发送选文和相关术语。“测试连接”只发送一句测试消息。</p>
                 <p>
-                  划词翻译在你点“翻译”后，由扩展后台发送选中的文字和相关术语，不附带页面地址。设置里的“测试连接”只发送一句简短的测试消息，不含攻略文字。
-                </p>
-                <p>
-                  扩展不内置任何 Key，Key 与译文缓存只保存在本机，Key
-                  未加密保存；可在侧边栏设置里一键清除。扩展不需要游戏账号登录，也不
-                  <span className="nw">代替</span>你执行原站导入。
+                  API Key
+                  未加密保存在本机。可在设置的“数据与隐私”中删除服务配置与缓存。装备需由你在原站确认导入。
                 </p>
                 <a
                   className="text-link"
