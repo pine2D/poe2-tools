@@ -385,16 +385,15 @@ describe('M5 攻略阅读侧栏：疑点直达、离线迷你术语卡与长短�
   })
 })
 
-describe('M5 浅/深划词气泡轻盈浮窗视觉与可靠复制防乱序', () => {
-  it('气泡样式零位图且具备现代浅白/深炭双态、32px 迷你触发浮标与可靠复制防乱序守卫', async () => {
+describe('划词卡视觉与复制顺序', () => {
+  it('划词卡不含位图，浮标可触控，过期的复制失败不覆盖新结果', async () => {
     const bubbleSource = readFileSync('apps/poe2-extension/src/selection/bubble.ts', 'utf8')
     expect(bubbleSource).not.toMatch(/url\(/i)
-    expect(bubbleSource).toContain('--surface: #ffffff')
-    expect(bubbleSource).toContain('--surface: #1d1c1b')
-    expect(bubbleSource).toContain('width: 32px; height: 32px')
-    expect(bubbleSource).toContain('@media (pointer: coarse)')
-    expect(bubbleSource).toContain('#14532d')
-    expect(bubbleSource).toContain('#7cd48e')
+    expect(bubbleSource).toContain('linear-gradient(113deg,#27221b,#161412)')
+    expect(bubbleSource).toContain('width:32px;height:32px')
+    expect(bubbleSource).toMatch(
+      /@media\s*\(pointer:\s*coarse\)[^}]*min-height:44px;min-width:44px/,
+    )
 
     document.body.innerHTML = '<p>Keep moving forward.</p>'
     const range = document.createRange()
@@ -859,19 +858,23 @@ describe('M5 R1 审计回归（B1–B10 与 A1）', () => {
     }
   })
 
-  it('B10：浅色与深色划词轻盈浮窗交互边界与正文对底色均满足 ≥3:1 / ≥4.5:1 硬门槛', () => {
-    const bubbleSource = readFileSync('apps/poe2-extension/src/selection/bubble.ts', 'utf8')
-    expect(bubbleSource).toContain('--border-strong: #8a6a34')
-    expect(bubbleSource).toContain('--pressed-border: #8a6424')
-    expect(bubbleSource).toContain('--border-strong: #9e7738')
-    expect(contrastRatio('#8a6a34', '#f4efe3')).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio('#8a6424', '#ffffff')).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio('#1b1917', '#ffffff')).toBeGreaterThanOrEqual(12)
-    expect(contrastRatio('#655f56', '#ffffff')).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio('#9e7738', '#1d1c1b')).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio('#ebe5d8', '#1d1c1b')).toBeGreaterThanOrEqual(12)
-    expect(contrastRatio('#a59e92', '#1d1c1b')).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio('#cc9e4f', '#272c38')).toBeGreaterThanOrEqual(3)
+  it('B10：取划词卡渐变较亮端，核对交互边界、正文和按下态的对比度', () => {
+    const css = readFileSync('apps/poe2-extension/src/selection/bubble.ts', 'utf8')
+    const surface = '#27221b'
+    expect(css).toContain(`linear-gradient(113deg,${surface}`)
+    for (const [rule, ratio] of [
+      ['--ink:#f3eadc', 12],
+      ['--dim:#c6baa8', 4.5],
+      ['--gold:#ebc785', 4.5],
+      ['border-color:#ae8b51', 3],
+      ['border:1px solid #8d704a', 3],
+      ['outline:2px solid #ffda92', 3],
+    ] as const) {
+      expect(css).toContain(rule)
+      expect(contrastRatio(rule.slice(-7), surface)).toBeGreaterThanOrEqual(ratio)
+    }
+    expect(css).toContain('background:#594325;color:#ffe499')
+    expect(contrastRatio('#ffe499', '#594325')).toBeGreaterThanOrEqual(4.5)
   })
 
   it('R2-1 & R2-2：行内术语不设重叠纵内边距；点禁用按钮与 BODY 上按 Esc 均关闭卡片并还焦', () => {
