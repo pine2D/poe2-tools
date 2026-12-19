@@ -11,6 +11,7 @@ export function routeOf(hash: string): Panel {
     case '#guide':
     case '#service':
       return 'service'
+    case '#coe':
     case '#native':
     case '#sites':
     case '#add':

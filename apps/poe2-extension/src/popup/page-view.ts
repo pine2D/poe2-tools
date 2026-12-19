@@ -40,7 +40,7 @@ export function pageView(probe: PageProbe, saved: Settings, taiwan = false): Pag
         kind: 'off',
         word: '未连接',
         reason: null,
-        hint: '本页的 CoE 中文助手没有应答。可刷新页面后重试。',
+        hint: '未连接到当前页面。',
         action: 'reload',
       }
     return {
@@ -72,15 +72,15 @@ export function pageView(probe: PageProbe, saved: Settings, taiwan = false): Pag
       kind: 'mute',
       word: '未生效',
       reason: taiwan ? '繁体中文已关闭' : '简体中文已关闭',
-      hint: taiwan ? '在下方打开“启用繁体中文”即可生效。' : '在下方打开“启用简体中文”即可生效。',
+      hint: '已关闭',
       action: null,
     }
   if (reply.page === 'unsupported')
-    return blocked('原站选的是 PoE1', '中文助手只支持 PoE2。在原站把游戏切到 PoE2。')
+    return blocked('原站选的是 PoE1', '当前是 PoE1。请切换至 PoE2 后重新打开弹窗。')
   if (reply.page === 'english-required')
     return blocked(
       '原站语言不是 English',
-      '中文助手只在 English 界面上工作。请在原站右上角切到 English，再刷新页面。',
+      '原站语言不是 English。请切换为 English 后重新打开弹窗。',
     )
   if (reply.page === 'unknown')
     return blocked('认不出原站的游戏和语言', '未识别到原站游戏和语言，请刷新页面重试或检查更新。')
@@ -92,15 +92,15 @@ export function pageView(probe: PageProbe, saved: Settings, taiwan = false): Pag
       kind: 'part',
       word: '部分生效',
       reason,
-      hint: `界面已显示中文，${searchName(reply.searchMissing)}暂不支持中文搜索。请刷新页面或反馈。`,
-      action: 'reload',
+      hint: `${searchName(reply.searchMissing)}暂不支持中文，请先用英文搜索。`,
+      action: null,
     }
   return {
     scope: 'coe',
     kind: 'ok',
     word: '生效中',
     reason,
-    hint: '未收录的术语保持英文。转换装备文本后，仍以原站的导入结果为准。',
+    hint: '',
     action: null,
   }
 }

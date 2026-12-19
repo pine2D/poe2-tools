@@ -23,26 +23,19 @@
     <h2 class="popup-heading" id="current">当前页面</h2>
     <a id="site" class="link" href="sites.html#sites" target="_blank">站点设置</a>
   </div>
-  <section id="coe" aria-label="CoE 中文显示" hidden>
-  <div id="page" class="page" data-kind="reading" role="status" aria-live="polite">
-    <p class="page__head" hidden><strong class="page__word"></strong><span class="page__reason"></span></p>
-    <p class="page__hint">正在读取当前页…</p>
-    <button id="reload" class="pt-btn pt-btn--quiet page__action" type="button" hidden>刷新页面</button>
-  </div>
-  <label class="setting">
-    <!-- biome-ignore lint/a11y/useAriaPropsForRole: 原生 checkbox 自带勾选状态，ARIA in HTML 禁止再写 aria-checked -->
-    <input type="checkbox" role="switch" class="pt-switch" id="enabled" aria-labelledby="enabled-label" aria-describedby="enabled-desc" disabled>
-    <span class="setting__text"><span class="setting__label" id="enabled-label">启用简体中文</span><small id="enabled-desc">国服术语显示与中文搜索</small></span>
-    <span class="pt-switch__state" id="enabled-state" aria-hidden="true">未读取</span>
-  </label>
-  <label class="setting">
-    <!-- biome-ignore lint/a11y/useAriaPropsForRole: 原生 checkbox 自带勾选状态，ARIA in HTML 禁止再写 aria-checked -->
-    <input type="checkbox" role="switch" class="pt-switch" id="bilingual" aria-labelledby="bilingual-label" aria-describedby="bilingual-desc" disabled>
-    <span class="setting__text"><span class="setting__label" id="bilingual-label">显示中英对照</span><small id="bilingual-desc">同时显示英文原名</small></span>
-    <span class="pt-switch__state" id="bilingual-state" aria-hidden="true">未读取</span>
-  </label>
-  <p id="status" role="status" aria-live="polite" data-tone="idle"></p>
-  <button id="retry" class="pt-btn pt-btn--quiet retry" type="button" hidden>重试读取</button>
+  <section id="coe" aria-label="Craft of Exile 助手" hidden>
+    <fieldset id="displays" aria-label="界面显示" hidden>
+      <button type="button" data-display="chinese" aria-pressed="false">中文</button>
+      <button type="button" data-display="bilingual" aria-pressed="false">中英对照</button>
+      <button type="button" data-display="english" aria-pressed="false">英文</button>
+    </fieldset>
+    <div id="page" class="page" data-kind="reading" role="status" aria-live="polite">
+      <p class="page__hint">正在读取当前页…</p>
+      <button id="reload" class="full page__action" type="button" hidden>刷新页面</button>
+    </div>
+    <button id="enabled" class="primary full" type="button" hidden>启用 Craft of Exile 助手</button>
+    <p id="status" role="status" aria-live="polite" data-tone="idle"></p>
+    <button id="retry" class="full retry" type="button" hidden>重试读取</button>
   </section>
   <section id="guide" aria-label="攻略翻译" hidden></section>
   <section id="web" aria-label="本页划词" hidden>

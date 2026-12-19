@@ -434,3 +434,23 @@ it('刷新模式采纳新页应答后结束：之后的 refresh 按普通查询�
   await vi.advanceTimersByTimeAsync(0)
   expect(seen.at(-1)).toMatchObject({ status: 'reply', reply: reply({ translated: 31 }) })
 })
+it('手动重连即使仍无响应也结束等待，普通重读继续去重', async () => {
+  vi.useFakeTimers()
+  mocks.activeTab.mockResolvedValue({
+    id: 7,
+    url: 'https://beta.craftofexile.com/',
+    loading: false,
+  })
+  mocks.ask.mockResolvedValue(null)
+  const seen = vi.fn(),
+    page = watchPage(seen)
+  await vi.advanceTimersByTimeAsync(500)
+  const count = seen.mock.calls.length
+  page.refresh()
+  await vi.advanceTimersByTimeAsync(500)
+  expect(seen).toHaveBeenCalledTimes(count)
+  page.refresh(true)
+  await vi.advanceTimersByTimeAsync(500)
+  expect(seen).toHaveBeenCalledTimes(count + 1)
+  page.dispose()
+})

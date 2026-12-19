@@ -99,3 +99,17 @@ it('ask：没有 chrome.tabs（内容脚本环境）时记为无应答，不抛�
   vi.stubGlobal('chrome', { runtime: fakeChrome.runtime })
   await expect(platform.ask(7, request, 1000)).resolves.toBeNull()
 })
+it('显示指令仅在版本和选项都有效时应答，当前标签页单独记住显示偏好', async () => {
+  const apply = vi.fn(async () => true)
+  platform.onDisplay(apply)
+  const listener = fakeChrome.runtime.onMessage.addListener.mock.calls[0]?.[0],
+    reply = vi.fn()
+  const command = { type: 'poe2-l10n/display', v: 1, display: 'english' }
+  for (const bad of [{ ...command, v: 2 }, { ...command, display: 'all' }, request])
+    expect(listener(bad, {}, reply)).toBe(false)
+  expect(apply).not.toHaveBeenCalled()
+  expect(listener(command, {}, reply)).toBe(true)
+  await Promise.resolve()
+  expect(apply).toHaveBeenCalledWith('english')
+  expect(reply).toHaveBeenCalledWith(true)
+})

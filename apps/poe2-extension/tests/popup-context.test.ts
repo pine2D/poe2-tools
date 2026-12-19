@@ -45,7 +45,6 @@ async function mount(prefs: Record<string, unknown>, web = false, granted = true
       selection,
       popup,
     },
-    vi.fn(),
   )
   return { write, selection, popup }
 }

@@ -351,8 +351,28 @@ export function contextualText(
   original: string,
   context: ReturnType<typeof textContext>,
   lex?: Lexicon,
+  taiwan = false,
 ): string | null {
   const normalized = original.trim().replace(/\s+/g, ' ')
+  // 此处的手工上下文表只适用于国服。台服仅在含义确定的区域查本服词库。
+  // 返回原文会阻止调用方再套用通用词典，避免误译碎句、自定义名与多义按钮。
+  if (taiwan) {
+    if (context === 'tag' || context === 'modifier-tags') {
+      const words = normalized.split(', ').map((tag) => lex?.translate(tag, 'ui'))
+      return words.every(Boolean) ? original.replace(/\S[\s\S]*\S|\S/, words.join('、')) : original
+    }
+    if (context === 'property') return lex?.translate(original, 'ui') ?? original
+    return [
+      'default',
+      'modifier-table-header',
+      'data-category',
+      'method-label',
+      'essence-category',
+      'socket-category',
+    ].includes(context)
+      ? null
+      : original
+  }
   // 默认名称和导出动作限定原站上下文；自定义名称不走通用词典。
   if (context === 'item-name') return original
   if (context === 'item-export')

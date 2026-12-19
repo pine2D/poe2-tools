@@ -1471,8 +1471,8 @@ try {
       'ext-popup-360',
       'CoE 已连接',
       'https://beta.craftofexile.com/',
-      '#enabled-label',
-      '启用简体中文',
+      '#displays button[data-display="chinese"][aria-pressed="true"]',
+      '中文',
     ],
     [
       'ext-popup-web-360',
@@ -1511,7 +1511,7 @@ try {
         chrome.tabs.query=async()=>[{id:9,url,status:'complete'}]
         chrome.tabs.sendMessage=async (id,query)=>query.popup
           ? {ok:true,provider:'DeepSeek',local:4,total:18,remaining:18,plans:{start:{stamp:'fixture',count:18,chars:1800}}}
-          : {v:1,phase:'ready',page:'supported',error:null,enabled:true,translated:120,search:'ok',searchMissing:[]}
+          : {v:1,phase:'ready',page:'supported',error:null,enabled:true,display:'chinese',translated:120,search:'ok',searchMissing:[]}
         chrome.runtime.sendMessage=async()=>({ok:true,enabled:false})
       })()`,
         verify: async (sid) =>

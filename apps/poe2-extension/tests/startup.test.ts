@@ -6,7 +6,12 @@ const mocks = vi.hoisted(() => ({
   read: vi.fn(),
   subscribe: vi.fn(),
   answer: vi.fn(),
+  onDisplay: vi.fn(),
+  prefer: vi.fn(),
+  search: vi.fn(() => vi.fn()),
+  convert: vi.fn(() => vi.fn()),
   attach: vi.fn<(...args: unknown[]) => Counted>(),
+  holdFont: vi.fn(() => vi.fn()),
   serif: vi.fn<(doc: Document) => () => void>(() => vi.fn()),
   stat: vi.fn<(...args: unknown[]) => Counted>(),
 }))
@@ -19,17 +24,19 @@ vi.mock('../src/platform', () => ({
     onLocale: vi.fn(),
     subscribe: mocks.subscribe,
     answer: mocks.answer,
+    onDisplay: mocks.onDisplay,
+    prefer: mocks.prefer,
   },
 }))
 vi.mock('../src/content/text-layer', () => ({ attachTextLayer: mocks.attach }))
 vi.mock('../src/content/attribute-layer', () => ({ attachAttributeLayer: () => () => {} }))
 vi.mock('../src/content/stat-layer', () => ({ attachStatLayer: mocks.stat }))
-vi.mock('../src/content/search-controller', () => ({ attachSearch: () => () => {} }))
-vi.mock('../src/content/import-controller', () => ({ attachImport: () => () => {} }))
+vi.mock('../src/content/search-controller', () => ({ attachSearch: mocks.search }))
+vi.mock('../src/content/import-controller', () => ({ attachImport: mocks.convert }))
 vi.mock('../src/content/instruction-layout', () => ({ attachInstructionLayout: () => () => {} }))
 vi.mock('../src/content/modifier-layout', () => ({ attachModifierLayout: () => () => {} }))
 vi.mock('../src/content/page-labels', () => ({ attachPageLabels: () => () => {} }))
-vi.mock('../src/content/serif', () => ({ attachSerif: mocks.serif }))
+vi.mock('../src/content/serif', () => ({ attachSerif: mocks.serif, holdSerifFont: mocks.holdFont }))
 vi.mock('../src/content/language-notice', () => ({ createLanguageNotice: () => ({ update() {} }) }))
 vi.mock('../src/adapters/coe-beta/context', () => ({ pageStatus: () => 'supported' }))
 beforeEach(() => {
@@ -94,7 +101,9 @@ it('初始读取未完成时收到停用事件，不被随后返回的旧启用�
   expect(mocks.attach.mock.calls[0]?.[2]).toBe(true)
   expect(mocks.stat.mock.calls[0]?.[2]).toBe(true)
   changed({ enabled: true, bilingual: false })
-  expect(mocks.stat.mock.lastCall?.[2]).toBe(false)
+  // 完成初始化后，其他页的显示偏好不再重建本页。
+  expect(mocks.stat).toHaveBeenCalledOnce()
+  expect(mocks.stat.mock.lastCall?.[2]).toBe(true)
 })
 
 it.each([true, false])('无并发变化时使用初始 enabled=%s 设置', async (enabled) => {
@@ -143,6 +152,7 @@ it('应答器在第一个 await 之前注册：词典未返回时回 starting，
     page: 'supported',
     enabled: true,
     translated: 5,
+    display: 'chinese',
     search: 'none',
     searchMissing: [],
   })
@@ -270,4 +280,52 @@ it('挂层中途抛错：此前已挂上的层（含衬线）按逆序撤下，�
   expect(stopSerif).toHaveBeenCalledOnce()
   expect(stopText).toHaveBeenCalledOnce()
   expect(order).toEqual(['text', 'serif'])
+})
+
+it('只改当前页显示，英文和对照都保留工具与输入，其他标签的选择不覆盖当前页', async () => {
+  quietObserver()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(OK_DICTIONARY))
+  mocks.read.mockResolvedValue({ enabled: true, bilingual: true })
+  await import('../src/content/index')
+  await vi.waitFor(() => expect(reply().phase).toBe('ready'))
+  expect(reply().display).toBe('bilingual')
+  const select = mocks.onDisplay.mock.calls[0]?.[0]
+  const change = mocks.subscribe.mock.calls[0]?.[0]
+  const search = mocks.search.mock.results[0]?.value
+  const convert = mocks.convert.mock.results[0]?.value
+  const release = mocks.holdFont.mock.results[0]?.value
+  expect(await select('english')).toBe(true)
+  expect(reply()).toMatchObject({ display: 'english', enabled: true, translated: 0 })
+  expect(mocks.prefer).toHaveBeenCalledWith('english')
+  change({ enabled: true, bilingual: false, display: 'chinese' })
+  expect(reply().display).toBe('english')
+  await select('chinese')
+  expect(reply().translated).toBe(5)
+  expect(mocks.search).toHaveBeenCalledTimes(1)
+  expect(mocks.convert).toHaveBeenCalledTimes(1)
+  expect(search).not.toHaveBeenCalled()
+  expect(convert).not.toHaveBeenCalled()
+  expect(mocks.holdFont).toHaveBeenCalledOnce()
+  expect(release).not.toHaveBeenCalled()
+  change({ enabled: false, bilingual: true })
+  expect(release).toHaveBeenCalledOnce()
+  expect(search).toHaveBeenCalledOnce()
+  expect(convert).toHaveBeenCalledOnce()
+  expect(await select('english')).toBe(false)
+  change({ enabled: true, bilingual: true })
+  expect(reply().display).toBe('chinese')
+})
+it('刷新读最近选择，无法保存时保留当前显示，英文不装汉化层', async () => {
+  quietObserver()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(OK_DICTIONARY))
+  mocks.read.mockResolvedValue({ enabled: true, bilingual: false, display: 'english' })
+  await import('../src/content/index')
+  await vi.waitFor(() => expect(reply().phase).toBe('ready'))
+  expect(mocks.attach).not.toHaveBeenCalled()
+  expect(mocks.convert).toHaveBeenCalledOnce()
+  expect(mocks.holdFont).toHaveBeenCalledWith(document)
+  expect(mocks.serif).not.toHaveBeenCalled()
+  mocks.prefer.mockRejectedValueOnce(Error('save failed'))
+  expect(await mocks.onDisplay.mock.calls[0]?.[0]('chinese')).toBe(false)
+  expect(reply().display).toBe('english')
 })

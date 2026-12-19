@@ -1,6 +1,15 @@
 // 弹窗 ↔ 内容脚本的当前页状态协议（第三期裁定 1）：内容脚本只回事实，状态由弹窗推导。
 // 不含网址、页面文字与原始报错；弹窗遇到不认识的版本或取值一律按无应答处理。
 export const PAGE_STATE_TYPE = 'poe2-l10n/page-state'
+export const DISPLAY_TYPE = 'poe2-l10n/display'
+export type Display = 'chinese' | 'bilingual' | 'english'
+export const isDisplay = (v: unknown): v is Display =>
+  v === 'chinese' || v === 'bilingual' || v === 'english'
+export interface DisplayRequest {
+  type: typeof DISPLAY_TYPE
+  v: 1
+  display: Display
+}
 export type SearchArea = 'base' | 'stat' | 'item'
 export interface PageStateRequest {
   type: typeof PAGE_STATE_TYPE
@@ -12,6 +21,7 @@ export interface PageStateReply {
   error: 'dictionary' | 'settings' | 'other' | null
   page: 'supported' | 'english-required' | 'unsupported' | 'unknown'
   enabled: boolean
+  display?: Display
   translated: number
   search: 'ok' | 'missing' | 'none'
   searchMissing: readonly SearchArea[]
@@ -27,12 +37,11 @@ function oneOf<T extends string>(list: readonly T[], value: unknown): value is T
 /** 逐字段校验应答；缺字段、取值越界或 v≠1 返回 null，多余字段丢弃 */
 export function parseReply(value: unknown): PageStateReply | null {
   if (!value || typeof value !== 'object') return null
-  const { v, phase, error, page, enabled, translated, search, searchMissing } = value as Record<
-    string,
-    unknown
-  >
+  const { v, phase, error, page, enabled, display, translated, search, searchMissing } =
+    value as Record<string, unknown>
   if (
     v !== 1 ||
+    (display !== undefined && !isDisplay(display)) ||
     !oneOf(PHASES, phase) ||
     !(error === null || oneOf(ERRORS, error)) ||
     !oneOf(PAGES, page) ||
@@ -51,6 +60,7 @@ export function parseReply(value: unknown): PageStateReply | null {
     error,
     page,
     enabled,
+    ...(display && { display }),
     translated,
     search,
     searchMissing: [...searchMissing],

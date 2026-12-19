@@ -26,12 +26,7 @@ export function pageContext(url: string) {
   } as const
 }
 
-export async function openPopup(
-  doc: Document,
-  host: typeof platform,
-  api: typeof guidePlatform,
-  localeChanged: (locale: Locale) => void,
-) {
+export async function openPopup(doc: Document, host: typeof platform, api: typeof guidePlatform) {
   const win = doc.defaultView!
   const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
     doc.querySelector<T>(selector)!
@@ -52,7 +47,6 @@ export async function openPopup(
     get('.welcome').hidden = true
     get('#options').hidden = get('#locale').hidden = false
     get('#locale').textContent = locale === 'zh-TW' ? '台服繁体' : '国服简体'
-    localeChanged(locale)
     const tab = await host.activeTab()
     const url = tab?.url ?? (await api.activeUrl()) ?? ''
     const ctx = pageContext(url)
@@ -68,7 +62,8 @@ export async function openPopup(
     title.textContent = ctx.title
     get('.context').hidden = false
     get('#' + ctx.kind).hidden = false
-    site.hidden = ctx.kind === 'restricted' || ctx.kind === 'coe'
+    site.hidden = ctx.kind === 'restricted'
+    if (ctx.kind === 'coe') site.href = 'sites.html#coe'
     if (ctx.kind === 'guide' && tab) {
       site.href = 'sites.html#native'
       const dispose = await setupGuideButton(

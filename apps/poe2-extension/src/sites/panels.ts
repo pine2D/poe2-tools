@@ -227,10 +227,12 @@ export async function sitePanel(
   const coe = await platform.read()
   const title = '启用 Craft of Exile 助手'
   const control = toggle(title, coe.enabled, async () => {
+    const enabled = control.getAttribute('aria-checked') !== 'true'
     const current = await platform.read()
-    await platform.write({ ...current, enabled: !current.enabled })
-    control.setAttribute('aria-checked', String(!current.enabled))
+    await platform.write({ ...current, enabled })
+    control.setAttribute('aria-checked', String(enabled))
   })
+  control.id = 'coe-assistant'
   return {
     root: make(
       'div',
@@ -411,7 +413,7 @@ export function about(footer: HTMLElement) {
         make(
           'p',
           {},
-          '在 Craft of Exile 的 PoE2 英文页面，用中文搜索词缀。导入装备时可将中文装备文本转换成英文。',
+          '在 Craft of Exile 的 PoE2 英文页面，可用中文搜索基底和词缀，导入装备时可将中文文本转换成英文。选择英文显示仍可使用这些工具。',
         ),
       ),
     ),

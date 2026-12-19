@@ -59,12 +59,12 @@ describe('当前页适用性与无应答分开表达', () => {
 })
 
 const HINT = {
-  ok: '未收录的术语保持英文。转换装备文本后，仍以原站的导入结果为准。',
-  part: (where: string) => `界面已显示中文，${where}暂不支持中文搜索。请刷新页面或反馈。`,
-  lang: '中文助手只在 English 界面上工作。请在原站右上角切到 English，再刷新页面。',
-  poe1: '中文助手只支持 PoE2。在原站把游戏切到 PoE2。',
+  ok: '',
+  part: (where: string) => `${where}暂不支持中文，请先用英文搜索。`,
+  lang: '原站语言不是 English。请切换为 English 后重新打开弹窗。',
+  poe1: '当前是 PoE1。请切换至 PoE2 后重新打开弹窗。',
   none: '未能确认当前页是否为 CoE。网页翻译和划词的可用性见下方入口。',
-  mute: '在下方打开“启用简体中文”即可生效。',
+  mute: '已关闭',
   dictionary: '词典加载失败，本页保持英文。请刷新页面或检查更新。',
   failed: '中文助手未能启动，本页保持英文。请刷新页面或检查更新。',
   unknown: '未识别到原站游戏和语言，请刷新页面重试或检查更新。',
@@ -112,7 +112,7 @@ describe('pageView：8 种原因与读取中，文案逐字', () => {
         word: '部分生效',
         reason: '已翻译 96 处',
         hint: HINT.part('基底搜索框'),
-        action: 'reload',
+        action: null,
       },
     ],
     [
@@ -125,7 +125,7 @@ describe('pageView：8 种原因与读取中，文案逐字', () => {
         word: '部分生效',
         reason: '已翻译 96 处',
         hint: HINT.part('词缀搜索框'),
-        action: 'reload',
+        action: null,
       },
     ],
     [
@@ -138,7 +138,7 @@ describe('pageView：8 种原因与读取中，文案逐字', () => {
         word: '部分生效',
         reason: '已翻译 96 处',
         hint: HINT.part('搜索框'),
-        action: 'reload',
+        action: null,
       },
     ],
     [
@@ -151,7 +151,7 @@ describe('pageView：8 种原因与读取中，文案逐字', () => {
         word: '部分生效',
         reason: null,
         hint: HINT.part('搜索框'),
-        action: 'reload',
+        action: null,
       },
     ],
     [
@@ -270,7 +270,7 @@ describe('pageView：优先级（计划裁定 7）', () => {
     expect(pageView(answered({ ...missing, page: 'unsupported' }), ON).kind).toBe('off')
   })
 
-  it('普通网页与未知地址不提供刷新，CoE 无应答、部分生效与初始化失败可刷新', () => {
+  it('普通网页与未知地址不提供刷新，CoE 无应答与初始化失败可刷新，缺搜索框不打断制作', () => {
     const views = [
       pageView(answered(), ON),
       pageView(answered({ search: 'missing', searchMissing: ['base'] }), ON),
@@ -296,7 +296,6 @@ describe('pageView：优先级（计划裁定 7）', () => {
       ]),
     )
     expect(views.filter((view) => view.action === 'reload').map((view) => view.kind)).toEqual([
-      'part',
       'off',
       'off',
     ])

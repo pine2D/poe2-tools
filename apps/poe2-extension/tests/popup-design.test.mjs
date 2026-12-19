@@ -73,14 +73,11 @@ it('工具栏含简短署名，版本、更新和完整声明移到设置，保�
   expect(settings).toMatch(/id="version".*id="check-update"/)
 })
 
-it('两个开关是 role=switch 的 checkbox，右侧状态文字 aria-hidden', () => {
-  for (const id of ['enabled', 'bilingual']) {
-    expect(html).toMatch(new RegExp(`<input[^>]*id="${id}"[^>]*>`))
-    const input = html.match(new RegExp(`<input[^>]*id="${id}"[^>]*>`))[0]
-    expect(input).toContain('role="switch"')
-    expect(input).toContain('class="pt-switch"')
-    expect(html).toMatch(new RegExp(`<span[^>]*id="${id}-state"[^>]*aria-hidden="true"`))
-  }
+it('CoE 三段选择具有可访问的组名、文字与选中状态，已关闭时可重开助手', () => {
+  expect(html).toMatch(/<fieldset id="displays" aria-label="界面显示" hidden/)
+  for (const mode of ['chinese', 'bilingual', 'english'])
+    expect(html).toContain('data-display="' + mode + '" aria-pressed="false"')
+  expect(html).toContain('启用 Craft of Exile 助手')
 })
 
 it('弹窗不套 pt-frame、没有 pt-forge-btn（spec §4.2 白名单）', () => {
@@ -113,11 +110,10 @@ it('弹窗样式只引入 ui-theme 的令牌、母题、所需组件与 popup �
   expect(css).not.toMatch(/#192330|#223142|#42566d|#a7d7fa/)
 })
 
-it('开关禁用时右侧状态文字也降到 --ink-3（B.12 修订 3）', () => {
-  const rule = parseRules(css).findLast((r) =>
-    r.selectors.includes('.setting:has(.pt-switch:disabled) .pt-switch__state'),
-  )
-  expect(rule?.declarations.get('color')).toBe('var(--ink-3)')
+it('当前模式使用金色描边和渐变，强制颜色保留选中轮廓', () => {
+  expect(css).toContain('#displays button[aria-pressed="true"]')
+  expect(css).toContain('linear-gradient(#493b28, #302619)')
+  expect(css).toContain('outline: 2px solid Highlight')
 })
 
 it('按页面启用独立面板，默认不露出错误页面的操作', () => {
@@ -125,7 +121,7 @@ it('按页面启用独立面板，默认不露出错误页面的操作', () => {
     expect(html).toContain('<section id="' + id + '" aria-label=')
   expect(html.match(/<section [^>]+hidden>/g)).toHaveLength(5)
   expect(html).not.toContain('<select')
-  expect(html).toMatch(/id="coe"[^>]+>[\s\S]+id="page"[\s\S]+id="enabled"[\s\S]+id="bilingual"/)
+  expect(html).toMatch(/id="coe"[^>]+>[\s\S]+id="displays"[\s\S]+id="page"[\s\S]+id="enabled"/)
   expect(html).toContain('aria-label="打开设置"')
 })
 
@@ -134,7 +130,7 @@ it('状态块是 polite 的 status 区域；唯一动作是默认隐藏的安静
   expect(page).toContain('role="status"')
   expect(page).toContain('aria-live="polite"')
   const reload = html.match(/<button[^>]*id="reload"[^>]*>([^<]*)<\/button>/)
-  expect(reload?.[0]).toContain('class="pt-btn pt-btn--quiet page__action"')
+  expect(reload?.[0]).toContain('class="full page__action"')
   expect(reload?.[0]).toContain('type="button"')
   expect(reload?.[0]).toMatch(/\shidden[\s>]/)
   expect(reload?.[1]).toBe('刷新页面')
@@ -178,7 +174,7 @@ it('桌面与触控保持紧凑阶梯、按键焦点和减弱动态效果', () =
       .filter(Boolean)
   expect(height('button', false)).toContain('34px')
   expect(height('button', true)).toContain('44px')
-  expect(height('.setting', true)).toContain('48px')
+  expect(height('#displays button', true)).toContain('44px')
   expect(css).toContain('prefers-reduced-motion: reduce')
   expect(css).toContain('forced-colors: active')
   expect(css).toContain(':focus-visible')

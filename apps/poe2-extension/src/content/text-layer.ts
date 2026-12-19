@@ -9,7 +9,12 @@ const active = new WeakMap<Document, () => void>()
 const fitLabel = '.itemSearchResults > .item .header > .center > .label'
 const fitAttribute = 'data-poe2-l10n-fit'
 
-export function attachTextLayer(doc: Document, lexicon: Lexicon, bilingual = false): CountedStop {
+export function attachTextLayer(
+  doc: Document,
+  lexicon: Lexicon,
+  bilingual = false,
+  taiwan = false,
+): CountedStop {
   active.get(doc)?.()
   const style = doc.createElement('style')
   style.dataset.poe2L10nStyle = 'bilingual-headers'
@@ -76,7 +81,7 @@ export function attachTextLayer(doc: Document, lexicon: Lexicon, bilingual = fal
     const cacheKey = `${context}\0${original}`
     let translated = cache.get(cacheKey)
     if (translated === undefined) {
-      translated = contextualText(original, context, lexicon) ?? lexicon.translate(original)
+      translated = contextualText(original, context, lexicon, taiwan) ?? lexicon.translate(original)
       if (cache.size >= 2000) cache.clear()
       cache.set(cacheKey, translated)
     }

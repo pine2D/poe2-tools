@@ -1,8 +1,15 @@
-import type { PageStateRequest } from './protocol'
+import {
+  DISPLAY_TYPE,
+  type Display,
+  type DisplayRequest,
+  isDisplay,
+  type PageStateRequest,
+} from './protocol'
 
 export interface Settings {
   enabled: boolean
   bilingual: boolean
+  display?: Display
 }
 export const defaults: Settings = { enabled: true, bilingual: false }
 interface ChromeTab {
@@ -26,7 +33,7 @@ interface ChromeApi {
   }
   storage: {
     local: {
-      get(key: string): Promise<Record<string, unknown>>
+      get(key: string | string[]): Promise<Record<string, unknown>>
       set(value: Record<string, unknown>): Promise<void>
     }
     onChanged: {
@@ -59,8 +66,21 @@ export const platform = {
     }),
   resource: (path: string) => chrome.runtime.getURL(path),
   version: () => chrome.runtime.getManifest().version,
-  read: async () => settingsFrom((await chrome.storage.local.get('settings')).settings),
-  write: (settings: Settings) => chrome.storage.local.set({ settings }),
+  // 只在加载新页面时读显示偏好。旧版 bilingual 在首次选择三态前仍有效。
+  read: async (): Promise<Settings> => {
+    const { settings, coeDisplay } = await chrome.storage.local.get(['settings', 'coeDisplay'])
+    return { ...settingsFrom(settings), ...(isDisplay(coeDisplay) && { display: coeDisplay }) }
+  },
+  write: ({ enabled, bilingual }: Settings) =>
+    chrome.storage.local.set({ settings: { enabled, bilingual } }),
+  prefer: (display: Display) => chrome.storage.local.set({ coeDisplay: display }),
+  onDisplay: (apply: (mode: Display) => Promise<boolean>) =>
+    chrome.runtime.onMessage.addListener((message, _sender, send) => {
+      const m = message as Partial<DisplayRequest> | undefined
+      if (m?.type !== DISPLAY_TYPE || m.v !== 1 || !isDisplay(m.display)) return false
+      void apply(m.display).then(send, () => send(false))
+      return true
+    }),
   subscribe: (callback: (settings: Settings) => void) =>
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area === 'local' && changes.settings) callback(settingsFrom(changes.settings.newValue))
@@ -76,7 +96,7 @@ export const platform = {
     }
   },
   /** 弹窗：问顶层框架的内容脚本；reject、同步抛错、超时与 undefined 一律为 null，永不 reject */
-  ask: (tabId: number, message: PageStateRequest, timeoutMs: number) =>
+  ask: (tabId: number, message: PageStateRequest | DisplayRequest, timeoutMs: number) =>
     new Promise<unknown | null>((resolve) => {
       const timer = setTimeout(() => resolve(null), timeoutMs)
       const settle = (value: unknown) => {

@@ -40,7 +40,7 @@ function scopeOf(url: string | undefined): PageScope {
  * 刷新模式从 reload() 开始，到采纳新页应答或判定无应答为止；其间 refresh() 不退出刷新模式（R-T3b）。
  */
 export function watchPage(onChange: (probe: PageProbe) => void): {
-  refresh(): void
+  refresh(reconnect?: boolean): void
   reload(): Promise<void>
   dispose(): void
 } {
@@ -146,7 +146,9 @@ export function watchPage(onChange: (probe: PageProbe) => void): {
   emit({ status: 'reading' })
   run(false)
   return {
-    refresh() {
+    refresh(reconnect = false) {
+      // 手动重连需要结束等待，即使结果仍是未连接。
+      if (reconnect) lastKey = ''
       // 等浏览器开始刷新期间不抢先询问旧页（随后 reload() 自己开始这一轮）；刷新模式中保持旧页回声保护
       if (disposed || reloadMode === 'pending') return
       run(reloadMode === 'on')

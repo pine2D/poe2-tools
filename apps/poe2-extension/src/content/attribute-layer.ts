@@ -17,7 +17,12 @@ function namingBoundaryChanged(record: MutationRecord): boolean {
   const after = (record.target as Element).classList
   return namingClasses.some((name) => before.has(name) !== after.contains(name))
 }
-export function attachAttributeLayer(doc: Document, lex: Lexicon, bilingual = false) {
+export function attachAttributeLayer(
+  doc: Document,
+  lex: Lexicon,
+  bilingual = false,
+  taiwan = false,
+) {
   active.get(doc)?.()
   const owned = new Map<Element, Map<string, { original: string; written: string }>>()
   const fallbackLabels = new Map<Element, string>()
@@ -60,7 +65,7 @@ export function attachAttributeLayer(doc: Document, lex: Lexicon, bilingual = fa
       !element.labels?.length &&
       !element.placeholder.trim() &&
       (current === null || current === previous)
-        ? searchLabel(element)
+        ? searchLabel(element, taiwan)
         : null
     const translated = search?.[0] ?? (canLabel && source ? lex.translate(source, 'ui') : null)
     if (!translated) {

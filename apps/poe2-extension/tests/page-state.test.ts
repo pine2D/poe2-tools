@@ -9,7 +9,7 @@ function input(patch: Partial<Input> = {}): Input {
     phase: 'ready',
     error: null,
     enabled: true,
-    mode: 'zh-CN',
+    mode: 'chinese',
     doc: document,
     href: BETA,
     counters: [],
@@ -26,7 +26,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-it('生效：已翻译处数为各层计数之和；恰好 8 个协议字段，弹窗 parseReply 原样接受', () => {
+it('生效：已翻译处数为各层计数之和；含当前显示方式，弹窗 parseReply 原样接受', () => {
   page('poe2', 'us', '<div id="searchItemInput"><input></div>')
   const reply = snapshot(input({ counters: [() => 3, () => 2] }))
   expect(reply).toEqual({
@@ -36,6 +36,7 @@ it('生效：已翻译处数为各层计数之和；恰好 8 个协议字段，�
     page: 'supported',
     enabled: true,
     translated: 5,
+    display: 'chinese',
     search: 'ok',
     searchMissing: [],
   })
@@ -108,4 +109,10 @@ it('应答不含网址、查询参数与页面文字', () => {
   expect(text).not.toContain('craftofexile')
   expect(text).not.toContain('abc123')
   expect(text).not.toContain('Secret')
+})
+it('英文显示仍探测中文搜索，拒绝未知的显示指令', () => {
+  page('poe2', 'us', '<div id="searchItemInput"><input></div>')
+  const reply = snapshot(input({ mode: 'english' }))
+  expect(parseReply(reply)).toMatchObject({ display: 'english', translated: 0, search: 'ok' })
+  expect(parseReply({ ...reply, display: 'other' })).toBeNull()
 })

@@ -1,236 +1,211 @@
 import { platform, type Settings } from '../platform'
+import { DISPLAY_TYPE, isDisplay } from '../protocol'
 import { openPopup } from './context'
 import { guidePlatform } from './guide-platform'
 import { stateIcon } from './icons'
-import { type PageProbe, watchPage } from './page-query'
-import { type PageView, pageView } from './page-view'
+import { ASK_TIMEOUT_MS, type PageProbe, watchPage } from './page-query'
+import { pageView } from './page-view'
 import './popup.css'
 
-function required<T extends HTMLElement>(selector: string): T {
-  const element = document.querySelector<T>(selector)
-  if (!element) throw new Error(`缺少扩展界面：${selector}`)
-  return element
-}
-const enabled = required<HTMLInputElement>('#enabled')
-const bilingual = required<HTMLInputElement>('#bilingual')
-const status = required<HTMLElement>('#status')
-const retry = required<HTMLButtonElement>('#retry')
-// 开关右侧“开启／关闭”（spec §5.13）；测试替身页面没有这些节点时跳过
-const enabledState = document.querySelector<HTMLElement>('#enabled-state')
-const bilingualState = document.querySelector<HTMLElement>('#bilingual-state')
-// 当前页状态块（第三期 A「状态置顶」）；测试替身页面没有时跳过
-const pageBlock = document.querySelector<HTMLElement>('#page')
-const reloadButton = document.querySelector<HTMLButtonElement>('#reload')
+const button = (selector: string) => document.querySelector<HTMLButtonElement>(selector)!
+const enabled = button('#enabled')
+const retry = button('#retry')
+const reload = button('#reload')
+const status = document.querySelector<HTMLElement>('#status')!
+const displays = document.querySelector<HTMLElement>('#displays')!
+const options = [...displays.querySelectorAll('button')]
+const block = document.querySelector<HTMLElement>('#page')!
+const hint = block.querySelector<HTMLElement>('.page__hint')!
 
-// 设置提示行只管设置本身（计划裁定 9）：平时为空，只说“正在保存…”、读取失败与保存失败；当前页怎样由状态块说
-type Tone = 'idle' | 'busy' | 'error'
-function say(text: string, tone: Tone) {
-  status.textContent = text
-  status.dataset.tone = tone
-}
-// 设置没读到之前（含读取失败）状态字写“未读取”，不假装是“关闭”
-let taiwan = false
-let settingsLoaded = false
-function syncStates() {
-  if (!settingsLoaded) {
-    if (enabledState) enabledState.textContent = '未读取'
-    if (bilingualState) bilingualState.textContent = '未读取'
-    return
-  }
-  if (enabledState) enabledState.textContent = enabled.checked ? '开启' : '关闭'
-  // 主开关关闭时对照开关被停用，不再写“开启”
-  if (bilingualState)
-    bilingualState.textContent = bilingual.disabled ? '已停用' : bilingual.checked ? '开启' : '关闭'
-}
-enabled.disabled = true
-bilingual.disabled = true
-
-// ---- 当前页状态 ----
-/** 应答里的开关与弹窗已保存的设置不一致时，隔这么久再查一次：内容脚本收到 storage.onChanged 比弹窗晚（裁定 7） */
-const ENABLED_RECHECK_MS = 300
+let shown: Settings | undefined
 let probe: PageProbe = { status: 'reading' }
-// 弹窗自己的已保存设置：“简体中文已关闭”以它为准；读到设置之前为 null
-let shown: Settings | null = null
-let painted = ''
-let rechecked = false
-let recheckTimer: ReturnType<typeof setTimeout> | undefined
+let revision = 0,
+  saving = false,
+  reading = false,
+  reconnected = false
+let last = ''
+let checked = false
+let timer: ReturnType<typeof setTimeout> | undefined
 
-function paint(block: HTMLElement, view: PageView) {
+function say(message = '', error = false) {
+  status.textContent = message
+  status.dataset.tone = error ? 'error' : 'idle'
+}
+function focusCurrent() {
+  const active = options.find((b) => b.getAttribute('aria-pressed') === 'true')
+  const target = !enabled.hidden
+    ? enabled
+    : !displays.hidden
+      ? active
+      : !reload.hidden
+        ? reload
+        : document.querySelector<HTMLElement>('#site')
+  target?.focus({ preventScroll: true })
+}
+function render() {
+  const view = pageView(probe, shown ?? { enabled: true, bilingual: false })
+  const ready =
+    probe.status === 'reply' && probe.reply.enabled && (view.kind === 'ok' || view.kind === 'part')
+  const off = shown?.enabled === false
+  enabled.hidden = !off
+  enabled.disabled = saving
+  displays.hidden = !shown || off || !ready
+  if (shown && !off && view.kind === 'off') say()
+  const current = probe.status === 'reply' ? probe.reply.display : undefined
+  for (const b of options) {
+    b.disabled = saving
+    b.setAttribute('aria-pressed', String(b.dataset.display === current))
+  }
+  const waiting = !!shown && !off && !ready && (view.kind === 'ok' || view.kind === 'part')
+  const text = off
+    ? '已关闭'
+    : waiting
+      ? '正在启用…'
+      : reconnected && probe.status === 'none'
+        ? '仍未连接。刷新前请保存已填写的内容。'
+        : view.hint
+  const reconnect = probe.status === 'none' && !reconnected
+  const action = !!shown && !off && view.action === 'reload'
+  const key = JSON.stringify([view.kind, view.scope, text, action, reconnect, !!shown])
+  if (last === key) return
+  last = key
+  const focus = reload === document.activeElement && !action
   block.dataset.kind = view.kind
-  // 当前页范围也用于无地址时的 CoE 应答兜底。
   block.dataset.scope = view.scope
+  block.hidden = !shown || (!off && ready && view.kind === 'ok')
+  hint.textContent = text
   const icon = stateIcon(document, view.kind)
   icon.classList.add('page__icon')
-  const previous = block.querySelector('.page__icon')
-  if (previous) previous.replaceWith(icon)
-  else block.prepend(icon)
-  const head = block.querySelector<HTMLElement>('.page__head')
-  const word = block.querySelector<HTMLElement>('.page__word')
-  const reason = block.querySelector<HTMLElement>('.page__reason')
-  const hint = block.querySelector<HTMLElement>('.page__hint')
-  if (head) head.hidden = view.word === null
-  if (word) word.textContent = view.word ?? ''
-  if (reason) reason.textContent = view.reason === null ? '' : ` · ${view.reason}`
-  if (hint) hint.textContent = view.hint
-  if (reloadButton) {
-    const hide = view.action !== 'reload'
-    // 按钮带着焦点被隐藏时焦点会掉回 body：先交给“启用简体中文”
-    if (hide && document.activeElement === reloadButton && !enabled.disabled)
-      enabled.focus({ preventScroll: true })
-    reloadButton.hidden = hide
-  }
+  block.querySelector('.page__icon')?.remove()
+  if (!off) block.prepend(icon)
+  reload.hidden = !action
+  reload.disabled = false
+  reload.textContent = reconnect ? '重新连接' : '刷新页面'
+  if (focus) focusCurrent()
 }
-function paintPage() {
-  if (!pageBlock) return
-  // 设置读到之前，“已关闭”只能看应答；读到之后一律用弹窗自己的设置
-  const basis: Settings = shown ?? {
-    enabled: probe.status === 'reply' ? probe.reply.enabled : true,
-    bilingual: false,
-  }
-  const view = pageView(probe, basis, taiwan)
-  const key = JSON.stringify(view)
-  // 状态块是 live region：结果没变就不重写，避免读屏在每次重查时重复播报
-  if (key === painted) return
-  painted = key
-  paint(pageBlock, view)
-}
-function checkEnabled() {
-  if (probe.status !== 'reply' || probe.reply.phase !== 'ready' || shown === null) return
-  if (probe.reply.enabled === shown.enabled) {
-    clearTimeout(recheckTimer)
+// 保存与内容脚本接收设置有先后。每次外部变化至多延迟补查一次。
+function check() {
+  clearTimeout(timer)
+  if (
+    !shown ||
+    probe.status !== 'reply' ||
+    probe.reply.phase !== 'ready' ||
+    probe.reply.enabled === shown.enabled ||
+    checked
+  )
     return
-  }
-  // 每个外部触发只补查一次，避免内容脚本迟迟没收到设置变化时连环重查
-  if (rechecked) return
-  rechecked = true
-  recheckTimer = setTimeout(() => page.refresh(), ENABLED_RECHECK_MS)
+  checked = true
+  timer = setTimeout(() => page.refresh(), 300)
 }
-paintPage()
 const page = watchPage((next) => {
   probe = next
-  checkEnabled()
-  paintPage()
+  if (next.status === 'reply') reconnected = false
+  render()
+  check()
 })
-/** 设置变化（含其他窗口）与本窗保存成功后重查当前页 */
-function refreshPage() {
-  rechecked = false
-  clearTimeout(recheckTimer)
+function refresh() {
+  checked = false
+  clearTimeout(timer)
   page.refresh()
 }
-if (reloadButton) {
-  reloadButton.addEventListener('click', () => {
-    if (reloadButton.disabled) return
-    reloadButton.disabled = true
-    // reload() 自己吞掉刷新失败：标签页已关闭时由 page-query 的无应答路径落到“本页没有中文助手”
+reload.onclick = () => {
+  if (reload.disabled || reload.hidden) return
+  reload.disabled = true
+  if (probe.status === 'none' && !reconnected) {
+    reconnected = true
+    reload.textContent = '正在连接…'
+    page.refresh(true)
+  } else
     void page.reload().finally(() => {
-      reloadButton.disabled = false
+      reload.disabled = false
     })
-  })
 }
-window.addEventListener('pagehide', () => page.dispose())
-
-// ---- 设置 ----
-let latest: Settings | null = null
-let revision = 0
-let receive = (_settings: Settings) => {}
+window.addEventListener(
+  'pagehide',
+  () => {
+    clearTimeout(timer)
+    page.dispose()
+  },
+  { once: true },
+)
 platform.subscribe((settings) => {
-  latest = settings
+  const hadFocus = displays.contains(document.activeElement) || document.activeElement === enabled
   revision++
-  receive(settings)
-  refreshPage()
-})
-let loading = false
-let ready = false
-// 读取失败的延时报错；新一轮读取开始时取消，避免旧错误盖住随后成功的读取
-let failTimer: ReturnType<typeof setTimeout> | undefined
-function readSettings() {
-  if (loading || ready) return
-  loading = true
-  clearTimeout(failTimer)
-  const retryHadFocus = document.activeElement === retry
+  say()
   retry.hidden = true
-  say('', 'idle')
-  void platform
-    .read()
-    .then((settings) => {
-      ready = true
-      settingsLoaded = true
-      let saved = latest ?? settings
-      let saving = false
-      function render() {
-        enabled.checked = saved.enabled
-        bilingual.checked = saved.bilingual
-        enabled.disabled = false
-        bilingual.disabled = !saved.enabled
-        syncStates()
-        shown = saved
-        paintPage()
-        // 应答可能先于设置读取到达：此时才能比较开关并安排补查
-        checkEnabled()
-      }
-      render()
-      // 重试按钮带着焦点被隐藏时，把焦点交给“启用简体中文”
-      if (retryHadFocus && !enabled.disabled) enabled.focus({ preventScroll: true })
-      receive = (current) => {
-        saved = current
-        if (saving) return
-        render()
-      }
-      for (const input of [enabled, bilingual]) {
-        input.addEventListener('change', async () => {
-          syncStates()
-          const next = { enabled: enabled.checked, bilingual: bilingual.checked }
-          const restoreFocus = document.activeElement === input
-          const startedAt = revision
-          saving = true
-          enabled.disabled = true
-          bilingual.disabled = true
-          say('正在保存…', 'busy')
-          let stored = false
-          try {
-            await platform.write(next)
-            if (revision === startedAt) saved = next
-            stored = true
-            say('', 'idle')
-          } catch {
-            say('未保存，已恢复原设置。请再次操作重试。', 'error')
-          } finally {
-            saving = false
-            render()
-            // Chrome禁用当前控件会丢失焦点；不覆盖用户已转移到其他控件的焦点。
-            if (restoreFocus && document.activeElement === document.body) {
-              const target = input.disabled ? enabled : input
-              target.focus({ preventScroll: true })
-            }
-          }
-          // 保存成功不说话：状态块随后重查当前页，由它的变化代替“已保存”（裁定 9）
-          // 保存会触发 storage.onChanged，订阅里已经重查过一次，这里不再重复
-          if (stored && revision === startedAt) refreshPage()
-        })
-      }
-    })
-    .catch(() => {
-      syncStates()
+  shown = settings
+  render()
+  refresh()
+  if (hadFocus && !saving) focusCurrent()
+})
+async function read() {
+  if (reading) return
+  reading = true
+  const version = revision
+  const focused = document.activeElement === retry
+  retry.hidden = true
+  say()
+  try {
+    const stored = await platform.read()
+    if (version === revision) shown = stored
+    render()
+    check()
+    if (focused) focusCurrent()
+  } catch {
+    if (!shown) {
+      say('无法读取设置，请重试。', true)
       retry.hidden = false
-      if (retryHadFocus) retry.focus({ preventScroll: true })
-      // 先清空再写，连续失败时状态行内容虽相同也会被读屏重新播报
-      failTimer = setTimeout(() => say('无法读取设置，请重试。', 'error'), 50)
-    })
-    .finally(() => {
-      loading = false
-    })
+      if (focused) retry.focus()
+    }
+  } finally {
+    reading = false
+  }
 }
-retry.addEventListener('click', readSettings)
-readSettings()
+retry.onclick = () => void read()
+void read()
 
-// 切换台服后，CoE 开关描述也跟随当前词库。
-if (document.querySelector('#current'))
-  void openPopup(document, platform, guidePlatform, (locale) => {
-    if (locale !== 'zh-TW') return
-    taiwan = true
-    paintPage()
-    const label = document.querySelector('#enabled-label')
-    const description = document.querySelector('#enabled-desc')
-    if (label) label.textContent = '启用繁体中文'
-    if (description) description.textContent = '台服术语显示与中文搜索'
-  })
+async function save(trigger: HTMLButtonElement) {
+  if (!shown || saving || trigger.hidden || trigger.getAttribute('aria-pressed') === 'true') return
+  const restore = document.activeElement === trigger
+  const version = revision
+  const settings = shown
+  const active = probe
+  saving = true
+  say()
+  render()
+  try {
+    if (trigger === enabled) {
+      await platform.write({ ...settings, enabled: true })
+      if (revision === version) shown = { ...settings, enabled: true }
+    } else {
+      const display = trigger.dataset.display
+      if (displays.hidden || active.status !== 'reply' || !isDisplay(display)) return
+      const ok = await platform.ask(
+        active.tabId,
+        { type: DISPLAY_TYPE, v: 1, display },
+        ASK_TIMEOUT_MS,
+      )
+      if (ok !== true) throw Error()
+      if (revision === version && probe === active)
+        probe = { ...active, reply: { ...active.reply, display } }
+    }
+    if (revision === version) refresh()
+  } catch {
+    if (revision === version) {
+      say('未能更改设置，请重试。', true)
+      if (trigger !== enabled) page.refresh()
+    }
+  } finally {
+    saving = false
+    render()
+    if (
+      restore &&
+      (document.activeElement === document.body || document.activeElement === trigger)
+    ) {
+      if (trigger !== enabled && !displays.hidden) trigger.focus({ preventScroll: true })
+      else focusCurrent()
+    }
+  }
+}
+for (const b of [...options, enabled]) b.onclick = () => void save(b)
+if (document.querySelector('#current')) void openPopup(document, platform, guidePlatform)

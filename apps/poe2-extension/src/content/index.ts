@@ -1,7 +1,7 @@
 import { createGameLexicon, type Term } from '@poe2-tools/l10n-core'
 import { pageStatus } from '../adapters/coe-beta/context'
 import { defaults, platform } from '../platform'
-import { PAGE_STATE_TYPE, type PageStateReply } from '../protocol'
+import { type Display, PAGE_STATE_TYPE, type PageStateReply } from '../protocol'
 import { attachAttributeLayer } from './attribute-layer'
 import { attachImport } from './import-controller'
 import { attachInstructionLayout } from './instruction-layout'
@@ -21,7 +21,7 @@ let phase: PageStateReply['phase'] = 'starting'
 let failure: PageStateReply['error'] = null
 let step: Failure = 'dictionary'
 let settings = { ...defaults }
-let mode: '' | 'zh-CN' | 'bilingual' = ''
+let mode: '' | Display = ''
 let counters: readonly (() => number)[] = []
 
 // 必须在 start() 的第一个 await 之前注册：词典或设置读取失败时，弹窗仍能问到“初始化失败”。
@@ -53,52 +53,57 @@ async function start() {
   let locale = await platform.locale()
   let terms = realmTerms(data.terms, locale)
   let lexicon = createGameLexicon(terms)
-  let stop: (() => void) | undefined
+  // 更换显示只恢复替换过的文字。搜索和导入各保留当前输入、焦点及撤回记录。
+  let display: Display = 'chinese'
+  const layers: (() => void)[] = []
+  const tools: (() => void)[] = []
+  const clear = (stack: (() => void)[]) => {
+    for (const stop of stack.splice(0).reverse()) stop()
+  }
+  function detach() {
+    counters = []
+    clear(layers)
+    clear(tools)
+    mode = ''
+  }
   // 非英文状态下原站衬线层未挂载：语言提示自己持有 L1 子集，标题与“关闭”才能用固定衬线
   const languageNotice = createLanguageNotice(document, { holdFont: () => holdSerifFont(document) })
   const reconcile = () => {
     try {
+      if (phase === 'failed') return
       const status = pageStatus(document, location.href)
       languageNotice.update(settings.enabled && status === 'english-required')
-      const next =
-        status === 'supported' && settings.enabled
-          ? settings.bilingual
-            ? 'bilingual'
-            : 'zh-CN'
-          : ''
+      const next = status === 'supported' && settings.enabled ? display : ''
       if (next === mode) return
-      stop?.()
-      stop = undefined
+      counters = []
+      clear(layers)
       mode = next
-      if (next) {
-        // 逐层累积 stop：任一层抛错时，按逆序撤下已挂上的层（含文档级衬线样式与字体）。
-        const stops: (() => void)[] = []
-        const teardown = () => {
-          counters = []
-          for (const stopLayer of stops.splice(0).reverse()) stopLayer()
-        }
-        stop = teardown
-        try {
-          stops.push(attachSerif(document))
-          stops.push(attachInstructionLayout(document))
-          if (settings.bilingual) stops.push(attachModifierLayout(document))
-          stops.push(attachPageLabels(document, settings.bilingual, locale === 'zh-TW'))
-          const stopText = attachTextLayer(document, lexicon, settings.bilingual)
-          stops.push(stopText)
-          stops.push(attachAttributeLayer(document, lexicon, settings.bilingual))
-          const stopStats = attachStatLayer(document, lexicon, settings.bilingual)
-          stops.push(stopStats)
-          stops.push(attachSearch(document, lexicon))
-          stops.push(attachImport(document, terms))
-          counters = [stopText.count, stopStats.count]
-        } catch (error) {
-          stop = undefined
-          teardown()
-          throw error
-        }
+      if (!next) {
+        clear(tools)
+        return
+      }
+      if (next !== 'english') {
+        const both = next === 'bilingual'
+        layers.push(attachSerif(document))
+        layers.push(attachInstructionLayout(document))
+        if (both) layers.push(attachModifierLayout(document))
+        const taiwan = locale === 'zh-TW'
+        layers.push(attachPageLabels(document, both, taiwan))
+        const text = attachTextLayer(document, lexicon, both, taiwan)
+        layers.push(text)
+        layers.push(attachAttributeLayer(document, lexicon, both, taiwan))
+        const stats = attachStatLayer(document, lexicon, both, taiwan)
+        layers.push(stats)
+        counters = [text.count, stats.count]
+      }
+      if (!tools.length) {
+        // 英文显示只卸载原站样式，装备转换面板仍使用自己的标题字体。
+        tools.push(holdSerifFont(document))
+        tools.push(attachSearch(document, lexicon))
+        tools.push(attachImport(document, terms))
       }
     } catch (error) {
-      // MutationObserver 回调里的异常不会进 start() 的 catch；挂层失败记为初始化失败，弹窗提示刷新。
+      detach()
       fail('other', error)
     }
   }
@@ -112,9 +117,7 @@ async function start() {
   })
   step = 'settings'
   platform.onLocale((value) => {
-    stop?.()
-    stop = undefined
-    mode = ''
+    detach()
     locale = value
     terms = realmTerms(data.terms, locale)
     lexicon = createGameLexicon(terms)
@@ -123,7 +126,24 @@ async function start() {
   const initial = await platform.read()
   step = 'other'
   if (!changedDuringRead) settings = initial
+  display = initial.display ?? (settings.bilingual ? 'bilingual' : 'chinese')
   ready = true
+  let saving = false
+  platform.onDisplay(async (choice) => {
+    if (saving || !mode || phase !== 'ready' || pageStatus(document, location.href) !== 'supported')
+      return false
+    saving = true
+    try {
+      await platform.prefer(choice)
+      display = choice
+      reconcile()
+      return mode === choice
+    } catch {
+      return false
+    } finally {
+      saving = false
+    }
+  })
   const observer = new MutationObserver(reconcile)
   observer.observe(document.body, {
     childList: true,

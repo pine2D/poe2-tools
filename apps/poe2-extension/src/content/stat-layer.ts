@@ -24,7 +24,12 @@ function statText(node: Node): string {
   return Array.from(node.childNodes, statText).join('')
 }
 
-export function attachStatLayer(doc: Document, lex: Lexicon, bilingual = false): CountedStop {
+export function attachStatLayer(
+  doc: Document,
+  lex: Lexicon,
+  bilingual = false,
+  taiwan = false,
+): CountedStop {
   const hosts = new Map<Element, HTMLElement>()
   const cache = new Map<string, string | null>()
   const originalAttribute = 'data-poe2-l10n-original'
@@ -42,7 +47,8 @@ export function attachStatLayer(doc: Document, lex: Lexicon, bilingual = false):
     let node = walker.nextNode()
     while (node) {
       const text = node as Text
-      const translated = contextualText(text.data, textContext(text), lex) ?? text.data
+      const translated = contextualText(text.data, textContext(text), lex, taiwan) ?? text.data
+      if (taiwan && translated === text.data && /[a-z]/i.test(text.data)) return null
       if (translated !== text.data) changed = true
       result += translated
       node = walker.nextNode()
@@ -51,6 +57,7 @@ export function attachStatLayer(doc: Document, lex: Lexicon, bilingual = false):
   }
   function propertyText(property: Element): string | null {
     let changed = false
+    let complete = true
     const parts = Array.from(property.childNodes, (part) => {
       const nodes: Text[] = []
       if (part.nodeType === 3) nodes.push(part as Text)
@@ -65,14 +72,17 @@ export function attachStatLayer(doc: Document, lex: Lexicon, bilingual = false):
       return nodes
         .map((node) => {
           const translated =
-            contextualText(node.data, 'property') ?? lex.translate(node.data) ?? node.data
+            contextualText(node.data, 'property', lex, taiwan) ??
+            lex.translate(node.data) ??
+            node.data
+          if (taiwan && translated === node.data && /[a-z]/i.test(node.data)) complete = false
           if (translated !== node.data) changed = true
           return translated
         })
         .join('')
         .trim()
     }).filter(Boolean)
-    return changed ? parts.join(' ') : null
+    return complete && changed ? parts.join(' ') : null
   }
   /** 原站自身是否不显示该节点；先撤下本层的隐藏标记再读计算样式，避免把自己的隐藏当成原站规则。 */
   function hiddenBySite(stat: Element): boolean {
@@ -103,14 +113,18 @@ export function attachStatLayer(doc: Document, lex: Lexicon, bilingual = false):
       translated =
         kind === 'name'
           ? original.trim() === 'New Item'
-            ? '新物品'
+            ? taiwan
+              ? lex.translate(original, 'ui')
+              : '新物品'
             : null
           : kind === 'property'
             ? propertyText(stat)
             : kind === 'details'
               ? modifierDetailsText(stat)
               : kind === 'material'
-                ? materialDescription(original)
+                ? taiwan
+                  ? null
+                  : materialDescription(original)
                 : kind === 'data-stat'
                   ? compoundStat(canonical, lex)
                   : lex.translate(canonical, 'stat')

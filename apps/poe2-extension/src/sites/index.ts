@@ -1,4 +1,5 @@
 import { sites } from '../guide/sites'
+import { platform } from '../platform'
 import { readSites, SITES_KEY } from '../selection/sites'
 import type { IconName } from '../ui/icons'
 import { ask, button, cancelAsk, fail, feedback, make, note, sym } from './controls'
@@ -258,6 +259,7 @@ async function open() {
     window.scrollTo(0, 0)
     await check(true)
     if (next === '#trigger') body.querySelector<HTMLInputElement>('input:checked')?.focus()
+    if (next === '#coe') body.querySelector<HTMLElement>('#coe-assistant')?.focus()
     if (next === '#add') directory.focus()
     if (next === '#sites') rules.root.scrollIntoView({ block: 'start' })
   }
@@ -287,6 +289,9 @@ async function open() {
     current?.abort?.()
     clearTimeout(timer)
   })
+  platform.subscribe(({ enabled }) =>
+    body.querySelector('#coe-assistant')?.setAttribute('aria-checked', String(enabled)),
+  )
   let accessRevision = 0
   async function refresh() {
     const panel = current,
