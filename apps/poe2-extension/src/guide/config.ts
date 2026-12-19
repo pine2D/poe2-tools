@@ -10,6 +10,7 @@ export interface SettingsValues {
   apiKey: string
   extraBody: string
   confirmOrigin: boolean
+  editPreset?: boolean
 }
 
 export type Resolved =
@@ -23,7 +24,7 @@ export function resolveConfig(
 ): Resolved {
   const custom = values.provider === 'custom'
   const baseUrl = custom ? values.baseUrl.trim() : DEEPSEEK.baseUrl
-  const model = custom ? values.model.trim() : DEEPSEEK.model
+  const model = custom || values.editPreset ? values.model.trim() : DEEPSEEK.model
   const origin = originOf(baseUrl)
   if (!origin)
     return { ok: false, error: '地址必须是 https，或本机的 http://localhost、http://127.0.0.1。' }
@@ -41,7 +42,7 @@ export function resolveConfig(
     return { ok: false, error: '这是 Vertex AI 地址，请改用 Gemini API 的兼容地址和对应的 Key。' }
   if (!model) return { ok: false, error: '请填写模型名。' }
   let extraBody: Record<string, unknown> | undefined
-  if (custom && values.extraBody.trim()) {
+  if ((custom || values.editPreset) && values.extraBody.trim()) {
     try {
       const parsed: unknown = JSON.parse(values.extraBody)
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error()

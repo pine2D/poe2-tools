@@ -69,6 +69,7 @@ it('更换接收攻略的服务后重新确认，普通设置保留授权', asyn
     guideAuto: [],
     readerConsent: false,
     readerGuideConsent: false,
+    readerSelectionConsent: false,
     readerServiceRevision: expect.any(String),
   })
 })

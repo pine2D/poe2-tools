@@ -64,6 +64,29 @@ async function start(
   return { ...reader, send, set, receive: (m: object) => receive(m), drop: () => disconnect() }
 }
 
+it('更换服务重连保留已读译文，作废旧确认且不续译', async () => {
+  const r = await start(
+    {},
+    'maxroll',
+    '<main><div class="entry-content"><p>Read.</p><p>Later.</p></div></main>',
+  )
+  try {
+    r.receive({ type: 'service', available: true, provider: 'DeepSeek' })
+    r.receive({ type: 'text', id: 'b1', text: '已译正文。', origin: 'cache' })
+    const stamp = r.popup().plans?.start?.stamp
+    expect(stamp).toBeTruthy()
+    r.send.mockClear()
+    r.refreshService()
+    r.receive({ type: 'ready' })
+    r.receive({ type: 'service', available: true, provider: 'Google Gemini' })
+    expect(document.querySelector('p')?.textContent).toBe('已译正文。')
+    expect(r.popup().plans?.start?.stamp).not.toBe(stamp)
+    expect(r.send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'start' }))
+  } finally {
+    r.close()
+  }
+})
+
 it('缓存可读但缺少服务时，重译只引导设置，不撤销译文或发请求', async () => {
   const r = await start({}, 'maxroll', '<main><div class="entry-content"><p>Read.</p></div></main>')
   try {

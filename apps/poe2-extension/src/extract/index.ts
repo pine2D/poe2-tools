@@ -58,6 +58,16 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
   const changed =
     'guideLocale' in changes || 'guide' in changes || 'readerServiceRevision' in changes
+  if (
+    session &&
+    'readerServiceRevision' in changes &&
+    !('guideLocale' in changes) &&
+    !('readerClearRevision' in changes) &&
+    !membershipChanged('guideDisabled')
+  ) {
+    session.refreshService()
+    return
+  }
   if (site && (changed || membershipChanged('guideDisabled') || membershipChanged('guideAuto')))
     navigate(!changed, true)
 })

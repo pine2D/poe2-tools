@@ -35,6 +35,7 @@ export interface GuidePrefs {
   customModel: string
   extraBody: string
   confirmedOrigins: string[]
+  serviceId?: string
 }
 
 export const DEFAULT_PREFS: GuidePrefs = {
@@ -77,6 +78,7 @@ export function prefsFrom(value: unknown): GuidePrefs {
     customBaseUrl: text(v.customBaseUrl, ''),
     customModel: text(v.customModel, ''),
     extraBody: text(v.extraBody, ''),
+    ...(typeof v.serviceId === 'string' ? { serviceId: v.serviceId } : {}),
     confirmedOrigins: Array.isArray(v.confirmedOrigins)
       ? v.confirmedOrigins.filter((o): o is string => typeof o === 'string')
       : [],

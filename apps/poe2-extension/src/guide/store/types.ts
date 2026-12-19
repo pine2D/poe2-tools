@@ -1,13 +1,15 @@
 import type { Issue } from '@poe2-tools/guide-core'
 import type { Provider } from '../engines/openai'
 
-// 当前只保存一条 Key：用户选定的那个服务。换服务即覆盖。
+// 阅读器只取当前服务。旧记录没有 revision，升级后首次修改再写入。
 export interface KeyRecord {
   provider: Provider
   baseUrl: string
   origin: string
   model: string
   apiKey: string
+  revision?: string
+  extraBody?: string
 }
 
 // 缓存只存哈希与译文，不存原文。

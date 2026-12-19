@@ -131,14 +131,21 @@ export function installSelection(
   const refresh = (changes?: Record<string, unknown>, area?: string) => {
     if (
       changes &&
-      (area !== 'local' || !('readerSelection' in changes || 'readerConsent' in changes))
+      (area !== 'local' ||
+        !(
+          'readerSelection' in changes ||
+          'readerConsent' in changes ||
+          'readerSelectionConsent' in changes
+        ))
     )
       return
     if (preferences)
-      void preferences.get(['readerSelection', 'readerConsent']).then((v) => {
-        mode = String(v.readerSelection ?? 'flag')
-        consent = v.readerConsent === true
-      })
+      void preferences
+        .get(['readerSelection', 'readerConsent', 'readerSelectionConsent'])
+        .then((v) => {
+          mode = String(v.readerSelection ?? 'flag')
+          consent = (v.readerSelectionConsent ?? v.readerConsent) === true
+        })
   }
   if (preferences) {
     refresh()
@@ -473,7 +480,7 @@ export function installSelection(
       const localOnly = auto || (!explain && !!preferences && !consent && !!consentRow.hidden)
       if (!localOnly && !consentRow.hidden && remember.checked && preferences) {
         consent = true
-        void preferences.set({ readerConsent: true })
+        void preferences.set({ readerSelectionConsent: true })
       }
       consentRow.hidden = true
       if (!valid()) {

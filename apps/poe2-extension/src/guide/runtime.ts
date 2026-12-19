@@ -11,16 +11,22 @@ export async function guideEngine(
   store: GuideStore,
 ): Promise<EngineHandle | null> {
   const record = await store.getKey()
-  const baseUrl = prefs.provider === 'custom' ? prefs.customBaseUrl : DEEPSEEK.baseUrl
+  if (record?.revision !== prefs.serviceId) return null
+  const baseUrl = record?.revision
+    ? record.baseUrl
+    : prefs.provider === 'custom'
+      ? prefs.customBaseUrl
+      : DEEPSEEK.baseUrl
   const apiKey = keyForConfig(record, baseUrl)
   if (!record || !apiKey) return null
   const resolved = resolveConfig(
     {
       provider: prefs.provider,
       baseUrl,
-      model: prefs.customModel,
+      model: record.revision ? record.model : prefs.customModel,
+      editPreset: !!record.revision,
       apiKey,
-      extraBody: prefs.extraBody,
+      extraBody: record.extraBody ?? prefs.extraBody,
       confirmOrigin: false,
     },
     record,
@@ -53,7 +59,7 @@ export async function guideEngine(
       run: (messages, onText, signal) => streamChat(cfg, messages, { signal, onText }),
     },
     costText: (prompt, completion) => {
-      if (cfg.provider !== 'deepseek') return '费用以服务商账单为准'
+      if (cfg.provider !== 'deepseek' || cfg.model !== DEEPSEEK.model) return '费用以服务商账单为准'
       const peak = deepseekPeak(new Date())
       return `估算 ¥${estimateCost(prompt, completion, peak).cny.toFixed(4)}${peak ? '（高峰价）' : ''}`
     },

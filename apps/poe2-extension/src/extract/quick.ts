@@ -1013,8 +1013,8 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       void chrome.storage.local.set({ readerConsent: false, readerGuideConsent: false })
     }
     if (action === 'remember-start') {
-      consent = true
-      void chrome.storage.local.set({ readerConsent: true })
+      grant = manualScope()
+      void chrome.storage.local.set({ readerGuideConsent: grant })
       action = 'confirm-start'
     }
     if (action === 'confirm-start') action = pendingStart
@@ -1278,6 +1278,17 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
   return {
     command,
     popup,
+    // 服务更换后只重连，不还原已写入的译文，也不沿用本篇的自动跟随。
+    refreshService() {
+      active = paused = autoPending = forceOnReady = false
+      ticket = targetKeys = confirming = undefined
+      ui.open(false)
+      message = ''
+      const previous = port
+      if (previous) disconnected(previous)
+      previous?.disconnect()
+      connect()
+    },
     get original() {
       return original
     },

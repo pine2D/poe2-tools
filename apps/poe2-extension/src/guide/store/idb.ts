@@ -19,11 +19,19 @@ interface Row extends CachedTranslation {
   lastUsed: number
 }
 
+// 仅设置页管理备用服务。活动记录仍用旧键，升级无需重建数据库或拷贝凭据。
+interface SettingsStore extends GuideStore {
+  profiles(): Promise<{ key: KeyRecord | null; others: KeyRecord[] }>
+  replaceProfiles(key: KeyRecord | null, others: KeyRecord[]): Promise<void>
+  cacheSizes(): Promise<Map<string, number>>
+  trim(capacity: number): Promise<void>
+}
+
 export function createIdbStore(options: {
   factory: IDBFactory
   capacityBytes: number
   now: () => number
-}): GuideStore {
+}): SettingsStore {
   let opened: Promise<IDBDatabase> | null = null
   const db = () => {
     opened ??= new Promise<IDBDatabase>((resolve, reject) => {
@@ -43,6 +51,53 @@ export function createIdbStore(options: {
     ((await req(meta.get('usage'))) as number | undefined) ?? 0
 
   return {
+    async profiles() {
+      const meta = (await db()).transaction('meta').objectStore('meta')
+      const [key, others] = await Promise.all([req(meta.get('key')), req(meta.get('others'))])
+      return { key: key ?? null, others: others ?? [] }
+    },
+    async replaceProfiles(key, others) {
+      const tx = (await db()).transaction('meta', 'readwrite')
+      const meta = tx.objectStore('meta')
+      if (key) meta.put(key, 'key')
+      else meta.delete('key')
+      meta.put(others, 'others')
+      await done(tx)
+    },
+    async cacheSizes() {
+      const sizes = new Map<string, number>()
+      const tx = (await db()).transaction('cache')
+      const request = tx.objectStore('cache').openCursor()
+      request.onsuccess = () => {
+        const cursor = request.result
+        if (!cursor) return
+        const row = cursor.value as Row
+        const site = row.hash.split(':')[0] ?? ''
+        sizes.set(site, (sizes.get(site) ?? 0) + row.size)
+        cursor.continue()
+      }
+      await done(tx)
+      return sizes
+    },
+    async trim(capacity) {
+      const tx = (await db()).transaction(['cache', 'meta'], 'readwrite')
+      const meta = tx.objectStore('meta')
+      let used = await usageIn(meta)
+      if (used > capacity) {
+        const request = tx.objectStore('cache').index('lastUsed').openCursor()
+        request.onsuccess = () => {
+          const cursor = request.result
+          if (!cursor || used <= capacity) {
+            meta.put(Math.max(used, 0), 'usage')
+            return
+          }
+          used -= (cursor.value as Row).size
+          cursor.delete()
+          cursor.continue()
+        }
+      }
+      await done(tx)
+    },
     async getKey() {
       const tx = (await db()).transaction('meta')
       return ((await req(tx.objectStore('meta').get('key'))) as KeyRecord | undefined) ?? null

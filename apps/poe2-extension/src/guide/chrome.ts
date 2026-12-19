@@ -102,6 +102,7 @@ export const guideChrome = {
             guide: prefs,
             guideAuto: [],
             readerConsent: false,
+            readerSelectionConsent: false,
             readerGuideConsent: false,
             // 同地址换 Key 也要让旧确认和连接失效，只写随机版本号。
             readerServiceRevision: crypto.randomUUID(),
