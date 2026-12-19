@@ -605,9 +605,9 @@ async function auditSurface(
       }
       const flatButtons = solidButtons.filter((b) => b.flat);
 
-      // 5. Tier 1/2/2.5 卡片与工作台容器材质检测（含官网 .pt-forge-card* 与扩展 .page/.sites-settings/.term-card）
+      // 5. 检查实际承载整页材质的容器。新版设置五个分区共用 .paper，站点规则已内嵌。
       const cardSelectors =
-        '.pt-frame, .pt-altar, .pt-relic, .pt-forge-card, .pt-forge-card--featured, .pt-panel--card, .pt-popover, .pt-toast, .page, .sites-settings, .term-card';
+        '.pt-frame, .pt-altar, .pt-relic, .pt-forge-card, .pt-forge-card--featured, .pt-panel--card, .pt-popover, .pt-toast, .page, .settingsFrame > .paper, .term-card';
       const solidCards = [];
       for (const { el, scope } of allElements) {
         if (!el.matches(cardSelectors) || !isVisible(el)) continue;
@@ -1530,9 +1530,11 @@ try {
     )
   }
   for (const [id, route, current, selector] of [
-    ['default', '', 'service', 'form.settings-form input[type=password]'],
+    ['default', '', 'general', '.servers button[aria-pressed=true]'],
     ['service', '#service', 'service', 'form.settings-form input[type=password]'],
-    ['native', '#native', 'native', '.native-settings input[type=checkbox]'],
+    ['native', '#native', 'sites', '.native-settings button[role=switch]'],
+    ['data', '#data', 'data', 'input[aria-label="缓存上限"]'],
+    ['about', '#about', 'about', '#check-update'],
   ]) {
     results.push(
       await runSurface({
@@ -1542,13 +1544,20 @@ try {
         width: 390,
         height: 680,
         zone: 'B',
+        setup: async (sid) => {
+          if (id !== 'service') return
+          await waitForCondition(sid, "document.querySelectorAll('.sources .source').length===3")
+          await evalJs(sid, "document.querySelector('.sources .source:last-child')?.click()")
+          await evalJs(sid, "document.querySelector('.more-params summary')?.click()")
+        },
         verify: async (sid) =>
           (await waitForCondition(
             sid,
             `(() => {
               ${IS_VISIBLE_FN}
               return isVis(document.querySelector('nav a[href="#${current}"][aria-current=page]')) &&
-                isVis(document.querySelector('${selector}')) && !document.querySelector('#enabled');
+                isVis(document.querySelector('${selector}')) && !document.querySelector('#enabled') &&
+                (location.hash !== '#service' || document.querySelectorAll('.source').length === 3);
             })()`,
           ))
             ? null
@@ -1570,7 +1579,7 @@ try {
           `(() => {
             ${IS_VISIBLE_FN}
             const h1 = Array.from(document.querySelectorAll('h1')).find(el => isVis(el));
-            return isVis(h1) && (h1.textContent ?? '').includes('自动划词站点') && !document.querySelector('#enabled');
+            return isVis(h1) && (h1.textContent ?? '').includes('站点管理') && isVis(document.querySelector('.sites-settings input[type=url]')) && !document.querySelector('#enabled');
           })()`,
         ))
           ? null

@@ -50,6 +50,13 @@ export async function openPopup(
     const tab = await host.activeTab()
     const url = tab?.url ?? (await api.activeUrl()) ?? ''
     const ctx = pageContext(url)
+    if (tab && api.openSettings)
+      doc.addEventListener('click', (event) => {
+        const anchor = (event.target as Element).closest<HTMLAnchorElement>('a[href^="sites.html"]')
+        if (!anchor || event.defaultPrevented) return
+        event.preventDefault()
+        void api.openSettings(tab.id, anchor.hash).then(close, () => fail('无法打开设置，请重试。'))
+      })
     const site = get<HTMLAnchorElement>('#site')
     const title = get('#current')
     title.textContent = ctx.title

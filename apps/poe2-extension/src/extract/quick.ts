@@ -80,6 +80,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
   let rewardExpired = false
   let localOnly = site !== 'mobalytics'
   let autoPending = false
+  let automatic = false
   let message = '',
     seq = 0,
     requests = 0,
@@ -486,6 +487,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     }
     if (autoPending && ready && !original && !localOnly) {
       autoPending = false
+      automatic = true
       active = true
       started = performance.now()
       post({ type: 'start' })
@@ -938,6 +940,13 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       }
     }
     if (action === 'popup-start') ui.host.hidden = false
+    if (action === 'stop-return' || action === 'return-settings') {
+      if (action === 'stop-return') command('stop')
+      void chrome.runtime
+        .sendMessage({ type: 'return-options', stopped: action === 'stop-return' })
+        .catch(() => {})
+      return { ok: true }
+    }
     if (action === 'popup-start' && (original || localOnly)) action = 'toggle'
     if (
       (original || localOnly) &&
@@ -1138,6 +1147,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       reviewed = confirming = undefined
       phase = 'queue'
       const resuming = paused && action !== 'retry' && action !== 'one'
+      if (!resuming) automatic = false
       // 阅读计时会随暂停重启，首段延迟则从本轮第一批发出时计起。
       if ((!active && !resuming) || action === 'force') {
         first =
@@ -1278,6 +1288,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
   return {
     command,
     popup,
+    showReturn: () => ui.show('return'),
     // 服务更换后只重连，不还原已写入的译文，也不沿用本篇的自动跟随。
     refreshService() {
       active = paused = autoPending = forceOnReady = false
@@ -1293,6 +1304,21 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       return original
     },
     preferences(changes: Record<string, { newValue?: unknown }>) {
+      if (changes.guideAuto) {
+        const sites = changes.guideAuto.newValue
+        if (!Array.isArray(sites) || !sites.includes(site)) {
+          autoPending = false
+          if (automatic) {
+            automatic = active = paused = false
+            ticket = undefined
+            message = ''
+            // 撤销的是后续自动发送。让在途批次照常交付，不销毁连接或清空已读内容。
+            post({ type: 'pause' })
+            ui.open(false)
+            update()
+          }
+        }
+      }
       if (changes.readerGuideConsent) {
         grant = changes.readerGuideConsent.newValue
         update()

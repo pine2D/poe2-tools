@@ -1,6 +1,6 @@
 import { guideChrome } from './chrome'
 import { resolveConfig } from './config'
-import { streamChat } from './engines/openai'
+import { type EngineConfig, streamChat } from './engines/openai'
 import { type GuidePrefs, limitError } from './prefs'
 import type { GuideStore } from './store/types'
 import { createSettingsView } from './view-settings'
@@ -55,34 +55,7 @@ export function serviceSettings(
         const resolved = resolveConfig(values, await store.getKey(), prefs.confirmedOrigins)
         if (signal.aborted) throw signal.reason
         if (!resolved.ok) throw new Error(resolved.error)
-        try {
-          let reply = ''
-          const result = await streamChat(
-            resolved.config,
-            [
-              {
-                role: 'user',
-                content:
-                  'Translate Fire Damage into Simplified Chinese. Reply only with <t id="b1">译文</t>.',
-              },
-            ],
-            {
-              signal,
-              onText: (delta) => {
-                reply += delta
-              },
-            },
-          )
-          if (
-            result.finishReason === 'length' ||
-            !/<t id="b1">[^<>]*[\u3400-\u9fff][^<>]*<\/t>/.test(reply)
-          )
-            throw Error('服务已响应，但未返回可用的中文译文。请检查模型和请求参数。')
-          return '连接正常。'
-        } catch (error) {
-          if (signal.aborted) throw signal.reason
-          throw error
-        }
+        return testService(resolved.config, signal)
       },
       async onClearCache() {
         await store.clearCache()
@@ -126,4 +99,35 @@ export function serviceSettings(
     )
   }
   return { settings, fillSettings }
+}
+
+export async function testService(config: EngineConfig, signal: AbortSignal) {
+  try {
+    let reply = ''
+    const result = await streamChat(
+      config,
+      [
+        {
+          role: 'user',
+          content:
+            'Translate Fire Damage into Simplified Chinese. Reply only with <t id="b1">译文</t>.',
+        },
+      ],
+      {
+        signal,
+        onText: (delta) => {
+          reply += delta
+        },
+      },
+    )
+    if (
+      result.finishReason === 'length' ||
+      !/<t id="b1">[^<>]*[\u3400-\u9fff][^<>]*<\/t>/.test(reply)
+    )
+      throw Error('服务已响应，但未返回可用的中文译文。请检查模型和请求参数。')
+    return '连接正常。'
+  } catch (error) {
+    if (signal.aborted) throw signal.reason
+    throw error
+  }
 }

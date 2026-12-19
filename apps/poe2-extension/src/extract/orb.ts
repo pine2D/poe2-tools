@@ -7,6 +7,7 @@ export interface Position {
   y: number
 }
 type Menu =
+  | 'return'
   | 'more'
   | 'details'
   | 'issues'
@@ -118,6 +119,13 @@ export function orb(
     }
     const note = (s: string) => panel.append(el(document, 'p', { role: 'status' }, s))
     switch (key) {
+      case 'return':
+        note(view.status || '当前攻略')
+        if (view.busy || view.paused || view.ticket !== undefined)
+          row('stop-return', '停止并返回设置', true)
+        row('return-settings', '返回设置')
+        row('dismiss', '留在攻略')
+        break
       case 'more':
         if (!view.original && view.review) row('review-locate', `${view.review} 段待核对`)
         if (view.canRetranslate) row('force', '重新翻译')

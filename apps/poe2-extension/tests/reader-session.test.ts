@@ -64,6 +64,53 @@ async function start(
   return { ...reader, send, set, receive: (m: object) => receive(m), drop: () => disconnect() }
 }
 
+it.each(['active', 'paused', 'ask'])(
+  '关闭自动翻译只阻止后续批次，接收在途结果，原状态 %s',
+  async (phase) => {
+    const r = await start(
+      { guideAuto: ['maxroll'] },
+      'maxroll',
+      '<main><div class="entry-content"><p>First.</p><p>Second.</p></div></main>',
+    )
+    try {
+      r.receive({ type: 'service', available: true, provider: 'Gemini' })
+      r.receive({ type: 'text', id: 'b1', text: '第一段。', origin: 'engine' })
+      if (phase === 'paused') r.command('pause')
+      if (phase === 'ask')
+        r.receive({ type: 'ask', ticket: 1, used: 100, chars: 30, count: 1, provider: 'Gemini' })
+      r.send.mockClear()
+      r.preferences({ guideAuto: { newValue: [] } })
+      expect(r.send).toHaveBeenCalledWith({ type: 'pause' })
+      expect(r.popup()).toMatchObject({ active: false, paused: false })
+      expect(r.popup().offer).toBeUndefined()
+      r.receive({ type: 'text', id: 'b2', text: '第二段。', origin: 'engine' })
+      r.command('status')
+      expect(document.body.textContent).toContain('第一段。第二段。')
+      expect(r.send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'start' }))
+    } finally {
+      r.close()
+    }
+  },
+)
+
+it('关站点自动翻译不能停掉手动发起的翻译', async () => {
+  const r = await start(
+    { readerConsent: true },
+    'maxroll',
+    '<main><div class="entry-content"><p>Read.</p></div></main>',
+  )
+  try {
+    r.receive({ type: 'service', available: true, provider: 'Gemini' })
+    r.command('start')
+    r.send.mockClear()
+    r.preferences({ guideAuto: { newValue: [] } })
+    expect(r.send).not.toHaveBeenCalledWith({ type: 'pause' })
+    expect(r.popup().active).toBe(true)
+  } finally {
+    r.close()
+  }
+})
+
 it('更换服务重连保留已读译文，作废旧确认且不续译', async () => {
   const r = await start(
     {},

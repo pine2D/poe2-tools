@@ -6,6 +6,7 @@ import { translateSelection } from '../guide/selection'
 import { guideSite, type Locale, localeOf } from '../guide/sites'
 import { createIdbStore } from '../guide/store/idb'
 import { readSites, SITES_KEY, siteMatches, sitePermission } from '../selection/sites'
+import { openSettings } from '../sites/routes'
 import { createSelectionBroker, type SelectionPort, type Sender } from './broker'
 import { pool } from './pool'
 import { readerBusy, runQuick } from './quick'
@@ -13,6 +14,7 @@ import { readerBusy, runQuick } from './quick'
 interface BackgroundChrome {
   runtime: {
     id: string
+    sendMessage(m: object): Promise<unknown>
     getURL(path: string): string
     onMessage: {
       addListener(
@@ -280,12 +282,10 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     return true
   }
   if (fromGuide && sender.tab?.id !== undefined && m.type === 'quick-settings') {
-    void chrome.tabs
-      .create({ url: chrome.runtime.getURL('sites.html#guide'), openerTabId: sender.tab?.id })
-      .then(
-        () => reply({ ok: true }),
-        () => reply({ ok: false }),
-      )
+    void openSettings(chrome, sender.tab.id, '#guide').then(
+      () => reply({ ok: true }),
+      () => reply({ ok: false }),
+    )
     return true
   }
 })

@@ -383,9 +383,9 @@ export function createSitesView(doc: Document, api: SitesApi) {
   const batch = button('启用全部常用站点', () => enable([...PRESET_SITES], batch))
   const root = el(
     doc,
-    'main',
+    'section',
     { class: 'guide-settings sites-settings' },
-    el(doc, 'h1', {}, '自动划词站点'),
+    el(doc, 'h2', {}, '自动划词站点'),
     el(doc, 'p', { class: 'note' }, '授权后自动显示划词入口，点击翻译时发送所选文字。'),
     el(
       doc,

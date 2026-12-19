@@ -263,12 +263,11 @@ it('B2-21 添加覆盖已有子目录的父目录时提示范围重叠', async (
     '删除单条规则不影响其余规则',
   )
 })
-it('B2-11 站点页画布与内容外框采用各自的暖黑曜层级', async () => {
+it('站点规则嵌入设置中心，共用画布和内容面板', async () => {
   const { readFileSync } = await import('node:fs')
   const style = document.createElement('style')
   style.textContent = [
     'packages/ui-theme/src/tokens.css',
-    'apps/poe2-extension/src/guide/guide.css',
     'apps/poe2-extension/src/sites/sites.css',
   ]
     .map((file) => readFileSync(file, 'utf8').replace(/@import[^;]+;/g, ''))
@@ -276,8 +275,12 @@ it('B2-11 站点页画布与内容外框采用各自的暖黑曜层级', async (
   document.head.append(style)
   try {
     const { view } = setup()
-    expect(getComputedStyle(document.body).backgroundColor).toBe('#0b0a0a')
-    expect(getComputedStyle(view.root).backgroundColor).toBe('#121110')
+    const panel = document.createElement('section')
+    panel.className = 'paper'
+    document.body.append(panel)
+    panel.append(view.root)
+    expect(getComputedStyle(panel).backgroundImage).toContain('linear-gradient(113deg')
+    expect(view.root.querySelector('h2')?.textContent).toBe('自动划词站点')
   } finally {
     style.remove()
   }

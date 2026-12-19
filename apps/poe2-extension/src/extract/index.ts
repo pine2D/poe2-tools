@@ -3,10 +3,12 @@ import { startQuick } from './quick'
 
 // 同站导航可能不会重载文档。换攻略先释放当前页，绝不沿用手动发送授权。
 let path = ''
+let articleId = crypto.randomUUID()
 let session: ReturnType<typeof startQuick> | undefined
 function navigate(allowAuto = true, rebuild = false) {
   if (document.readyState === 'loading') return
   if (!rebuild && path === location.pathname) return
+  if (path !== location.pathname) articleId = crypto.randomUUID()
   const original = path === location.pathname && session?.original
   session?.close()
   session = undefined
@@ -34,6 +36,24 @@ declare const chrome: {
   }
 }
 chrome.runtime.onMessage.addListener((m, s, reply) => {
+  if (s.id === chrome.runtime.id && s.url?.split('#')[0] === chrome.runtime.getURL('sites.html')) {
+    const site = guideSite(location.href)
+    if (!site || (m.action !== 'reader-summary' && m.action !== 'reader-return')) return
+    navigate()
+    if (m.action === 'reader-return' && m.stamp === articleId) session?.showReturn()
+    const state = session?.popup('status')
+    reply({
+      site,
+      stamp: articleId,
+      title: document.title.slice(0, 120),
+      paused: state?.paused,
+      active: state?.active,
+      ask: !!state?.offer,
+      done: state?.done,
+      total: state?.total,
+    })
+    return
+  }
   if (s.id !== chrome.runtime.id || s.url !== chrome.runtime.getURL('popup.html')) return
   if (m.action === 'guide-location') {
     if (guideSite(location.href)) reply({ ok: true, url: location.origin + location.pathname })
@@ -60,7 +80,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     'guideLocale' in changes || 'guide' in changes || 'readerServiceRevision' in changes
   if (
     session &&
-    'readerServiceRevision' in changes &&
+    ('readerServiceRevision' in changes || 'guide' in changes) &&
     !('guideLocale' in changes) &&
     !('readerClearRevision' in changes) &&
     !membershipChanged('guideDisabled')
@@ -68,8 +88,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
     session.refreshService()
     return
   }
-  if (site && (changed || membershipChanged('guideDisabled') || membershipChanged('guideAuto')))
-    navigate(!changed, true)
+  // 自动授权只影响之后打开的攻略，撤销时由当前会话停止跟随。
+  if (site && (changed || membershipChanged('guideDisabled'))) navigate(false, true)
 })
 let timer = 0
 function resume() {

@@ -17,6 +17,8 @@ it('只接受包内 assets 资源与“检查更新”链接', () => {
     'sites.html',
     'sites.html#sites',
     'sites.html#native',
+    'sites.html#general',
+    'sites.html#trigger',
     'sites.html#add',
     'sites.html#guide',
     'https://poe2-tools.pine2d.com/extension/',
@@ -67,7 +69,8 @@ it('源码 popup.html 的链接都在名单里', async () => {
     expect.arrayContaining([
       'sites.html',
       'sites.html#sites',
-      'sites.html#native',
+      'sites.html#general',
+      'sites.html#trigger',
       'sites.html#add',
     ]),
   )

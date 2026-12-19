@@ -48,6 +48,8 @@ export const POPUP_LINKS = [
   'sites.html',
   'sites.html#sites',
   'sites.html#native',
+  'sites.html#general',
+  'sites.html#trigger',
   'sites.html#add',
   'sites.html#guide',
   'https://poe2-tools.pine2d.com/extension/',

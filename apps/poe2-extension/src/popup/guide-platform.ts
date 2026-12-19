@@ -1,5 +1,6 @@
 import type { PopupState } from '../extract/popup-state'
 import { type GuidePrefs, prefsFrom } from '../guide/prefs'
+import { openSettings } from '../sites/routes'
 
 // 只给弹窗用：不放进 platform.ts，否则 CoE 的 content.js 会把攻略翻译代码一起打包，产物字节随之改变。
 interface GuideChromeApi {
@@ -35,7 +36,8 @@ declare const chrome: GuideChromeApi
 export const guidePlatform = {
   startup: () =>
     chrome.storage.local.get(['guideLocale', 'guide', 'settings', 'selectionSites', 'guideAuto']),
-  openAdd: (openerTabId: number) => chrome.tabs.create({ url: 'sites.html#add', openerTabId }),
+  openAdd: (openerTabId: number) => openSettings(chrome, openerTabId, '#add'),
+  openSettings: (id: number, hash: string) => openSettings(chrome, id, hash),
   selection: (tabId: number, action: 'status' | 'enable' | 'disable') =>
     chrome.runtime.sendMessage({ type: `selection-${action}`, tabId }),
   /** 当前活动标签页地址；没有 activeTab 授权或拿不到时为 undefined */
