@@ -350,7 +350,7 @@ it.each(['json', 'sse'] as const)(
   },
 )
 
-it('一段被拒后可以先翻未发送的正文，弹窗重试只发原失败项', async () => {
+it('服务拒绝后弹窗只重试原失败项，旧范围失效，重新确认剩余段再发送', async () => {
   const batches: string[][] = []
   const r = reader(
     'maxroll',
@@ -370,15 +370,21 @@ it('一段被拒后可以先翻未发送的正文，弹窗重试只发原失败�
     await vi.waitFor(() =>
       expect(r.command('status')).toMatchObject({ following: false, failed: 3, remaining: 1 }),
     )
-    r.command('remaining')
+    const { plans } = r.popup()
+    expect(plans?.start?.count).toBe(4)
+    expect(plans?.retry).toMatchObject({ count: 3, approved: true })
+    expect(r.popup('retry', plans?.retry?.stamp).ok).toBe(true)
     await vi.waitFor(() =>
-      expect(r.command('status')).toMatchObject({ done: 1, failed: 3, remaining: 0 }),
+      expect(r.command('status')).toMatchObject({ done: 3, failed: 0, remaining: 1 }),
     )
-    expect(batches[1]).toEqual(['Go inside.'])
-    expect(r.command('remaining')).toMatchObject({ ok: false })
-    r.command('popup-start')
+    expect(batches[1]).toEqual(batches[0])
+    expect(r.popup('start', plans?.start?.stamp).ok).toBe(false)
+    expect(batches).toHaveLength(2)
+    const pending = r.popup().plans?.start
+    expect(pending?.count).toBe(1)
+    expect(r.popup('start', pending?.stamp).ok).toBe(true)
     await vi.waitFor(() => expect(r.command('status')).toMatchObject({ done: 4, failed: 0 }))
-    expect(batches[2]).toEqual(batches[0])
+    expect(batches[2]).toEqual(['Go inside.'])
   } finally {
     r.close()
   }
