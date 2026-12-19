@@ -13,7 +13,15 @@ import {
   sym,
   toggle,
 } from './controls'
-import { changeService, idle, local, read, type Snapshot, withSettings } from './platform'
+import {
+  changeService,
+  idle,
+  local,
+  read,
+  refreshPermissions,
+  type Snapshot,
+  withSettings,
+} from './platform'
 import { configure, empty, type Profile, recipient, type Slot, sources } from './profiles'
 
 export interface ServiceOptions {
@@ -316,6 +324,7 @@ export function servicePanel(options: ServiceOptions) {
       } catch (e) {
         writing = false
         update()
+        notify('未能保存，请重试。', true)
         fail(e)
       }
     }
@@ -407,7 +416,7 @@ export function servicePanel(options: ServiceOptions) {
             if (task.signal.aborted) return
             testing = undefined
             if (mode === 'both' && !document.querySelector('.confirm')) await save(restore)
-            else notify('测试通过')
+            else notify(mode === 'both' ? '测试通过，尚未保存' : '测试通过')
           } catch {
             if (!task.signal.aborted) notify('连接失败，请检查地址、模型、参数或 Key。', true)
           } finally {
@@ -485,13 +494,7 @@ export function servicePanel(options: ServiceOptions) {
     },
     select,
     refreshAccess(next: Snapshot) {
-      if (
-        snapshot.catalog.active?.revision === next.catalog.active?.revision &&
-        snapshot.catalog.locale === next.catalog.locale
-      ) {
-        snapshot.catalog.active = next.catalog.active
-        showAccess()
-      }
+      if (!writing && refreshPermissions(snapshot.catalog, next.catalog)) showAccess()
     },
   }
 }

@@ -282,7 +282,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     return true
   }
   if (fromGuide && sender.tab?.id !== undefined && m.type === 'quick-settings') {
-    void openSettings(chrome, sender.tab.id, '#guide').then(
+    void openSettings(chrome, sender.tab.id, '#guide', sender.tab.windowId).then(
       () => reply({ ok: true }),
       () => reply({ ok: false }),
     )

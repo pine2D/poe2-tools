@@ -69,7 +69,7 @@ it('离线术语不冒充整篇缓存，回访已译页面切换语言不重新�
     'start',
   )
   expect(readingState([{ value: '译文', origin: 'cache' }], idle).action).toBe('toggle')
-  expect(readingState([{ value: '译文', origin: 'cache' }, {}], idle).action).toBe('start')
+  expect(readingState([{ value: '译文', origin: 'cache' }, {}], idle).action).toBe('toggle')
   expect(readingState([{}], { ...input, ask: true }).action).toBe('limit')
 })
 it('等待有真实事件依据，心跳不充当内容', () => {
@@ -106,7 +106,7 @@ it('正文结束后仍区分保留原文、未识别游戏名与失败，切换�
   })
   expect(readingState([...rows, { error: '失败' }], input)).toMatchObject({
     failed: 1,
-    action: 'issues',
+    action: 'toggle',
   })
 })
 

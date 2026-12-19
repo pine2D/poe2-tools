@@ -65,7 +65,7 @@ export async function setupGuideButton(
         busy = true
         try {
           // 恢复本地显示不恢复自动发送。
-          for (const key of ['guideAuto', 'guideDisabled']) {
+          for (const key of ['guideAuto', 'pausedGuideSites', 'guideDisabled']) {
             const list = await api.read(key)
             if (Array.isArray(list) && list.includes(site))
               await api.write(
@@ -126,7 +126,8 @@ export async function setupGuideButton(
   function confirm(v: PopupState, scope: Scope, plan: Estimate, trigger: HTMLElement) {
     if (busy) return
     const rewrite = scope === 'force' || scope === 'kept'
-    if (v.consent && !rewrite) return void run(scope, plan.stamp)
+    if ((v.consent || (scope === 'retry' && plan.approved)) && !rewrite)
+      return void run(scope, plan.stamp)
     revision++
     clearTimeout(timer)
     const title = {
@@ -207,6 +208,7 @@ export async function setupGuideButton(
     const notice = v.error && v.error !== '已停止' ? v.error : ''
     const invalidKey = notice === 'Key 无效或没有权限'
     function statusLabel() {
+      if (v.ending) return '正在收尾'
       if (v.loading) return '正在准备'
       if (offer) return '等待确认'
       if (v.original) return '正在查看原文'
@@ -272,7 +274,8 @@ export async function setupGuideButton(
           ),
         )
       }
-      if (v.loading) {
+      if (v.ending) actions.append(op('强制停止', 'stop', 'quiet'))
+      else if (v.loading) {
         // 等待本地词典和服务状态，不能把还没收到答复当作缺少 Key。
       } else if (offer) {
         const quota = el(
@@ -397,7 +400,7 @@ export async function setupGuideButton(
     root.replaceChildren(content)
     if (focus)
       root.querySelector<HTMLElement>('[data-op="' + focus + '"]')?.focus({ preventScroll: true })
-    if (v.loading || v.active || v.paused || v.offer)
+    if (v.loading || v.active || v.ending || v.paused || v.offer)
       timer = setTimeout(() => void refresh(), v.loading ? 350 : 900)
   }
   let previous = '',

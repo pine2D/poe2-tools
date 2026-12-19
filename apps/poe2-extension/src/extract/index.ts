@@ -47,6 +47,7 @@ chrome.runtime.onMessage.addListener((m, s, reply) => {
       stamp: articleId,
       title: document.title.slice(0, 120),
       paused: state?.paused,
+      ending: state?.ending,
       active: state?.active,
       ask: !!state?.offer,
       done: state?.done,

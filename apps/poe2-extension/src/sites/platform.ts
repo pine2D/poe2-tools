@@ -19,6 +19,7 @@ export interface Article {
   total: number
   active: boolean
   paused: boolean
+  ending?: boolean
   ask: boolean
 }
 interface Message {
@@ -59,6 +60,7 @@ declare const chrome: {
     }
   }
   storage: {
+    onChanged: { addListener(fn: (changes: Record<string, unknown>, area: string) => void): void }
     local: {
       get(key: string[]): Promise<Record<string, unknown>>
       set(items: object): Promise<void>
@@ -119,6 +121,20 @@ export async function idle() {
   await guideChrome.requireIdle()
 }
 const identity = (c: Catalogue) => JSON.stringify([c.locale, c.active, c.others, c.disabled])
+// 跨页只同步站点和授权。配置本身被别处替换时仍由写入锁拒绝覆盖。
+export function refreshPermissions(shown: Catalogue, next: Catalogue) {
+  const config = (profile: Profile | null) => profile && { ...profile, grants: undefined }
+  if (
+    shown.locale !== next.locale ||
+    JSON.stringify([config(shown.active), shown.others.map(config)]) !==
+      JSON.stringify([config(next.active), next.others.map(config)])
+  )
+    return false
+  shown.active = next.active
+  shown.others = next.others
+  shown.disabled = next.disabled
+  return true
+}
 export function withSettings(shown: Catalogue, apply: (fresh: Catalogue) => Promise<void>) {
   return navigator.locks.request('guide-settings', async () => {
     const { catalog } = await read()

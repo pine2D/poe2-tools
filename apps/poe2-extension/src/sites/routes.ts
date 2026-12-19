@@ -31,13 +31,19 @@ export function originIntent({ dirty, returning }: { dirty: boolean; returning: 
 export async function openSettings(
   api: {
     runtime: { sendMessage(m: object): Promise<unknown> }
-    tabs: { create(v: { url: string; openerTabId: number }): Promise<unknown> }
+    tabs: { create(v: { url: string; openerTabId: number; windowId?: number }): Promise<unknown> }
   },
   openerTabId: number,
   hash: string,
+  windowId?: number,
 ) {
   const reused = await api.runtime
     .sendMessage({ type: 'focus-options', openerTabId, hash })
     .catch(() => false)
-  if (reused !== true) await api.tabs.create({ url: 'sites.html' + hash, openerTabId })
+  if (reused !== true)
+    await api.tabs.create({
+      url: 'sites.html' + hash,
+      openerTabId,
+      ...(windowId !== undefined && { windowId }),
+    })
 }

@@ -82,12 +82,15 @@ export function readingState(rows: Row[], flags: Flags) {
     !flags.original &&
     !flags.localOnly &&
     rows.some((e) => e.value && !e.pendingPaint && (e.origin === 'engine' || e.origin === 'cache'))
+  const readable = rows.some(
+    (e) => e.value && !e.error && (e.origin === 'cache' || e.origin === 'engine'),
+  )
   const settled =
     !flags.localOnly &&
     remaining === 0 &&
     failed === 0 &&
     (done > 0 || unrecognized > 0) &&
-    (flags.active || rows.some((e) => e.origin === 'cache' || e.origin === 'engine'))
+    (flags.active || readable)
   const action =
     flags.original || flags.localOnly || settled
       ? 'toggle'
@@ -97,11 +100,13 @@ export function readingState(rows: Row[], flags: Flags) {
           ? 'resume'
           : busy
             ? 'pause'
-            : flags.setup
-              ? 'settings'
-              : failed
-                ? 'issues'
-                : 'start'
+            : readable
+              ? 'toggle'
+              : flags.setup
+                ? 'settings'
+                : failed
+                  ? 'issues'
+                  : 'start'
   return {
     done,
     failed,
@@ -130,6 +135,11 @@ export function waitLabel(ms: number, phase: Phase) {
 }
 export type ReaderView = ReturnType<typeof readingState> & {
   missingService: boolean
+  ending: boolean
+  offerCount: number
+  request?: import('./popup-state').ReaderRequest | undefined
+  added: number
+  stalled: number
   ticket?: number | undefined
   original: boolean
   paused: boolean
@@ -141,6 +151,7 @@ export type ReaderView = ReturnType<typeof readingState> & {
   slow: boolean
   elapsed: number
   located: boolean
+  reviewCost?: string
   reviewDetail: string
   cached: number
 }

@@ -157,6 +157,7 @@ it('段落消失后确认失效，其他待核对项不能顶替，无服务时�
     '<main><div class="entry-content"><p>First guide.</p><p>Second guide.</p></div></main>',
   )
   try {
+    r.receive({ type: 'service', available: true, provider: 'A' })
     r.receive({ type: 'text', id: 'b1', text: '第一段。', review: '密度', origin: 'cache' })
     r.receive({ type: 'text', id: 'b2', text: '第二段。', review: '石板', origin: 'cache' })
     expect(r.command('status')).toMatchObject({ review: 2, cached: 2 })
@@ -183,6 +184,7 @@ it('仅重译一段时后台从休眠恢复，其他待译项保留原段号与�
     '<main><div class="entry-content"><p>First guide.</p><p>Second guide.</p></div></main>',
   )
   try {
+    r.receive({ type: 'service', available: true, provider: 'A' })
     r.receive({ type: 'text', id: 'b1', text: '第一段。', review: '石板', origin: 'cache' })
     expect(r.command('status')).toMatchObject({ review: 1, cached: 1, remaining: 1 })
     r.drop()
@@ -192,10 +194,13 @@ it('仅重译一段时后台从休眠恢复，其他待译项保留原段号与�
     r.command('review-send')
     expect(r.send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'start' }))
     r.receive({ type: 'ready' })
-    const sync = r.send.mock.calls.find(([m]) => m.type === 'sync')?.[0]
-    expect(sync.force).toBe(false)
-    expect(sync.items).toMatchObject([{ id: 'b3', retranslate: true }, { id: 'b2' }])
-    expect(sync.items[1].retranslate).toBeUndefined()
+    r.receive({ type: 'service', available: true, provider: 'A' })
+    expect(shown).toHaveBeenCalledWith('review-confirm')
+    r.command('review-send')
+    const syncs = r.send.mock.calls.filter(([m]) => m.type === 'sync').map(([m]) => m)
+    expect(syncs[0].items).toMatchObject([{ id: 'b2' }])
+    expect(syncs[0].items[0].retranslate).toBeUndefined()
+    expect(syncs.at(-1).items).toMatchObject([{ id: 'b3', retranslate: true }])
     expect(r.send).toHaveBeenCalledWith({ type: 'start', only: 'b3' })
     expect(document.querySelector('p')?.textContent).toBe('第一段。')
     r.receive({ type: 'text', id: 'b3', text: '石板。', origin: 'engine' })
@@ -237,13 +242,16 @@ it.each(['halt', 'stop', 'offline', 'opening'])(
     try {
       r.receive({ type: 'text', id: 'b1', text: '第一段译文。', origin: 'cache', review: '术语' })
       expect(r.command('status')).toMatchObject({ cached: 1, remaining: 1 })
+      r.receive({ type: 'service', available: true, provider: 'A' })
       if (cause === 'opening') r.drop()
       r.command('review-locate')
       r.command('review-one')
       r.command('review-send')
       if (cause === 'halt') r.receive({ type: 'halt', error: '接口拒绝', setup: true })
-      else if (cause === 'stop') r.command('stop')
-      else r.drop()
+      else if (cause === 'stop') {
+        r.command('stop')
+        r.receive({ type: 'halt', error: '已停止', only: ['b3'] })
+      } else r.drop()
       expect(r.command('status')).toMatchObject({
         remaining: 1,
         failed: 0,
@@ -270,6 +278,7 @@ it('单段重译等待用量确认时技能栏迟到，原段号和旧译都保�
   )
   try {
     r.receive({ type: 'skip', id: 'b1' })
+    r.receive({ type: 'service', available: true, provider: 'A' })
     r.receive({ type: 'text', id: 'b2', text: '一段旧译。', review: 'Cyclone', origin: 'cache' })
     r.command('review-locate')
     r.command('review-one')
@@ -312,8 +321,11 @@ it.each(['halt', 'stop', 'disconnect', 'failed'])(
       expect(r.command('status')).toMatchObject({ active: true, remaining: 2 })
       r.receive({ type: 'text', id: 'b3', text: '新甲。', origin: 'engine' })
       expect(r.command('status')).toMatchObject({ remaining: 1 })
-      if (kind === 'stop') r.command('stop')
-      else if (kind === 'disconnect') r.drop()
+      if (kind === 'stop') {
+        r.command('stop')
+        expect(r.popup().ending).toBe(true)
+        r.receive({ type: 'halt', error: '已停止', unsent: ['b4'] })
+      } else if (kind === 'disconnect') r.drop()
       else if (kind === 'halt') r.receive({ type: 'halt', error: '服务异常', setup: true })
       else r.receive({ type: 'failed', id: 'b4', message: '翻译中断' })
       expect(r.command('status')).toMatchObject({ failed: 0, remaining: 0, done: 2 })
@@ -750,6 +762,7 @@ it('启动时刷新首屏排序，保留正在查缓存的段号，章节名不�
       .find(([m]) => m.type === 'sync')?.[0]
       .items.find((x: { local: boolean }) => !x.local)
     r.send.mockClear()
+    r.receive({ type: 'service', available: true, provider: 'A' })
     r.command('popup-start')
     expect(r.send.mock.calls.find(([m]) => m.type === 'rank')?.[0].ids[0]).toBe(source.id)
     expect(r.send.mock.calls.some(([m]) => m.type === 'sync')).toBe(false)
@@ -786,6 +799,7 @@ it.each(['mobalytics', 'maxroll'] as const)(
         return new DOMRect(20, Number(this.getAttribute('data-y')), 120, 30)
       })
       r.send.mockClear()
+      r.receive({ type: 'service', available: true, provider: 'A' })
       r.command('popup-start')
       const rank = r.send.mock.calls.find(([m]) => m.type === 'rank')?.[0]
       const label = (id: string) => items.find((x: { id: string }) => x.id === id)?.text
@@ -903,9 +917,10 @@ it.each(['retry', 'one', 'start', 'popup-start'])(
       r.command(action)
       expect(r.command('status')).toMatchObject({
         settled: false,
-        active: true,
+        active: false,
         done: 1,
-        remaining: 1,
+        failed: 1,
+        remaining: 0,
       })
       r.drop()
       expect(r.command('status')).toMatchObject({
@@ -919,6 +934,8 @@ it.each(['retry', 'one', 'start', 'popup-start'])(
       r.send.mockClear()
       r.command('retry')
       r.receive({ type: 'ready' })
+      r.receive({ type: 'service', available: true, provider: 'A' })
+
       const sent = r.send.mock.calls.filter(([m]) => m.type === 'sync').flatMap(([m]) => m.items)
       expect(sent.map((x) => x.text)).toEqual(['Follow the first stage.'])
       r.receive({ type: 'text', id: sent[0].id, text: '继续阅读。', origin: 'engine' })
@@ -1011,6 +1028,7 @@ it.each(['halt', 'stop'])('%s 后没有悬空段落，重试仅发送缺项', as
       failed: 1,
     })
     r.send.mockClear()
+    r.receive({ type: 'service', available: true, provider: 'A' })
     r.command('retry')
     const fresh = r.send.mock.calls.filter(([m]) => m.type === 'sync').flatMap(([m]) => m.items)
     expect(fresh.map((v) => v.text)).toEqual(['Follow the first stage.'])
@@ -1034,6 +1052,8 @@ it('只重试此处时即使展开了新章节，收到所选段落后也能停�
     r.command('stop')
     document.querySelector('section')?.insertAdjacentHTML('beforeend', '<p>Finish this stage.</p>')
     r.send.mockClear()
+    r.receive({ type: 'service', available: true, provider: 'A' })
+    r.command('locate')
     r.command('one')
     const first = r.send.mock.calls
       .filter(([m]) => m.type === 'sync')
@@ -1065,6 +1085,7 @@ it('暂停时最后的请求失败，仍能直接重试', async () => {
           : { type: 'failed', id: item.id, message: '连接超时' },
       )
     expect(r.command('status')).toMatchObject({ paused: false, remaining: 0, failed: 1 })
+    r.receive({ type: 'service', available: true, provider: 'A' })
     r.send.mockClear()
     r.command('retry')
     expect(
@@ -1111,6 +1132,7 @@ it.each([true, false])(
   async (first) => {
     const r = await start()
     try {
+      r.receive({ type: 'service', available: true, provider: 'A' })
       r.command('popup-start')
       const items = r.send.mock.calls.find(([m]) => m.type === 'sync')?.[0].items
       r.send.mockClear()
@@ -1139,6 +1161,7 @@ it.each([true, false])(
 it('未开始时不能用暂停与恢复绕过首次发送确认', async () => {
   const r = await start()
   try {
+    r.receive({ type: 'service', available: true, provider: 'A' })
     r.command('pause')
     r.command('popup-start')
     expect(shown).toHaveBeenCalledWith('confirm')
@@ -1266,6 +1289,166 @@ it('弹窗只有当前追加单可以批准，手动显球不撤销全局隐藏'
     expect(r.popup('approve', state.offer?.stamp).ok).toBe(false)
     expect(r.popup('approve', r.popup().offer?.stamp).ok).toBe(true)
     expect(r.send).toHaveBeenCalledWith({ type: 'approve', ticket: 18 })
+  } finally {
+    r.close()
+  }
+})
+
+it('手动停止等待已发段落，未发送的部分不算失败，收尾后再开放操作', async () => {
+  const r = await start({ readerConsent: true }, 'maxroll', popupArticle)
+  try {
+    r.receive({ type: 'service', available: true, provider: 'A' })
+    r.command('start')
+    r.receive({ type: 'request', ids: ['b1'], chars: 16 })
+    r.command('stop')
+    expect(r.send).toHaveBeenCalledWith({ type: 'stop', settle: true })
+    expect(r.popup()).toMatchObject({ ending: true, failed: 0, plans: {} })
+    expect(r.command('start').ok).toBe(false)
+    r.receive({ type: 'text', origin: 'engine', id: 'b1', text: '最后一段。' })
+    r.receive({ type: 'halt', error: '已停止', unsent: ['b2'] })
+    expect(r.popup()).toMatchObject({ ending: false, failed: 0, done: 1, remaining: 1 })
+    expect(document.querySelector('p')?.textContent).toBe('最后一段。')
+  } finally {
+    r.close()
+  }
+})
+
+it('同服务只免确认实际发过的失败段，换服务后只确认并发送当前定位的一段', async () => {
+  const r = await start({}, 'maxroll', popupArticle)
+  try {
+    const service = (provider: string) => r.receive({ type: 'service', available: true, provider })
+    service('A')
+    r.popup('start', r.popup().plans?.start?.stamp)
+    r.receive({ type: 'request', ids: ['b1', 'b2'], chars: 26 })
+    for (const id of ['b1', 'b2']) r.receive({ type: 'failed', id, message: '失败' })
+    expect(r.popup().plans?.retry?.approved).toBe(true)
+    r.refreshService()
+    r.receive({ type: 'ready' })
+    service('B')
+    expect(r.popup().plans?.retry?.approved).toBeFalsy()
+    r.command('locate')
+    r.command('one')
+    expect(shown).toHaveBeenCalledWith('confirm')
+    r.command('confirm-start')
+    const sent = r.send.mock.calls.filter(([m]) => m.type === 'start').at(-1)?.[0].only
+    expect(typeof sent).toBe('string')
+    r.receive({ type: 'request', ids: [sent], chars: 16 })
+    r.receive({ type: 'failed', id: sent, message: '失败' })
+    expect(r.popup().plans?.retry?.approved).toBeFalsy()
+    r.command('locate')
+    r.command('locate')
+    shown.mockClear()
+    r.command('one')
+    expect(shown).toHaveBeenCalledWith('confirm')
+  } finally {
+    r.close()
+  }
+})
+
+it('浮球确认期间同字数换段必须重选，新增只发送当前新增段', async () => {
+  const r = await start({}, 'maxroll', popupArticle)
+  try {
+    r.receive({ type: 'service', available: true, provider: 'Gemini' })
+    r.command('start')
+    document.querySelector('p')!.textContent = 'Open this guide.'
+    expect(r.command('confirm-start').ok).toBe(false)
+    expect(r.send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'start' }))
+    r.command('toggle')
+    document.querySelector('p')!.insertAdjacentHTML('afterend', '<p>New stage.</p>')
+    r.command('toggle')
+    r.command('status')
+    r.command('added')
+    expect(r.command('confirm-start').ok).toBe(true)
+    expect(r.send).toHaveBeenCalledWith({ type: 'start', only: 'b4' })
+  } finally {
+    r.close()
+  }
+})
+it.each(['readerGuideConsent', 'readerConsent', 'guideAuto'])(
+  '撤销 %s 使已发失败段恢复确认',
+  async (key) => {
+    const r = await start({}, 'maxroll', popupArticle)
+    try {
+      r.receive({ type: 'service', available: true, provider: 'A' })
+      r.popup('start', r.popup().plans?.start?.stamp)
+      r.receive({ type: 'request', ids: ['b1', 'b2'], chars: 26 })
+      for (const id of ['b1', 'b2']) r.receive({ type: 'failed', id, message: '失败' })
+      const plan = r.popup().plans?.retry
+      expect(plan?.approved).toBe(true)
+      r.preferences({
+        [key]: {
+          oldValue: key === 'guideAuto' ? ['maxroll'] : true,
+          newValue: key === 'guideAuto' ? [] : false,
+        },
+      })
+      expect(r.popup().plans?.retry?.approved).toBeFalsy()
+      expect(r.popup('retry', plan?.stamp).ok).toBe(false)
+    } finally {
+      r.close()
+    }
+  },
+)
+
+it('收尾中可强制停止，只将已发送且尚无结果的段落计入失败', async () => {
+  const r = await start({ readerConsent: true }, 'maxroll', popupArticle)
+  try {
+    r.receive({ type: 'service', available: true, provider: 'A' })
+    r.command('start')
+    r.receive({ type: 'request', ids: ['b1'], chars: 16 })
+    r.command('stop')
+    expect(r.popup('stop').ok).toBe(true)
+    expect(r.send).toHaveBeenCalledWith({ type: 'stop' })
+    expect(r.popup()).toMatchObject({ ending: false, failed: 1, remaining: 1 })
+  } finally {
+    r.close()
+  }
+})
+it('唤醒后才在原页确认，未发送的段落在停止后仍可主动翻译', async () => {
+  const r = await start({}, 'maxroll', popupArticle)
+  try {
+    const service = { type: 'service', available: true, provider: 'A' }
+    r.receive(service)
+    r.drop()
+    r.command('start')
+    r.receive({ type: 'ready' })
+    r.receive(service)
+    expect(shown).toHaveBeenCalledWith('confirm')
+    expect(r.send.mock.calls.filter(([m]) => m.type === 'start')).toHaveLength(0)
+    expect(r.command('confirm-start').ok).toBe(true)
+    r.command('stop')
+    r.receive({ type: 'halt', error: '已停止' })
+    expect(r.popup()).toMatchObject({ ending: false, failed: 0, remaining: 2 })
+  } finally {
+    r.close()
+  }
+})
+
+it('同一连接切换服务也撤回已发段重试和核对确认，等待新服务时不能沿用旧豁免', async () => {
+  const r = await start(
+    { readerGuideConsent: JSON.stringify(['zh-CN', 'A']) },
+    'maxroll',
+    popupArticle,
+  )
+  try {
+    const service = (provider: string) => r.receive({ type: 'service', available: true, provider })
+    service('A')
+    r.receive({ type: 'request', ids: ['b1'], chars: 12 })
+    r.receive({ type: 'failed', id: 'b1', message: '超时' })
+    r.receive({ type: 'text', id: 'b2', text: '旧译。', review: '石板', origin: 'cache' })
+    expect(r.popup().plans?.retry?.approved).toBe(true)
+    r.command('review-locate')
+    r.command('review-one')
+    service('B')
+    expect(r.command('review-send').ok).toBe(false)
+    expect(r.popup().plans?.retry?.approved).toBe(false)
+    service('A')
+    r.refreshService()
+    r.receive({ type: 'ready' })
+    r.command('popup-start')
+    expect(r.send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'start' }))
+    service('B')
+    expect(shown).toHaveBeenCalledWith('confirm')
+    expect(r.send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'start' }))
   } finally {
     r.close()
   }

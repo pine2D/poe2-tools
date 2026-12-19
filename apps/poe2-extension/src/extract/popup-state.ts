@@ -4,13 +4,16 @@ export interface Estimate {
   count: number
   chars: number
   stamp: string
+  approved?: boolean
 }
+export type ReaderRequest = Estimate & { provider: string; action: string }
 export interface PopupState {
   ok: boolean
   disabled?: boolean
   loading?: boolean
   active?: boolean
   paused?: boolean
+  ending?: boolean
   original?: boolean
   settled?: boolean
   localOnly?: boolean
@@ -42,6 +45,7 @@ interface Row {
   skip?: boolean
   error?: string
   refresh?: string
+  sent?: boolean
 }
 
 export function popupPlans(
@@ -55,6 +59,7 @@ export function popupPlans(
   const add = (name: Scope, row: Row) => {
     plans[name] ??= { count: 0, chars: 0, stamp: '' }
     const item = plans[name]
+    if (name === 'retry') item.approved = (item.approved ?? true) && !!row.sent
     item.count++
     item.chars += row.text.length + (row.context?.length ?? 0)
     ids[name] ??= []

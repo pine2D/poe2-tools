@@ -334,7 +334,7 @@ export function runQuick(
     epoch++
     abort.abort()
     abort = new AbortController()
-    // 用户点停止时页面已经切换状态，不用迟到的回执打断下一次启动。
+    // 只有显式等待收尾的页面接收停止回执，硬中断不影响下一次启动。
     // failed 可能已经让页面退出单段模式，仍需携带本次操作的范围。
     if (error)
       send({
@@ -461,6 +461,7 @@ export function runQuick(
   readers.set(
     joinShared,
     () =>
+      !!stopping ||
       !!inflight ||
       ((active || paused) &&
         !!(preparing || loadingEngine || queued || (only ? sorted().length : pending.size))),
@@ -624,7 +625,13 @@ export function runQuick(
     inflight++
     try {
       if (opening) headTimer = setTimeout(continuePage, 8000)
-      send({ type: 'request', chars, used, retry: !!batch[0]?.retryLimit })
+      send({
+        type: 'request',
+        chars,
+        used,
+        ids: blocks.map((b) => b.id),
+        retry: !!batch[0]?.retryLimit,
+      })
       if (!opening) schedule()
       const messages = buildMessages(blocks, d.random(), locale)
       if (messages[0] && blocks.some((b) => b.tokens.some((t) => /^〚[+-]\d+〛$/.test(t))))
@@ -871,6 +878,13 @@ export function runQuick(
               ? hits[i]
               : await d.store.getCached(t.hash).catch(() => null)
           let hit = t.force ? null : (cached ?? shared.get(t.hash)?.result)
+          if (closed || epoch !== gen || !current.has(t.block.id)) return
+          // 暂停切章也要接收本页已发的同文结果，不能等到用户再次启动才查缓存。
+          const inflightText = paused && engine && !t.force && !hit && shared.get(t.hash)
+          if (inflightText && engine && inflightText.service === serviceKey(engine)) {
+            void follow(t, inflightText.promise, gen)
+            return
+          }
           if (!hit && t.previousHash) {
             // 技能栏比正文晚挂载时，复用已发出的同段请求，其他段照常读缓存、排队。
             const prior = shared.get(t.previousHash)
@@ -917,6 +931,7 @@ export function runQuick(
       foreground: boolean
       used?: number
       hold?: boolean
+      settle?: boolean
       ticket?: number
       force?: boolean
     }
@@ -961,6 +976,7 @@ export function runQuick(
       visible = new Set(m.visible)
       ranks = new Map(m.ids.map((id, i) => [id, i]))
     } else if (m.type === 'start') {
+      if (stopping) return
       paused = false
       if (only && !m.only && !inflight) first = true
       only = m.only ? new Set(typeof m.only === 'string' ? [m.only] : m.only) : undefined
@@ -972,7 +988,13 @@ export function runQuick(
       active = false
       withdraw()
     } else if (m.type === 'stop') {
-      halt()
+      // 仍在阅读时只收完已发请求。关闭文档或放弃连接仍按原路径立即中断。
+      if (m.settle) {
+        active = paused = false
+        withdraw()
+        stopping = { error: '已停止', setup: false }
+        schedule()
+      } else halt()
     } else if (
       m.type === 'approve' &&
       active &&

@@ -2259,3 +2259,71 @@ it('战斗传统选项只在原天赋链接后校正美式拼法，保留原占�
     close()
   }
 })
+
+it('用户停止只收完已发批次，报告实际发送的段落并让排队段落保持未发送', async () => {
+  const { send, close, messages, run, wait } = fixture()
+  let release = () => {}
+  try {
+    run.mockImplementationOnce(async (_, emit) => {
+      await new Promise<void>((resolve) => {
+        release = resolve
+      })
+      emit('<t id="q0">收到最后一段。</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    send({ type: 'sync', ids: paragraphs.map((p) => p.id), items: paragraphs })
+    send({ type: 'rank', visible: ['q0'], ids: ['q0'], foreground: true })
+    send({ type: 'start' })
+    await vi.waitFor(() => expect(run).toHaveBeenCalledOnce())
+    send({ type: 'stop', settle: true })
+    expect(messages).toHaveBeenCalledWith(expect.objectContaining({ type: 'request', ids: ['q0'] }))
+    expect(messages).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'halt' }))
+    release()
+    await wait('text', 'q0')
+    await vi.waitFor(() =>
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'halt',
+          error: '已停止',
+          unsent: expect.arrayContaining(['q1', 'q8']),
+        }),
+      ),
+    )
+    expect(run).toHaveBeenCalledOnce()
+  } finally {
+    release()
+    close()
+  }
+})
+
+it('暂停换章再展开同文时仍可收到已发的结果，不用继续或再次发送', async () => {
+  const f = fixture()
+  let release = () => {}
+  try {
+    f.run.mockImplementationOnce(async (_, emit) => {
+      await new Promise<void>((resolve) => {
+        release = resolve
+      })
+      emit('<t id="b1">原已付费的译文。</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    f.sync(['b1'])
+    f.send({ type: 'start' })
+    await vi.waitFor(() => expect(f.run).toHaveBeenCalledOnce())
+    const lookup = vi.spyOn(f.store, 'getCached')
+    f.send({ type: 'pause', hold: true })
+    f.sync([])
+    f.send({
+      type: 'sync',
+      ids: ['b3'],
+      items: [{ id: 'b3', local: false, text: 'Read the first paragraph carefully.' }],
+    })
+    await vi.waitFor(() => expect(lookup).toHaveBeenCalled())
+    release()
+    await f.wait('text', 'b3')
+    expect(f.run).toHaveBeenCalledOnce()
+  } finally {
+    release()
+    f.close()
+  }
+})

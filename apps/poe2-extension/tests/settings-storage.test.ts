@@ -86,3 +86,15 @@ it('暂停中的攻略阻止改当前配置，但允许编辑备用服务', asyn
   expect(raw.others.length).toBe(0)
   expect(raw.key?.apiKey).toBe('first')
 })
+it('跨页只更新授权和站点时不丢草稿，其他窗口换服务时仍拦截旧保存', async () => {
+  const { api, local } = await setup()
+  const { catalog } = await api.read()
+  local.guideDisabled = ['mobalytics']
+  local.readerConsent = true
+  const fresh = (await api.read()).catalog
+  expect(api.refreshPermissions(catalog, fresh)).toBe(true)
+  expect(catalog.disabled).toEqual(['mobalytics'])
+  await api.changeService(catalog, { kind: 'activate', slot: 'gemini' })
+  expect(api.refreshPermissions(catalog, (await api.read()).catalog)).toBe(false)
+  await expect(api.withSettings(catalog, async () => {})).rejects.toThrow('设置有更新')
+})

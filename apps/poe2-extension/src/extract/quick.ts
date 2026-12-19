@@ -14,6 +14,7 @@ declare const chrome: {
   }
 }
 interface Entry {
+  sent?: boolean
   id: string
   text: string
   scope: Part['scope']
@@ -62,6 +63,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     initialized = false,
     active = false,
     paused = false,
+    ending = false,
     original = initialOriginal,
     missingService = false,
     setup = false
@@ -112,7 +114,38 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
   let hiddenSites: string[] = [],
     full = false,
     consent = false
-  let pendingStart = 'start'
+  let waking: string | undefined
+  function afterWake() {
+    if (!ready || !serviceKnown || !waking) return
+    const action = waking
+    waking = undefined
+    command(action)
+  }
+  let confirmation: import('./popup-state').ReaderRequest | undefined
+  function requested(action: string) {
+    if (action === 'one') {
+      const item = errors()[focus % errors().length]
+      if (
+        !item ||
+        !highlight ||
+        !item.parts.some(
+          (p) => (p instanceof Paragraph ? p.host : p.node.parentElement) === highlight,
+        )
+      )
+        return
+      return {
+        action,
+        provider,
+        count: 1,
+        chars: item.text.length + (item.context?.length ?? 0),
+        stamp: popupSession + ':one:' + item.id,
+        approved: !!item.sent,
+      }
+    }
+    const scope = action as Scope
+    const plan = popupPlans(entries, baseline, popupSession, state().canRetranslate).plans[scope]
+    if (plan) return { ...plan, provider, action }
+  }
   // 只重试失败段或重译指定段时，后续展开的正文仍可查缓存，但不随本次操作发出。
   let targetKeys: Set<string> | undefined
   const targetIds = () => targetKeys && [...targetKeys].flatMap((key) => entries.get(key)?.id ?? [])
@@ -120,6 +153,12 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
   let highlight: Element | undefined
   let reviewed: Entry | undefined
   let confirming: Entry | undefined
+  function revoke(keepClick = false) {
+    popupSession = crypto.randomUUID()
+    confirmation = confirming = undefined
+    if (!keepClick) waking = undefined
+    for (const e of entries.values()) delete e.sent
+  }
   const errors = () => Array.from(entries.values()).filter((e) => e.error)
   const state = () =>
     readingState([...entries.values()], {
@@ -184,6 +223,22 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       .join('、')
     ui.update({
       ...v,
+      done: v.done - count('dictionary'),
+      total: v.total - count('dictionary'),
+      ending,
+      request: confirmation,
+      offerCount: offer?.count ?? 0,
+      added:
+        baseline &&
+        !v.busy &&
+        !paused &&
+        !original &&
+        !missingService &&
+        !ending &&
+        ticket === undefined
+          ? (popupPlans(entries, baseline, popupSession, false).plans.added?.count ?? 0)
+          : 0,
+      stalled: Math.floor(stalled / 1000),
       ticket,
       original,
       paused,
@@ -192,6 +247,14 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       missingService,
       cached,
       located: !!highlight,
+      reviewCost:
+        reviewed && provider
+          ? '向 ' +
+            provider +
+            ' 重新发送 ' +
+            (reviewed.text.length + (reviewed.context?.length ?? 0)) +
+            ' 字符，可能产生费用。'
+          : '',
       reviewDetail: reviewed ? (reviewReason(reviewed)?.detail ?? '') : '',
       wait,
       slow: !!wait && stalled >= 20000,
@@ -572,17 +635,24 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     )
       refresh()
   })
-  function finishMissing(reason: string, targets = targetIds(), unsent?: Set<string>) {
+  function finishMissing(
+    reason: string,
+    targets = targetIds(),
+    sentOnly = false,
+    unsent?: Set<string>,
+  ) {
     for (const e of entries.values()) {
       if (targets && !targets.includes(e.id)) continue
       if (e.refresh === 'pending') e.refresh = 'kept'
-      if (e.skip || e.value || e.error || unsent?.has(e.id)) continue
+      if (e.skip || e.value || e.error || unsent?.has(e.id) || (sentOnly && !e.sent)) continue
       e.error = reason
       apply(e)
     }
   }
   function disconnected(current: SelectionPort) {
     if (port !== current || !live()) return
+    ending = false
+    confirmation = confirming = waking = undefined
     const opening = !ready
     finishConnection?.(false)
     ready = false
@@ -659,6 +729,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       const m = data as {
         type: string
         only?: string[]
+        ids?: string[]
         unsent?: string[]
         id: string
         terms?: [string, string][]
@@ -681,6 +752,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         sample: BatchTiming
       }
       if (m.type === 'ready') {
+        if (realm !== (m.locale ?? 'zh-CN')) revoke(true)
         realm = m.locale ?? 'zh-CN'
         timing.ready = performance.now()
         ready = true
@@ -691,14 +763,24 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         scan({ force: forceOnReady && (resume || paused), reconnect: true })
         forceOnReady = false
         if (resume) launch()
+        afterWake()
         return
       }
       if (m.type === 'service') {
+        if (provider !== (m.provider ?? '')) {
+          revoke(true)
+          if (provider) {
+            consent = false
+            paused = false
+            ui.open(false)
+          }
+        }
         serviceKnown = true
         provider = m.provider ?? ''
         limit = m.limit ?? 0
         // 本地没有可用服务才拦截发送。远端拒绝、余额不足或协议中止允许用户主动再试。
         missingService = setup = !m.available
+        afterWake()
         update()
         return
       }
@@ -725,7 +807,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
           stamp: popupSession + ':' + ticket,
         }
         used = m.used
-        message = `已用 ${m.used} 字。再向 ${m.provider} 发送 ${m.count} 段，共 ${m.chars} 字？`
+        message = `本篇已用 ${m.used.toLocaleString('en-US')} 字符。向 ${m.provider} 追加发送 ${m.count} 段，最多 ${m.chars.toLocaleString('en-US')} 字符，可能产生费用。`
         ui.host.hidden = false
         update()
         ui.show('limit')
@@ -734,16 +816,18 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         ticket = undefined
         message = ''
       } else if (m.type === 'halt') {
+        ending = false
         baseline ??= new Set(entries.keys())
         const targets = m.only ?? targetIds()
         targetKeys = undefined
-        setup = m.setup
+        setup = !!m.setup
         message = m.error
         active = paused = false
         ticket = undefined
-        finishMissing(message, targets, new Set(m.unsent))
+        finishMissing(message, targets, message === '已停止', new Set(m.unsent))
         // 未发出的正文保持待译，不能并入失败重试。只登记，不主动发送。
-        if ((targets || m.unsent?.length) && ready) scan({ reconnect: true })
+        if ((targets || message === '已停止' || m.unsent?.length) && ready)
+          scan({ reconnect: true })
         update()
         if (!original && !localOnly && m.error !== '已停止') {
           const menu = setup ? 'settings' : 'error'
@@ -751,6 +835,10 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
           else ui.show(menu)
         }
       } else if (m.type === 'request') {
+        for (const id of m.ids ?? []) {
+          const e = byId.get(id)
+          if (e) e.sent = true
+        }
         timing.firstRequest ||= performance.now()
         phase = m.retry ? 'retry' : 'request'
         requests++
@@ -808,6 +896,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     const status = command('status')
     const v = state()
     const locked =
+      ending ||
       !ready ||
       !serviceKnown ||
       settling ||
@@ -823,7 +912,8 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     if (action === 'status') {
       const result: PopupState = {
         ok: true,
-        active: v.busy,
+        active: v.busy || ending,
+        ending,
         paused,
         original,
         localOnly,
@@ -859,7 +949,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       return command('approve', ticket)
     }
     if (action === 'resume') {
-      if (!paused || missingService || !ready) return { ok: false }
+      if (!paused || missingService || !ready || !serviceKnown) return { ok: false }
       if (original) command('toggle')
       return command('resume')
     }
@@ -939,13 +1029,51 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         setup,
       }
     }
+    if (
+      ending &&
+      !['stop', 'toggle', 'return-settings', 'hide', 'hide-once', 'settings-page'].includes(action)
+    )
+      return { ok: false }
     if (action === 'popup-start') ui.host.hidden = false
+    if (action === 'toggle' || action === 'stop' || action === 'hide')
+      waking = confirmation = undefined
     if (action === 'stop-return' || action === 'return-settings') {
       if (action === 'stop-return') command('stop')
       void chrome.runtime
         .sendMessage({ type: 'return-options', stopped: action === 'stop-return' })
         .catch(() => {})
       return { ok: true }
+    }
+    if (action === 'confirm-start' || action === 'remember-start') {
+      if (!confirmation) return { ok: false }
+      const previous = confirmation
+      confirmation = undefined
+      scan()
+      if (
+        !ready ||
+        !serviceKnown ||
+        settling ||
+        paused ||
+        original ||
+        missingService ||
+        localOnly ||
+        state().busy ||
+        ticket !== undefined ||
+        requested(previous.action)?.stamp !== previous.stamp ||
+        previous.provider !== provider
+      ) {
+        message = '页面已变化，请重新选择。'
+        update()
+        ui.show('error', false)
+        return { ok: false }
+      }
+      if (previous.action !== 'one')
+        return { ok: popup(previous.action, previous.stamp, action === 'remember-start').ok }
+      if (action === 'remember-start') {
+        grant = manualScope()
+        void chrome.storage.local.set({ readerGuideConsent: grant })
+      }
+      return command('one', undefined, true)
     }
     if (action === 'popup-start' && (original || localOnly)) action = 'toggle'
     if (
@@ -980,6 +1108,12 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         ui.show('settings')
         return { ok: true }
       }
+      if (!ready || !serviceKnown) {
+        if (action === 'review-send') return { ok: false }
+        waking = action
+        if (!port) connect()
+        return { ok: !!port }
+      }
       if (action === 'review-one') {
         confirming = reviewed
         ui.show('review-confirm')
@@ -989,44 +1123,55 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       reviewTarget = reviewed
       action = 'force-start'
     }
-    if (action === 'force-start' || action === 'force') {
-      if (!state().canRetranslate) return { ok: false }
-      if (missingService || action === 'force') {
-        ui.show(missingService ? 'settings' : 'force')
-        return { ok: true }
-      }
-    }
-    if (action === 'popup-start' && paused) action = 'resume'
-    if (action === 'popup-start' && !setup && state().failed) action = 'retry'
+    if (action === 'popup-start')
+      action = paused ? 'resume' : setup ? 'settings-page' : state().failed ? 'retry' : 'start'
     if (action === 'retry' && !errors().length) return { ok: false }
+    if (action === 'remaining' && !approved) action = 'start'
     if (action === 'resume') action = 'start'
     if (
-      action === 'start' ||
-      action === 'remaining' ||
-      action === 'popup-start' ||
-      (!active && (action === 'retry' || action === 'one'))
+      ['start', 'retry', 'one', 'added', 'force', 'kept', 'force-start', 'remaining'].includes(
+        action,
+      )
     ) {
-      if (missingService || (setup && action === 'popup-start')) {
+      if (missingService) {
         ui.show('settings')
         return { ok: true }
       }
-      if (!paused && !approvedGuide() && !approved) {
-        pendingStart = action
+      // 休眠后等本篇的服务与页面同时就绪。握手失败和撤权均取消这次点击。
+      if (!approved && !paused && action !== 'force-start' && (!ready || !serviceKnown)) {
+        waking = action
+        if (!port) connect()
+        return { ok: !!port }
+      }
+      if (action === 'force-start' && !state().canRetranslate) return { ok: false }
+    }
+    if (
+      !approved &&
+      !paused &&
+      !original &&
+      !localOnly &&
+      !missingService &&
+      serviceKnown &&
+      ['start', 'retry', 'one', 'added', 'force', 'kept'].includes(action)
+    ) {
+      if (!ready || settling || state().busy || ticket !== undefined) return { ok: false }
+      scan()
+      const plan = requested(action)
+      if (!plan) return { ok: false }
+      if (action === 'force' || action === 'kept' || (!plan.approved && !approvedGuide())) {
+        confirmation = plan
+        update()
         ui.show('confirm')
         return { ok: true }
       }
+      if (action !== 'one') return { ok: popup(action, plan.stamp).ok }
     }
     if (action === 'forget') {
+      revoke()
       consent = false
       grant = undefined
       void chrome.storage.local.set({ readerConsent: false, readerGuideConsent: false })
     }
-    if (action === 'remember-start') {
-      grant = manualScope()
-      void chrome.storage.local.set({ readerGuideConsent: grant })
-      action = 'confirm-start'
-    }
-    if (action === 'confirm-start') action = pendingStart
     const remainingOnly = action === 'remaining'
     if (remainingOnly) {
       if (paused || state().busy || !state().remaining) return { ok: false }
@@ -1096,9 +1241,17 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       active = paused = false
       ticket = undefined
       message = '已停止'
-      post({ type: 'stop' })
-      finishMissing(message, targets)
-      if (targets && ready) scan({ reconnect: true })
+      if (!ending && ready && serviceKnown) {
+        ending = true
+        message = '正在收尾'
+        post({ type: 'stop', settle: true })
+      } else {
+        const forced = ending
+        ending = false
+        post({ type: 'stop' })
+        finishMissing(message, targets, forced)
+        if ((forced || targets) && ready) scan({ reconnect: true })
+      }
     } else if (action === 'approve') {
       if (!active || ticket === undefined || approvedTicket !== ticket || !ready)
         return { ok: false }
@@ -1291,6 +1444,9 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     showReturn: () => ui.show('return'),
     // 服务更换后只重连，不还原已写入的译文，也不沿用本篇的自动跟随。
     refreshService() {
+      revoke()
+      provider = ''
+      serviceKnown = false
       active = paused = autoPending = forceOnReady = false
       ticket = targetKeys = confirming = undefined
       ui.open(false)
@@ -1303,10 +1459,15 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     get original() {
       return original
     },
-    preferences(changes: Record<string, { newValue?: unknown }>) {
+    preferences(changes: Record<string, { newValue?: unknown; oldValue?: unknown }>) {
       if (changes.guideAuto) {
         const sites = changes.guideAuto.newValue
         if (!Array.isArray(sites) || !sites.includes(site)) {
+          if (
+            Array.isArray(changes.guideAuto.oldValue) &&
+            changes.guideAuto.oldValue.includes(site)
+          )
+            revoke()
           autoPending = false
           if (automatic) {
             automatic = active = paused = false
@@ -1321,10 +1482,12 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       }
       if (changes.readerGuideConsent) {
         grant = changes.readerGuideConsent.newValue
+        if (!grant) revoke()
         update()
       }
       if (changes.readerConsent) {
         consent = changes.readerConsent.newValue === true
+        if (!consent) revoke()
         update()
       }
       if (changes.readerFull) {

@@ -413,5 +413,14 @@ export function createSitesView(doc: Document, api: SitesApi) {
     el(doc, 'section', {}, el(doc, 'h2', {}, '自定义网址'), list, form),
   )
   void refresh()
-  return { root, refresh }
+  return {
+    root,
+    refresh,
+    reset() {
+      closeConfirmation()
+      input.value = ''
+      input.removeAttribute('aria-invalid')
+      state.textContent = ''
+    },
+  }
 }

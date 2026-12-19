@@ -10,7 +10,7 @@ import {
 export interface Sender {
   id?: string
   url?: string
-  tab?: { id?: number }
+  tab?: { id?: number; windowId?: number }
   frameId?: number
   documentId?: string
 }

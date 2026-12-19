@@ -86,7 +86,7 @@ async function open() {
     )
   }
   const go = (next: string) => {
-    if (next === hash) return
+    if (next === hash || next === '#' + routeOf(hash)) return
     if (dirty()) leave(() => void render(next).catch(fail))
     else void render(next).catch(fail)
   }
@@ -124,8 +124,10 @@ async function open() {
   }
   function taskList(message: string, stopped = false) {
     const list = make('div', { class: stopped ? 'taskList recent' : 'taskList' })
-    const items = stopped ? [...recent.values()] : busy
-    if (!stopped) list.dataset.message = message
+    const items = stopped
+      ? [...recent.values()].filter((r) => !busy.some((b) => b.id === r.id))
+      : busy
+    list.dataset.message = message
     if (!items.length) {
       list.hidden = true
       return list
@@ -138,8 +140,7 @@ async function open() {
           try {
             await visit(item, !stopped)
           } finally {
-            if (stopped) {
-              recent.delete(item.id)
+            if (stopped && !recent.has(item.id)) {
               b.remove()
               list.hidden = !list.querySelector('button')
             }
@@ -147,7 +148,16 @@ async function open() {
         },
         'task',
       )
-      const label = stopped ? '已停止' : item.ask ? '待确认' : item.paused ? '已暂停' : '翻译中'
+      const label = stopped
+        ? '已停止'
+        : item.ending
+          ? '正在收尾'
+          : item.ask
+            ? '待确认'
+            : item.paused
+              ? '已暂停'
+              : '翻译中'
+      b.disabled = !!item.ending && !stopped
       b.dataset.tab = String(item.id)
       b.append(
         make('span', {}, item.title || sites[item.site][0]),
@@ -168,13 +178,14 @@ async function open() {
     const changed = !!busy.length !== !!active.length
     const update = JSON.stringify(active) !== JSON.stringify(busy)
     busy = active
+    for (const b of busy) if (!b.ending) recent.delete(b.id)
     if (changed || force) current?.updateTasks?.(!!busy.length)
     if (update || force) {
       for (const list of body.querySelectorAll<HTMLElement>('.taskList[data-message]')) {
         const index = [...list.querySelectorAll('button')].findIndex(
           (b) => b === document.activeElement,
         )
-        const next = taskList(list.dataset.message ?? '')
+        const next = taskList(list.dataset.message ?? '', list.classList.contains('recent'))
         list.replaceWith(next)
         if (index >= 0) next.querySelectorAll('button')[index]?.focus({ preventScroll: true })
       }
@@ -221,7 +232,7 @@ async function open() {
         current = { root: info }
         break
       case 'sites': {
-        directory.value = ''
+        rules.reset()
         if (next === '#add' && source !== undefined) {
           const tab = await browser.tabs.get(source).catch(() => undefined)
           const site = normalizeSite(tab?.url ?? '')
@@ -229,13 +240,14 @@ async function open() {
         }
         const initialUrl = directory.value
         current = {
-          root: await sitePanel(state, rules.root, taskList, () => go('#service')),
+          ...(await sitePanel(state, rules.root, taskList, () => go('#service'))),
           dirty: () => !!directory.value && directory.value !== initialUrl,
         }
       }
     }
     if (token !== revision) return
     body.replaceChildren(current.root)
+    if (active !== 'service' && active !== 'about') body.append(taskList('刚刚停止的攻略', true))
     if (!initial) title.focus({ preventScroll: true })
     window.scrollTo(0, 0)
     await check(true)
@@ -251,9 +263,9 @@ async function open() {
   browser.tabs.onRemoved.addListener((id) => {
     if (id === source) back.hidden = true
     recent.delete(id)
-    const list = body.querySelector('.recent')
+    const list = body.querySelector<HTMLElement>('.recent')
     list?.querySelector('[data-tab="' + id + '"]')?.remove()
-    if (list && !list.querySelector('button')) list.remove()
+    if (list && !list.querySelector('button')) list.hidden = true
     if (visiting?.id === id) visiting = undefined
     if (busy.some((a) => a.id === id)) void check().catch(fail)
   })
@@ -269,17 +281,39 @@ async function open() {
     current?.abort?.()
     clearTimeout(timer)
   })
-  window.addEventListener('focus', () => void check().catch(fail))
+  let accessRevision = 0
+  async function refresh() {
+    const panel = current,
+      id = ++accessRevision
+    if (!panel?.refreshAccess) return
+    const state = await read()
+    if (id === accessRevision && current === panel) panel.refreshAccess(state)
+  }
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (
+      area === 'local' &&
+      [
+        'guideAuto',
+        'guideDisabled',
+        'readerConsent',
+        'readerGuideConsent',
+        'readerSelectionConsent',
+        'pausedGuideSites',
+      ].some((key) => key in changes)
+    )
+      void refresh().catch(fail)
+  })
+  window.addEventListener('focus', () => {
+    void refresh().catch(fail)
+    void check().catch(fail)
+  })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       clearTimeout(timer)
       return
     }
     void check().catch(fail)
-    if (current?.refreshAccess)
-      void read()
-        .then((next) => current?.refreshAccess?.(next))
-        .catch(fail)
+    void refresh().catch(fail)
   })
   browser.runtime.onMessage.addListener((m, s, reply) => {
     if (s.id !== browser.runtime.id || self?.id === undefined) return
@@ -304,6 +338,7 @@ async function open() {
           document.body.append(hint)
           setTimeout(() => hint.remove(), 3000)
         }
+        await refresh()
         await check(true)
       }
       await focus(tab)

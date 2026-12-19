@@ -1,31 +1,11 @@
 import type { GuideBlock } from '@poe2-tools/guide-core'
-import { ORB_1A_FACETS, SYMBOLS } from '@poe2-tools/ui-theme/motif'
 import { el } from '../guide/dom'
 import { TERM_STYLE, translatedText } from '../guide/translated-text'
+import { brandMark } from '../ui/brand'
 import { disclosure, icon, labelIcon } from '../ui/icons'
 import { captureSelection } from './capture'
 import { bubbleWidth, entryPosition } from './entry-position'
 import { MAX_SELECTION_CHARS, type SelectionAction, type SelectionResult } from './protocol'
-
-const SVG_NS = 'http://www.w3.org/2000/svg'
-
-/** 1A · 悬星白金芯迷你矢量徽标（纯内联 SVG，零位图，装饰不读屏） */
-function brandMark(doc: Document, size: number): SVGSVGElement {
-  const svg = doc.createElementNS(SVG_NS, 'svg')
-  svg.setAttribute('viewBox', SYMBOLS.gem.viewBox)
-  svg.setAttribute('width', String(size))
-  svg.setAttribute('height', String(size))
-  svg.setAttribute('aria-hidden', 'true')
-  svg.setAttribute('focusable', 'false')
-  svg.setAttribute('class', 'brand-mark')
-  for (const [fill, d] of ORB_1A_FACETS) {
-    const path = doc.createElementNS(SVG_NS, 'path')
-    path.setAttribute('fill', fill)
-    path.setAttribute('d', d)
-    svg.append(path)
-  }
-  return svg
-}
 
 export type SelectionTranslator = (
   block: GuideBlock,

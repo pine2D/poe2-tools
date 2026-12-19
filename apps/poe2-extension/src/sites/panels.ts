@@ -9,6 +9,7 @@ import {
   idle,
   local,
   read,
+  refreshPermissions,
   type Snapshot,
   setLocalSite,
   store,
@@ -115,6 +116,9 @@ export function general({ values, catalog }: Snapshot, tasks: Tasks) {
       selection,
       row('减少动态效果', make('span', { class: 'muted' }, '跟随系统')),
     ),
+    refreshAccess(next: Snapshot) {
+      refreshPermissions(catalog, next.catalog)
+    },
     updateTasks(locked: boolean) {
       for (const b of realm.querySelectorAll('button')) b.disabled = locked
     },
@@ -126,6 +130,7 @@ export async function sitePanel(
   tasks: Tasks,
   configure: () => void,
 ) {
+  let busy = false
   const grid = make('div', { class: 'native-settings' })
   const heading = make(
     'div',
@@ -158,6 +163,7 @@ export async function sitePanel(
         else
           await withSettings(catalog, () =>
             local.set({
+              pausedGuideSites: list(values.pausedGuideSites).filter((s) => s !== site),
               guideAuto: automatic ? [...auto, site] : [...auto].filter((s) => s !== site),
             }),
           )
@@ -179,6 +185,7 @@ export async function sitePanel(
           )
         else return save(off, false)
       })
+      localSwitch.disabled = busy && !off
       const automatic = toggle(
         name + ' 自动翻译',
         auto.has(site) && !off,
@@ -218,16 +225,30 @@ export async function sitePanel(
     await platform.write({ ...current, enabled: !current.enabled })
     control.setAttribute('aria-checked', String(!current.enabled))
   })
-  return make(
-    'div',
-    {},
-    group('攻略站点', grid, tasks('结束翻译后可关闭本站汉化')),
-    group('Craft of Exile', row(title, control)),
-    permissions,
-  )
+  return {
+    root: make(
+      'div',
+      {},
+      group('攻略站点', grid, tasks('结束翻译后可关闭本站汉化')),
+      group('Craft of Exile', row(title, control)),
+      permissions,
+    ),
+    updateTasks(locked: boolean) {
+      if (busy !== locked) {
+        busy = locked
+        render()
+      }
+    },
+    refreshAccess(next: Snapshot) {
+      if (!refreshPermissions(snapshot.catalog, next.catalog)) return
+      snapshot = next
+      render()
+    },
+  }
 }
 const mb = (n: number) => (n > 0 && n < 10486 ? '<0.01' : String(+(n / 1048576).toFixed(2)))
 export async function dataPanel(snapshot: Snapshot, tasks: Tasks) {
+  let busy = false
   let limit = snapshot.catalog.prefs.cacheLimitMb
   const value = make('div', { class: 'storage' })
   const progress = make('progress', { 'aria-label': '缓存空间' })
@@ -260,11 +281,11 @@ export async function dataPanel(snapshot: Snapshot, tasks: Tasks) {
   })
   const dirty = () => cap.input.value !== String(limit)
   cap.input.addEventListener('input', () => {
-    save.disabled = !dirty()
+    save.disabled = busy || !dirty()
   })
   save.disabled = true
   const fee = (site?: string) => {
-    const auto = list(snapshot.values.guideAuto)
+    const auto = Object.values(snapshot.catalog.active?.grants ?? {}).flatMap((a) => a.automatic)
     return (site ? auto.includes(site) : !!auto.length)
       ? '开启自动翻译的站点下次访问时可能产生费用。'
       : ''
@@ -323,7 +344,7 @@ export async function dataPanel(snapshot: Snapshot, tasks: Tasks) {
     'inline risk',
   )
   const danger = row('所有服务的 Key、配置、授权和译文缓存', erase, '保留站点权限和显示偏好')
-  const remove = fold('删除服务配置与缓存', tasks('结束翻译后可删除全部数据'), danger)
+  const remove = fold('删除服务配置与缓存', danger)
   remove.classList.add('dangerFold')
   return {
     dirty,
@@ -335,13 +356,19 @@ export async function dataPanel(snapshot: Snapshot, tasks: Tasks) {
         value,
         progress,
         cap.root,
+        tasks('结束翻译后可调整上限或删除全部数据'),
         make('div', { class: 'actions end' }, save),
         fold('按站点清除', ...siteRows.map((v) => v.line)),
         all.line,
       ),
       remove,
     ),
+    refreshAccess(next: Snapshot) {
+      refreshPermissions(snapshot.catalog, next.catalog)
+    },
     updateTasks(locked: boolean) {
+      busy = locked
+      save.disabled = busy || !dirty()
       danger.hidden = locked
     },
   }
