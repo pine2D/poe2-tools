@@ -292,3 +292,190 @@ it('完成后复制/置顶/关闭是有中文名称的统一 SVG，译文在原�
     children.indexOf(required(root.querySelector('details'))),
   )
 })
+
+it('回查命中具体词条，能原位展开所属原段，按住 Alt 的临时卡松开即收起', async () => {
+  document.body.innerHTML = '<p>旋风斩</p>'
+  const text = required(document.querySelector('p')?.firstChild)
+  const range = document.createRange()
+  range.selectNodeContents(text)
+  const translate = vi.fn()
+  const events = { addListener: vi.fn(), removeListener: vi.fn() }
+  vi.stubGlobal('chrome', {
+    storage: { local: { get: async () => ({ readerAlt: true }) }, onChanged: events },
+  })
+  vi.stubGlobal('__guideEnglish', () => 'Cyclone')
+  const active = installSelection(document, window, translate, {
+    guide: true,
+    hover: () => range,
+    paragraph: () => 'Use Cyclone here.',
+  })
+  try {
+    await Promise.resolve()
+    required(text.parentElement).dispatchEvent(
+      trusted(new MouseEvent('pointerover', { altKey: true, bubbles: true })),
+    )
+    const root = required(document.querySelector('[data-poe2-selection]')?.shadowRoot)
+    expect(root.querySelector('.output')?.textContent).toBe('Cyclone')
+    expect(root.querySelector('.source')?.textContent).toBe('Use Cyclone here.')
+    expect(root.querySelector('details')?.hidden).toBe(false)
+    expect(translate).not.toHaveBeenCalled()
+    document.dispatchEvent(trusted(new KeyboardEvent('keyup', { key: 'Alt' })))
+    expect(root.host.isConnected).toBe(false)
+  } finally {
+    active.destroy()
+    vi.unstubAllGlobals()
+  }
+})
+it('划词配置服务返回后只恢复选文，切换服务使旧确认失效', async () => {
+  document.body.innerHTML = '<p>Stay near the waypoint.</p>'
+  let changed = (changes: object, area: string) => {}
+  const open = vi.fn(async () => ({ ok: true }))
+  vi.stubGlobal('chrome', {
+    runtime: { sendMessage: open },
+    storage: {
+      local: { get: async () => ({ readerSelection: 'auto' }) },
+      onChanged: {
+        addListener: (f: typeof changed) => {
+          changed = f
+        },
+        removeListener: vi.fn(),
+      },
+    },
+  })
+  const run = vi
+    .fn()
+    .mockResolvedValueOnce({ ok: false, setup: true, needsAction: true })
+    .mockResolvedValueOnce({ ok: false, needsAction: true, receiver: 'A', target: 'a' })
+    .mockResolvedValueOnce({ ok: false, needsAction: true, receiver: 'B', target: 'b' })
+  const ui = installSelection(document, window, run, { guide: true })
+  try {
+    await Promise.resolve()
+    const root = selectMore('Read the next chapter.')
+    const start = required(root.querySelector<HTMLButtonElement>('[data-action=translate]'))
+    const click = () => start.dispatchEvent(trusted(new MouseEvent('click')))
+    await vi.waitFor(() => expect(start.textContent).toContain('设置翻译服务'))
+    click()
+    expect(open).toHaveBeenCalledOnce()
+    changed({ readerServiceRevision: {} }, 'local')
+    await vi.waitFor(() => expect(start.textContent).toBe('翻译选文'))
+    click()
+    expect(root.querySelector('[role=status]:not([hidden])')?.textContent).toContain('向 A')
+    changed({ readerServiceRevision: {} }, 'local')
+    await vi.waitFor(() => expect(start.textContent).toBe('翻译选文'))
+    expect(run.mock.calls.map((c) => c[2])).toEqual(['lookup', 'lookup', 'lookup'])
+  } finally {
+    ui.destroy()
+    vi.unstubAllGlobals()
+  }
+})
+const pressCard = (root: ShadowRoot, action: string) =>
+  required(root.querySelector('[data-action=' + action + ']')).dispatchEvent(
+    trusted(new MouseEvent('click')),
+  )
+const emptyClick = () => {
+  window.getSelection()?.removeAllRanges()
+  document.dispatchEvent(trusted(new Event('pointerup')))
+}
+it('移动过的译文在请求完成后保留，未移动的请求取消后点空白收起', async () => {
+  const { root, run } = setup()
+  pressCard(root, 'translate')
+  required(root.querySelector('[data-action=move]')).dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'ArrowRight' }),
+  )
+  await vi.waitFor(() =>
+    expect(root.querySelector('.output')?.textContent).toBe('继续穿过这片区域。'),
+  )
+  emptyClick()
+  expect(root.host.isConnected).toBe(true)
+  run.mockImplementationOnce(() => new Promise(() => {}))
+  const second = selectMore('Another part of the page.')
+  pressCard(second, 'translate')
+  pressCard(second, 'cancel')
+  emptyClick()
+  expect(second.host.isConnected).toBe(false)
+})
+it('独立词条双向查词都是短卡且无重复原文，指针移入不触发定位', async () => {
+  const { root, run } = setup('Cyclone')
+  run.mockResolvedValueOnce({
+    ok: true,
+    text: '旋风斩',
+    origin: 'dictionary',
+    usage: '',
+    issues: [],
+  })
+  pressCard(root, 'translate')
+  await vi.waitFor(() => expect(root.querySelector('.short')).not.toBeNull())
+  expect(root.querySelector('details')?.hidden).toBe(true)
+  expect(root.querySelector<HTMLElement>('.panel')?.onpointerenter).toBeFalsy()
+  vi.stubGlobal('__guideEnglish', () => 'Cyclone')
+  try {
+    dispose()
+    dispose = installSelection(document, window, run, { paragraph: () => 'Cyclone' }).destroy
+    const second = selectMore('旋风斩')
+    pressCard(second, 'translate')
+    expect(second.querySelector('.short .caption')?.textContent).toBe('旋风斩')
+    expect(second.querySelector('details')?.hidden).toBe(true)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+it('改服务时丢弃旧的本地查询，原来的解释请求不能变成翻译或记到新服务', async () => {
+  let change = (c: object, area: string) => {}
+  const set = vi.fn()
+  vi.stubGlobal('chrome', {
+    storage: {
+      local: { get: async () => ({ readerSelection: 'auto' }), set },
+      onChanged: {
+        addListener: (f: typeof change) => {
+          change = f
+        },
+        removeListener: vi.fn(),
+      },
+    },
+  })
+  let finish!: (result: SelectionResult) => void
+  const kept = {
+    ok: true,
+    origin: 'preserved',
+    text: 'Veyrith Nox',
+    explainable: true,
+    usage: '',
+    issues: [],
+  } as const
+  const run = vi
+    .fn()
+    .mockImplementationOnce(
+      () =>
+        new Promise((r) => {
+          finish = r
+        }),
+    )
+    .mockResolvedValueOnce({ ...kept, target: 'b', receiver: 'B' })
+    .mockResolvedValueOnce({
+      ok: false,
+      needsAction: true,
+      message: '翻译服务已更换，请重新确认。',
+      receiver: 'C',
+      target: 'c',
+    })
+  dispose = installSelection(document, window, run, { guide: true }).destroy
+  try {
+    await Promise.resolve()
+    const root = selectMore('Veyrith Nox')
+    change({ readerServiceRevision: {} }, 'local')
+    await Promise.resolve()
+    finish({ ...kept, target: 'a', receiver: 'A' })
+    await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(2))
+    pressCard(root, 'translate')
+    expect(root.textContent).toContain('向 B')
+    pressCard(root, 'translate')
+    await vi.waitFor(() => expect(root.textContent).toContain('向 C'))
+    expect(root.querySelector('[data-action=translate]')?.textContent).toBe('确认解释')
+    expect(run.mock.calls.map((c) => c[2])).toEqual(['lookup', 'lookup', 'explain'])
+    expect(set).not.toHaveBeenCalled()
+  } finally {
+    dispose()
+    dispose = () => {}
+    vi.unstubAllGlobals()
+  }
+})

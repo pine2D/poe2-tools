@@ -228,6 +228,7 @@ describe('自动站点授权与临时关闭', () => {
     const base = fixture()
     let grant: string | null = null,
       url: string | null = null,
+      path: string | undefined,
       paused: string | null = null,
       allowed = true
     const deps = {
@@ -241,7 +242,9 @@ describe('自动站点授权与临时关闭', () => {
         allowed: vi.fn(async () => allowed),
         getUrl: async () => url,
         getPaused: async () => paused,
-        setPaused: async (_id: number, id: string | null) => {
+        getPath: async () => path,
+        setPaused: async (_id: number, id: string | null, scope?: string) => {
+          path = scope
           paused = id
         },
       },
@@ -309,6 +312,39 @@ describe('自动站点授权与临时关闭', () => {
     await createSelectionBroker(f.deps).automatic(2)
     expect(f.grant()).toBeNull()
     expect(f.deps.inject).toHaveBeenCalledTimes(1)
+  })
+  it('本页开关隔离同文档不同路径，阶段和锚点不影响授权', async () => {
+    for (const enabled of [true, false]) {
+      const f = automaticFixture()
+      if (enabled) f.deny()
+      await f.broker.control(
+        { type: enabled ? 'selection-enable' : 'selection-disable', tabId: 2 },
+        { id: 'own', url: f.deps.popupUrl },
+      )
+      f.deps.probe = async () => ({ documentId: 'doc1', url: 'https://example.com/a?step=1#now' })
+      await f.broker.automatic(2)
+      expect(f.grant()).toBe(enabled ? 'doc1' : null)
+      f.deps.probe = async () => ({ documentId: 'doc1', url: 'https://example.com/b' })
+      await createSelectionBroker(f.deps).automatic(2)
+      expect(f.grant()).toBe(enabled ? null : 'doc1')
+    }
+  })
+  it('只有本目录规则变化才结束临时暂停或临时启用', async () => {
+    const f = automaticFixture()
+    const sender = { id: 'own', url: f.deps.popupUrl }
+    const here = (url: string) => url === 'https://example.com/a'
+    await f.broker.control({ type: 'selection-disable', tabId: 2 }, sender)
+    await f.broker.automatic(2, () => false)
+    expect(f.grant()).toBeNull()
+    await f.broker.automatic(2, here)
+    expect(f.grant()).toBe('doc1')
+    await f.broker.control({ type: 'selection-enable', tabId: 2 }, sender)
+    await f.broker.automatic(2, here)
+    expect(await f.deps.automatic.getUrl()).toBe('https://example.com/a')
+    await f.broker.control({ type: 'selection-enable', tabId: 2 }, sender)
+    f.deny()
+    await f.broker.automatic(2, here)
+    expect(f.grant()).toBeNull()
   })
   it('自动模式权限变化不取消手动启用的当前页', async () => {
     const f = automaticFixture()

@@ -1,7 +1,13 @@
 import { ORB_1A_32_SVG_BODY } from '@poe2-tools/ui-theme/motif'
 import { guideSite, type Locale, localeOf, sites } from '../guide/sites'
 import type { platform } from '../platform'
-import { normalizeSite, readSites, SITES_KEY, siteMatches } from '../selection/sites'
+import {
+  normalizeSite,
+  readSites,
+  SITES_KEY,
+  siteMatches,
+  sitePermission,
+} from '../selection/sites'
 import { icon } from '../ui/icons'
 import { setupGuideButton } from './guide-button'
 import type { guidePlatform } from './guide-platform'
@@ -80,9 +86,17 @@ export async function openPopup(
         mode === 'key' ? '仅快捷键' : mode === 'auto' ? '选中即查本地' : '点击浮标'
       get('#trigger').append(icon(doc, 'next'))
       const always = get<HTMLAnchorElement>('#always')
-      const rule = readSites(saved).find((r) => siteMatches(r, url))
+      const rule = readSites(saved)
+        .filter(({ origin, path }) => siteMatches({ origin, path }, url))
+        .sort(
+          (a, b) => Number(!!a.disabled) - Number(!!b.disabled) || a.path.length - b.path.length,
+        )[0]
       if (rule) {
-        always.textContent = rule.path === '/' ? '管理整站划词' : '管理本目录划词'
+        const granted = await api.hasSite(sitePermission(rule))
+        const scope = rule.path === '/' ? '整站' : '本目录'
+        always.textContent = granted
+          ? scope + (rule.disabled ? '已停用' : '已启用') + ' · 管理'
+          : '权限已撤销 · 重新启用'
         always.href = 'sites.html#sites'
       } else {
         always.onclick = (e) => {

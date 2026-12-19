@@ -15,8 +15,10 @@ export interface SelectionRequest {
   type: SelectionAction
   id: string
   block: GuideBlock
+  target?: string
+  remember?: true
 }
-export type SelectionResult =
+export type SelectionResult = { receiver?: string; target?: string; setup?: boolean } & (
   | {
       ok: true
       text: string
@@ -27,7 +29,8 @@ export type SelectionResult =
       usage: string
       message?: string
     }
-  | { ok: false; message: string; needsAction?: boolean; setup?: boolean }
+  | { ok: false; message: string; needsAction?: boolean }
+)
 
 export function selectionDocument(block: GuideBlock): GuideDocument {
   return {
@@ -93,7 +96,9 @@ export function parseSelectionRequest(raw: unknown): SelectionRequest | null {
   if (!raw || typeof raw !== 'object') return null
   const v = raw as Record<string, unknown>
   if (
-    Object.keys(v).some((k) => !['type', 'id', 'block'].includes(k)) ||
+    Object.keys(v).some((k) => !['type', 'id', 'block', 'target', 'remember'].includes(k)) ||
+    (v.remember !== undefined && (v.remember !== true || v.type === 'lookup' || !v.target)) ||
+    (v.target !== undefined && (typeof v.target !== 'string' || v.target.length > 512)) ||
     (v.type !== 'translate' && v.type !== 'lookup' && v.type !== 'explain') ||
     typeof v.id !== 'string' ||
     !/^[a-zA-Z0-9-]{1,80}$/.test(v.id)
@@ -117,5 +122,13 @@ export function parseSelectionRequest(raw: unknown): SelectionRequest | null {
     doc: selectionDocument(b as unknown as GuideBlock),
   })
   const block = parsed?.ok ? parsed.doc.blocks[0] : null
-  return block ? { type: v.type, id: v.id, block } : null
+  return block
+    ? {
+        type: v.type,
+        id: v.id,
+        block,
+        ...(v.target ? { target: v.target } : {}),
+        ...(v.remember === true && { remember: true as const }),
+      }
+    : null
 }

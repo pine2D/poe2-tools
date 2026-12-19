@@ -4,6 +4,7 @@ import { openSettings } from '../sites/routes'
 
 // 只给弹窗用：不放进 platform.ts，否则 CoE 的 content.js 会把攻略翻译代码一起打包，产物字节随之改变。
 interface GuideChromeApi {
+  permissions: { contains(options: { origins: string[] }): Promise<boolean> }
   runtime: {
     sendMessage(message: unknown): Promise<{ ok: boolean; enabled?: boolean; message?: string }>
   }
@@ -36,6 +37,7 @@ declare const chrome: GuideChromeApi
 export const guidePlatform = {
   startup: () =>
     chrome.storage.local.get(['guideLocale', 'guide', 'settings', 'selectionSites', 'guideAuto']),
+  hasSite: (origin: string) => chrome.permissions.contains({ origins: [origin] }),
   openAdd: (openerTabId: number) => openSettings(chrome, openerTabId, '#add'),
   openSettings: (id: number, hash: string) => openSettings(chrome, id, hash),
   selection: (tabId: number, action: 'status' | 'enable' | 'disable') =>

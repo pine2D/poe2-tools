@@ -21,7 +21,7 @@ it.each([
   ['file:///x', 'restricted'],
 ])('按当前标签页区分入口 %s', (url, kind) => expect(pageContext(url).kind).toBe(kind))
 
-async function mount(prefs: Record<string, unknown>) {
+async function mount(prefs: Record<string, unknown>, web = false, granted = true) {
   document.body.innerHTML = readFileSync('apps/poe2-extension/popup.html', 'utf8')
     .split('<body>')[1]!
     .split('<script')[0]!
@@ -31,7 +31,7 @@ async function mount(prefs: Record<string, unknown>) {
   const activeTab = async () => ({
     id: 7,
     loading: false,
-    url: 'https://mobalytics.gg/poe-2/builds/demo',
+    url: web ? 'https://example.org/poe2/path' : 'https://mobalytics.gg/poe-2/builds/demo',
   })
   await openPopup(
     document,
@@ -39,7 +39,8 @@ async function mount(prefs: Record<string, unknown>) {
     {
       ...guidePlatform,
       startup: async () => prefs,
-      read: async () => undefined,
+      read: async (k) => prefs[k],
+      hasSite: async () => granted,
       write,
       selection,
       popup,
@@ -71,4 +72,17 @@ it('有旧设置时直接使用当前服，普通网页入口不混在攻略里'
   expect(document.querySelector('#locale')?.textContent).toBe('国服简体')
   expect(document.querySelectorAll('section:not([hidden])')).toHaveLength(1)
   expect(r.write).not.toHaveBeenCalled()
+})
+it('停用或撤权的目录仍可从弹窗直接管理，整站启用时显示生效范围', async () => {
+  const saved = { origin: 'https://example.org', path: '/poe2', disabled: true }
+  for (const [granted, sites, label] of [
+    [true, [saved], '本目录已停用'],
+    [false, [saved], '权限已撤销'],
+    [true, [saved, { origin: saved.origin, path: '/' }], '整站已启用'],
+  ] as const) {
+    await mount({ selectionSites: sites }, true, granted)
+    const link = document.querySelector('#always')!
+    expect(link.textContent).toContain(label)
+    expect(link.getAttribute('href')).toBe('sites.html#sites')
+  }
 })

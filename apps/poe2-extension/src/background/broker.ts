@@ -34,10 +34,17 @@ export interface BrokerDeps {
     allowed(url: string): Promise<boolean>
     getUrl(tabId: number): Promise<string | null>
     getPaused(tabId: number): Promise<string | null>
-    setPaused(tabId: number, documentId: string | null): Promise<void>
+    getPath(tabId: number): Promise<string | undefined>
+    setPaused(tabId: number, documentId: string | null, path?: string): Promise<void>
   }
   guideAllowed?(sender: Sender): boolean
-  run(block: GuideBlock, signal: AbortSignal, action: SelectionAction): Promise<SelectionResult>
+  run(
+    block: GuideBlock,
+    signal: AbortSignal,
+    action: SelectionAction,
+    target?: string,
+    remember?: boolean,
+  ): Promise<SelectionResult>
 }
 const tabNumber = (id: unknown): id is number =>
   typeof id === 'number' && Number.isSafeInteger(id) && id >= 0
@@ -54,7 +61,17 @@ const webPage = (url: string | undefined) => {
   }
 }
 
+// 单页站点在同一文档内换篇，只保留同路径的阶段切换和锚点跳转。
+const pagePath = (url: string) => {
+  const u = new URL(url)
+  return u.origin + u.pathname
+}
+
 export function createSelectionBroker(deps: BrokerDeps) {
+  const moved = async (id: number, url: string) => {
+    const path = await deps.automatic?.getPath(id)
+    return !!path && path !== pagePath(url)
+  }
   const jobs = new Map<SelectionPort, { tabId: number; finish(): void }>()
   const revisions = new Map<number, number>()
   const revoke = (tabId: number) => revisions.set(tabId, (revisions.get(tabId) ?? 0) + 1)
@@ -83,22 +100,26 @@ export function createSelectionBroker(deps: BrokerDeps) {
     const tabId = m.tabId
     const previous = controls.get(tabId)
     const task = (async () => {
-      await previous
+      await previous?.catch(() => {})
       try {
         const page = await deps.probe(tabId)
         if (!page.documentId || !webPage(page.url))
           return { ok: false, message: '此页不支持划词；CoE 请使用本地中文显示。' }
         if (m.type === 'selection-status')
-          return { ok: true, enabled: (await deps.getGrant(tabId)) === page.documentId }
+          return {
+            ok: true,
+            enabled:
+              (await deps.getGrant(tabId)) === page.documentId && !(await moved(tabId, page.url)),
+          }
         revoke(tabId)
         cancel(tabId)
         if (m.type === 'selection-disable') {
-          await deps.automatic?.setPaused(tabId, page.documentId)
+          await deps.automatic?.setPaused(tabId, page.documentId, pagePath(page.url))
           await deps.setGrant(tabId, null)
           await deps.disable(tabId, page.documentId)
           return { ok: true, enabled: false }
         }
-        await deps.automatic?.setPaused(tabId, null)
+        await deps.automatic?.setPaused(tabId, null, pagePath(page.url))
         await deps.setGrant(tabId, page.documentId)
         try {
           await deps.inject(tabId, page.documentId)
@@ -139,6 +160,7 @@ export function createSelectionBroker(deps: BrokerDeps) {
         (!!deps.guideAllowed?.(sender) &&
           (await deps.automatic?.getPaused(tabId)) !== sender.documentId) ||
         (id === sender.documentId &&
+          !(await moved(tabId, sender.url!)) &&
           (!(await deps.automatic?.getUrl(tabId)) ||
             (await deps.automatic?.allowed(sender.url ?? '')))),
       () => false,
@@ -213,7 +235,13 @@ export function createSelectionBroker(deps: BrokerDeps) {
         // 仅在用户已发起的有界请求期间通信；结束或截止后清理，不维持空闲后台。
         pulse = setInterval(() => send({ type: 'working', id: request.id }), 20000)
         try {
-          const result = await deps.run(request.block, controller.signal, request.type)
+          const result = await deps.run(
+            request.block,
+            controller.signal,
+            request.type,
+            request.target,
+            request.remember,
+          )
           send({ type: 'result', id: request.id, result })
         } catch {
           send({
@@ -231,10 +259,10 @@ export function createSelectionBroker(deps: BrokerDeps) {
     control,
     connect,
     // 仅后台事件调用；站点白名单和 Chrome 实际权限均通过才注入。
-    async automatic(tabId: number) {
+    async automatic(tabId: number, changed?: (url: string) => boolean) {
       const previous = controls.get(tabId)
       const task = (async () => {
-        await previous
+        await previous?.catch(() => {})
         const auto = deps.automatic
         if (!auto) return
         const oldUrl = await auto.getUrl(tabId)
@@ -251,8 +279,11 @@ export function createSelectionBroker(deps: BrokerDeps) {
           }
           return
         }
+        const reset = changed?.(page.url) || (await moved(tabId, page.url))
+        if (reset) await auto.setPaused(tabId, null)
+        const grant = await deps.getGrant(tabId)
         if (!webPage(page.url) || !(await auto.allowed(page.url))) {
-          if (oldUrl) {
+          if (oldUrl || (reset && grant === page.documentId)) {
             revoke(tabId)
             cancel(tabId)
             await deps.setGrant(tabId, null)
@@ -260,14 +291,14 @@ export function createSelectionBroker(deps: BrokerDeps) {
           }
           return
         }
-        if (
-          (await auto.getPaused(tabId)) === page.documentId ||
-          (await deps.getGrant(tabId)) === page.documentId
-        )
+        if ((await auto.getPaused(tabId)) === page.documentId) return
+        if (grant === page.documentId) {
+          if (reset && !oldUrl) await deps.setGrant(tabId, grant, pagePath(page.url))
           return
+        }
         revoke(tabId)
         cancel(tabId)
-        await deps.setGrant(tabId, page.documentId, page.url)
+        await deps.setGrant(tabId, page.documentId, pagePath(page.url))
         try {
           await deps.inject(tabId, page.documentId)
         } catch {
@@ -286,7 +317,7 @@ export function createSelectionBroker(deps: BrokerDeps) {
       cancel(tabId)
       const previous = controls.get(tabId)
       const task = (async () => {
-        await previous
+        await previous?.catch(() => {})
         await deps.setGrant(tabId, null)
         if (closed) await deps.automatic?.setPaused(tabId, null)
       })()

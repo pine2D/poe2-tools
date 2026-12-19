@@ -89,6 +89,7 @@ const keys = [
   'readerGuideConsent',
   'readerSelectionConsent',
   'readerSelection',
+  'readerAlt',
   'readerHiddenAll',
   'readerHidden',
   'readerFull',

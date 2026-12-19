@@ -5,7 +5,14 @@ import { guideEngine } from '../guide/runtime'
 import { translateSelection } from '../guide/selection'
 import { guideSite, type Locale, localeOf } from '../guide/sites'
 import { createIdbStore } from '../guide/store/idb'
-import { readSites, SITES_KEY, siteMatches, sitePermission } from '../selection/sites'
+import {
+  changedPaths,
+  disableRevoked,
+  readSites,
+  SITES_KEY,
+  siteMatches,
+  sitePermission,
+} from '../selection/sites'
 import { openSettings } from '../sites/routes'
 import { createSelectionBroker, type SelectionPort, type Sender } from './broker'
 import { pool } from './pool'
@@ -36,15 +43,21 @@ interface BackgroundChrome {
   }
   storage: {
     onChanged: {
-      addListener(callback: (changes: Record<string, unknown>, area: string) => void): void
+      addListener(
+        callback: (
+          changes: Record<string, { oldValue?: unknown; newValue?: unknown }>,
+          area: string,
+        ) => void,
+      ): void
     }
     local: {
-      get(key: string | null): Promise<Record<string, unknown>>
+      get(key: string | string[] | null): Promise<Record<string, unknown>>
       getKeys?(): Promise<string[]>
+      set(value: Record<string, unknown>): Promise<void>
       remove(keys: string[]): Promise<void>
     }
     session: {
-      get(key: string | null): Promise<Record<string, unknown>>
+      get(key: string | string[] | null): Promise<Record<string, unknown>>
       getKeys?(): Promise<string[]>
       set(value: Record<string, unknown>): Promise<void>
       remove(key: string | string[]): Promise<void>
@@ -91,6 +104,8 @@ async function readAssets(locale: Locale) {
 }
 const grantKey = (tabId: number) => `selection:${tabId}`
 const allowedAutomatic = async (url: string) => {
+  // 已适配的攻略由阅读器管理，关闭本地汉化后只保留用户主动开启的本页划词。
+  if (guideSite(url)) return false
   const sites = readSites((await chrome.storage.local.get(SITES_KEY))[SITES_KEY])
   const site = sites.find((s) => siteMatches(s, url))
   return !!site && chrome.permissions.contains({ origins: [sitePermission(site)] })
@@ -117,7 +132,15 @@ const broker = createSelectionBroker({
       const value = (await chrome.storage.session.get(key))[key]
       return typeof value === 'string' ? value : null
     },
-    async setPaused(tabId, documentId) {
+    async getPath(tabId) {
+      const key = grantKey(tabId) + ':path'
+      const value = (await chrome.storage.session.get(key))[key]
+      return typeof value === 'string' ? value : undefined
+    },
+    async setPaused(tabId, documentId, path) {
+      const scope = grantKey(tabId) + ':path'
+      if (path) await chrome.storage.session.set({ [scope]: path })
+      else await chrome.storage.session.remove(scope)
       const key = `${grantKey(tabId)}:paused`
       if (documentId) await chrome.storage.session.set({ [key]: documentId })
       else await chrome.storage.session.remove(key)
@@ -157,10 +180,27 @@ const broker = createSelectionBroker({
       .sendMessage(tabId, { type: 'selection-deactivate' }, { documentId })
       .catch(() => {})
   },
-  async run(block, signal, action) {
+  async run(block, signal, action, expected, remember) {
     const d = await dependencies()
     const engine = await d.engine()
-    return translateSelection(
+    const host = engine?.host ?? engine?.provider ?? ''
+    const receiver =
+      host === 'api.deepseek.com'
+        ? 'DeepSeek'
+        : host === 'generativelanguage.googleapis.com'
+          ? 'Google Gemini'
+          : host
+    const target = JSON.stringify([d.locale, host, (await d.prefs()).serviceId])
+    if (action !== 'lookup' && expected !== target)
+      return {
+        ok: false,
+        message: '翻译服务已更换，请重新确认。',
+        needsAction: true,
+        receiver,
+        target,
+        setup: !engine,
+      }
+    const result = await translateSelection(
       block,
       {
         ...d,
@@ -180,6 +220,24 @@ const broker = createSelectionBroker({
       signal,
       action,
     )
+    if ((result.ok && result.explainable) || (!result.ok && result.needsAction))
+      return { ...result, target, receiver, setup: !engine }
+    if (remember && result.ok && (result.origin === 'engine' || result.origin === 'explanation')) {
+      // 译文可能在换服或换服务后才送达。只给本次确认的服务写免确认。
+      await navigator.locks
+        .request('guide-settings', async () => {
+          const local = chrome.storage.local
+          const current = await local.get(['guideLocale', 'guide'])
+          if (
+            !signal.aborted &&
+            localeOf(current.guideLocale) === d.locale &&
+            prefsFrom(current.guide).serviceId === (await d.prefs()).serviceId
+          )
+            await local.set({ readerSelectionConsent: true })
+        })
+        .catch(() => {})
+    }
+    return result
   },
 })
 let readerStore: ReturnType<typeof createIdbStore> | undefined
@@ -281,7 +339,13 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
       )
     return true
   }
-  if (fromGuide && sender.tab?.id !== undefined && m.type === 'quick-settings') {
+  if (
+    sender.frameId === 0 &&
+    sender.documentId &&
+    /^https?:\/\//.test(sender.url ?? '') &&
+    sender.tab?.id !== undefined &&
+    m.type === 'quick-settings'
+  ) {
     void openSettings(chrome, sender.tab.id, '#guide', sender.tab.windowId).then(
       () => reply({ ok: true }),
       () => reply({ ok: false }),
@@ -314,24 +378,34 @@ chrome.tabs.onRemoved.addListener((id) => {
 })
 
 chrome.tabs.onUpdated.addListener((id, change) => {
-  if (change.status === 'loading') void broker.removed(id).catch(() => {})
-  else if (change.status === 'complete' || change.url)
+  // pushState 在 Chrome 也会带 loading。先校验文档和路径，不能把阶段切换当成刷新。
+  if (change.url || change.status === 'complete')
     void chrome.tabs
       .get(id)
-      .then(refreshTab)
+      .then((tab) => refreshTab(tab))
       .catch(() => {})
+  else if (change.status === 'loading') void broker.removed(id).catch(() => {})
 })
 
-const refreshTab = async (tab: { id?: number; url?: string }) => {
+const refreshTab = async (
+  tab: { id?: number; url?: string },
+  changed?: (url: string) => boolean,
+) => {
   if (typeof tab.id !== 'number') return
-  const key = `${grantKey(tab.id)}:auto`
-  const existing = (await chrome.storage.session.get(key))[key]
-  if (existing || (tab.url && (await allowedAutomatic(tab.url)))) await broker.automatic(tab.id)
+  const key = grantKey(tab.id)
+  const saved = await chrome.storage.session.get([key, key + ':auto', key + ':path'])
+  if (
+    saved[key] ||
+    saved[key + ':auto'] ||
+    (tab.url && saved[key + ':path']) ||
+    (tab.url && (await allowedAutomatic(tab.url)))
+  )
+    await broker.automatic(tab.id, changed)
 }
-const refreshAutomatic = () => {
+const refreshAutomatic = (changed?: (url: string) => boolean) => {
   void chrome.tabs
     .query({})
-    .then((tabs) => Promise.all(tabs.map((tab) => refreshTab(tab).catch(() => {}))))
+    .then((tabs) => Promise.all(tabs.map((tab) => refreshTab(tab, changed).catch(() => {}))))
     .catch(() => {})
 }
 chrome.runtime.onStartup.addListener(refreshAutomatic)
@@ -339,10 +413,25 @@ chrome.runtime.onInstalled.addListener(() => {
   void clearOriginalHistory(chrome.storage.local).catch(() => {})
   refreshAutomatic()
 })
-chrome.permissions.onAdded.addListener(refreshAutomatic)
-chrome.permissions.onRemoved.addListener(refreshAutomatic)
+// 只在规则写入后注入，避免授权对话框刚关闭就激活同主机的其他旧目录。
+chrome.permissions.onRemoved.addListener(() => {
+  refreshAutomatic()
+  void navigator.locks
+    .request('selection-sites', async () => {
+      const local = chrome.storage.local
+      const sites = readSites((await local.get(SITES_KEY))[SITES_KEY])
+      const next = await disableRevoked(sites, (origin) =>
+        chrome.permissions.contains({ origins: [origin] }),
+      )
+      if (next.some((s, i) => s !== sites[i])) await local.set({ [SITES_KEY]: next })
+    })
+    .catch(() => {})
+})
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && 'guideMaximum' in changes)
     void chrome.storage.local.get('guideMaximum').then((v) => pool.setMaximum(v.guideMaximum))
-  if (area === 'local' && SITES_KEY in changes) refreshAutomatic()
+  if (area === 'local' && changes[SITES_KEY]) {
+    const changed = changedPaths(changes[SITES_KEY])
+    refreshAutomatic((url) => !guideSite(url) && changed(url))
+  }
 })

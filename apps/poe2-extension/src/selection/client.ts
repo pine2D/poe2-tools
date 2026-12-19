@@ -15,6 +15,8 @@ export function requestSelection(
   block: GuideBlock,
   signal: AbortSignal,
   action: SelectionAction = 'translate',
+  target?: string,
+  remember?: boolean,
 ): Promise<SelectionResult> {
   if (signal.aborted) return Promise.resolve({ ok: false, message: '已取消翻译。' })
   return new Promise((resolve) => {
@@ -58,7 +60,13 @@ export function requestSelection(
         void chrome.runtime.lastError
         finish({ ok: false, message: '后台连接中断，请重新启用本页划词或手动重试。' })
       })
-      port.postMessage({ type: action, id, block })
+      port.postMessage({
+        type: action,
+        id,
+        block,
+        ...(target && { target }),
+        ...(remember && { remember: true }),
+      })
     } catch {
       finish({ ok: false, message: '扩展已更新或不可用，请刷新页面后重新启用划词。' })
     }

@@ -105,7 +105,13 @@ export function general({ values, catalog }: Snapshot, tasks: Tasks) {
     }
     methods.append(make('label', {}, radio, make('span', {}, text), make('small', {}, tip)))
   }
-  const selection = group('划词方式', methods)
+  const label = '按住 Alt 悬停回查原文'
+  const alt = toggle(label, values.readerAlt === true, async () => {
+    const enabled = alt.getAttribute('aria-checked') !== 'true'
+    await local.set({ readerAlt: enabled })
+    alt.setAttribute('aria-checked', String(enabled))
+  })
+  const selection = group('划词方式', methods, row(label, alt))
   selection.id = 'trigger'
   return {
     root: make(

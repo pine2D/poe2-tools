@@ -5,6 +5,8 @@ const required = <T>(value: T | null | undefined): T => {
 
 import { describe, expect, it } from 'vitest'
 import {
+  changedPaths,
+  disableRevoked,
   normalizeSite,
   PRESET_SITES,
   readSites,
@@ -64,4 +66,40 @@ describe('自动划词的精确站点和目录边界', () => {
     for (const p of PRESET_SITES)
       expect(normalizeSite(p.origin + p.path)).toEqual({ origin: p.origin, path: p.path })
   })
+})
+
+it('停用的目录仍可管理，不再自动注入，旧记录继续有效', () => {
+  const origin = 'https://example.com'
+  const saved = readSites([
+    { origin, path: '/p', disabled: true },
+    { origin, path: '/p/x' },
+  ])
+  expect(saved[0]?.disabled).toBe(true)
+  expect(siteMatches(saved[0]!, origin + '/p/a')).toBe(false)
+  expect(siteMatches(saved[1]!, origin + '/p/x/a')).toBe(true)
+})
+it('增删与启停只影响对应目录，顺序不影响临时状态', () => {
+  const a = { origin: 'https://example.org', path: '/a' },
+    b = { ...a, path: '/ab' },
+    c = { ...a, path: '/c' }
+  const changed = changedPaths({ oldValue: [a, b], newValue: [b, { ...a, disabled: true }, c] })
+  expect(changed(a.origin + '/a/1')).toBe(true)
+  expect(changed(a.origin + '/ab')).toBe(false)
+  expect(changed(a.origin + '/c')).toBe(true)
+  expect(changedPaths({ oldValue: [a, b], newValue: [b, a] })(a.origin + '/a')).toBe(false)
+  expect(changedPaths({ oldValue: [{ ...a, disabled: true }] })(a.origin + '/a')).toBe(true)
+})
+it('撤销 Chrome 主机权限后全部端口均停用，单目录重新启用也产生目录变化', async () => {
+  const entries = [
+    { origin: 'https://example.org', path: '/a' },
+    { origin: 'https://example.org:8443', path: '/b' },
+    { origin: 'https://kept.org', path: '/' },
+  ]
+  const stopped = await disableRevoked(entries, async (origin) => origin === 'https://kept.org/*')
+  expect(stopped.map((r) => !!r.disabled)).toEqual([true, true, false])
+  expect(
+    changedPaths({ oldValue: stopped, newValue: [entries[0], ...stopped.slice(1)] })(
+      'https://example.org/a',
+    ),
+  ).toBe(true)
 })

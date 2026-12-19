@@ -1035,7 +1035,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     )
       return { ok: false }
     if (action === 'popup-start') ui.host.hidden = false
-    if (action === 'toggle' || action === 'stop' || action === 'hide')
+    if (action === 'toggle' || action === 'stop' || action === 'hide' || action.startsWith('hide-'))
       waking = confirmation = undefined
     if (action === 'stop-return' || action === 'return-settings') {
       if (action === 'stop-return') command('stop')
@@ -1445,6 +1445,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     // 服务更换后只重连，不还原已写入的译文，也不沿用本篇的自动跟随。
     refreshService() {
       revoke()
+      consent = false
       provider = ''
       serviceKnown = false
       active = paused = autoPending = forceOnReady = false

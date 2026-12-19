@@ -8,9 +8,10 @@ import {
   siteMatches,
   sitePermission,
 } from '../selection/sites'
+import { sym, toggle } from './controls'
 export interface SitesApi {
   read(): Promise<SelectionSite[]>
-  write(sites: SelectionSite[]): Promise<void>
+  write(sites: SelectionSite[], base: SelectionSite[]): Promise<void>
   request(origins: string[]): Promise<boolean>
   contains(origin: string): Promise<boolean>
   remove(origin: string): Promise<boolean>
@@ -53,7 +54,8 @@ export function createSitesView(doc: Document, api: SitesApi) {
   }
   const lock = (value: boolean) => {
     busy = value
-    for (const b of root.querySelectorAll<HTMLButtonElement>('button')) b.disabled = value
+    for (const b of root.querySelectorAll<HTMLButtonElement>('button'))
+      b.disabled = value || b.dataset.covered === 'true'
   }
   // 刷新列表时把焦点交还给新行里的同一操作，这次聚焦不算用户移开焦点。
   let refocusing = false
@@ -73,7 +75,7 @@ export function createSitesView(doc: Document, api: SitesApi) {
   const findRow = (key: string) =>
     [...root.querySelectorAll<HTMLElement>('.site-row')].find((row) => row.dataset.key === key)
   const rowControl = (key: string) =>
-    findRow(key)?.querySelector<HTMLButtonElement>('button') ?? input
+    findRow(key)?.querySelector<HTMLButtonElement>('button:not(:disabled)') ?? addButton
   const requestDelete = (
     site: SelectionSite,
     row: HTMLElement,
@@ -99,8 +101,9 @@ export function createSitesView(doc: Document, api: SitesApi) {
         void (async () => {
           let next: SelectionSite[]
           try {
-            next = (await api.read()).filter((s) => siteKey(s) !== siteKey(site))
-            await api.write(next)
+            const current = await api.read()
+            next = current.filter((s) => siteKey(s) !== siteKey(site))
+            await api.write(next, current)
           } catch {
             state.textContent = '未能删除规则，站点与权限保留，请重试。'
             return
@@ -115,7 +118,7 @@ export function createSitesView(doc: Document, api: SitesApi) {
             }
           }
           const overlap = next.some(
-            (s) => siteMatches(s, siteKey(site)) || siteMatches(site, siteKey(s)),
+            (s) => !s.disabled && (siteMatches(s, siteKey(site)) || siteMatches(site, siteKey(s))),
           )
           state.textContent = sharedPermission
             ? `规则已删除；同一网站仍有其他规则，权限保留。${overlap ? '其他规则覆盖的范围仍会自动启用划词。' : ''}`
@@ -159,51 +162,102 @@ export function createSitesView(doc: Document, api: SitesApi) {
     row.append(box)
     cancel.focus()
   }
-  const renderRow = (
-    site: SelectionSite,
-    name: string,
-    active: boolean,
-    granted: boolean,
-    preset: boolean,
-  ) => {
+
+  const renderRow = (site: SelectionSite, granted: boolean, sites: SelectionSite[]) => {
     const key = siteKey(site)
     const row = el(doc, 'div', { class: 'site-row', 'data-key': key })
-    // 自定义规则可能同主机多条，可访问名写完整网址以便区分。
-    const label = preset ? name : siteUrl(site)
-    const enableButton = button(active ? '重新启用' : '开启', () => enable([site], row), 'enable')
-    enableButton.classList.remove('pt-btn--quiet')
-    enableButton.classList.add('pt-btn--sm')
-    enableButton.setAttribute('aria-label', `${active ? '重新启用' : '开启'} ${label}`)
-    const remove = button('删除', () => requestDelete(site, row, remove, preset), 'delete')
-    remove.setAttribute('aria-label', `删除 ${label}`)
+    const label = siteUrl(site)
+    const preset = PRESET_SITES.find((s) => siteKey(s) === key)
+    const parent = sites.find((s) => siteKey(s) !== key && siteMatches(s, key))
+    const status = !granted
+      ? '权限已撤销'
+      : parent
+        ? parent.path === '/'
+          ? '整站已启用'
+          : '上级目录已启用'
+        : site.disabled
+          ? '已停用'
+          : '已开启'
+    const control = granted
+      ? toggle(
+          label,
+          !!parent || !site.disabled,
+          async () => {
+            if (busy || parent) return
+            const restore = retainFocus(row)
+            lock(true)
+            try {
+              const current = await api.read()
+              if (
+                !current.some((s) => siteKey(s) === key) ||
+                current.some((s) => siteKey(s) !== key && siteMatches(s, key))
+              )
+                return
+              await api.write(
+                current.map((s) =>
+                  siteKey(s) !== key
+                    ? s
+                    : s.disabled
+                      ? { origin: s.origin, path: s.path }
+                      : { ...s, disabled: true },
+                ),
+                current,
+              )
+              state.textContent = ''
+            } catch {
+              state.textContent = '未能保存划词设置，请重试。'
+            } finally {
+              await refresh()
+              lock(false)
+              restore(rowControl(key))
+            }
+          },
+          !!parent,
+        )
+      : button('重新启用', () => enable([{ origin: site.origin, path: site.path }], row), 'enable')
+    control.dataset.action = granted ? 'toggle' : 'enable'
+    control.dataset.covered = String(!!parent && granted)
+    if (!granted) control.setAttribute('aria-label', '重新启用 ' + label)
+    const more = button(
+      '',
+      () => {
+        closeConfirmation()
+        menu.hidden = !menu.hidden
+        more.setAttribute('aria-expanded', String(!menu.hidden))
+        if (!menu.hidden) remove.focus()
+      },
+      'more',
+    )
+    more.append(sym('more'))
+    more.setAttribute('aria-label', label + ' 更多操作')
+    more.setAttribute('aria-expanded', 'false')
+    const remove = button('移除规则', () => requestDelete(site, row, remove, !!preset), 'delete')
+    remove.className = 'link dangerText'
+    remove.setAttribute('aria-label', '删除 ' + label)
     remove.setAttribute('aria-expanded', 'false')
-    const status = active ? (granted ? '已开启' : '权限已撤销，请重新启用') : '未开启'
+    const menu = el(doc, 'div', { class: 'ruleMenu', hidden: true }, remove)
+    row.onkeydown = (e) => {
+      if (e.key === 'Escape' && !pending && !menu.hidden) {
+        menu.hidden = true
+        more.setAttribute('aria-expanded', 'false')
+        more.focus()
+      }
+    }
     row.append(
       el(
         doc,
         'div',
-        { class: 'site-name' },
-        el(doc, 'strong', {}, name),
-        el(
-          doc,
-          'span',
-          { class: 'site-state', 'data-state': active ? (granted ? 'on' : 'revoked') : 'off' },
-          status,
-        ),
-      ),
-      el(
-        doc,
-        'div',
-        { class: 'site-value' },
-        el(doc, 'span', { class: 'site-url' }, site.origin, el(doc, 'b', {}, site.path)),
+        { class: 'row' },
         el(
           doc,
           'div',
-          { class: 'site-actions' },
-          ...(!active || !granted ? [enableButton] : []),
-          ...(active ? [remove] : []),
+          {},
+          el(doc, 'span', { class: 'rulePath' }, site.path === '/' ? '整站划词' : site.path),
+          el(doc, 'small', {}, status),
         ),
+        el(doc, 'div', { class: 'site-actions' }, control, more),
       ),
+      menu,
     )
     return row
   }
@@ -211,47 +265,85 @@ export function createSitesView(doc: Document, api: SitesApi) {
     const id = ++refreshId
     try {
       const sites = await api.read()
-      const keys = new Set(sites.map(siteKey))
-      const presetKeys = new Set(PRESET_SITES.map(siteKey))
-      const rows = await Promise.all(
-        [...PRESET_SITES, ...sites.filter((s) => !presetKeys.has(siteKey(s)))].map(async (site) => {
-          const active = keys.has(siteKey(site))
-          const granted = active && (await api.contains(sitePermission(site)))
-          const preset = PRESET_SITES.find((s) => siteKey(s) === siteKey(site))
-          return {
-            preset: Boolean(preset),
-            node: renderRow(
-              site,
-              preset?.name ?? new URL(site.origin).hostname,
-              active,
-              granted,
-              Boolean(preset),
-            ),
+      const groups = Array.from(new Set(sites.map((s) => s.origin)))
+      const domains = await Promise.all(
+        groups.map(async (origin) => {
+          const entries = sites
+            .filter((s) => s.origin === origin)
+            .sort((a, b) => Number(b.path === '/') - Number(a.path === '/'))
+          const granted = await api.contains(sitePermission(entries[0]!))
+          const domain = el(
+            doc,
+            'section',
+            { class: 'domain' },
+            el(doc, 'h3', {}, origin.startsWith('http:') ? origin : new URL(origin).host),
+            ...entries.map((s) => renderRow(s, granted, entries)),
+          )
+          if (granted && !entries.some((s) => s.path === '/')) {
+            const all = button(
+              '启用整站划词',
+              () => {
+                closeConfirmation()
+                const cancel = button('取消', () => closeConfirmation(true))
+                const yes = button(
+                  '开启',
+                  () => enable([{ origin, path: '/' }], domain),
+                  'confirm-whole',
+                )
+                const box = el(
+                  doc,
+                  'div',
+                  { class: 'site-confirmation' },
+                  el(doc, 'strong', {}, '启用整站划词？'),
+                  el(
+                    doc,
+                    'p',
+                    {},
+                    new URL(origin).host + ' 的所有页面都将启用划词。关闭后恢复原有目录设置。',
+                  ),
+                  el(doc, 'div', { class: 'settings-actions' }, cancel, yes),
+                )
+                pending = { box, trigger: all }
+                all.setAttribute('aria-expanded', 'true')
+                domain.append(box)
+                box.onkeydown = (e) => {
+                  if (e.key === 'Escape') closeConfirmation(true)
+                }
+                cancel.focus()
+              },
+              'whole',
+            )
+            all.className = 'link'
+            all.prepend(sym('plus'))
+            domain.append(all)
           }
+          return domain
         }),
       )
       if (id !== refreshId) return
       savedSites = sites
-      // 任何一次刷新（含权限撤销事件触发的）都会重建行；记下焦点所在行与操作，重建后找回。
       const focused = doc.activeElement instanceof HTMLElement ? doc.activeElement : null
-      const focusedRow = focused?.closest<HTMLElement>('.site-row')
-      const focusKey = focusedRow && root.contains(focusedRow) ? focusedRow.dataset.key : undefined
+      const focusKey = focused?.closest<HTMLElement>('.site-row')?.dataset.key
       const focusAction = focused?.dataset.action
       closeConfirmation()
-      presets.replaceChildren(...rows.filter((r) => r.preset).map((r) => r.node))
-      const custom = rows.filter((r) => !r.preset).map((r) => r.node)
-      list.replaceChildren(
-        ...(custom.length
-          ? custom
-          : [
-              el(
-                doc,
-                'p',
-                { class: 'note sites-empty' },
-                '还没有自定义网址。建议填到攻略所在目录。',
-              ),
-            ]),
+      presets.replaceChildren(
+        ...PRESET_SITES.filter((site) => !sites.some((s) => siteKey(s) === siteKey(site))).map(
+          (site) => {
+            const b = button(
+              site.name,
+              () => {
+                input.value = siteKey(site)
+                describe()
+                input.focus()
+              },
+              'preset',
+            )
+            b.dataset.key = siteKey(site)
+            return b
+          },
+        ),
       )
+      list.replaceChildren(...domains)
       // 重新读取成功：清掉读取失败提示；隐藏的重试按钮若有焦点，交给第一条站点的操作。
       if (state.textContent === READ_ERROR) state.textContent = ''
       const retryFocused = doc.activeElement === retry
@@ -261,12 +353,14 @@ export function createSitesView(doc: Document, api: SitesApi) {
       const next = busy
         ? null
         : retryFocused
-          ? presets.querySelector<HTMLButtonElement>('button')
+          ? addButton
           : focusKey !== undefined && !focused?.isConnected
             ? (() => {
                 const row = findRow(focusKey)
                 return (
-                  row?.querySelector<HTMLButtonElement>(`[data-action="${focusAction}"]`) ??
+                  row?.querySelector<HTMLButtonElement>(
+                    `[data-action="${focusAction === 'delete' ? 'more' : focusAction}"]:not(:disabled)`,
+                  ) ??
                   row?.querySelector<HTMLButtonElement>('button') ??
                   null
                 )
@@ -303,7 +397,7 @@ export function createSitesView(doc: Document, api: SitesApi) {
       for (const [i, origin] of origins.entries()) {
         if (
           !held[i] &&
-          !current.some((s) => sitePermission(s) === origin) &&
+          !current.some((s) => sitePermission(s) === origin && !s.disabled) &&
           !(await api.remove(origin))
         )
           throw Error('无法撤回新增权限')
@@ -318,14 +412,22 @@ export function createSitesView(doc: Document, api: SitesApi) {
           return
         }
         const existing = await api.read()
-        const merged = readSites([...existing, ...added])
+        const held = await before
+        if (!held) throw Error('无法核实网站权限')
+        // 主机权限恢复时不能顺带开启同域的其他旧目录。
+        const merged = readSites([
+          ...existing.map((s) =>
+            held[origins.indexOf(sitePermission(s))] === false ? { ...s, disabled: true } : s,
+          ),
+          ...added,
+        ])
         if (!added.every((s) => merged.some((m) => siteKey(s) === siteKey(m)))) {
           await rollback()
           state.textContent = '最多添加 100 个网址，请先移除不再使用的条目。'
           return
         }
-        await api.write(merged)
-        if (clearDraft !== undefined && input.value === clearDraft) input.value = ''
+        await api.write(merged, existing)
+        if (clearDraft !== undefined && input.value === clearDraft) cancelAdd()
         // 与已有规则范围重叠时说明后果：删除其中一条，另一条覆盖的网址仍会自动划词。
         const overlaps = existing.filter((s) =>
           added.some(
@@ -334,7 +436,7 @@ export function createSitesView(doc: Document, api: SitesApi) {
               (siteMatches(a, siteKey(s)) || siteMatches(s, siteKey(a))),
           ),
         ).length
-        state.textContent = `已启用。选中文字并点“翻译”后才会发送。${overlaps ? '与已有规则存在路径重叠，删除单条规则不影响其余规则。' : ''}`
+        state.textContent = `已启用。${overlaps ? '路径重叠，子目录保留原设置。' : ''}`
         await refresh()
       })
       .catch(async () => {
@@ -351,16 +453,107 @@ export function createSitesView(doc: Document, api: SitesApi) {
         restore(
           clearDraft === undefined && added.length === 1 && first
             ? rowControl(siteKey(first))
-            : input,
+            : form.hidden
+              ? addButton
+              : input,
         )
       })
   }
+
+  const hint = el(doc, 'p', { class: 'footnote', id: 'site-hint' })
+  const choices = el(doc, 'div', {
+    class: 'pathOptions',
+    role: 'group',
+    'aria-label': '划词生效目录',
+  })
+  const describe = () => {
+    const site = normalizeSite(input.value)
+    hint.textContent = site
+      ? 'Chrome 将申请 ' +
+        new URL(site.origin).hostname +
+        ' 整站访问权限（含其他端口）。划词范围为 ' +
+        siteKey(site) +
+        ' 及其子目录。' +
+        (PRESET_SITES.some((s) => s.origin === site.origin) ? '攻略页使用本地汉化设置。' : '')
+      : ''
+    for (const b of choices.querySelectorAll('button[data-url]'))
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-url') === input.value))
+  }
+  function cancelAdd() {
+    input.value = ''
+    input.removeAttribute('aria-invalid')
+    state.textContent = ''
+    choices.replaceChildren()
+    form.hidden = true
+    addButton.hidden = false
+    describe()
+  }
+  function add(url = '') {
+    cancelAdd()
+    const site = normalizeSite(url)
+    if (site) {
+      input.value = siteKey(site)
+      const pick = (path: string, label: string) => {
+        const value = site.origin + path
+        const b = button('', () => {
+          input.value = value
+          describe()
+        })
+        b.dataset.url = value
+        b.append(el(doc, 'b', {}, label), el(doc, 'span', {}, path))
+        return b
+      }
+      choices.append(pick(site.path, '当前路径'))
+      const paths = site.path.split('/').slice(1)
+      if (paths.length > 1) {
+        const parents = el(doc, 'div', { hidden: true })
+        for (let i = paths.length - 1; i > 0; i--)
+          parents.append(pick('/' + paths.slice(0, i).join('/'), '上级目录'))
+        const expand = button(
+          '选择上级目录',
+          () => {
+            parents.hidden = !parents.hidden
+            expand.textContent = parents.hidden ? '选择上级目录' : '收起上级目录'
+            expand.setAttribute('aria-expanded', String(!parents.hidden))
+          },
+          'parents',
+        )
+        expand.className = 'link'
+        expand.setAttribute('aria-expanded', 'false')
+        choices.append(expand, parents)
+      }
+      if (site.path !== '/') choices.append(pick('/', '整站'))
+    }
+    presets.hidden = !!site
+    form.hidden = false
+    addButton.hidden = true
+    describe()
+    input.focus()
+  }
+  const addButton = button('添加网站', () => add(), 'add')
+  addButton.prepend(sym('plus'))
   const form = el(
     doc,
     'form',
-    { class: 'site-add' },
-    el(doc, 'label', { class: 'field' }, el(doc, 'span', {}, '添加网址或目录'), input),
-    el(doc, 'button', { type: 'submit', class: 'pt-btn pt-btn--primary' }, '添加并启用'),
+    { class: 'site-add', hidden: true },
+    choices,
+    presets,
+    el(doc, 'label', { class: 'field' }, el(doc, 'span', {}, '网址或目录'), input),
+    hint,
+    el(
+      doc,
+      'div',
+      { class: 'settings-actions' },
+      button(
+        '取消',
+        () => {
+          cancelAdd()
+          addButton.focus()
+        },
+        'cancel',
+      ),
+      el(doc, 'button', { type: 'submit', class: 'primary' }, '添加并启用'),
+    ),
   )
   form.addEventListener('submit', (event) => {
     event.preventDefault()
@@ -372,55 +565,44 @@ export function createSitesView(doc: Document, api: SitesApi) {
       input.focus()
       return
     }
+    if (
+      savedSites.some((s) => !s.disabled && siteKey(s) === siteKey(site)) &&
+      findRow(siteKey(site))?.querySelector('[data-action=toggle]')
+    ) {
+      state.textContent = '已添加此目录'
+      input.focus()
+      return
+    }
     input.removeAttribute('aria-invalid')
     enable([site], form, input.value)
   })
-  input.addEventListener('input', () => input.removeAttribute('aria-invalid'))
+  input.addEventListener('input', () => {
+    input.removeAttribute('aria-invalid')
+    describe()
+  })
   const retry = button('重新读取站点', () => {
     void refresh()
   })
   retry.hidden = true
-  const batch = button('启用全部常用站点', () => enable([...PRESET_SITES], batch))
   const root = el(
     doc,
     'section',
     { class: 'guide-settings sites-settings' },
-    el(doc, 'h2', {}, '自动划词站点'),
-    el(doc, 'p', { class: 'note' }, '授权后自动显示划词入口，点击翻译时发送所选文字。'),
-    el(
-      doc,
-      'p',
-      { class: 'site-permission-note note', id: 'site-hint' },
-      'Chrome 的访问授权覆盖整个网站（含同主机其他端口），扩展只在所列网址或目录工作。填写带目录的网址可限制生效范围。',
-    ),
+    el(doc, 'h2', {}, '其他网页划词'),
+    list,
+    addButton,
+    form,
     state,
     retry,
-    el(
-      doc,
-      'section',
-      {},
-      el(doc, 'h2', {}, '常用攻略站'),
-      presets,
-      el(
-        doc,
-        'details',
-        { class: 'site-batch' },
-        el(doc, 'summary', {}, '批量启用'),
-        el(doc, 'p', { class: 'note' }, '同时申请全部常用站点的访问权限。'),
-        batch,
-      ),
-    ),
-    el(doc, 'section', {}, el(doc, 'h2', {}, '自定义网址'), list, form),
   )
   void refresh()
   return {
     root,
     refresh,
+    add,
     reset() {
       closeConfirmation()
-      input.value = ''
-      input.removeAttribute('aria-invalid')
-      state.textContent = ''
+      cancelAdd()
     },
   }
 }

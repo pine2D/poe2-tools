@@ -1573,6 +1573,10 @@ try {
       width: 390,
       height: 680,
       zone: 'B',
+      setup: async (sid) => {
+        await waitForCondition(sid, "!!document.querySelector('.sites-settings [data-action=add]')")
+        await evalJs(sid, "document.querySelector('.sites-settings [data-action=add]')?.click()")
+      },
       verify: async (sid) =>
         (await waitForCondition(
           sid,
@@ -1583,7 +1587,7 @@ try {
           })()`,
         ))
           ? null
-          : '站点管理页未渲染“自动划词站点”标题或误载了弹窗页面',
+          : '站点管理页未能展开划词网址输入框或误载了弹窗页面',
     }),
   )
   results.push(

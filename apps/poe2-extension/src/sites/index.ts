@@ -1,5 +1,5 @@
 import { sites } from '../guide/sites'
-import { normalizeSite, readSites, SITES_KEY, siteKey } from '../selection/sites'
+import { readSites, SITES_KEY } from '../selection/sites'
 import type { IconName } from '../ui/icons'
 import { ask, button, cancelAsk, fail, feedback, make, note, sym } from './controls'
 import { about, dataPanel, general, sitePanel, star } from './panels'
@@ -10,9 +10,15 @@ import { createSitesView } from './view'
 import './sites.css'
 
 const permissions = browser.permissions
+const readRules = async () => readSites((await local.get([SITES_KEY]))[SITES_KEY])
 const rules = createSitesView(document, {
-  read: async () => readSites((await local.get([SITES_KEY]))[SITES_KEY]),
-  write: (sites) => local.set({ [SITES_KEY]: sites }),
+  read: readRules,
+  write: (sites, base) =>
+    navigator.locks.request('selection-sites', async () => {
+      // 撤权和其他窗口的修改优先，不能用旧清单把已停用目录重新打开。
+      if (JSON.stringify(base) !== JSON.stringify(await readRules())) throw Error('目录已更新')
+      await local.set({ [SITES_KEY]: sites })
+    }),
   request: (origins) => permissions.request({ origins }),
   contains: (origin) => permissions.contains({ origins: [origin] }),
   remove: (origin) => permissions.remove({ origins: [origin] }),
@@ -233,10 +239,10 @@ async function open() {
         break
       case 'sites': {
         rules.reset()
+        if (next === '#add' && source === undefined) rules.add()
         if (next === '#add' && source !== undefined) {
           const tab = await browser.tabs.get(source).catch(() => undefined)
-          const site = normalizeSite(tab?.url ?? '')
-          if (site) directory.value = siteKey(site)
+          rules.add(tab?.url)
         }
         const initialUrl = directory.value
         current = {
@@ -290,6 +296,7 @@ async function open() {
     if (id === accessRevision && current === panel) panel.refreshAccess(state)
   }
   browser.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && SITES_KEY in changes) void rules.refresh()
     if (
       area === 'local' &&
       [

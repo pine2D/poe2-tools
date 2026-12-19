@@ -428,3 +428,17 @@ it('选中即查只能使用本地数据，不启动模型；显式翻译后可�
   })
   expect(d.run).toHaveBeenCalledTimes(1)
 })
+it('只有带收件方的翻译和解释可携带用户勾选的免确认', () => {
+  const request = {
+    type: 'translate',
+    id: 'r1',
+    block: { id: 'b0', kind: 'paragraph', text: 'An example.' },
+    remember: true,
+  }
+  expect(parseSelectionRequest(request)).toBeNull()
+  expect(parseSelectionRequest({ ...request, type: 'lookup', target: 'a' })).toBeNull()
+  expect(parseSelectionRequest({ ...request, target: 'a' })).toMatchObject({
+    remember: true,
+    target: 'a',
+  })
+})

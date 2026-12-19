@@ -26,10 +26,10 @@ it('常用站点只请求具体域名，拒绝后不保存或声称启用', asyn
   const { api, view } = setup()
   await view.refresh()
   api.request.mockResolvedValue(false)
-  const button = required(
-    view.root.querySelector<HTMLButtonElement>('[aria-label="开启 Mobalytics"]'),
-  )
-  button.click()
+  view.add()
+  action(view.root, 'preset').click()
+  expect(api.request).not.toHaveBeenCalled()
+  required(view.root.querySelector('form')).dispatchEvent(new Event('submit', { cancelable: true }))
   expect(api.request).toHaveBeenCalledWith(['https://mobalytics.gg/*'])
   await vi.waitFor(() => expect(view.root.textContent).toContain('未授予访问权限'))
   expect(api.write).not.toHaveBeenCalled()
@@ -40,7 +40,7 @@ it('自定义网址提交仍在用户手势回调内申请权限，只保存限�
   required(view.root.querySelector('form')).dispatchEvent(new Event('submit', { cancelable: true }))
   expect(api.request).toHaveBeenCalledWith(['https://example.com/*'])
   await vi.waitFor(() =>
-    expect(api.write).toHaveBeenCalledWith([{ origin: 'https://example.com', path: '/poe2' }]),
+    expect(api.write).toHaveBeenCalledWith([{ origin: 'https://example.com', path: '/poe2' }], []),
   )
 })
 
@@ -84,12 +84,13 @@ const seeded = async (sites: SelectionSite[]) => {
   return result
 }
 
-it('四个常用站始终有行，未开启不表示已获授权', async () => {
+it('添加网页列出未启用的四个预设，选择只填入网址', async () => {
   const { view, api } = setup()
   await view.refresh()
-  expect(view.root.querySelectorAll('.site-presets .site-row')).toHaveLength(4)
-  expect(row('https://mobalytics.gg/poe-2').textContent).toContain('未开启')
-  expect(action(row('https://mobalytics.gg/poe-2'), 'enable').disabled).toBe(false)
+  view.add()
+  expect(view.root.querySelectorAll('[data-action=preset]')).toHaveLength(4)
+  action(view.root, 'preset').click()
+  expect(required(view.root.querySelector('input')).value).toBe('https://mobalytics.gg/poe-2')
   expect(api.request).not.toHaveBeenCalled()
 })
 it('删除先确认，默认取消，Escape保留规则并还原触发焦点', async () => {
@@ -114,8 +115,10 @@ it('删除最后一条才撤权，常用站删除后留在列表且可再次开�
   action(r, 'delete').click()
   action(r, 'confirm-delete').click()
   await vi.waitFor(() => expect(api.remove).toHaveBeenCalledWith('https://mobalytics.gg/*'))
-  await vi.waitFor(() => expect(row('https://mobalytics.gg/poe-2').textContent).toContain('未开启'))
-  action(row('https://mobalytics.gg/poe-2'), 'enable').click()
+  const root = required(document.querySelector<HTMLElement>('.sites-settings'))
+  action(root, 'add').click()
+  action(root, 'preset').click()
+  required(root.querySelector('form')).dispatchEvent(new Event('submit', { cancelable: true }))
   expect(api.request).toHaveBeenCalledWith(['https://mobalytics.gg/*'])
 })
 it('同主机其他端口或目录仍在用时保留Chrome权限', async () => {
@@ -128,9 +131,13 @@ it('同主机其他端口或目录仍在用时保留Chrome权限', async () => {
   expect(r.textContent).toContain('权限保留')
   action(r, 'confirm-delete').click()
   await vi.waitFor(() =>
-    expect(api.write).toHaveBeenCalledWith([
-      { origin: 'https://example.com:8443', path: '/guides' },
-    ]),
+    expect(api.write).toHaveBeenCalledWith(
+      [{ origin: 'https://example.com:8443', path: '/guides' }],
+      [
+        { origin: 'https://example.com', path: '/poe2' },
+        { origin: 'https://example.com:8443', path: '/guides' },
+      ],
+    ),
   )
   expect(api.remove).not.toHaveBeenCalled()
   expect(view.root.querySelector('[role="status"]')?.textContent).toContain('权限保留')
@@ -248,9 +255,7 @@ it('B2-04 重新读取成功后清掉失败提示，焦点不落到 body', async
   retry.click()
   await vi.waitFor(() => expect(retry.hidden).toBe(true))
   expect(view.root.querySelector('[role="status"]')?.textContent).toBe('')
-  expect(document.activeElement).toBe(
-    view.root.querySelector('.site-presets [data-action="enable"]'),
-  )
+  expect(document.activeElement).toBe(view.root.querySelector('[data-action="add"]'))
 })
 it('B2-21 添加覆盖已有子目录的父目录时提示范围重叠', async () => {
   const { view } = await seeded([{ origin: 'https://example.com', path: '/poe2/builds' }])
@@ -259,9 +264,7 @@ it('B2-21 添加覆盖已有子目录的父目录时提示范围重叠', async (
   await vi.waitFor(() =>
     expect(view.root.querySelector('[role="status"]')?.textContent).toContain('路径重叠'),
   )
-  expect(view.root.querySelector('[role="status"]')?.textContent).toContain(
-    '删除单条规则不影响其余规则',
-  )
+  expect(view.root.querySelector('[role="status"]')?.textContent).toContain('子目录保留原设置')
 })
 it('站点规则嵌入设置中心，共用画布和内容面板', async () => {
   const { readFileSync } = await import('node:fs')
@@ -280,7 +283,7 @@ it('站点规则嵌入设置中心，共用画布和内容面板', async () => {
     document.body.append(panel)
     panel.append(view.root)
     expect(getComputedStyle(panel).backgroundImage).toContain('linear-gradient(113deg')
-    expect(view.root.querySelector('h2')?.textContent).toBe('自动划词站点')
+    expect(view.root.querySelector('h2')?.textContent).toBe('其他网页划词')
   } finally {
     style.remove()
   }
@@ -288,23 +291,79 @@ it('站点规则嵌入设置中心，共用画布和内容面板', async () => {
 it('B2-05 权限事件触发的额外刷新重建行时，焦点回到新行的同一操作', async () => {
   const { api, view } = await seeded([{ origin: 'https://maxroll.gg', path: '/poe2' }])
   const key = 'https://maxroll.gg/poe2'
-  action(row(key), 'delete').focus()
-  // 模拟 chrome.permissions.onRemoved：权限被撤销后列表刷新
+  action(row(key), 'more').focus()
   api.contains.mockResolvedValue(false)
   await view.refresh()
-  expect(document.activeElement).toBe(action(row(key), 'delete'))
-  // 删除完成后撤权事件再刷新一次，焦点不丢到 body
+  expect(document.activeElement).toBe(action(row(key), 'more'))
   api.contains.mockResolvedValue(true)
+  action(row(key), 'more').click()
   action(row(key), 'delete').click()
   action(row(key), 'confirm-delete').click()
-  await vi.waitFor(() => expect(row(key).textContent).toContain('未开启'))
-  await vi.waitFor(() => expect(document.activeElement).toBe(action(row(key), 'enable')))
-  await view.refresh()
-  expect(document.activeElement).toBe(action(row(key), 'enable'))
-  // 再次开启后焦点落在新行的删除按钮
-  action(row(key), 'enable').click()
+  await vi.waitFor(() => expect(document.activeElement).toBe(action(view.root, 'add')))
+  action(view.root, 'add').click()
+  required(view.root.querySelector('input')).value = key
+  required(view.root.querySelector('form')).dispatchEvent(new Event('submit', { cancelable: true }))
   await vi.waitFor(() => expect(row(key).textContent).toContain('已开启'))
-  await vi.waitFor(() => expect(document.activeElement).toBe(action(row(key), 'delete')))
+  action(row(key), 'toggle').focus()
   await view.refresh()
-  expect(document.activeElement).toBe(action(row(key), 'delete'))
+  expect(document.activeElement).toBe(action(row(key), 'toggle'))
+})
+it('上级临时覆盖子目录，关闭后各自恢复，切换不重复申请权限', async () => {
+  const origin = 'https://other.example'
+  const { api } = await seeded([
+    { origin, path: '/p' },
+    { origin, path: '/p/x', disabled: true },
+    { origin, path: '/p/y' },
+  ])
+  expect(action(row(origin + '/p/x'), 'toggle').disabled).toBe(true)
+  expect(row(origin + '/p/x').textContent).toContain('上级目录已启用')
+  action(row(origin + '/p'), 'toggle').click()
+  await vi.waitFor(() => expect(action(row(origin + '/p/x'), 'toggle').disabled).toBe(false))
+  expect(action(row(origin + '/p/x'), 'toggle').getAttribute('aria-checked')).toBe('false')
+  expect(action(row(origin + '/p/y'), 'toggle').getAttribute('aria-checked')).toBe('true')
+  expect(api.request).not.toHaveBeenCalled()
+})
+it('重新授权保留其他目录但只恢复本次选择', async () => {
+  const origin = 'https://other.example'
+  const { api, view } = await seeded([
+    { origin, path: '/p' },
+    { origin, path: '/q' },
+  ])
+  api.contains.mockResolvedValue(false)
+  await view.refresh()
+  action(row(origin + '/p'), 'enable').click()
+  await vi.waitFor(() =>
+    expect(api.write).toHaveBeenCalledWith(
+      [
+        { origin, path: '/p' },
+        { origin, path: '/q', disabled: true },
+      ],
+      [
+        { origin, path: '/p' },
+        { origin, path: '/q' },
+      ],
+    ),
+  )
+})
+it('从网页添加目录只显示规范路径，选择上级不会连同查询参数保存', async () => {
+  const { view, api } = await seeded([])
+  view.add('https://other.example/p/x/one?sample=1#h')
+  action(view.root, 'parents').click()
+  required(
+    [...view.root.querySelectorAll<HTMLButtonElement>('.pathOptions button')].find((b) =>
+      b.textContent?.endsWith('/p/x'),
+    ),
+  ).click()
+  expect(required(view.root.querySelector('input')).value).toBe('https://other.example/p/x')
+  expect(view.root.textContent).not.toContain('sample')
+  expect(api.request).not.toHaveBeenCalled()
+})
+it('从添加表单再次选择已停用目录可以明确重启', async () => {
+  const site = { origin: 'https://example.org', path: '/a' }
+  const { view, api } = await seeded([{ ...site, disabled: true }])
+  view.add(site.origin + site.path)
+  required(view.root.querySelector('form')).dispatchEvent(new Event('submit', { cancelable: true }))
+  await vi.waitFor(() =>
+    expect(api.write).toHaveBeenCalledWith([site], [{ ...site, disabled: true }]),
+  )
 })
