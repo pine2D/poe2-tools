@@ -4,7 +4,7 @@ import type { Site } from '../guide/sites'
 import { articleScope, Paragraph, type Part, scanPage, tooltipRegion } from './native'
 import { orb, type Position } from './orb'
 import { originalSelection } from './original'
-import { type PopupState, popupPlans, type Scope } from './popup-state'
+import { offerText, type PopupState, popupPlans, type Scope } from './popup-state'
 import { type Phase, readingState, reviewReason, unknownName, waitLabel } from './reader-state'
 
 declare const chrome: {
@@ -746,6 +746,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         used: number
         ticket: number
         count: number
+        retryCount: number
         provider: string
         limit: number
         locale?: string
@@ -804,10 +805,11 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
           provider: m.provider,
           chars: m.chars,
           count: m.count,
+          retryCount: m.retryCount,
           stamp: popupSession + ':' + ticket,
         }
         used = m.used
-        message = `本篇已用 ${m.used.toLocaleString('en-US')} 字符。向 ${m.provider} 追加发送 ${m.count} 段，最多 ${m.chars.toLocaleString('en-US')} 字符，可能产生费用。`
+        message = `本篇已用 ${m.used.toLocaleString('en-US')} 字符。${offerText(offer)}`
         ui.host.hidden = false
         update()
         ui.show('limit')

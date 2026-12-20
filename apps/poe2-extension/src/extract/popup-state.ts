@@ -31,8 +31,22 @@ export interface PopupState {
   preservedNames?: number
   used?: number
   limit?: number
-  offer?: Estimate & { ticket: number; provider: string }
+  offer?: Estimate & { ticket: number; provider: string; retryCount?: number }
   plans?: Partial<Record<Scope, Estimate>>
+}
+
+export function offerText({
+  count,
+  chars,
+  retryCount,
+  provider,
+}: NonNullable<PopupState['offer']>) {
+  const scope = !retryCount
+    ? `追加发送 ${count} 段`
+    : retryCount === count
+      ? `重发未译完的 ${count} 段`
+      : `发送 ${count} 段，其中 ${retryCount} 段需要重试`
+  return `将向 ${provider} ${scope}，最多 ${chars.toLocaleString('en-US')} 字符，可能产生费用。`
 }
 
 interface Row {

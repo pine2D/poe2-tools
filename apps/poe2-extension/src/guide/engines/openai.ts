@@ -25,6 +25,8 @@ export type EngineErrorKind =
   | 'timeout'
   | 'server'
   | 'bad-request'
+  | 'empty'
+  | 'output-limit'
   | 'refused'
   | 'aborted'
 
@@ -161,7 +163,18 @@ interface Payload {
 }
 
 const incompatible = () =>
-  new EngineError('bad-request', '服务未返回可用译文，请检查接口地址、模型和请求参数。')
+  new EngineError('bad-request', '无法识别翻译服务的回复格式，请核对接口地址和请求参数。')
+
+// 只有服务明确结束了生成，才区分空回复和输出截断。推理内容不能充当译文。
+function noText(reason: unknown) {
+  if (reason === 'length')
+    return new EngineError(
+      'output-limit',
+      '服务达到输出上限，未返回译文。请调高输出上限或降低推理强度。',
+    )
+  if (reason === 'stop') return new EngineError('empty', '翻译服务返回了空内容，请稍后重试。')
+  return new EngineError('bad-request', '没有收到译文，请检查模型和请求参数。')
+}
 
 const usageOf = (p: Payload): ChunkResult['usage'] => {
   const prompt = p.usage?.prompt_tokens
@@ -258,7 +271,8 @@ async function requestChat(
     if (typeof content === 'string' && content.trim()) opts.onText(content)
     // 同一条响应可以先有完整译段，随后拒绝余下内容。由分段器只接收已闭合部分。
     checkRefusal(choice)
-    if (typeof content !== 'string' || !content.trim()) throw incompatible()
+    if (!choice?.message || (content != null && typeof content !== 'string')) throw incompatible()
+    if (!content?.trim()) throw noText(choice.finish_reason)
     return {
       finishReason: typeof choice?.finish_reason === 'string' ? choice.finish_reason : null,
       usage: usageOf(json),
@@ -305,6 +319,6 @@ async function requestChat(
     if (error instanceof EngineError) throw error
     throw opts.signal.aborted ? abortedError(opts.signal) : new EngineError('network', '连接中断')
   }
-  if (!received) throw incompatible()
+  if (!received) throw noText(finishReason)
   return { finishReason, usage }
 }

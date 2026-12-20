@@ -121,6 +121,27 @@ it('追加用量使用原页单据和实际字数，不送普通启动动作', a
   find('继续翻译 2 段').click()
   expect(popup.mock.calls.at(-1)?.slice(2, 4)).toEqual(['approve', 'current'])
 })
+it.each([
+  [1, '发送 2 段，其中 1 段需要重试'],
+  [2, '重发未译完的 2 段'],
+] as const)('追加确认写明重试范围（%i 段），仍须用户确认', async (retryCount, label) => {
+  const { popup, destroy } = await fixture({
+    ...idle,
+    used: 1000,
+    limit: 1000,
+    offer: { ...estimate, provider: 'host.example', ticket: 7, retryCount },
+  })
+  try {
+    expect(document.body.textContent).toContain(
+      `将向 host.example ${label}，最多 36 字符，可能产生费用。`,
+    )
+    expect(popup).toHaveBeenCalledTimes(1)
+    find('继续翻译 2 段').click()
+    expect(popup.mock.calls.at(-1)?.slice(2, 4)).toEqual(['approve', 'current'])
+  } finally {
+    destroy()
+  }
+})
 it('按原页当前进度更新，关窗取消后续查询', async () => {
   vi.useFakeTimers()
   const r = await fixture({ ...idle, active: true, total: 6, done: 2 })

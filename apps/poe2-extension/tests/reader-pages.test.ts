@@ -475,6 +475,73 @@ it.each([
   }
 })
 
+it.each(['sse', 'json'])('%s 输出耗尽，首批没有正文也能缩批补回，短句只发两次', async (format) => {
+  const batches: string[][] = []
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Go north.</p><p>Turn left.</p><p>Wait here.</p>'),
+    undefined,
+    (prompt) => {
+      const ids = Array.from(prompt.matchAll(/<s id="([^"]+)">/g), (m) => m[1] ?? '')
+      batches.push(ids)
+      if (batches.length === 1) {
+        if (format === 'sse') return replayFrames([], 'length')
+        return Response.json({ choices: [{ message: { content: null }, finish_reason: 'length' }] })
+      }
+      return replayFrames(ids.map((id) => `<t id="${id}">向前走。</t>`))
+    },
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ done: 3, failed: 0, setup: false }),
+    )
+    expect(batches.map((b) => b.length)).toEqual([3, 2, 1])
+    expect(batches.slice(1).flat()).toEqual(batches[0])
+  } finally {
+    r.close()
+  }
+})
+
+it('同篇已收到合格译文后遇到一次空回复，继续翻译其余正文，只补发缺段', async () => {
+  const rows = Array.from(
+    { length: 24 },
+    (_, i) => `<p>Keep moving along path ${String.fromCharCode(65 + i)}.</p>`,
+  )
+  const batches: string[][] = []
+  const r = reader('maxroll', maxroll(rows.join('')), undefined, (prompt) => {
+    const ids = Array.from(prompt.matchAll(/<s id="([^"]+)">/g), (m) => m[1] ?? '')
+    batches.push(ids)
+    if (batches.length === 2) return replayFrames([], 'stop')
+    return replayFrames(ids.map((id) => `<t id="${id}">继续向前。</t>`))
+  })
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ done: 24, failed: 0, setup: false }),
+    )
+    expect(batches.slice(0, 3).map((b) => b.length)).toEqual([3, 18, 3])
+    expect(batches.slice(3).flat()).toEqual(batches[1])
+    expect(batches.slice(3).every((b) => b.length <= 4)).toBe(true)
+  } finally {
+    r.close()
+  }
+})
+
+it.each(['stop', 'length'])('短句一直没有正文（%s），保留原文并避免反复收费', async (finish) => {
+  const r = reader('maxroll', maxroll('<p>Go north.</p>'), undefined, () =>
+    replayFrames([], finish),
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(r.command('status')).toMatchObject({ failed: 1, active: false, setup: false }),
+    )
+    expect(r.bodies).toHaveLength(finish === 'length' ? 2 : 1)
+    expect(document.querySelector('#main-article p')?.textContent).toBe('Go north.')
+    expect(r.popup().error).toContain(finish === 'length' ? '输出上限' : '空')
+  } finally {
+    r.close()
+  }
+})
+
 it('先收到一段完整译文再报错，保留这一段并停止重发', async () => {
   const r = reader(
     'maxroll',
@@ -1091,6 +1158,44 @@ it('行内链接照常点击，排除内容不混进相邻语境，切回原文�
     r.command('toggle')
     expect(document.querySelector('#main-article a')).toBe(link)
     expect(link.parentElement?.textContent).toBe('Go towards Camp')
+  } finally {
+    r.close()
+  }
+})
+
+it('Mobalytics 到 64/113 时一次确认其余 49 段，分批写回且只计实际用量', async () => {
+  // 弹窗和浮球不计本地汉化的标题。前 64 段共 19,968 字符，余下的短段也需要拆成多批。
+  const paragraphs = Array.from({ length: 113 }, (_, i) => {
+    const name = String.fromCharCode(97 + Math.floor(i / 26), 97 + (i % 26))
+    const text = `Read the notes for ${name}.${' Stay out of reach.'.repeat(17)}`
+    return `${text.slice(0, i < 64 ? 311 : 39)}.`
+  })
+  const r = reader(
+    'mobalytics',
+    `<main><section><h2>Build Overview</h2>${paragraphs.map((s) => `<p>${s}</p>`).join('')}</section></main>`,
+  )
+  try {
+    await vi.waitFor(() =>
+      expect(r.popup()).toMatchObject({ offer: expect.anything(), done: 64, total: 113 }),
+    )
+    const offer = r.popup().offer
+    expect(offer).toMatchObject({ count: 49, chars: 49 * 40 })
+    const before = r.bodies.length
+    expect(r.popup('approve', offer?.stamp).ok).toBe(true)
+    await vi.waitFor(() =>
+      expect(r.popup()).toMatchObject({
+        settled: true,
+        done: 113,
+        remaining: 0,
+        failed: 0,
+        used: 64 * 312 + 49 * 40,
+      }),
+    )
+    expect(
+      r.bodies.slice(before).map((s) => JSON.parse(s).messages[1].content.match(/<s id=/g)?.length),
+    ).toEqual([18, 18, 13])
+    expect(document.querySelectorAll('p')[112]?.textContent).toBe('继续向前。')
+    expect(r.popup('approve', offer?.stamp).ok).toBe(false)
   } finally {
     r.close()
   }

@@ -34,6 +34,39 @@ describe('endpoint', () => {
 })
 
 describe('streamChat', () => {
+  it.each(['json', 'sse'])('%s 明确达到输出上限时区分空正文、拒答和格式错误', async (format) => {
+    const onText = vi.fn()
+    const read = (content: unknown, finish: string, refusal?: string) =>
+      streamChat(cfg, msgs, {
+        signal: new AbortController().signal,
+        onText,
+        fetchImpl: async () => {
+          const data = {
+            choices: [
+              {
+                [format === 'json' ? 'message' : 'delta']: {
+                  content,
+                  refusal,
+                  reasoning_content: '不可显示',
+                },
+                finish_reason: finish,
+              },
+            ],
+          }
+          return format === 'json'
+            ? Response.json(data)
+            : sse([`data: ${JSON.stringify(data)}\n\ndata: [DONE]\n\n`])
+        },
+      })
+    await expect(read(null, 'length')).rejects.toMatchObject({
+      kind: 'output-limit',
+      message: expect.stringContaining('输出上限'),
+    })
+    await expect(read('', 'stop')).rejects.toMatchObject({ kind: 'empty' })
+    await expect(read(null, 'length', 'refusal')).rejects.toMatchObject({ kind: 'refused' })
+    await expect(read(['bad'], 'length')).rejects.toMatchObject({ kind: 'bad-request' })
+    expect(onText).not.toHaveBeenCalled()
+  })
   it.each(
     [null, ['不要'], { choices: 'bad' }, { choices: [{ delta: { content: ['不要'] } }] }].map(
       (broken) => ({ broken }),

@@ -1,4 +1,4 @@
-import type { Estimate, PopupState, Scope } from '../extract/popup-state'
+import { type Estimate, offerText, type PopupState, type Scope } from '../extract/popup-state'
 import { el } from '../guide/dom'
 import type { Site } from '../guide/sites'
 import { type IconName, icon } from '../ui/icons'
@@ -284,18 +284,7 @@ export async function setupGuideButton(
           { class: 'quota' },
           el(doc, 'strong', {}, '本篇已用 ' + num(v.used ?? 0) + ' 字符'),
           v.limit ? el(doc, 'p', {}, '单篇上限 ' + num(v.limit) + ' 字符') : null,
-          el(
-            doc,
-            'p',
-            {},
-            '将向 ' +
-              offer.provider +
-              ' 追加发送 ' +
-              offer.count +
-              ' 段，最多 ' +
-              num(offer.chars) +
-              ' 字符，可能产生费用。',
-          ),
+          el(doc, 'p', {}, offerText(offer)),
         )
         content.append(quota)
         actions.append(

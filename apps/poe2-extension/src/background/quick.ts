@@ -44,6 +44,7 @@ type Task = {
   slots?: string[]
 }
 type Result = { text: string; issues: Issue[] }
+const taskChars = ({ block }: Task) => block.source.length + (block.context?.text.length ?? 0)
 // 单批诊断只带计数与相对毫秒数，缺失值不推算，不收集正文、地址或请求头。
 export interface BatchTiming {
   count: number
@@ -139,10 +140,14 @@ function validInline(block: PreparedBlock, text: string) {
 }
 type Incomplete = EngineError | { retryLimit: number; slots?: string[] } | null
 type SharedResult = Result | Incomplete
-const shared = new Map<
-  string,
-  { owner: symbol; service: string; promise: Promise<SharedResult>; result?: Result }
->()
+type SharedRequest = {
+  owner: symbol
+  service: string
+  promise: Promise<SharedResult>
+  result?: Result
+}
+const shared = new Map<string, SharedRequest>()
+const emptyReply = (e: EngineError) => e.kind === 'empty' || e.kind === 'output-limit'
 // 所有队列都可能在第一个请求发出前完成预览。认领时同步通知已排队的其他端口。
 const readers = new Map<() => void, () => boolean>()
 // 当前标签页的进度无法说明其他攻略是否已结束，设置页只取一个布尔值。
@@ -210,14 +215,21 @@ export function runQuick(
   let visible = new Set<string>()
   let ranks = new Map<string, number>()
   const pending = new Map<string, Task>()
-  // 追加确认只对应这一次请求。任务对象包含原文、语境和重试次数，不随视口重排。
-  let offer: { ticket: number; batch: Task[]; chars: number; approved: boolean } | undefined
+  // 只授权确认时在队的这组任务各发一次。换文、补发都会创建新对象，不能挪用额度。
+  let offer: { ticket: number; tasks: Set<Task>; approved: boolean } | undefined
   const send = (data: object) => {
     if (!closed) port.postMessage(data)
   }
   function withdraw() {
     if (offer && !offer.approved) send({ type: 'withdraw', ticket: offer.ticket })
     offer = undefined
+  }
+  function removePending(id: string) {
+    const task = pending.get(id)
+    if (!task) return
+    pending.delete(id)
+    // 确认前范围改变需重算。确认后只移除离页、命中缓存、共享或已发出的任务。
+    if (offer?.tasks.delete(task) && (!offer.approved || !offer.tasks.size)) withdraw()
   }
   const emit = (id: string, data: object) => {
     if (current.has(id)) send({ id, ...data })
@@ -232,6 +244,7 @@ export function runQuick(
   }
   const local = labels(locale)
   let consecutiveFailures = 0
+  let hasTranslation = false
   const deps = load().then(async (d) => {
     const dict = readerDictionary(await d.dictionary())
     const names = new Map<string, string>()
@@ -326,6 +339,7 @@ export function runQuick(
     active = paused = false
     only = undefined
     engine = null
+    hasTranslation = false
     loadingEngine = false
     pending.clear()
     stopping = undefined
@@ -427,16 +441,23 @@ export function runQuick(
         message: outcome instanceof EngineError ? outcome.message : '译文不完整',
       })
   }
-  function follow(task: Task, result: Promise<SharedResult>, gen: number) {
+  function follow(task: Task, entry: SharedRequest, gen: number) {
     const { block } = task
     preparing++
-    return result
+    return entry.promise
       .then((r) => {
         if (closed || gen !== epoch || !current.has(block.id)) return
-        if (r && 'text' in r && validInline(block, r.text)) return deliver(block, r.text, 'cache')
+        if (r && 'text' in r && validInline(block, r.text)) {
+          // 缓存可以跨服务复用，但只有同一服务的在途成功才说明本次配置可用。
+          if (engine && entry.service === serviceKey(engine)) hasTranslation = true
+          return deliver(block, r.text, 'cache')
+        }
         // 跟随同一请求的标签页也继承其重试上限，不能把最后一次失败重新当成首发。
         incomplete(task, r && 'text' in r ? null : r)
-        if (r instanceof EngineError && (r.kind === 'bad-request' || r.kind === 'refused'))
+        if (
+          r instanceof EngineError &&
+          (r.kind === 'bad-request' || r.kind === 'refused' || (!hasTranslation && emptyReply(r)))
+        )
           stopping = { error: r.message, setup: r.kind === 'bad-request' }
       })
       .finally(() => {
@@ -453,9 +474,8 @@ export function runQuick(
       if (only && !only.has(id)) continue
       const entry = shared.get(task.hash)
       if (!entry || (task.force && entry.service !== serviceKey(engine))) continue
-      if (offer?.batch.includes(task)) withdraw()
-      pending.delete(id)
-      void follow(task, entry.promise, epoch)
+      removePending(id)
+      void follow(task, entry, epoch)
     }
   }
   readers.set(
@@ -480,16 +500,16 @@ export function runQuick(
     // 普通阅读共用已译内容；用户指定重译时仅合并同一接口、模型和有效参数的在途请求。
     const identity = serviceKey(service)
     joinShared()
-    // 同步消费这一次确认。任务被替换或已有共享请求时，重新取队列并重新核算。
+    // 追加确认和网络分批相互独立。读完已确认的段落后，才询问新加入的任务。
     const confirmed = offer
-    const batch: Task[] = confirmed?.batch ?? []
-    let chars = confirmed?.chars ?? 0
+    const batch: Task[] = []
+    let chars = 0
     let markers = 0
     const signal = abort.signal
-    for (const id of confirmed ? [] : sorted()) {
+    for (const id of sorted()) {
       const t = pending.get(id)
-      if (!t) continue
-      const size = t.block.source.length + (t.block.context?.text.length ?? 0)
+      if (!t || (confirmed && !confirmed.tasks.has(t))) continue
+      const size = taskChars(t)
       // prepareBlock 已保护链接、强调边界、数值等。固定顺序额外占一个名额，
       // 只影响分批，不影响字数、用量确认或缓存。超长单段仍可独立发出。
       const cost = t.block.tokens.length + Number(t.block.context?.fingerprint === 'inline-fixed')
@@ -503,8 +523,9 @@ export function runQuick(
           batch.length >= Math.min(first ? 3 : 18, t.retryLimit ?? 18))
       )
         break
-      // 先用完仍在限额内的批次。下一段已超限时才组合待确认的一批。
-      if (batch.length && used + chars <= d.limit && used + chars + size > d.limit) break
+      // 先用完限额内的批次。已确认的段落只按正常分批规则拆分。
+      if (!confirmed && batch.length && used + chars <= d.limit && used + chars + size > d.limit)
+        break
       batch.push(t)
       chars += size
       markers += cost
@@ -522,11 +543,10 @@ export function runQuick(
         if (pending.get(t.block.id) !== t || !hit || !validInline(t.block, hit.text)) continue
         const checked = acceptCachedTranslation(t.block, hit.text, hit.issues)
         if (!checked.accepted) continue
-        pending.delete(t.block.id)
+        removePending(t.block.id)
         deliver(t.block, checked.text, 'cache', checked.issues)
       }
     }
-    offer = undefined
     if (batch.some((t) => pending.get(t.block.id) !== t || (only && !only.has(t.block.id))))
       return false
     if (!confirmed && used + chars > d.limit) {
@@ -535,13 +555,24 @@ export function runQuick(
         waitForResults = true
         return false
       }
-      offer = { ticket: ++ticket, batch, chars, approved: false }
+      const tasks = new Set<Task>()
+      let remainingChars = 0
+      let retryCount = 0
+      for (const id of sorted()) {
+        const task = pending.get(id)
+        if (!task) continue
+        tasks.add(task)
+        remainingChars += taskChars(task)
+        if (task.retryLimit) retryCount++
+      }
+      offer = { ticket: ++ticket, tasks, approved: false }
       send({
         type: 'ask',
         ticket,
         used,
-        chars,
-        count: batch.length,
+        chars: remainingChars,
+        count: tasks.size,
+        retryCount,
         provider: service.host ?? service.provider,
       })
       return false
@@ -563,7 +594,7 @@ export function runQuick(
       block: { id },
       hash,
     } of batch) {
-      pending.delete(id)
+      removePending(id)
       shared.set(hash, {
         owner,
         service: identity,
@@ -605,6 +636,7 @@ export function runQuick(
           return
         }
         sample.accepted ??= elapsed()
+        hasTranslation = true
         deliver(block, r.text, 'engine', r.issues)
         const entry = shared.get(hash)
         // 旧请求仍可交付给原标签页，但不能覆盖后来主动重译的结果。
@@ -682,7 +714,14 @@ export function runQuick(
           stopping ??= { error: e.message, setup: false }
       } else if (['auth', 'bad-request', 'balance', 'refused'].includes(e.kind))
         stopping = { error: e.message, setup: e.kind !== 'refused' }
-      if (finish.size < batch.length) consecutiveFailures = 0
+      // 首次就是空回复时不盲目重发。明确的输出截断可缩批一次，仍无正文则停。
+      if (emptyReply(e)) {
+        consecutiveFailures++
+        const firstCutoff =
+          e.kind === 'output-limit' && !batch[0]?.retryLimit && consecutiveFailures === 1
+        if ((!hasTranslation && !firstCutoff) || consecutiveFailures >= 4)
+          stopping ??= { error: e.message, setup: false }
+      } else if (finish.size < batch.length) consecutiveFailures = 0
       else if (
         ['network', 'timeout', 'server', 'rate'].includes(e.kind) &&
         ++consecutiveFailures >= 4
@@ -694,13 +733,14 @@ export function runQuick(
       await Promise.all(writes)
       inflight--
       // 正常结束但缺段、格式不合格或输出截断时缩批补一次。传输结果不明则交给用户。
+      const unavailable = failure?.kind === 'rate' || failure?.kind === 'server'
       const canRetry =
         !signal.aborted &&
         !stopping &&
         !batch[0]?.retryLimit &&
-        (!failure || (!sample.chunks && (failure.kind === 'rate' || failure.kind === 'server')))
+        (!failure || (!sample.chunks && (unavailable || emptyReply(failure))))
       const outcome: Incomplete = canRetry
-        ? { retryLimit: failure ? 8 : Math.min(4, Math.ceil(batch.length / 2)) }
+        ? { retryLimit: unavailable ? 8 : Math.min(4, Math.ceil(batch.length / 2)) }
         : (failure ?? null)
       for (const t of batch) {
         const id = t.block.id
@@ -882,14 +922,14 @@ export function runQuick(
           // 暂停切章也要接收本页已发的同文结果，不能等到用户再次启动才查缓存。
           const inflightText = paused && engine && !t.force && !hit && shared.get(t.hash)
           if (inflightText && engine && inflightText.service === serviceKey(engine)) {
-            void follow(t, inflightText.promise, gen)
+            void follow(t, inflightText, gen)
             return
           }
           if (!hit && t.previousHash) {
             // 技能栏比正文晚挂载时，复用已发出的同段请求，其他段照常读缓存、排队。
             const prior = shared.get(t.previousHash)
             if (prior) {
-              void follow(t, prior.promise, gen)
+              void follow(t, prior, gen)
               return
             }
             hit = await d.store.getCached(t.previousHash).catch(() => null)
@@ -901,7 +941,7 @@ export function runQuick(
               : null
           if (checked?.accepted) deliver(t.block, checked.text, 'cache', checked.issues)
           else {
-            if (offer?.batch.some((task) => task.block.id === t.block.id)) withdraw()
+            removePending(t.block.id)
             pending.set(t.block.id, t)
           }
         }),
@@ -948,17 +988,11 @@ export function runQuick(
     }
     if (m.type === 'sync') {
       current = new Set(m.ids)
-      for (const id of pending.keys()) if (!current.has(id)) pending.delete(id)
+      for (const id of pending.keys()) if (!current.has(id)) removePending(id)
       // 切阶段时先移除上一阶段的待译项，再判断是否需要优先翻译新首屏。
       if (!inflight && (m.force || (!pending.size && !preparing && m.items.some((e) => !e.local))))
         first = true
-      if (
-        offer?.batch.some(
-          ({ block }) => !current.has(block.id) || m.items.some((item) => item.id === block.id),
-        )
-      )
-        withdraw()
-      for (const item of m.items) pending.delete(item.id)
+      for (const item of m.items) removePending(item.id)
       const gen = epoch
       preparing++
       void prepare(m.items, !!m.force, gen)
@@ -977,6 +1011,7 @@ export function runQuick(
       ranks = new Map(m.ids.map((id, i) => [id, i]))
     } else if (m.type === 'start') {
       if (stopping) return
+      withdraw()
       paused = false
       if (only && !m.only && !inflight) first = true
       only = m.only ? new Set(typeof m.only === 'string' ? [m.only] : m.only) : undefined

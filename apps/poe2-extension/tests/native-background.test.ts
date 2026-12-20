@@ -472,6 +472,42 @@ it.each([
   }
 })
 
+it.each([true, false])(
+  '共享在途译文后遇到空回复，只有同服务才缩批补发（同服务 %s）',
+  async (same) => {
+    const a = fixture()
+    const b = fixture()
+    let release = () => {}
+    try {
+      if (!same) b.service.model = 'another'
+      a.run.mockImplementationOnce(async (_, emit) => {
+        await new Promise<void>((resolve) => {
+          release = resolve
+        })
+        emit('<t id="b1">先读这里。</t>')
+        return { finishReason: 'stop', usage: null }
+      })
+      a.sync(['b1'])
+      a.send({ type: 'start' })
+      await vi.waitFor(() => expect(a.run).toHaveBeenCalledOnce())
+      b.sync(['b1'])
+      b.send({ type: 'start' })
+      await vi.waitFor(() => expect(b.loadEngine).toHaveBeenCalledOnce())
+      release()
+      await b.wait('text', 'b1')
+      expect(b.run).not.toHaveBeenCalled()
+      b.run.mockRejectedValueOnce(new EngineError('empty', '空回复'))
+      b.sync(['b2'])
+      await b.wait(same ? 'text' : 'failed', 'b2')
+      expect(b.run).toHaveBeenCalledTimes(same ? 2 : 1)
+    } finally {
+      release()
+      a.close()
+      b.close()
+    }
+  },
+)
+
 it('同一服务合并在途请求，接口不兼容时跟随的标签页也不重发', async () => {
   const a = fixture(),
     b = fixture()
@@ -651,7 +687,7 @@ it('先本地替换，开始后当前屏优先，超过累计限额等待同意�
     close()
   }
 })
-it('追加确认绑定实际批次，重排不换内容，下一批和迟到的旧确认不能共享额度', async () => {
+it('追加确认绑定当时的段落，重排不换内容，新增段和迟到的旧确认不能共享额度', async () => {
   const save = vi.fn()
   const { send, close, messages, run, wait } = fixture(5000, false, undefined, {
     initial: 4995,
@@ -690,6 +726,52 @@ it('追加确认绑定实际批次，重排不换内容，下一批和迟到的�
     send({ type: 'approve', ticket: asks()[1].ticket })
     await wait('text', 'new')
     expect(save.mock.calls).toEqual([[5079], [5095]])
+  } finally {
+    close()
+  }
+})
+
+it('跨批追加只包含选中段，确认后同编号换文和补发不沿用旧授权', async () => {
+  const { send, close, messages, run, wait } = fixture(1)
+  const asks = () => messages.mock.calls.map(([m]) => m).filter((m) => m.type === 'ask')
+  const items = [
+    'Start outside.',
+    'Look south.',
+    'Watch the road.',
+    'Take the path.',
+    'Stay here.',
+    'Other paragraph.',
+  ].map((text, i) => ({ id: `n${i}`, text, local: false }))
+  const ids = items.map((t) => t.id)
+  const count = (n: number) => items.slice(0, n).reduce((sum, t) => sum + t.text.length, 0)
+  try {
+    run.mockImplementationOnce(async (_, emit) => {
+      // 第一批只返回两段，最后一段待补发。下一批中有一段在发送前被同编号替换。
+      send({ type: 'sync', ids, items: [{ id: 'n4', text: 'Go back.', local: false }] })
+      emit('<t id="n0">从外面开始。</t><t id="n1">向南看。</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    send({ type: 'sync', ids, items })
+    send({ type: 'start', only: ids.slice(0, 5) })
+    await vi.waitFor(() => expect(asks()).toHaveLength(1))
+    expect(asks()[0]).toMatchObject({ count: 5, chars: count(5) })
+    send({ type: 'approve', ticket: asks()[0].ticket })
+    await wait('text', 'n3')
+    await vi.waitFor(() => expect(asks()).toHaveLength(2))
+    expect(run).toHaveBeenCalledTimes(2)
+    expect(run.mock.calls[1]?.[0][1]?.content.match(/<s id="[^"]+">/g)).toEqual(['<s id="n3">'])
+    expect(asks()[1]).toMatchObject({
+      count: 2,
+      retryCount: 1,
+      chars: 'Go back.Watch the road.'.length,
+      used: count(4),
+    })
+    send({ type: 'approve', ticket: asks()[1].ticket })
+    await wait('text', 'n2')
+    await wait('text', 'n4')
+    expect(run.mock.calls.flatMap(([m]) => m[1]?.content).join('')).not.toMatch(
+      /Stay here|Other paragraph/,
+    )
   } finally {
     close()
   }
