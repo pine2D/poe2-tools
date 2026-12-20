@@ -1,4 +1,4 @@
-// 16 条历史开发回归小样的 guide-v9 极小新账本复测脚本。
+// 16 条历史开发回归小样的独立复测脚本。
 // 默认仅执行离线 --dry-run 预检；必须显式传入 --live 且设置 DEEPSEEK_API_KEY 才会发起真实请求。
 // 硬上限：最多 6 次请求、累计输入+输出（缺 usage 按保守上界计）不超过 30,000 tokens、零自动重试、不读取封存盲测集。
 import { execFile } from 'node:child_process'
@@ -44,7 +44,7 @@ const DEFAULT_ARCHIVE_PATH =
   'docs/superpowers/worktree-archive/2026-10-22-merge-main/translation-bridge.tar.gz'
 const ARCHIVE_DEV_MEMBER =
   'docs/superpowers/research/2026-10-20-translation-bridge/development.json'
-const DEFAULT_OUT_DIR = 'docs/superpowers/validation/2026-12-03-guide-v9-recheck16'
+const DEFAULT_OUT_DIR = `docs/superpowers/validation/${PROMPT_VERSION}-recheck16`
 
 export interface RecheckCase {
   doc: string
@@ -410,7 +410,7 @@ export function formatRecheck16Markdown(
   const acceptedCount = rows.filter((r) => r.accepted).length
   const withIssues = rows.filter((r) => r.issues.length > 0).length
   const lines: string[] = [
-    `# guide-v9 十六条历史回归小样实测报告`,
+    `# ${ledger.promptVersion} 十六条历史回归小样实测报告`,
     '',
     `- 提示词版本：\`${ledger.promptVersion}\` / 核对规则：\`${ledger.checkVersion}\``,
     `- 模型：\`${ledger.model}\`（非思考模式，temperature=${REQUEST_PARAMS.temperature}）`,

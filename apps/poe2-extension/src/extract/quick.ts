@@ -322,7 +322,29 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     const delta = anchor.getBoundingClientRect().top - top
     if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: 'instant' })
   }
+  // 服务端输出的正文可能还在由页面脚本接管。读取、查缓存和请求照常进行。
+  // 异步脚本在 load 之后仍可能重建正文。等这一轮变动结束，再按当时的节点写入。
+  let waitingForPage =
+    document.readyState !== 'complete' &&
+    !!document.querySelector('script[async][src],script[defer][src],script[type="module"]')
+  let loadTimer = 0
+  let quietTimer = 0
+  function cancelPageWait() {
+    window.removeEventListener('load', afterLoad)
+    clearTimeout(loadTimer)
+    clearTimeout(quietTimer)
+  }
+  function allowWrite() {
+    cancelPageWait()
+    waitingForPage = false
+    flush(true)
+  }
+  function afterLoad() {
+    clearTimeout(quietTimer)
+    quietTimer = window.setTimeout(allowWrite, 400)
+  }
   function apply(e: Entry) {
+    if (waitingForPage && e.value) return
     const writing = e.pendingPaint && e.origin === 'engine' && !original
     e.pendingPaint = false
     if (e.error === '原文已变化') delete e.error
@@ -337,12 +359,13 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
   // 同批缓存只测量一次阅读位置。写入前再次确认仍属于当前阶段。
   const dirty = new Set<Entry>()
   let paint = 0
-  function flush() {
+  function flush(rebind = false) {
     clearTimeout(paint)
     paint = 0
-    if (!live() || !dirty.size) return
+    if (!live() || !dirty.size || waitingForPage) return
     preserve(() => {
-      for (const e of dirty) if (byId.get(e.id) === e) apply(e)
+      if (rebind) scan()
+      else for (const e of dirty) if (byId.get(e.id) === e) apply(e)
     })
     dirty.clear()
     timing.writes++
@@ -624,6 +647,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
   }
   let repairing = 0
   const observer = new MutationObserver((records) => {
+    if (waitingForPage && quietTimer) afterLoad()
     if (!repairing && needsRepair(records)) {
       // 避免与在同一轮微任务里反复写回文字的宿主互相触发。
       repairing = window.setTimeout(() => {
@@ -1412,6 +1436,12 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         ui.host.hidden = true
         return
       }
+      if (waitingForPage) {
+        if (document.readyState === 'complete') afterLoad()
+        else window.addEventListener('load', afterLoad, { once: true })
+        // 慢资源和持续变动都不能无限期阻止阅读。
+        loadTimer = window.setTimeout(allowWrite, 5000)
+      }
       consent = v.readerConsent === true
       grant = v.readerGuideConsent
       full = v.readerFull === true
@@ -1539,6 +1569,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     },
     close() {
       closed = true
+      cancelPageWait()
       finishConnection?.(false)
       removeOriginal()
       observer.disconnect()

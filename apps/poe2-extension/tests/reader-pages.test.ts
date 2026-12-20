@@ -189,6 +189,135 @@ const replayFrames = (parts: string[], finish = 'stop') =>
     },
   )
 
+it('宿主载入期间先取译文，状态查询和重扫都不能提前改写正文', async () => {
+  const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+  const html = '<p>Open the wooden gate.</p><p>Build Overview</p>'
+  const r = reader('maxroll', `<script type="module"></script>${maxroll(html)}`)
+  try {
+    await vi.waitFor(() => expect(r.bodies).toHaveLength(1))
+    await vi.waitFor(() => expect(r.command('status').timing?.firstAccepted).toBeTruthy())
+    const article = document.querySelector('#main-article')
+    if (!article) throw Error('缺少攻略正文')
+    expect(article.innerHTML).toBe(html)
+    expect(r.popup().done).toBe(0)
+    article.innerHTML = html
+    expect(r.command('status').done).toBe(0)
+    expect(article.innerHTML).toBe(html)
+    state.mockReturnValue('complete')
+    window.dispatchEvent(new Event('load'))
+    await new Promise((resolve) => setTimeout(resolve, 80))
+    expect(article.innerHTML).toBe(html)
+    article.innerHTML = html
+    await vi.waitFor(() => expect(article.querySelector('p')?.textContent).toBe('继续向前。'))
+    expect(r.bodies).toHaveLength(1)
+  } finally {
+    state.mockRestore()
+    r.close()
+  }
+})
+
+it.each([false, true])(
+  '载入长时间未结束时能显示已取得的译文，关闭后不再写入（关闭 %s）',
+  async (close) => {
+    vi.useFakeTimers()
+    const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+    const r = reader(
+      'maxroll',
+      `<script type="module"></script>${maxroll('<p>Build Overview</p>')}`,
+    )
+    try {
+      await vi.waitFor(() => expect(r.command('status').timing?.firstLocal).toBeTruthy())
+      const line = document.querySelector('#main-article p')
+      expect(line?.textContent).toBe('Build Overview')
+      if (close) {
+        window.dispatchEvent(new Event('load'))
+        r.close()
+        window.dispatchEvent(new Event('load'))
+      }
+      await vi.advanceTimersByTimeAsync(5100)
+      expect(line?.textContent).toBe(close ? 'Build Overview' : '构筑概览')
+      expect(r.bodies).toHaveLength(0)
+    } finally {
+      if (!close) r.close()
+      state.mockRestore()
+      vi.useRealTimers()
+    }
+  },
+)
+
+it('Domistae 对话、人名和奖励一并翻译，原节点与按钮保持不变', async () => {
+  const row =
+    '<div class="step-content">Talk to <span class="npc">Rian</span> <span class="reward-tag gem">Skill Gem</span></div>'
+  const r = reader(
+    'domistae',
+    `<div class="container"><main class="main"><div class="step">${row}<button>Excluded control.</button></div></main></div>`,
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">与⟦0⟧Rian⟦1⟧交谈，⟦2⟧技能宝石⟦3⟧</t>`])
+    },
+  )
+  try {
+    const line = document.querySelector('.step-content')
+    if (!line) throw Error('缺少任务行')
+    const [npc, reward] = line.children
+    await vi.waitFor(() => expect(r.bodies.length).toBeGreaterThan(0))
+    const prompt = JSON.parse(r.bodies[0] ?? '{}').messages[1].content
+    expect(prompt.match(/<s id=/g)).toHaveLength(1)
+    expect(prompt).toContain('Talk to ⟦0⟧Rian⟦1⟧ ⟦2⟧Skill Gem⟦3⟧')
+    expect(prompt).not.toContain('Excluded')
+    await vi.waitFor(() => expect(line.textContent).toBe('与Rian交谈，技能宝石'))
+    expect(line.firstElementChild).toBe(npc)
+    expect(line.lastElementChild).toBe(reward)
+    expect(reward?.textContent).toBe('技能宝石')
+    r.command('toggle')
+    expect(line.outerHTML).toBe(row)
+    expect(r.bodies).toHaveLength(1)
+  } finally {
+    r.close()
+  }
+})
+
+it('嵌套强调与数值属于同一句，恢复原文不替换强调节点', async () => {
+  const html = '<li><span><strong><mark>Magic</mark></strong></span> items have 2 modifiers.</li>'
+  const r = reader('maxroll', maxroll(`<ul>${html}</ul>`), undefined, (prompt) => {
+    const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+    return replayFrames([`<t id="${id}">⟦0⟧魔法⟦1⟧物品有 ⟦2⟧ 条词缀。</t>`])
+  })
+  try {
+    const mark = document.querySelector('#main-article mark')
+    await vi.waitFor(() => expect(r.bodies.length).toBeGreaterThan(0))
+    expect(JSON.parse(r.bodies[0] ?? '{}').messages[1].content).toContain(
+      '⟦0⟧Magic⟦1⟧ items have ⟦2⟧ modifiers.',
+    )
+    await vi.waitFor(() => expect(mark?.textContent).toBe('魔法'))
+    expect(document.querySelector('#main-article li')?.textContent).toBe('魔法物品有 2 条词缀。')
+    r.command('toggle')
+    expect(document.querySelector('#main-article mark')).toBe(mark)
+    expect(document.querySelector('#main-article li')?.outerHTML).toBe(html)
+  } finally {
+    r.close()
+  }
+})
+
+it('强调内部的隐藏文字和控件不加入正文或语境', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll(`<ul>
+    <li><span><strong><mark style="display:none">Excluded note.</mark></strong></span>Walk to the gate.</li>
+    <li><span><strong><button>Excluded action.</button></strong></span>Return to town.</li>
+    </ul>`),
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().done).toBe(2))
+    expect(r.bodies.join('')).not.toContain('Excluded')
+    expect(document.querySelector('mark')?.textContent).toBe('Excluded note.')
+    expect(document.querySelector('#main-article button')?.textContent).toBe('Excluded action.')
+  } finally {
+    r.close()
+  }
+})
+
 it.each([
   ['mistral/mistral-small-latest', 'sse'],
   ['deepseek-flash', 'json'],
@@ -527,6 +656,70 @@ it('同篇已收到合格译文后遇到一次空回复，继续翻译其余正�
     expect(batches.slice(0, 3).map((b) => b.length)).toEqual([3, 18, 3])
     expect(batches.slice(3).flat()).toEqual(batches[1])
     expect(batches.slice(3).every((b) => b.length <= 4)).toBe(true)
+  } finally {
+    r.close()
+  }
+})
+
+it.each(['分段异常', '断线', '网关超时'] as const)(
+  '前批已验证服务可用，后批%s不影响剩余正文，传输结果不明时不重复付费',
+  async (problem) => {
+    const rows = Array.from(
+      { length: 24 },
+      (_, i) => `<p>Check the next path ${String.fromCharCode(65 + i)}.</p>`,
+    )
+    const batches: string[][] = []
+    const r = reader('maxroll', maxroll(rows.join('')), undefined, (prompt) => {
+      const ids = Array.from(prompt.matchAll(/<s id="([^"]+)">/g), (m) => m[1] ?? '')
+      batches.push(ids)
+      if (batches.length === 2) {
+        if (problem === '断线') throw new TypeError('offline')
+        if (problem === '网关超时') return new Response(null, { status: 504 })
+        return replayFrames(['没有按段号返回。'])
+      }
+      return replayFrames(ids.map((id) => `<t id="${id}">核对下一条路。</t>`))
+    })
+    try {
+      const failed = problem === '分段异常' ? 0 : 18
+      await vi.waitFor(() =>
+        expect(r.command('status')).toMatchObject({
+          done: 24 - failed,
+          failed,
+          remaining: 0,
+          setup: false,
+        }),
+      )
+      expect(batches.slice(0, 3).map((b) => b.length)).toEqual([3, 18, 3])
+      expect(batches.slice(3).flat()).toEqual(failed ? [] : batches[1])
+      expect(batches.slice(3).every((b) => b.length <= 4)).toBe(true)
+      expect(document.querySelector('#main-article p:last-child')?.textContent).toBe(
+        '核对下一条路。',
+      )
+      expect(document.body.textContent).not.toContain('没有按段号返回')
+    } finally {
+      r.close()
+    }
+  },
+)
+
+it.each(['stop', null])('中途丢失分段标签只在服务确认正常结束后补发一次（%s）', async (finish) => {
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Walk left.</p><p>Walk right.</p><p>Walk north.</p><p>Stay here.</p>'),
+    undefined,
+    (prompt) => {
+      const ids = Array.from(prompt.matchAll(/<s id="([^"]+)">/g), (m) => m[1])
+      if (ids.length === 3) return replayFrames(ids.map((id) => `<t id="${id}">向前走。</t>`))
+      return Response.json({
+        choices: [{ message: { content: '未分段的回复。' }, finish_reason: finish }],
+      })
+    },
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup()).toMatchObject({ done: 3, failed: 1, active: false }))
+    expect(r.bodies).toHaveLength(finish ? 3 : 2)
+    expect(r.popup().error).toContain('分段')
+    expect(document.querySelector('#main-article p:last-child')?.textContent).toBe('Stay here.')
   } finally {
     r.close()
   }

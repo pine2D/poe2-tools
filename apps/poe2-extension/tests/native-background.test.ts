@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve as resolvePath } from 'node:path'
-import type { ChatMessage, StatResolver } from '@poe2-tools/guide-core'
+import { type ChatMessage, cacheKey, type StatResolver } from '@poe2-tools/guide-core'
 import { expect, it, vi } from 'vitest'
 import { pool } from '../src/background/pool'
 import { readerBusy, runQuick } from '../src/background/quick'
@@ -1906,6 +1906,46 @@ it('请求在途时才加载技能栏，用新证据核对原请求，不为同�
     )
   } finally {
     release()
+    close()
+  }
+})
+
+it('提示词升级后普通阅读继续复用合格旧译文，主动重译优先使用新结果', async () => {
+  const { send, close, messages, wait, store, run } = fixture()
+  const text = 'Turn right at the gate.'
+  const hash = await cacheKey({
+    text,
+    protectedText: text,
+    tokens: [],
+    game: 'poe2',
+    locale: 'zh-CN',
+    dictHash: JSON.stringify([null, [], [], null]),
+    terms: [],
+    provider: 'native',
+    model: '',
+    params: '',
+    promptVersion: 'guide-v9',
+  })
+  await store.putCached({ hash: `mobalytics:${hash}`, text: '到门口右转。', issues: [] })
+  const read = (id: string, force = false) =>
+    send({ type: 'sync', ids: [id], items: [{ id, text, local: false }], force })
+  try {
+    read('old')
+    send({ type: 'start' })
+    await wait('text', 'old')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'old', origin: 'cache', text: '到门口右转。' }),
+    )
+    expect(run).not.toHaveBeenCalled()
+    read('new', true)
+    await wait('text', 'new')
+    read('again')
+    await wait('text', 'again')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'again', origin: 'cache', text: '先查看这一节的说明。' }),
+    )
+    expect(run).toHaveBeenCalledOnce()
+  } finally {
     close()
   }
 })

@@ -41,6 +41,7 @@ type Task = Partial<Retry> & {
   hash: string
   force: boolean
   previousHash?: string | undefined
+  legacyHash?: string | undefined
 }
 type Result = { text: string; issues: Issue[] }
 const taskChars = ({ block }: Task) => block.source.length + (block.context?.text.length ?? 0)
@@ -461,7 +462,7 @@ export function runQuick(
         if (
           r instanceof EngineError &&
           (r.kind === 'bad-request' ||
-            r.kind === 'translation-format' ||
+            (r.kind === 'translation-format' && !hasTranslation) ||
             r.kind === 'refused' ||
             (!hasTranslation && emptyReply(r)))
         )
@@ -663,6 +664,7 @@ export function runQuick(
       }
     })
     let failure: EngineError | undefined
+    let recoverFormat = false
     inflight++
     try {
       if (opening) headTimer = setTimeout(continuePage, 8000)
@@ -711,8 +713,11 @@ export function runQuick(
         sample.closed === null &&
         result.finishReason !== 'length' &&
         !(blocks.length === 1 && blocks[0] && stream.hasOpening(blocks[0].id))
-      )
+      ) {
+        // 只有本次服务已译出过正文、且这次明确正常结束，才把整批漏标签视为可恢复。
+        recoverFormat = hasTranslation && result.finishReason === 'stop'
         throw new EngineError('translation-format', '无法识别译文的分段格式，请重试或更换模型。')
+      }
       consecutiveFailures = 0
     } catch (error) {
       if (signal.aborted || gen !== epoch) return false
@@ -725,14 +730,15 @@ export function runQuick(
         if ((e.retryAfterMs ?? 0) > MAX_RETRY_WAIT_MS)
           stopping ??= { error: e.message, setup: false }
       } else if (
-        ['auth', 'bad-request', 'balance', 'refused', 'translation-format'].includes(e.kind)
+        ['auth', 'bad-request', 'balance', 'refused'].includes(e.kind) ||
+        (e.kind === 'translation-format' && !recoverFormat)
       )
         stopping = {
           error: e.message,
           setup: e.kind !== 'refused' && e.kind !== 'translation-format',
         }
       // 首次就是空回复时不盲目重发。明确的输出截断可缩批一次，仍无正文则停。
-      if (emptyReply(e)) {
+      if (emptyReply(e) || recoverFormat) {
         consecutiveFailures++
         const firstCutoff =
           e.kind === 'output-limit' && !batch[0]?.retryLimit && consecutiveFailures === 1
@@ -759,7 +765,9 @@ export function runQuick(
         !signal.aborted &&
         !stopping &&
         !batch[0]?.retryLimit &&
-        (!failure || (!sample.chunks && (incompatible || unavailable || emptyReply(failure))))
+        (!failure ||
+          recoverFormat ||
+          (!sample.chunks && (incompatible || unavailable || emptyReply(failure))))
       const outcome: Incomplete = canRetry
         ? incompatible
           ? { retryLimit: 18, rejectedEffort: true }
@@ -899,7 +907,7 @@ export function runQuick(
           }
         const original = block.terms
         block.terms = confirmSkills(block, skills)
-        const hashFor = (terms: PreparedBlock['terms']) =>
+        const hashFor = (terms: PreparedBlock['terms'], promptVersion: string = PROMPT_VERSION) =>
           cacheKey({
             text,
             protectedText: block.protectedText,
@@ -916,17 +924,20 @@ export function runQuick(
             provider: 'native',
             model: '',
             params: '',
-            promptVersion: PROMPT_VERSION,
+            promptVersion,
           }).then((key) => `${site}:${key}`)
         // 新请求按确认后的术语隔离。旧版本仅缺句首证据的同段缓存仍可读，按当前词库复核。
         tasks.push(
           Promise.all([
             hashFor(block.terms),
             !force && !retranslate && original !== block.terms ? hashFor(original) : undefined,
-          ]).then(([hash, previousHash]) => ({
+            // v10 只调整译法，旧译文仍须通过当前段落、术语和行内结构核对。
+            !force && !retranslate ? hashFor(block.terms, 'guide-v9') : undefined,
+          ]).then(([hash, previousHash, legacyHash]) => ({
             block,
             hash,
             previousHash,
+            legacyHash,
             force: force || !!retranslate,
           })),
         )
@@ -935,15 +946,21 @@ export function runQuick(
       if (closed || epoch !== gen) return
       const hits =
         !force && d.store.getCachedBatch && work.length
-          ? await d.store.getCachedBatch(work.map((t) => t.hash)).catch(() => undefined)
+          ? await d.store
+              .getCachedBatch([
+                ...work.map((t) => t.hash),
+                ...work.flatMap((t) => (t.legacyHash ? [t.legacyHash] : [])),
+              ])
+              .then(
+                (rows) => new Map(rows.flatMap((row) => (row ? [[row.hash, row] as const] : []))),
+              )
+              .catch(() => undefined)
           : undefined
       await Promise.all(
-        work.map(async (t, i) => {
-          const cached = t.force
-            ? null
-            : hits
-              ? hits[i]
-              : await d.store.getCached(t.hash).catch(() => null)
+        work.map(async (t) => {
+          const lookup = (hash: string) =>
+            hits ? hits.get(hash) : d.store.getCached(hash).catch(() => null)
+          const cached = t.force ? null : await lookup(t.hash)
           let hit = t.force ? null : (cached ?? shared.get(t.hash)?.result)
           if (closed || epoch !== gen || !current.has(t.block.id)) return
           // 暂停切章也要接收本页已发的同文结果，不能等到用户再次启动才查缓存。
@@ -961,6 +978,7 @@ export function runQuick(
             }
             hit = await d.store.getCached(t.previousHash).catch(() => null)
           }
+          if (!hit && t.legacyHash) hit = await lookup(t.legacyHash)
           if (closed || epoch !== gen || !current.has(t.block.id)) return
           const checked =
             hit && validInline(t.block, hit.text)

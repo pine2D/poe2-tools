@@ -146,6 +146,24 @@ export class Part {
     this.written = null
   }
 }
+// 多层强调只接收通向同一个文本节点的单支结构。重扫时也要核对新增的控件和隐藏层。
+const inlineStyle = 'span,strong,b,i,em,mark'
+function styleLeaf(wrapper: Element, text: Text) {
+  let el = wrapper
+  while (el.childNodes.length === 1) {
+    if (el.firstChild === text) return true
+    const next = el.firstElementChild
+    if (
+      !next?.matches(inlineStyle) ||
+      excluded(next, ignore) ||
+      next.matches('[data-tooltip],[data-item],[data-gem]')
+    )
+      return false
+    el = next
+  }
+  return false
+}
+
 // 原链接、强调和图标必须留在原位。宿主随时可能插入新节点，重排后无法可靠还原。
 export class Paragraph extends Part {
   private output = new Map<Text, string>()
@@ -192,6 +210,7 @@ export class Paragraph extends Part {
       [...this.host.children].every((e) => !excluded(e, ignore)) &&
       this.host.childNodes.length === this.order.length &&
       this.order.every((n, i) => this.host.childNodes[i] === n) &&
+      [...this.styles].every(([wrapper, text]) => styleLeaf(wrapper, text)) &&
       [...this.prose].every(
         ([n, t]) => this.host.contains(n) && n.data === (this.output.get(n) ?? t),
       ) &&
@@ -339,7 +358,7 @@ function paragraphParts(host: Element, known: Map<Text, Part>, site: Site) {
       continue
     }
     const el = child.nodeType === 1 ? (child as Element) : null
-    if (el && (!el.matches('a,span,strong,b,i,em') || excluded(el, ignore))) return
+    if (el && (!el.matches(`a,${inlineStyle}`) || excluded(el, ignore))) return
     const walker = host.ownerDocument.createTreeWalker(child, 4)
     const nodes: Text[] = []
     if (child.nodeType === 3) nodes.push(child as Text)
@@ -359,10 +378,11 @@ function paragraphParts(host: Element, known: Map<Text, Part>, site: Site) {
       links.set(el, part)
       text += `〚${part.text}〛`
     } else {
-      if (el?.children.length) return
       // 编辑器会把链接间的空格包在独立的 strong 中，不应给空白生成强调标记。
-      const emphasis = node && el && !el.matches('span')
-      if (emphasis && (nodes.length !== 1 || !node)) return
+      // 任务行用独立的 span 标记角色和奖励，保留这些标记并给出完整句子。
+      const emphasis =
+        node && el && (el.children.length || !el.matches('span') || host.matches('.step-content'))
+      if (el && (el.children.length || emphasis) && (!node || !styleLeaf(el, node))) return
       for (const n of nodes) {
         const old = known.get(n)
         // 已失效的整段在重新取文前恢复过各个节点。不能把带占位符的整段当成首句再拼一次。
@@ -502,6 +522,7 @@ export function scanPage(
       !only &&
       accepted &&
       (el.matches('p,li,dd,figcaption') ||
+        (site === 'domistae' && el.matches('.step-content,.step,.reward')) ||
         (site === 'mobalytics' &&
           el.matches('h4,h5,h6') &&
           el.querySelector(':scope > [data-lexical-decorator]')))

@@ -19,9 +19,9 @@ const prepare = (text: string, extra?: { entities?: [number, number][] }) =>
 const check = (source: string, output: string, extra?: { entities?: [number, number][] }) =>
   checkTranslation(prepare(source, extra), output, { missing: [], duplicated: [] }, 'stop')
 
-describe('guide-v9 提示词与语义定向护栏', () => {
-  it('提示词版本升至 guide-v9 且检查版本升至 guide-check-v4', () => {
-    expect(PROMPT_VERSION).toBe('guide-v9')
+describe('攻略提示词与语义定向护栏', () => {
+  it('提示词版本为 guide-v10，检查规则仍为 guide-check-v4', () => {
+    expect(PROMPT_VERSION).toBe('guide-v10')
     expect(CHECK_VERSION).toBe('guide-check-v4')
   })
 
@@ -32,6 +32,13 @@ describe('guide-v9 提示词与语义定向护栏', () => {
     expect(SYSTEM_PROMPT).toContain('density')
     expect(SYSTEM_PROMPT).toContain('Monster Rarity')
     expect(SYSTEM_PROMPT).toContain('保留不确定性')
+  })
+
+  it('按对象区分装备穿戴、技能配置、插槽和库存，不把列出的奖励变成前置要求', () => {
+    expect(SYSTEM_PROMPT).toMatch(/slot in.*换上.*配置.*镶嵌/)
+    expect(SYSTEM_PROMPT).toMatch(/pool.*库存.*词缀池/)
+    expect(SYSTEM_PROMPT).toMatch(/奖励.*前置/)
+    expect(SYSTEM_PROMPT).not.toContain('动词 socket / slot in 译为')
   })
 
   describe('density（密度）与稀有度混淆护栏', () => {

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import type { GuideDictionary } from '@poe2-tools/guide-core'
+import { type GuideDictionary, PROMPT_VERSION } from '@poe2-tools/guide-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   buildRecheck16Plan,
@@ -64,7 +64,7 @@ describe('recheck-16 极小新账本复测脚本（全离线自造测试）', ()
       stats,
       delimiterFactory: () => 'FIXED',
     })
-    expect(plan.promptVersion).toBe('guide-v9')
+    expect(plan.promptVersion).toBe(PROMPT_VERSION)
     expect(plan.checkVersion).toBe('guide-check-v4')
     expect(plan.jobs).toHaveLength(2)
     expect(plan.totalUpperTokens).toBeLessThanOrEqual(MAX_TOKENS)
@@ -118,7 +118,10 @@ describe('recheck-16 极小新账本复测脚本（全离线自造测试）', ()
     ])
 
     const md = formatRecheck16Markdown(ledger, rows)
-    expect(md).toContain('guide-v9')
+    expect(md.startsWith(`# ${plan.promptVersion} `)).toBe(true)
+    expect(formatRecheck16Markdown({ ...ledger, promptVersion: 'prior' }, rows)).toMatch(
+      /^# prior /,
+    )
     expect(md).toContain('A1')
     expect(md).toContain('区分密度与稀有度')
   })
