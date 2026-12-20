@@ -45,6 +45,7 @@ export interface EngineRunner {
     messages: readonly ChatMessage[],
     onText: (delta: string) => void,
     signal: AbortSignal,
+    options?: { omitDefaultEffort: boolean },
   ): Promise<ChunkResult>
 }
 

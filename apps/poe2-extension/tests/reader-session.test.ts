@@ -1230,6 +1230,31 @@ it('追加用量提示撤销后旧按钮无效，确认只发当前票据，统�
 
 const popupArticle =
   '<main><div class="entry-content"><p>Read this guide.</p><p>Next step.</p></div></main>'
+it('链接语境计算完才允许确认，迟到的其他段字数不生效', async () => {
+  const r = await start(
+    {},
+    'mobalytics',
+    '<main><section><h2>Build Overview</h2><p>Use <a href="#skill">Fireball</a> on the boss.</p></section></main>',
+  )
+  try {
+    r.receive({ type: 'service', available: true, provider: 'api.example' })
+    const row = r.send.mock.calls
+      .find(([m]) => m.type === 'sync')?.[0]
+      .items.find((e: { inline?: boolean }) => e.inline)
+    expect(row?.id).toBeTruthy()
+    expect(r.popup()).toMatchObject({ loading: true, plans: {} })
+    r.command('start')
+    r.receive({ type: 'estimates', sizes: [['old', 99]] })
+    expect(shown).not.toHaveBeenCalledWith('confirm')
+    expect(r.popup().plans?.start).toBeUndefined()
+    r.receive({ type: 'estimates', sizes: [[row.id, 121]] })
+    expect(r.popup().plans?.start).toMatchObject({ count: 1, chars: 121 })
+    expect(shown).toHaveBeenCalledWith('confirm')
+    expect(r.send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'start' }))
+  } finally {
+    r.close()
+  }
+})
 it('弹窗原位确认绑定本篇和段落，即使同字数换段也要重新核对', async () => {
   const r = await start({}, 'maxroll', popupArticle)
   try {

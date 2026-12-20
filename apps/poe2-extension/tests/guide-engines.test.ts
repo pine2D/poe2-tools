@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
-import { classifyStatus, EngineError, endpoint, streamChat } from '../src/guide/engines/openai'
+import {
+  classifyStatus,
+  EngineError,
+  endpoint,
+  requestParams,
+  streamChat,
+} from '../src/guide/engines/openai'
 import { DEEPSEEK, deepseekPeak, estimateCost } from '../src/guide/engines/presets'
 import { withRetry } from '../src/guide/engines/retry'
 
@@ -500,7 +506,10 @@ it.each(['first', 'idle', 'total'])('只有实际正文能续期，始终遵守�
   vi.useFakeTimers()
   try {
     const s = delayedStream()
-    const failed = expect(s.task).rejects.toMatchObject({ kind: 'timeout' })
+    const failed = expect(s.task).rejects.toMatchObject({
+      kind: 'timeout',
+      message: mode === 'first' ? '等待译文超时，请稍后重试。' : '接收译文超时，请稍后重试。',
+    })
     if (mode === 'first') {
       for (let i = 0; i < 4; i++) {
         s.ping()
@@ -547,23 +556,29 @@ it('没有收到响应头时结束请求并提示连接超时', async () => {
 it.each([408, 504])('HTTP %i 视为超时，不自动重发已交付网关的请求', (status) => {
   const error = classifyStatus(status, null, '', '')
   expect(error.kind).toBe('timeout')
-  expect(error.message).toContain('超时')
+  expect(error.message).toContain(status === 504 ? '网关超时' : '请求超时')
 })
 
-it('Google 官方 Hydrogen 默认低推理，尊重手动参数，第三方接口不添加', async () => {
+it('自定义接口默认低推理并省略温度，手动配置优先，不依赖模型名称', async () => {
   for (const [host, extraBody, expected] of [
     ['generativelanguage.googleapis.com', {}, 'low'],
     ['generativelanguage.googleapis.com', { reasoning_effort: 'high' }, 'high'],
     ['generativelanguage.googleapis.com', { reasoning_effort: null }, undefined],
     ['generativelanguage.googleapis.com', { extra_body: { google: {} } }, undefined],
-    ['example.com', {}, undefined],
+    ['example.com', {}, 'low'],
+    ['example.com', { thinking: { type: 'disabled' } }, undefined],
+    ['example.com', { reasoning: { effort: 'high' } }, undefined],
+    ['example.com', { enable_thinking: false }, undefined],
+    ['example.com', { temperature: 0 }, undefined],
+    ['example.com', { reasoning_effort: 'high' }, 'high'],
+    ['example.com', { reasoning_effort: null }, undefined],
   ] as const) {
     let body: Record<string, unknown> = {}
     await streamChat(
       {
         provider: 'custom',
         apiKey: 'test',
-        model: 'gemini-4-hydrogen',
+        model: 'any-translation-model',
         baseUrl: `https://${host}/v1beta/openai/`,
         extraBody,
       },
@@ -578,5 +593,37 @@ it('Google 官方 Hydrogen 默认低推理，尊重手动参数，第三方接�
       },
     )
     expect(body.reasoning_effort).toBe(expected)
+    expect(body.temperature).toBe('temperature' in extraBody ? extraBody.temperature : undefined)
   }
 })
+
+it('显式推理设置不与服务自带的思考开关或温度叠加', () => {
+  const params = requestParams({ ...cfg, extraBody: { reasoning_effort: 'medium' } })
+  expect(params.reasoning_effort).toBe('medium')
+  expect(params).not.toHaveProperty('thinking')
+  expect(params).not.toHaveProperty('temperature')
+})
+
+it.each([
+  [400, 'Unsupported parameter: reasoning_effort', {}, 'unsupported-effort'],
+  [422, 'reasoning_effort is not supported', {}, 'unsupported-effort'],
+  [400, 'Unsupported parameter: reasoning_effort', { reasoning_effort: 'low' }, 'bad-request'],
+  [400, 'Unsupported parameter: response_format', {}, 'bad-request'],
+  [400, 'Unsupported parameter: top_p. Input {"reasoning_effort":"low"}', {}, 'bad-request'],
+  [400, "Unknown parameter: 'reasoning_effort'", {}, 'unsupported-effort'],
+  [400, 'Invalid request', {}, 'bad-request'],
+  [504, 'Unsupported parameter: reasoning_effort', {}, 'timeout'],
+] as const)(
+  '只在明确拒绝自动低推理时允许兼容处理 %i %s %j',
+  async (status, message, extraBody, kind) => {
+    const fetchImpl = vi.fn(async () => Response.json({ error: { message } }, { status }))
+    await expect(
+      streamChat({ ...cfg, provider: 'custom', extraBody }, msgs, {
+        signal: new AbortController().signal,
+        onText: vi.fn(),
+        fetchImpl,
+      }),
+    ).rejects.toMatchObject({ kind })
+    expect(fetchImpl).toHaveBeenCalledOnce()
+  },
+)

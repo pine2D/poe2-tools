@@ -25,6 +25,7 @@ export type EngineErrorKind =
   | 'timeout'
   | 'server'
   | 'bad-request'
+  | 'unsupported-effort'
   | 'empty'
   | 'output-limit'
   | 'refused'
@@ -59,19 +60,31 @@ export function extraBodyError(extra: Record<string, unknown>) {
   return null
 }
 
+function hasReasoning(extra: Record<string, unknown>) {
+  return ['reasoning_effort', 'reasoning', 'thinking', 'enable_thinking', 'extra_body'].some(
+    (key) => Object.hasOwn(extra, key),
+  )
+}
+
 // 设置测试、划词和正文使用相同的默认值。顶层 null 表示不发送，嵌套对象原样交给服务。
-export function requestParams(cfg: EngineConfig): Record<string, unknown> {
+export function requestParams(
+  cfg: EngineConfig,
+  omitDefaultEffort = false,
+): Record<string, unknown> {
   const extra = cfg.extraBody ?? {}
   const error = extraBodyError(extra)
   if (error) throw new EngineError('bad-request', error)
-  const google = new URL(cfg.baseUrl).origin === 'https://generativelanguage.googleapis.com'
+  const preset = cfg.provider === 'deepseek' && !hasReasoning(extra)
+  const low =
+    cfg.provider === 'custom' &&
+    !omitDefaultEffort &&
+    !hasReasoning(extra) &&
+    !Object.hasOwn(extra, 'temperature')
   const params: Record<string, unknown> = {
     stream: true,
-    ...(google ? { max_tokens: REQUEST_PARAMS.max_tokens } : REQUEST_PARAMS),
-    ...(google && cfg.model === 'gemini-4-hydrogen' && !extra.extra_body && !extra.thinking
-      ? { reasoning_effort: 'low' }
-      : {}),
-    ...(cfg.provider === 'deepseek' ? { thinking: { type: 'disabled' } } : {}),
+    max_tokens: REQUEST_PARAMS.max_tokens,
+    ...(preset ? { temperature: REQUEST_PARAMS.temperature, thinking: { type: 'disabled' } } : {}),
+    ...(low ? { reasoning_effort: 'low' } : {}),
     ...extra,
   }
   if (params.max_completion_tokens != null) delete params.max_tokens
@@ -103,8 +116,8 @@ export function classifyStatus(
   if (status === 402) return new EngineError('balance', '账户余额不足')
   if (status === 429)
     return new EngineError('rate', '请求太频繁，稍后重试', retryAfterMs(retryAfter))
-  if (status === 408 || status === 504)
-    return new EngineError('timeout', '翻译请求超时，请稍后重试。')
+  if (status === 504) return new EngineError('timeout', '网关超时（504），请稍后重试。')
+  if (status === 408) return new EngineError('timeout', '请求超时（408），请稍后重试。')
   if (status >= 500) return new EngineError('server', `服务暂时不可用（${status}）`)
   let message = body
   try {
@@ -118,6 +131,26 @@ export function classifyStatus(
 }
 
 const REDIRECTED = '服务地址发生跳转，已拒绝发送'
+
+// 只识别明确指向该字段的参数拒绝，不能因普通 400 或响应中回显了请求就再发一次。
+function rejectsEffort(detail: string) {
+  let message = detail
+  try {
+    const { error } = JSON.parse(detail)
+    if (error?.param) return error.param === 'reasoning_effort'
+    if (typeof error?.message !== 'string') return false
+    message = error.message
+  } catch {
+    // 部分兼容接口直接返回纯文本。
+  }
+  const text = message.slice(0, 512).replace(/["'`]/g, '').replace(/\s+/g, ' ')
+  return (
+    /(?:unsupported|unknown|unrecognized|does not support|不支持)\s*(?:parameter|argument|field|value|参数)?\s*[:：]?\s*\breasoning_effort\b/i.test(
+      text,
+    ) ||
+    /\breasoning_effort\b\s*(?:is\s+)?(?:unsupported|not supported|not allowed|不支持)/i.test(text)
+  )
+}
 
 // 信号已中止时：超时与服务端限流分别处理，用户停止按已停止
 function abortedError(signal: AbortSignal): EngineError {
@@ -139,6 +172,7 @@ export interface StreamOptions {
   signal: AbortSignal
   onText: (delta: string) => void
   fetchImpl?: typeof fetch
+  omitDefaultEffort?: boolean
 }
 
 interface Choice {
@@ -196,7 +230,8 @@ export async function streamChat(
 ): Promise<ChunkResult> {
   const controller = new AbortController()
   const cancel = () => controller.abort(opts.signal.reason)
-  const expire = () => controller.abort(new DOMException('超时', 'TimeoutError'))
+  let timeout = '连接超时'
+  const expire = () => controller.abort(new DOMException(timeout, 'TimeoutError'))
   if (opts.signal.aborted) cancel()
   opts.signal.addEventListener('abort', cancel, { once: true })
   // 响应头和心跳都不是译文。首段最多等到请求发起后两分钟，再按正文增量计时。
@@ -204,11 +239,15 @@ export async function streamChat(
   const deadline = setTimeout(expire, 180000)
   let idle = setTimeout(expire, 75000)
   const reset = (receivedText: boolean) => {
+    timeout = receivedText ? '接收译文超时，请稍后重试。' : '等待译文超时，请稍后重试。'
     clearTimeout(idle)
     idle = setTimeout(expire, receivedText ? 45000 : Math.max(0, firstDeadline - Date.now()))
   }
   try {
     return await requestChat(cfg, messages, { ...opts, signal: controller.signal }, reset)
+  } catch (error) {
+    if (controller.signal.aborted && !opts.signal.aborted) throw new EngineError('timeout', timeout)
+    throw error
   } finally {
     clearTimeout(deadline)
     clearTimeout(idle)
@@ -223,7 +262,8 @@ async function requestChat(
   reset: (receivedText: boolean) => void,
 ): Promise<ChunkResult> {
   const fetchImpl = opts.fetchImpl ?? fetch
-  const body = { ...requestParams(cfg), model: cfg.model, messages }
+  const params = requestParams(cfg, opts.omitDefaultEffort)
+  const body = { ...params, model: cfg.model, messages }
   if (opts.signal.aborted) throw abortedError(opts.signal)
   let res: Response
   try {
@@ -248,13 +288,21 @@ async function requestChat(
     void res.body?.cancel().catch(() => {})
     throw new EngineError('network', REDIRECTED)
   }
-  if (!res.ok)
-    throw classifyStatus(
-      res.status,
-      res.headers.get('retry-after'),
-      await res.text().catch(() => ''),
-      cfg.apiKey,
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '')
+    if (opts.signal.aborted) throw abortedError(opts.signal)
+    if (
+      (res.status === 400 || res.status === 422) &&
+      params.reasoning_effort === 'low' &&
+      !Object.hasOwn(cfg.extraBody ?? {}, 'reasoning_effort') &&
+      rejectsEffort(detail)
     )
+      throw new EngineError(
+        'unsupported-effort',
+        '接口不支持低推理，请在请求参数中将 reasoning_effort 设为 null。',
+      )
+    throw classifyStatus(res.status, res.headers.get('retry-after'), detail, cfg.apiKey)
+  }
 
   if (!res.headers.get('content-type')?.toLowerCase().includes('text/event-stream') || !res.body) {
     let json: Payload

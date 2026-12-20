@@ -214,10 +214,10 @@ export async function setupGuideButton(
       if (v.original) return '正在查看原文'
       if (v.localOnly) return '仅本地汉化'
       if (v.paused) return '已暂停'
-      if (v.active) return '翻译中'
+      if (v.active) return v.wait || '翻译中'
       if (invalidKey) return 'Key 无效或权限不足'
-      if (notice) return notice
       if (failed) return remaining ? '部分完成' : failed + ' 段翻译失败'
+      if (notice) return notice
       if (plans.kept) return '已保留原译'
       if (v.settled) return '正文已译完'
       if (added) return '有新增内容'
@@ -256,6 +256,8 @@ export async function setupGuideButton(
       )
     } else {
       content.append(el(doc, 'div', { class: 'summary' }, flag, !v.loading && provider))
+      if (failed && notice && !invalidKey && !v.original && !v.loading)
+        content.append(el(doc, 'p', { class: 'issue' }, icon(doc, 'warn'), notice))
       if (
         total &&
         (v.active || v.paused || offer || failed || v.cached || v.settled || v.error || added)

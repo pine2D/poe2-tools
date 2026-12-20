@@ -4,7 +4,7 @@ import type { Site } from '../guide/sites'
 import { articleScope, Paragraph, type Part, scanPage, tooltipRegion } from './native'
 import { orb, type Position } from './orb'
 import { originalSelection } from './original'
-import { offerText, type PopupState, popupPlans, type Scope } from './popup-state'
+import { estimatedChars, offerText, type PopupState, popupPlans, type Scope } from './popup-state'
 import { type Phase, readingState, reviewReason, unknownName, waitLabel } from './reader-state'
 
 declare const chrome: {
@@ -14,6 +14,7 @@ declare const chrome: {
   }
 }
 interface Entry {
+  estimatedChars?: number
   sent?: boolean
   id: string
   text: string
@@ -115,8 +116,22 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     full = false,
     consent = false
   let waking: string | undefined
+  function waitingForEstimate() {
+    for (const e of entries.values()) {
+      if (
+        !e.local &&
+        (e.inline || e.context) &&
+        e.estimatedChars === undefined &&
+        !e.skip &&
+        !e.error &&
+        e.origin !== 'dictionary'
+      )
+        return true
+    }
+    return false
+  }
   function afterWake() {
-    if (!ready || !serviceKnown || !waking) return
+    if (!ready || !serviceKnown || !waking || waitingForEstimate()) return
     const action = waking
     waking = undefined
     command(action)
@@ -137,7 +152,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         action,
         provider,
         count: 1,
-        chars: item.text.length + (item.context?.length ?? 0),
+        chars: estimatedChars(item),
         stamp: popupSession + ':one:' + item.id,
         approved: !!item.sent,
       }
@@ -160,6 +175,8 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     for (const e of entries.values()) delete e.sent
   }
   const errors = () => Array.from(entries.values()).filter((e) => e.error)
+  const waitMessage = (now: number) =>
+    waitLabel(now - lastChange, phase === 'stream' && now - lastPacket > 5000 ? 'request' : phase)
   const state = () =>
     readingState([...entries.values()], {
       active,
@@ -206,9 +223,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       clock = 0
     }
     const stalled = now - lastChange
-    const wait = v.busy
-      ? waitLabel(stalled, phase === 'stream' && now - lastPacket > 5000 ? 'request' : phase)
-      : ''
+    const wait = v.busy ? waitMessage(now) : ''
     const count = (origin: string) =>
       list.filter(
         (e) => e.origin === origin && !e.error && !e.pendingPaint && e.refresh !== 'pending',
@@ -249,14 +264,11 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       located: !!highlight,
       reviewCost:
         reviewed && provider
-          ? '向 ' +
-            provider +
-            ' 重新发送 ' +
-            (reviewed.text.length + (reviewed.context?.length ?? 0)) +
-            ' 字符，可能产生费用。'
+          ? '向 ' + provider + ' 重新发送 ' + estimatedChars(reviewed) + ' 字符，可能产生费用。'
           : '',
       reviewDetail: reviewed ? (reviewReason(reviewed)?.detail ?? '') : '',
       wait,
+      failure: selected?.error,
       slow: !!wait && stalled >= 20000,
       elapsed: Math.floor((elapsed + (clock ? now - started : 0)) / 1000),
       status:
@@ -730,6 +742,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         type: string
         only?: string[]
         ids?: string[]
+        sizes: [string, number][]
         unsent?: string[]
         id: string
         terms?: [string, string][]
@@ -786,6 +799,15 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         return
       }
       if (m.type === 'working') return post({ type: 'ack' })
+      if (m.type === 'estimates') {
+        for (const [id, chars] of m.sizes) {
+          const e = byId.get(id)
+          if (e) e.estimatedChars = chars
+        }
+        afterWake()
+        update()
+        return
+      }
       if (m.type === 'batch') {
         // 仅保留当前文档的前 24 个已返回批次，避免长时间跟随时持续增长。
         if (timing.batches.length < 24) timing.batches.push(m.sample)
@@ -897,11 +919,13 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     if (stamp && ready && !settling) scan()
     const status = command('status')
     const v = state()
+    const estimating = !v.busy && !paused && ticket === undefined && waitingForEstimate()
     const locked =
       ending ||
       !ready ||
       !serviceKnown ||
       settling ||
+      estimating ||
       localOnly ||
       missingService ||
       v.busy ||
@@ -933,9 +957,13 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         provider,
         limit,
         plans,
-        loading: (!ready || !serviceKnown || settling || (!localOnly && !timing.scan)) && !!port,
+        loading:
+          (!ready || !serviceKnown || settling || estimating || (!localOnly && !timing.scan)) &&
+          !!port,
         consent: approvedGuide(),
-        error: !v.busy && !paused && ticket === undefined ? message : '',
+        error:
+          !v.busy && !paused && ticket === undefined ? message || errors()[0]?.error || '' : '',
+        wait: v.busy ? waitMessage(performance.now()) : '',
       }
       if (ticket !== undefined && offer?.ticket === ticket) result.offer = offer
       return result
@@ -1158,6 +1186,10 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     ) {
       if (!ready || settling || state().busy || ticket !== undefined) return { ok: false }
       scan()
+      if (waitingForEstimate()) {
+        waking = action
+        return { ok: true }
+      }
       const plan = requested(action)
       if (!plan) return { ok: false }
       if (action === 'force' || action === 'kept' || (!plan.approved && !approvedGuide())) {

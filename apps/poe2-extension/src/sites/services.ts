@@ -1,3 +1,4 @@
+import { EngineError } from '../guide/engines/openai'
 import { limitError } from '../guide/prefs'
 import { testService } from '../guide/settings'
 import {
@@ -417,8 +418,24 @@ export function servicePanel(options: ServiceOptions) {
             testing = undefined
             if (mode === 'both' && !document.querySelector('.confirm')) await save(restore)
             else notify(mode === 'both' ? '测试通过，尚未保存' : '测试通过')
-          } catch {
-            if (!task.signal.aborted) notify('连接失败，请检查地址、模型、参数或 Key。', true)
+          } catch (error) {
+            if (task.signal.aborted) return
+            // 只显示扩展生成的提示，不把服务返回的错误正文带进设置页。
+            if (
+              error instanceof EngineError &&
+              ['timeout', 'empty', 'output-limit', 'unsupported-effort'].includes(error.kind)
+            ) {
+              if (error.kind === 'unsupported-effort') {
+                advanced.open = true
+                // 不覆盖手填参数。仅在空白草稿中提供可见的兼容选项，重新测试仍需用户确认。
+                if (!extra.value.trim()) {
+                  extra.value = '{"reasoning_effort":null}'
+                  notify('接口不支持低推理，已在草稿中关闭。请重新测试。', true)
+                  return
+                }
+              }
+              notify(error.message, true)
+            } else notify('连接失败，请检查地址、模型、参数或 Key。', true)
           } finally {
             if (testing === task) testing = undefined
             if (!task.signal.aborted) update()

@@ -41,7 +41,7 @@ export interface GuidePrefs {
 export const DEFAULT_PREFS: GuidePrefs = {
   introSeen: false,
   noticeVersion: null,
-  charLimit: 20000,
+  charLimit: 40000,
   cacheLimitMb: 50,
   provider: 'deepseek',
   customBaseUrl: '',

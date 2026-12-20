@@ -131,7 +131,7 @@ export function waitLabel(ms: number, phase: Phase) {
   if (phase === 'rate') return '服务限流'
   if (ms < 8000) return ''
   if (phase === 'queue') return '排队中'
-  return phase === 'stream' ? '正在接收' : '等待响应'
+  return phase === 'stream' ? '正在接收' : '等待译文'
 }
 export type ReaderView = ReturnType<typeof readingState> & {
   missingService: boolean
@@ -148,6 +148,7 @@ export type ReaderView = ReturnType<typeof readingState> & {
   status: string
   detail: string
   wait: string
+  failure?: string | undefined
   slow: boolean
   elapsed: number
   located: boolean

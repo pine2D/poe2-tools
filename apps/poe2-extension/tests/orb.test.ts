@@ -56,6 +56,11 @@ it('已有译文时浮球只切换显示，补译入口单独列出，脚本点�
     expect(ui.act('stop')?.textContent).toBe('停止')
     ui.open(false)
     expect(ui.root.textContent).toContain('已等待 17 秒')
+    ui.render({ action: 'pause', busy: true, done: 1, total: 3, stalled: 21, wait: '等待译文' })
+    expect(ui.root.textContent).toContain('等待译文 21 秒')
+    ui.render({ action: 'issues', failed: 1, failure: '网关超时（504），请稍后重试。' })
+    ui.show('issues')
+    expect(ui.root.textContent).toContain('网关超时（504）')
   } finally {
     ui.destroy()
   }

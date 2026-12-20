@@ -56,7 +56,8 @@ export async function guideEngine(
         ? limit
         : REQUEST_PARAMS.max_tokens,
     runner: {
-      run: (messages, onText, signal) => streamChat(cfg, messages, { signal, onText }),
+      run: (messages, onText, signal, options) =>
+        streamChat(cfg, messages, { ...options, signal, onText }),
     },
     costText: (prompt, completion) => {
       if (cfg.provider !== 'deepseek' || cfg.model !== DEEPSEEK.model) return '费用以服务商账单为准'

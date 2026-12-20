@@ -75,7 +75,7 @@ it('离线术语不冒充整篇缓存，回访已译页面切换语言不重新�
 it('等待有真实事件依据，心跳不充当内容', () => {
   expect(waitLabel(7000, 'request')).toBe('')
   expect(waitLabel(9000, 'stream')).toBe('正在接收')
-  expect(waitLabel(21000, 'request')).toBe('等待响应')
+  expect(waitLabel(21000, 'request')).toBe('等待译文')
   expect(waitLabel(21000, 'queue')).toBe('排队中')
   expect(waitLabel(300, 'retry')).toBe('正在重试')
 })

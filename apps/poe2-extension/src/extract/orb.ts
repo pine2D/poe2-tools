@@ -173,6 +173,7 @@ export function orb(
         break
       case 'issues':
         note(`${view.failed} 处未翻译`)
+        if (view.failure) note(view.failure)
         if (view.remaining) row('start', '翻译剩余 ' + (view.remaining + view.failed) + ' 段')
         row('locate', view.located ? '下一处' : '逐段定位')
         if (view.located) row('one', '重试此处')
@@ -384,7 +385,7 @@ export function orb(
           ? '已暂停'
           : v.busy
             ? v.stalled >= 15
-              ? '已等待 ' + v.stalled + ' 秒'
+              ? (v.wait || '已等待') + ' ' + v.stalled + ' 秒'
               : !v.done
                 ? '正在翻译首段'
                 : ''

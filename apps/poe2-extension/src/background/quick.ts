@@ -138,7 +138,10 @@ function validInline(block: PreparedBlock, text: string) {
     text.replace(/〚\+(\d+)〛[^〚〛]+〚-\1〛/g, '').replace(/〚(?![+-]\d+〛)[^〚〛]+〛/g, ''),
   )
 }
-type Incomplete = EngineError | { retryLimit: number; slots?: string[] } | null
+type Incomplete =
+  | EngineError
+  | { retryLimit: number; slots?: string[]; rejectedEffort?: boolean }
+  | null
 type SharedResult = Result | Incomplete
 type SharedRequest = {
   owner: symbol
@@ -245,6 +248,7 @@ export function runQuick(
   const local = labels(locale)
   let consecutiveFailures = 0
   let hasTranslation = false
+  let omitDefaultEffort = false
   const deps = load().then(async (d) => {
     const dict = readerDictionary(await d.dictionary())
     const names = new Map<string, string>()
@@ -340,6 +344,7 @@ export function runQuick(
     only = undefined
     engine = null
     hasTranslation = false
+    omitDefaultEffort = false
     loadingEngine = false
     pending.clear()
     stopping = undefined
@@ -447,11 +452,13 @@ export function runQuick(
     return entry.promise
       .then((r) => {
         if (closed || gen !== epoch || !current.has(block.id)) return
+        const sameService = engine && entry.service === serviceKey(engine)
         if (r && 'text' in r && validInline(block, r.text)) {
           // 缓存可以跨服务复用，但只有同一服务的在途成功才说明本次配置可用。
-          if (engine && entry.service === serviceKey(engine)) hasTranslation = true
+          if (sameService) hasTranslation = true
           return deliver(block, r.text, 'cache')
         }
+        if (sameService && r && 'retryLimit' in r && r.rejectedEffort) omitDefaultEffort = true
         // 跟随同一请求的标签页也继承其重试上限，不能把最后一次失败重新当成首发。
         incomplete(task, r && 'text' in r ? null : r)
         if (
@@ -466,7 +473,13 @@ export function runQuick(
       })
   }
   function serviceKey(service: EngineHandle) {
-    return JSON.stringify([service.provider, service.host, service.model, service.params])
+    return JSON.stringify([
+      service.provider,
+      service.host,
+      service.model,
+      service.params,
+      omitDefaultEffort,
+    ])
   }
   function joinShared() {
     if (!active || closed || stopping || !engine || !shared.size) return
@@ -687,6 +700,7 @@ export function runQuick(
           stream.push(delta)
         },
         signal,
+        { omitDefaultEffort },
       )
       stream.end()
       if (signal.aborted) return false
@@ -708,6 +722,8 @@ export function runQuick(
       if (signal.aborted || gen !== epoch) return false
       const e = error instanceof EngineError ? error : new EngineError('network', '连接中断')
       failure = e
+      // 兼容处理只在当前服务会话生效，补发仍走队列，消耗字符并受超限确认约束。
+      if (e.kind === 'unsupported-effort') omitDefaultEffort = true
       if (e.kind === 'rate') {
         send({ type: 'rate' })
         if ((e.retryAfterMs ?? 0) > MAX_RETRY_WAIT_MS)
@@ -726,7 +742,10 @@ export function runQuick(
         ['network', 'timeout', 'server', 'rate'].includes(e.kind) &&
         ++consecutiveFailures >= 4
       )
-        stopping ??= { error: '连续连接失败，请检查翻译服务后重试', setup: false }
+        stopping ??= {
+          error: e.kind === 'timeout' ? e.message : '连续连接失败，请检查翻译服务后重试',
+          setup: false,
+        }
     } finally {
       if (opening && gen === epoch) clearHead()
       // 共享结果一直保留到写入完成，重访不在这段时间内重复请求。
@@ -734,13 +753,16 @@ export function runQuick(
       inflight--
       // 正常结束但缺段、格式不合格或输出截断时缩批补一次。传输结果不明则交给用户。
       const unavailable = failure?.kind === 'rate' || failure?.kind === 'server'
+      const incompatible = failure?.kind === 'unsupported-effort'
       const canRetry =
         !signal.aborted &&
         !stopping &&
         !batch[0]?.retryLimit &&
-        (!failure || (!sample.chunks && (unavailable || emptyReply(failure))))
+        (!failure || (!sample.chunks && (incompatible || unavailable || emptyReply(failure))))
       const outcome: Incomplete = canRetry
-        ? { retryLimit: unavailable ? 8 : Math.min(4, Math.ceil(batch.length / 2)) }
+        ? incompatible
+          ? { retryLimit: 18, rejectedEffort: true }
+          : { retryLimit: unavailable ? 8 : Math.min(4, Math.ceil(batch.length / 2)) }
         : (failure ?? null)
       for (const t of batch) {
         const id = t.block.id
@@ -763,6 +785,7 @@ export function runQuick(
     for (let offset = 0; offset < input.length; offset += 48) {
       if (closed || epoch !== gen) return
       const tasks: Promise<Task>[] = []
+      const items = input.slice(offset, offset + 48)
       for (const {
         id,
         text,
@@ -773,7 +796,7 @@ export function runQuick(
         scope,
         skills,
         retranslate,
-      } of input.slice(offset, offset + 48)) {
+      } of items) {
         if (!current.has(id)) continue
         // 仅在标题或天赋链接已经确认含义时，兼容攻略作者的异拼。
         const choice =
@@ -946,6 +969,16 @@ export function runQuick(
           }
         }),
       )
+      // 链接占位符和段落语境由后台生成。确认前只回传字数，缓存命中后的重译也沿用。
+      if (
+        !closed &&
+        epoch === gen &&
+        items.some((item) => !item.local && (item.inline || item.context))
+      )
+        send({
+          type: 'estimates',
+          sizes: work.filter((t) => t.block.context).map((t) => [t.block.id, taskChars(t)]),
+        })
       schedule()
     }
   }

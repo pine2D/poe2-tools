@@ -50,6 +50,22 @@ const find = (name: string) =>
   Array.from(document.querySelectorAll('a,button')).find(
     (b) => b.textContent === name,
   ) as HTMLElement
+it('等待译文与已经超时分开提示，超时仍可主动重试', async () => {
+  const r = await fixture({ ...idle, active: true, wait: '等待译文' })
+  expect(document.body.textContent).toContain('等待译文')
+  expect(find('暂停翻译')).toBeTruthy()
+  r.destroy()
+  const failed = await fixture({
+    ...idle,
+    failed: 2,
+    remaining: 0,
+    error: '网关超时（504），请稍后重试。',
+    plans: { retry: estimate },
+  })
+  expect(document.body.textContent).toContain('网关超时（504）')
+  expect(find('重试 2 段')).toBeTruthy()
+  failed.destroy()
+})
 it('首次发送原位确认，取消键获焦，Esc 退回原操作，确认前不发送', async () => {
   const { popup, close } = await fixture()
   find('翻译当前攻略').click()

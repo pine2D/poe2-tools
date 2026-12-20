@@ -21,6 +21,7 @@ export interface PopupState {
   orbHidden?: boolean
   consent?: boolean
   error?: string
+  wait?: string
   provider?: string
   done?: number
   total?: number
@@ -54,12 +55,17 @@ interface Row {
   local: boolean
   text: string
   context?: string | undefined
+  estimatedChars?: number
   value?: string
   origin?: string
   skip?: boolean
   error?: string
   refresh?: string
   sent?: boolean
+}
+
+export function estimatedChars(row: Pick<Row, 'estimatedChars' | 'text' | 'context'>) {
+  return row.estimatedChars ?? row.text.length + (row.context?.length ?? 0)
 }
 
 export function popupPlans(
@@ -75,7 +81,7 @@ export function popupPlans(
     const item = plans[name]
     if (name === 'retry') item.approved = (item.approved ?? true) && !!row.sent
     item.count++
-    item.chars += row.text.length + (row.context?.length ?? 0)
+    item.chars += estimatedChars(row)
     ids[name] ??= []
     ids[name].push(row.id)
   }

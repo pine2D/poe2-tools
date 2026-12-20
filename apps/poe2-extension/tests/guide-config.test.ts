@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { resolveConfig, type SettingsValues } from '../src/guide/config'
-import { DEFAULT_PREFS } from '../src/guide/prefs'
+import { DEFAULT_PREFS, prefsFrom } from '../src/guide/prefs'
 import { guideEngine } from '../src/guide/runtime'
 import { createMemoryStore } from '../src/guide/store/memory'
 
@@ -27,6 +27,12 @@ const saved = {
   model: 'm',
   apiKey: 'old',
 }
+
+it('新用户单篇默认四万字符，保留已保存的两万及自定义限额', () => {
+  expect(prefsFrom(undefined).charLimit).toBe(40000)
+  expect(prefsFrom({ charLimit: 20000 }).charLimit).toBe(20000)
+  expect(prefsFrom({ charLimit: 7654 }).charLimit).toBe(7654)
+})
 
 describe('resolveConfig', () => {
   it.each([

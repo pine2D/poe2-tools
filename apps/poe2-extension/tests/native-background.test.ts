@@ -508,6 +508,44 @@ it.each([true, false])(
   },
 )
 
+it.each([true, false])(
+  '发起页暂停后，跟随页只继承同服务已拒绝的推理参数（同服务 %s）',
+  async (same) => {
+    const a = fixture()
+    const b = fixture()
+    let release = () => {}
+    try {
+      if (!same) b.service.model = 'another'
+      a.run.mockImplementationOnce(async () => {
+        await new Promise<void>((resolve) => {
+          release = resolve
+        })
+        throw new EngineError('unsupported-effort', '不支持低推理')
+      })
+      a.sync(['b1'])
+      a.send({ type: 'start' })
+      await vi.waitFor(() => expect(a.run).toHaveBeenCalledOnce())
+      b.sync(['b1'])
+      b.send({ type: 'start' })
+      await vi.waitFor(() => expect(b.loadEngine).toHaveBeenCalledOnce())
+      a.send({ type: 'pause' })
+      release()
+      await b.wait('text', 'b1')
+      expect(a.run).toHaveBeenCalledOnce()
+      expect(b.run).toHaveBeenCalledExactlyOnceWith(
+        expect.anything(),
+        expect.anything(),
+        expect.anything(),
+        { omitDefaultEffort: same },
+      )
+    } finally {
+      release()
+      a.close()
+      b.close()
+    }
+  },
+)
+
 it('同一服务合并在途请求，接口不兼容时跟随的标签页也不重发', async () => {
   const a = fixture(),
     b = fixture()

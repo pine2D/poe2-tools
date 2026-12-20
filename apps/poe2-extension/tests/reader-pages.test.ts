@@ -55,6 +55,7 @@ function reader(
   pending?: Promise<void>,
   reply?: (prompt: string) => Response,
   model = 'test',
+  { auto = true, charLimit = DEFAULT_PREFS.charLimit } = {},
 ) {
   document.body.innerHTML = html
   const bodies: string[] = []
@@ -94,7 +95,7 @@ function reader(
         entries: [],
         abbreviations: [],
       }),
-      prefs: async () => DEFAULT_PREFS,
+      prefs: async () => ({ ...DEFAULT_PREFS, charLimit }),
       stats: {
         hash: 'test',
         ruleVersion: 'v1',
@@ -107,7 +108,7 @@ function reader(
         params: '',
         costText: () => '',
         runner: {
-          run: (messages, onText, signal) =>
+          run: (messages, onText, signal, options) =>
             streamChat(
               {
                 provider: 'custom',
@@ -117,6 +118,7 @@ function reader(
               },
               messages,
               {
+                ...options,
                 signal,
                 onText,
                 fetchImpl: async (_url, init) => {
@@ -159,7 +161,10 @@ function reader(
       }),
     },
     storage: {
-      local: { get: async () => ({ guideAuto: [site], readerConsent: true }), set: vi.fn() },
+      local: {
+        get: async () => ({ guideAuto: auto ? [site] : [], readerConsent: true }),
+        set: vi.fn(),
+      },
       onChanged: { addListener: vi.fn(), removeListener: vi.fn() },
     },
   })
@@ -451,6 +456,7 @@ it.each([
       { timeout: 2600 },
     )
     expect(r.bodies).toHaveLength(1)
+    if (name === '网关超时') expect(r.popup().error).toContain('网关超时')
     if (done) expect(document.querySelector('p')?.textContent).toBe('向前走。')
   } finally {
     r.close()
@@ -1163,7 +1169,68 @@ it('行内链接照常点击，排除内容不混进相邻语境，切回原文�
   }
 })
 
-it('Mobalytics 到 64/113 时一次确认其余 49 段，分批写回且只计实际用量', async () => {
+it('接口拒绝默认低推理时，补发仍计用量、超限等待确认，后续批次沿用兼容参数', async () => {
+  let n = 0
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Keep walking.</p>'),
+    undefined,
+    (prompt) => {
+      if (!n++)
+        return Response.json(
+          { error: { message: 'Unsupported parameter: reasoning_effort' } },
+          { status: 400 },
+        )
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">继续向前。</t>`])
+    },
+    'unknown',
+    { charLimit: 14 },
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().offer).toMatchObject({ count: 1, retryCount: 1 }))
+    expect(r.bodies).toHaveLength(1)
+    expect(JSON.parse(r.bodies[0] ?? '{}').reasoning_effort).toBe('low')
+    expect(r.popup('approve', r.popup().offer?.stamp).ok).toBe(true)
+    await vi.waitFor(() => expect(r.popup()).toMatchObject({ done: 1, used: 26, failed: 0 }))
+    expect(r.bodies).toHaveLength(2)
+    expect(JSON.parse(r.bodies[1] ?? '{}')).not.toHaveProperty('reasoning_effort')
+    document.querySelector('#main-article')?.insertAdjacentHTML('beforeend', '<p>Turn around.</p>')
+    await vi.waitFor(() => expect(r.popup().offer?.count).toBe(1))
+    expect(r.popup('approve', r.popup().offer?.stamp).ok).toBe(true)
+    await vi.waitFor(() => expect(r.popup().done).toBe(2))
+    expect(JSON.parse(r.bodies[2] ?? '{}')).not.toHaveProperty('reasoning_effort')
+  } finally {
+    r.close()
+  }
+})
+
+it('开始、重译确认使用后台实际正文和链接语境长度，重复段落只算一次', async () => {
+  const p = '<p>Use <a href="#skill">Fireball</a> for the first wave, then run away.</p>'
+  const r = reader(
+    'mobalytics',
+    `<main><section><h2>Build Overview</h2>${p}${p}<p>Stay outside.</p></section></main>`,
+    undefined,
+    undefined,
+    'unknown',
+    { auto: false },
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().plans?.start?.count).toBe(2))
+    const plan = r.popup().plans?.start
+    expect(r.bodies).toHaveLength(0)
+    expect(r.popup('start', plan?.stamp).ok).toBe(true)
+    await vi.waitFor(() => expect(r.popup().done).toBe(2))
+    const cost = r.popup().used
+    expect(r.bodies.join('')).toContain('<context for=')
+    expect(plan?.chars).toBe(cost)
+    expect(r.popup().plans?.force?.chars).toBe(cost)
+  } finally {
+    r.close()
+  }
+})
+
+it('Mobalytics 保留旧两万限额，64/113 时一次确认其余 49 段，分批写回且只计实际用量', async () => {
   // 弹窗和浮球不计本地汉化的标题。前 64 段共 19,968 字符，余下的短段也需要拆成多批。
   const paragraphs = Array.from({ length: 113 }, (_, i) => {
     const name = String.fromCharCode(97 + Math.floor(i / 26), 97 + (i % 26))
@@ -1173,6 +1240,10 @@ it('Mobalytics 到 64/113 时一次确认其余 49 段，分批写回且只计�
   const r = reader(
     'mobalytics',
     `<main><section><h2>Build Overview</h2>${paragraphs.map((s) => `<p>${s}</p>`).join('')}</section></main>`,
+    undefined,
+    undefined,
+    'test',
+    { charLimit: 20000 },
   )
   try {
     await vi.waitFor(() =>
