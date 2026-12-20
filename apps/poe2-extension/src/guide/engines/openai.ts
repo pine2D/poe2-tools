@@ -25,6 +25,7 @@ export type EngineErrorKind =
   | 'timeout'
   | 'server'
   | 'bad-request'
+  | 'translation-format'
   | 'unsupported-effort'
   | 'empty'
   | 'output-limit'
@@ -136,7 +137,8 @@ const REDIRECTED = '服务地址发生跳转，已拒绝发送'
 function rejectsEffort(detail: string) {
   let message = detail
   try {
-    const { error } = JSON.parse(detail)
+    const body = JSON.parse(detail)
+    const error = body?.error ?? body
     if (error?.param) return error.param === 'reasoning_effort'
     if (typeof error?.message !== 'string') return false
     message = error.message
@@ -148,7 +150,9 @@ function rejectsEffort(detail: string) {
     /(?:unsupported|unknown|unrecognized|does not support|不支持)\s*(?:parameter|argument|field|value|参数)?\s*[:：]?\s*\breasoning_effort\b/i.test(
       text,
     ) ||
-    /\breasoning_effort\b\s*(?:is\s+)?(?:unsupported|not supported|not allowed|不支持)/i.test(text)
+    /\breasoning_effort\b(?:\s*=\s*low\b)?\s*(?:is\s+)?(?:unsupported|not supported|not allowed|不支持)/i.test(
+      text,
+    )
   )
 }
 

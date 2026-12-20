@@ -429,21 +429,18 @@ export function createController(deps: ControllerDeps): Controller {
         }
         let streamed = ''
         const received = new Map<string, string>()
-        const splitter = createTagSplitter(
-          chunk.map((b) => b.id),
-          (id, raw) => {
-            if (!live()) return
-            const b = chunk.find((x) => x.id === id)
-            if (!b) return
-            received.set(id, raw)
-            const accepted = acceptTranslation(b, raw, null)
-            if (!accepted.accepted) markFailed(run, id, 'failed', accepted.reason)
-            else {
-              view.setBlockState(id, 'pending')
-              deps.quick?.preview(id, accepted.text)
-            }
-          },
-        )
+        const splitter = createTagSplitter(chunk, (id, raw) => {
+          if (!live()) return
+          const b = chunk.find((x) => x.id === id)
+          if (!b) return
+          received.set(id, raw)
+          const accepted = acceptTranslation(b, raw, null)
+          if (!accepted.accepted) markFailed(run, id, 'failed', accepted.reason)
+          else {
+            view.setBlockState(id, 'pending')
+            deps.quick?.preview(id, accepted.text)
+          }
+        })
         try {
           view.setBusy(true, 'translating')
           const result = await engine.runner.run(

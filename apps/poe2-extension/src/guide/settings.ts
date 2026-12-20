@@ -1,6 +1,7 @@
+import { createTagSplitter } from '@poe2-tools/guide-core'
 import { guideChrome } from './chrome'
 import { resolveConfig } from './config'
-import { type EngineConfig, streamChat } from './engines/openai'
+import { type EngineConfig, EngineError, streamChat } from './engines/openai'
 import { type GuidePrefs, limitError } from './prefs'
 import type { GuideStore } from './store/types'
 import { createSettingsView } from './view-settings'
@@ -103,7 +104,10 @@ export function serviceSettings(
 
 export async function testService(config: EngineConfig, signal: AbortSignal) {
   try {
-    let reply = ''
+    let translated = false
+    const splitter = createTagSplitter([{ id: 'b1', protectedText: 'Fire Damage' }], (_, text) => {
+      translated = text !== '译文' && /^[^<>]*\p{Script=Han}[^<>]*$/u.test(text)
+    })
     const result = await streamChat(
       config,
       [
@@ -115,16 +119,16 @@ export async function testService(config: EngineConfig, signal: AbortSignal) {
       ],
       {
         signal,
-        onText: (delta) => {
-          reply += delta
-        },
+        onText: splitter.push,
       },
     )
-    if (
-      result.finishReason === 'length' ||
-      !/<t id="b1">[^<>]*[\u3400-\u9fff][^<>]*<\/t>/.test(reply)
-    )
-      throw Error('服务已响应，但未返回可用的中文译文。请检查模型和请求参数。')
+    if (result.finishReason === 'length')
+      throw new EngineError('output-limit', '测试译文被截断，请调高输出上限或降低推理强度。')
+    if (!translated)
+      throw new EngineError(
+        'translation-format',
+        '服务已响应，但未按格式返回中文译文。请重试或更换模型。',
+      )
     return '连接正常。'
   } catch (error) {
     if (signal.aborted) throw signal.reason

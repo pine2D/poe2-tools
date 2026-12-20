@@ -9,6 +9,7 @@ import {
 } from '../src/guide/engines/openai'
 import { DEEPSEEK, deepseekPeak, estimateCost } from '../src/guide/engines/presets'
 import { withRetry } from '../src/guide/engines/retry'
+import { testService } from '../src/guide/settings'
 
 const sse = (events: string[]) =>
   new Response(
@@ -22,6 +23,30 @@ const sse = (events: string[]) =>
   )
 const cfg = { ...DEEPSEEK, apiKey: 'sk-secret-123456' }
 const msgs = [{ role: 'user' as const, content: 'hi' }]
+
+it.each([
+  ['<s id="b1">火焰伤害</s>', 'stop', 'ok'],
+  ['<s id="b1">火焰傷害</t>', 'stop', 'ok'],
+  ['<s id="b1">Fire Damage</s>', 'stop', 'translation-format'],
+  ['<t id="b1">译文</t>', 'stop', 'translation-format'],
+  ['<t id="b1">火焰伤害</t>', 'length', 'output-limit'],
+])('连接测试复用正文分段检查，失败也只发一次 %#', async (content, finish, expected) => {
+  const fetch = vi.fn(async () =>
+    Response.json({ choices: [{ message: { content }, finish_reason: finish }] }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  try {
+    const test = testService(
+      { ...cfg, provider: 'custom', baseUrl: 'https://example.invalid' },
+      new AbortController().signal,
+    )
+    if (expected === 'ok') await expect(test).resolves.toBe('连接正常。')
+    else await expect(test).rejects.toMatchObject({ kind: expected })
+    expect(fetch).toHaveBeenCalledOnce()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
 const okEvent = 'data: {"choices":[{"delta":{"content":"译文"}}]}\n\n'
 
 describe('endpoint', () => {
@@ -607,8 +632,11 @@ it('显式推理设置不与服务自带的思考开关或温度叠加', () => {
 it.each([
   [400, 'Unsupported parameter: reasoning_effort', {}, 'unsupported-effort'],
   [422, 'reasoning_effort is not supported', {}, 'unsupported-effort'],
+  [400, "reasoning_effort='low' is not supported for this model.", {}, 'unsupported-effort'],
+  [400, "reasoning_effort='high' is not supported", {}, 'bad-request'],
   [400, 'Unsupported parameter: reasoning_effort', { reasoning_effort: 'low' }, 'bad-request'],
   [400, 'Unsupported parameter: response_format', {}, 'bad-request'],
+  [400, "Unsupported parameter: top_p. Request reasoning_effort='low'", {}, 'bad-request'],
   [400, 'Unsupported parameter: top_p. Input {"reasoning_effort":"low"}', {}, 'bad-request'],
   [400, "Unknown parameter: 'reasoning_effort'", {}, 'unsupported-effort'],
   [400, 'Invalid request', {}, 'bad-request'],
@@ -627,3 +655,25 @@ it.each([
     expect(fetchImpl).toHaveBeenCalledOnce()
   },
 )
+
+it.each([
+  [{ message: "reasoning_effort='low' is not supported" }, 'unsupported-effort'],
+  [{ message: 'Unknown parameter: reasoning_effort', param: 'tools' }, 'bad-request'],
+  [{ message: 'Unsupported parameter: tools', input: { reasoning_effort: 'low' } }, 'bad-request'],
+  [
+    { error: { message: 'Invalid tools' }, message: 'Unsupported parameter: reasoning_effort' },
+    'bad-request',
+  ],
+  [{ message: 'Invalid request', param: 'reasoning_effort' }, 'unsupported-effort'],
+  [{ message: 42 }, 'bad-request'],
+] as const)('从接口明确的错误字段判断默认低推理是否被拒绝 %#', async (body, kind) => {
+  const fetchImpl = vi.fn(async () => Response.json(body, { status: 422 }))
+  await expect(
+    streamChat({ ...cfg, provider: 'custom' }, msgs, {
+      signal: new AbortController().signal,
+      onText: vi.fn(),
+      fetchImpl,
+    }),
+  ).rejects.toMatchObject({ kind })
+  expect(fetchImpl).toHaveBeenCalledOnce()
+})

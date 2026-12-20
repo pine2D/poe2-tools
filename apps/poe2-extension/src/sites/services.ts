@@ -423,7 +423,13 @@ export function servicePanel(options: ServiceOptions) {
             // 只显示扩展生成的提示，不把服务返回的错误正文带进设置页。
             if (
               error instanceof EngineError &&
-              ['timeout', 'empty', 'output-limit', 'unsupported-effort'].includes(error.kind)
+              [
+                'timeout',
+                'empty',
+                'output-limit',
+                'unsupported-effort',
+                'translation-format',
+              ].includes(error.kind)
             ) {
               if (error.kind === 'unsupported-effort') {
                 advanced.open = true

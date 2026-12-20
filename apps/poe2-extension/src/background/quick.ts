@@ -34,14 +34,13 @@ type Input = {
   inline?: boolean | 'fixed'
   context?: string
 }
-type Task = {
+// 有 retryLimit 表示已用掉一次自动补发机会，同时限制补发的批量。
+type Retry = { retryLimit: number; slots?: string[]; rejectedEffort?: boolean }
+type Task = Partial<Retry> & {
   block: PreparedBlock
   hash: string
   force: boolean
   previousHash?: string | undefined
-  // 有值表示已用掉一次自动补发机会，同时限制补发的批量。
-  retryLimit?: number
-  slots?: string[]
 }
 type Result = { text: string; issues: Issue[] }
 const taskChars = ({ block }: Task) => block.source.length + (block.context?.text.length ?? 0)
@@ -74,19 +73,19 @@ function fixedOrderHint(batch: readonly Task[], locale: Locale) {
     if (b.context?.fingerprint !== 'inline-fixed') continue
     const marks = inlineMarks(b)
     if (marks.length > 1) rows.push(`${b.id} → ${marks.join(' ')}`)
-    if (slots) repair.push(b.id)
+    if (slots) repair.push(`${b.id}（${slots.length} 项）`)
   }
   if (!rows.length) return ''
   return (
     '\n以下段落的行内链接位置固定。所列占位符（含强调边界和换行）必须按给定顺序各出现一次。其余占位符也要保留。调整两端和中间的中文，不输出顺序表。\n' +
     rows.join('\n') +
     (repair.length
-      ? `\n仅段号 ${repair.join('、')} 按格补译。原数组交替排列文字、链接、文字、链接、文字。按原位置改写中文，可在文字格之间调整表达。两个链接必须留在原下标，作用方向不能变，数字占位符照抄。在对应的 <t> 内只输出含五个字符串的 JSON 数组，空位用空字符串。例如 ["用","⟦0⟧","${locale === 'zh-TW' ? '替換' : '替换'}","⟦1⟧","。"]。其他段仍输出正文。`
-      : '\n遇到倒装，可先说第一项，再说明它与第二项的关系或适用条件。')
+      ? `\n仅段号 ${repair.join('、')} 按格补译。在对应的 <t> 内输出与原数组等长的 JSON 字符串数组。文字和链接交替，首尾是文字，空位用空字符串。每个链接都留在原下标，只改写文字，可跨格调整表达，保留数字占位符、动作对象和先后顺序。例如两个链接可写成 ["用","⟦0⟧","${locale === 'zh-TW' ? '替換' : '替换'}","⟦1⟧","。"]。其他段仍输出正文。`
+      : '\n遇到倒装，按原顺序说明各项的关系。例如 A before B 写成“先 A，再 B”，不要写成“在 B 之前 A”。')
   )
 }
 
-// 只对确实换序的双链接句换一种补译方式。强调、换行、带标注的词缀仍走原流程。
+// 仅对换序的固定链接按格补译。强调、换行、带标注的词缀仍走原流程。
 function linkSlots(block: PreparedBlock) {
   if (
     block.context?.fingerprint !== 'inline-fixed' ||
@@ -95,25 +94,25 @@ function linkSlots(block: PreparedBlock) {
   )
     return
   const marks = inlineMarks(block)
-  if (marks.length !== 2 || block.tokens.some((s) => /^〚(?:[+-]\d+|line break)〛$/.test(s))) return
+  if (marks.length < 2 || block.tokens.some((s) => /^〚(?:[+-]\d+|line break)〛$/.test(s))) return
   const slots = ['']
   for (const part of block.protectedText.split(/(⟦\d+⟧)/)) {
-    if (marks.includes(part)) slots.push(part, '')
+    if (part === marks[(slots.length - 1) / 2]) slots.push(part, '')
     else slots[slots.length - 1] += part
   }
-  return slots.length === 5 ? slots : undefined
+  return slots.length === marks.length * 2 + 1 ? slots : undefined
 }
 
 // 不能靠交换链接、补缺项来凑齐译文。拼好后仍由原来的占位、格式和行内顺序检查验收。
 function readLinkSlots(value: string, source: string[]) {
+  // 服务也可能沿用首轮的正文格式。只接受不含数组、引号或代码围栏的纯文本，不能把损坏的数组写回。
+  if (!/[[\]{}"\\`~]/.test(value)) return /\p{Script=Han}/u.test(value) ? value : undefined
   try {
     const slots: unknown = JSON.parse(value)
     if (
       !Array.isArray(slots) ||
-      slots.length !== 5 ||
-      slots.some((s) => typeof s !== 'string') ||
-      slots[1] !== source[1] ||
-      slots[3] !== source[3]
+      slots.length !== source.length ||
+      slots.some((s, i) => typeof s !== 'string' || (i % 2 === 1 && s !== source[i]))
     )
       return
     const text = slots.join('')
@@ -138,10 +137,7 @@ function validInline(block: PreparedBlock, text: string) {
     text.replace(/〚\+(\d+)〛[^〚〛]+〚-\1〛/g, '').replace(/〚(?![+-]\d+〛)[^〚〛]+〛/g, ''),
   )
 }
-type Incomplete =
-  | EngineError
-  | { retryLimit: number; slots?: string[]; rejectedEffort?: boolean }
-  | null
+type Incomplete = EngineError | Retry | { message: string } | null
 type SharedResult = Result | Incomplete
 type SharedRequest = {
   owner: symbol
@@ -364,11 +360,12 @@ export function runQuick(
         ...(unsent.length && { unsent }),
       })
   }
-  // 优先投递尚未尝试的正文，失败项在本轮其余内容后合并补发。
-  const rank = (id: string) =>
-    (foreground ? 0 : 200000) +
-    (pending.get(id)?.retryLimit ? 100000 : 0) +
-    (ranks.get(id) ?? 50000)
+  // 接口拒绝参数时还没开始翻译，保留正文的阅读顺序。其他失败段仍在本轮正文之后合并补发。
+  const rank = (id: string) => {
+    const task = pending.get(id)
+    const later = task?.retryLimit && !task.rejectedEffort
+    return (foreground ? 0 : 200000) + (later ? 100000 : 0) + (ranks.get(id) ?? 50000)
+  }
   const sorted = () =>
     Array.from(pending.keys())
       .filter((id) => current.has(id) && (!only || only.has(id)))
@@ -443,7 +440,7 @@ export function runQuick(
     else
       emit(id, {
         type: 'failed',
-        message: outcome instanceof EngineError ? outcome.message : '译文不完整',
+        message: outcome && 'message' in outcome ? outcome.message : '译文缺失或格式有误，请重试。',
       })
   }
   function follow(task: Task, entry: SharedRequest, gen: number) {
@@ -463,7 +460,10 @@ export function runQuick(
         incomplete(task, r && 'text' in r ? null : r)
         if (
           r instanceof EngineError &&
-          (r.kind === 'bad-request' || r.kind === 'refused' || (!hasTranslation && emptyReply(r)))
+          (r.kind === 'bad-request' ||
+            r.kind === 'translation-format' ||
+            r.kind === 'refused' ||
+            (!hasTranslation && emptyReply(r)))
         )
           stopping = { error: r.message, setup: r.kind === 'bad-request' }
       })
@@ -602,7 +602,7 @@ export function runQuick(
       slots ? { ...block, protectedText: JSON.stringify(slots) } : block,
     )
     const hasSlots = batch.some((t) => t.slots)
-    const reordered = new Map<string, string[]>()
+    const reordered = new Map<string, string[] | undefined>()
     for (const {
       block: { id },
       hash,
@@ -629,43 +629,39 @@ export function runQuick(
     }
     const started = performance.now()
     const elapsed = () => Math.round(performance.now() - started)
-    const stream = createTagSplitter(
-      blocks.map((b) => b.id),
-      (id, value) => {
-        const task = batch.find((t) => t.block.id === id)
-        if (!task || closed || epoch !== gen) return
-        sample.closed ??= elapsed()
-        // 分隔器只交付显式闭合的段落。尾段断流或被截断不能撤回前面通过校验的译文。
-        const { block, hash } = task
-        // 同批普通段可能受示例影响也被写成数组，不能把数组当正文交付。
-        if (hasSlots && !task.slots && /^\s*(?:```|~~~|\[\s*["'])/.test(value)) return
-        const text = task.slots ? readLinkSlots(value, task.slots) : value
-        if (!text) return
-        const r = acceptTranslation(block, text, null)
-        if (!r.accepted) return
-        if (!validInline(block, r.text)) {
-          const slots = !task.retryLimit && linkSlots(block)
-          if (slots) reordered.set(id, slots)
-          return
-        }
-        sample.accepted ??= elapsed()
-        hasTranslation = true
-        deliver(block, r.text, 'engine', r.issues)
-        const entry = shared.get(hash)
-        // 旧请求仍可交付给原标签页，但不能覆盖后来主动重译的结果。
-        if (entry?.owner === owner) {
-          entry.result = r
-          writes.push(d.store.putCached({ hash, text: r.text, issues: r.issues }).catch(() => {}))
-        }
-        finish.get(id)?.(r)
-        finish.delete(id)
-        if (opening && current.has(id) && headTimer !== undefined) {
-          // 先处理同一帧携带的拒绝信号，再开放后续批次。
-          clearHead()
-          headTimer = setTimeout(continuePage, 0)
-        }
-      },
-    )
+    const stream = createTagSplitter(blocks, (id, value) => {
+      const task = batch.find((t) => t.block.id === id)
+      if (!task || closed || epoch !== gen) return
+      sample.closed ??= elapsed()
+      // 分隔器只交付显式闭合的段落。尾段断流或被截断不能撤回前面通过校验的译文。
+      const { block, hash } = task
+      // 同批普通段可能受示例影响也被写成数组，不能把数组当正文交付。
+      if (hasSlots && !task.slots && /^\s*(?:```|~~~|\[\s*["'])/.test(value)) return
+      const text = task.slots ? readLinkSlots(value, task.slots) : value
+      if (!text) return
+      const r = acceptTranslation(block, text, null)
+      if (!r.accepted) return
+      if (!validInline(block, r.text)) {
+        reordered.set(id, task.retryLimit ? undefined : linkSlots(block))
+        return
+      }
+      sample.accepted ??= elapsed()
+      hasTranslation = true
+      deliver(block, r.text, 'engine', r.issues)
+      const entry = shared.get(hash)
+      // 旧请求仍可交付给原标签页，但不能覆盖后来主动重译的结果。
+      if (entry?.owner === owner) {
+        entry.result = r
+        writes.push(d.store.putCached({ hash, text: r.text, issues: r.issues }).catch(() => {}))
+      }
+      finish.get(id)?.(r)
+      finish.delete(id)
+      if (opening && current.has(id) && headTimer !== undefined) {
+        // 先处理同一帧携带的拒绝信号，再开放后续批次。
+        clearHead()
+        headTimer = setTimeout(continuePage, 0)
+      }
+    })
     let failure: EngineError | undefined
     inflight++
     try {
@@ -716,7 +712,7 @@ export function runQuick(
         result.finishReason !== 'length' &&
         !(blocks.length === 1 && blocks[0] && stream.hasOpening(blocks[0].id))
       )
-        throw new EngineError('bad-request', '模型未按段落返回译文，请检查模型和请求参数。')
+        throw new EngineError('translation-format', '无法识别译文的分段格式，请重试或更换模型。')
       consecutiveFailures = 0
     } catch (error) {
       if (signal.aborted || gen !== epoch) return false
@@ -728,8 +724,13 @@ export function runQuick(
         send({ type: 'rate' })
         if ((e.retryAfterMs ?? 0) > MAX_RETRY_WAIT_MS)
           stopping ??= { error: e.message, setup: false }
-      } else if (['auth', 'bad-request', 'balance', 'refused'].includes(e.kind))
-        stopping = { error: e.message, setup: e.kind !== 'refused' }
+      } else if (
+        ['auth', 'bad-request', 'balance', 'refused', 'translation-format'].includes(e.kind)
+      )
+        stopping = {
+          error: e.message,
+          setup: e.kind !== 'refused' && e.kind !== 'translation-format',
+        }
       // 首次就是空回复时不盲目重发。明确的输出截断可缩批一次，仍无正文则停。
       if (emptyReply(e)) {
         consecutiveFailures++
@@ -769,7 +770,10 @@ export function runQuick(
         if (shared.get(t.hash)?.owner === owner) shared.delete(t.hash)
         if (!finish.has(id)) continue
         const slots = reordered.get(id)
-        const next = slots && outcome && 'retryLimit' in outcome ? { ...outcome, slots } : outcome
+        let next = outcome
+        if (slots && outcome && 'retryLimit' in outcome) next = { ...outcome, slots }
+        else if (!outcome && (t.slots || reordered.has(id)))
+          next = { message: '译文的链接顺序或格式有误，请重试。' }
         finish.get(id)?.(next)
         if (gen !== epoch || !current.has(id) || closed) continue
         incomplete(t, next)

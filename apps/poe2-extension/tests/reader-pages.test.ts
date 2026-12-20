@@ -735,6 +735,71 @@ it('全部重试按失败段集合发出，不附带刚展开的正文', async (
   }
 })
 
+it('首批三句用输入标签返回中文时直接写回，继续下一批且能还原', async () => {
+  const r = reader(
+    'mobalytics',
+    '<main><section><h2>Build Overview</h2><p>Fast clear</p><p>Looks great</p><p>Needs charges</p><p>Walk forward.</p></section></main>',
+    undefined,
+    (prompt) =>
+      replayFrames(
+        [...prompt.matchAll(/<s id="([^"]+)">/g)].flatMap(([, id]) => [
+          `<s id="${id}">继续`,
+          '前进。</',
+          's>',
+        ]),
+      ),
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup()).toMatchObject({ done: 4, failed: 0, cached: 0 }))
+    expect(
+      r.bodies.map((body) => JSON.parse(body).messages[1].content.match(/<s id=/g).length),
+    ).toEqual([3, 1])
+    expect([...document.querySelectorAll('p')].map((p) => p.textContent)).toEqual(
+      Array(4).fill('继续前进。'),
+    )
+    r.command('toggle')
+    expect(document.querySelector('p')?.textContent).toBe('Fast clear')
+  } finally {
+    r.close()
+  }
+})
+
+it.each(['原文回显', '没有段号'])(
+  '%s 只发一次，提示分段问题，不将重试引向服务设置',
+  async (kind) => {
+    const r = reader('maxroll', maxroll('<p>Walk ahead.</p>'), undefined, (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([kind === '原文回显' ? `<s id="${id}">Walk ahead.</s>` : '向前走。'])
+    })
+    try {
+      await vi.waitFor(() =>
+        expect(r.command('status')).toMatchObject({ active: false, failed: 1, setup: false }),
+      )
+      expect(r.popup().error).toContain('分段')
+      expect(document.querySelector('#main-article p')?.textContent).toBe('Walk ahead.')
+      expect(r.bodies).toHaveLength(1)
+    } finally {
+      r.close()
+    }
+  },
+)
+
+it('输入标签内的译文仍须保留数字，失败提示区别于链接换序', async () => {
+  const r = reader('maxroll', maxroll('<p>Wait for 10 seconds.</p>'), undefined, (prompt) => {
+    const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+    return replayFrames([`<s id="${id}">稍等。</s>`])
+  })
+  try {
+    await vi.waitFor(() => expect(r.popup().failed).toBe(1))
+    expect(r.popup().error).toContain('格式')
+    expect(r.popup().error).not.toContain('链接')
+    expect(document.querySelector('#main-article p')?.textContent).toBe('Wait for 10 seconds.')
+    expect(r.bodies).toHaveLength(2)
+  } finally {
+    r.close()
+  }
+})
+
 it('整段英文回显不报完成，也不自动付费重发', async () => {
   const r = reader(
     'maxroll',
@@ -925,6 +990,72 @@ it.each([
     }
   },
 )
+
+it.each([
+  ['按格返回', true],
+  ['直接返回正文', true],
+  ['链接仍旧倒序', false],
+  ['数组残缺', false],
+] as const)('五个链接倒装后只补译该段，恢复顺序才写回，%s', async (mode, correct) => {
+  const source = 'Use A, then B, then A. Press C before B.'
+  const links = source.replace(/\b[ABC]\b/g, (name) => `<a href="#${name}">${name}</a>`)
+  let calls = 0
+  const r = reader(
+    'mobalytics',
+    `<main><section><h2>Build Overview</h2><p>Wait first.</p><p>${links}</p></section></main>`,
+    undefined,
+    (prompt) => {
+      const parts = [...prompt.matchAll(/<s id="([^"]+)">([\s\S]*?)<\/s>/g)]
+      if (++calls === 1)
+        return replayFrames(
+          parts.map(
+            ([, id, value]) =>
+              `<t id="${id}">${value?.includes('Wait') ? '先等待。' : '用⟦0⟧，再用⟦1⟧和⟦2⟧。用⟦4⟧前先按⟦3⟧。'}</t>`,
+          ),
+        )
+      const reply = [
+        '用',
+        '⟦0⟧',
+        '，再用',
+        '⟦1⟧',
+        '和',
+        '⟦2⟧',
+        '。先按',
+        '⟦3⟧',
+        '，再用',
+        '⟦4⟧',
+        '。',
+      ]
+      if (mode === '链接仍旧倒序') reply.splice(7, 3, '⟦4⟧', '，再用', '⟦3⟧')
+      const answer = mode === '直接返回正文' ? reply.join('') : JSON.stringify(reply)
+      return replayFrames([
+        `<t id="${parts[0]?.[1]}">${mode === '数组残缺' ? answer.slice(1) : answer}</t>`,
+      ])
+    },
+  )
+  try {
+    const p = document.querySelectorAll('p')[1]
+    const anchors = [...(p?.querySelectorAll('a') ?? [])]
+    await vi.waitFor(() =>
+      expect(r.popup()).toMatchObject({ done: correct ? 2 : 1, failed: correct ? 0 : 1 }),
+    )
+    expect(calls).toBe(2)
+    const retry = JSON.parse(r.bodies[1] ?? '{}').messages
+    expect(retry[1].content).not.toContain('Wait first')
+    expect(retry[1].content).toContain(
+      '["Use ","⟦0⟧",", then ","⟦1⟧",", then ","⟦2⟧",". Press ","⟦3⟧"," before ","⟦4⟧","."]',
+    )
+    expect(retry[0].content).toContain('11')
+    expect(p?.textContent).toBe(correct ? '用A，再用B和A。先按C，再用B。' : source)
+    expect(anchors).toHaveLength(5)
+    for (const [i, a] of anchors.entries()) expect(p?.querySelectorAll('a')[i]).toBe(a)
+    if (!correct) expect(r.popup().error).toContain('链接顺序')
+    r.command('toggle')
+    expect(p?.textContent).toBe(source)
+  } finally {
+    r.close()
+  }
+})
 
 it('原页请求固定两个链接的顺序，拒绝换序结果，网页追加后不颠倒原文', async () => {
   const r = reader(
@@ -1169,18 +1300,52 @@ it('行内链接照常点击，排除内容不混进相邻语境，切回原文�
   }
 })
 
-it('接口拒绝默认低推理时，补发仍计用量、超限等待确认，后续批次沿用兼容参数', async () => {
+it('默认参数被拒绝时保留首屏优先级，先补回当前三句再发后文', async () => {
+  const groups: string[][] = []
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Walk ahead.</p><p>Take cover.</p><p>Wait here.</p><p>Enter the room.</p>'),
+    undefined,
+    (prompt) => {
+      const parts = [...prompt.matchAll(/<s id="([^"]+)">([^<]+)<\/s>/g)]
+      groups.push(parts.map((m) => m[2] ?? ''))
+      if (groups.length === 1)
+        return Response.json(
+          { message: "reasoning_effort='low' is not supported" },
+          { status: 400 },
+        )
+      return replayFrames(parts.map(([, id]) => `<t id="${id}">继续向前。</t>`))
+    },
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup()).toMatchObject({ done: 4, failed: 0 }))
+    const first = ['Walk ahead.', 'Take cover.', 'Wait here.']
+    expect(groups).toEqual([first, first, ['Enter the room.']])
+    expect(r.bodies.map((body) => JSON.parse(body).reasoning_effort)).toEqual([
+      'low',
+      undefined,
+      undefined,
+    ])
+  } finally {
+    r.close()
+  }
+})
+
+it.each([
+  { error: { message: 'Unsupported parameter: reasoning_effort' } },
+  {
+    object: 'error',
+    message: "reasoning_effort='low' is not supported for this model.",
+    param: null,
+  },
+])('接口拒绝默认低推理时，补发仍计用量、超限等待确认，后续批次沿用兼容参数 %#', async (error) => {
   let n = 0
   const r = reader(
     'maxroll',
     maxroll('<p>Keep walking.</p>'),
     undefined,
     (prompt) => {
-      if (!n++)
-        return Response.json(
-          { error: { message: 'Unsupported parameter: reasoning_effort' } },
-          { status: 400 },
-        )
+      if (!n++) return Response.json(error, { status: 400 })
       const id = prompt.match(/<s id="([^"]+)">/)?.[1]
       return replayFrames([`<t id="${id}">继续向前。</t>`])
     },

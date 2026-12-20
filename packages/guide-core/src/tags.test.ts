@@ -44,3 +44,38 @@ it('不把输入 s/s 回显、嵌套段落或未知段号当作有效译文', ()
   expect(got).toEqual(['c=丙'])
   expect(s.end()).toEqual(['a', 'b'])
 })
+
+it('沿用输入标签的中文译文在任意分片处均可闭合，仍只收已请求的首份结果', () => {
+  const raw = '<s id="x">多余</s><s id="a">大剑很帅</s><t id="a">重复</t><t id="b">继续</t>'
+  for (let i = 0; i <= raw.length; i++) {
+    const got: string[] = []
+    const s = createTagSplitter(
+      [
+        { id: 'a', protectedText: 'A sword looks cool' },
+        { id: 'b', protectedText: 'Go on' },
+      ],
+      (id, value) => got.push(`${id}=${value}`),
+    )
+    s.push(raw.slice(0, i))
+    s.push(raw.slice(i))
+    expect(got).toEqual(['a=大剑很帅', 'b=继续'])
+    expect(s.end()).toEqual([])
+  }
+})
+
+it('沿用输入标签时拒绝英文、夹杂中文的原文回显、错误闭合和未闭合内容，不占用正确译文的段号', () => {
+  const got: string[] = []
+  const s = createTagSplitter(
+    [
+      { id: 'a', protectedText: 'Go to 营地.' },
+      { id: 'b', protectedText: 'Wait here.' },
+    ],
+    (_, value) => got.push(value),
+  )
+  s.push('<s id="a">Go  to 营地.</s><s id="b">Still waiting</s><t id="b">等待</s>')
+  s.push('<s id="unknown"><s id="a">嵌套</s>')
+  s.push('<s id="b">另一段嵌套</s></s>')
+  s.push('<s id="a">前往营地。</s><s id="b">等待')
+  expect(got).toEqual(['前往营地。'])
+  expect(s.end()).toEqual(['b'])
+})
