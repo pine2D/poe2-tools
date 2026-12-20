@@ -278,6 +278,147 @@ it('Domistae 对话、人名和奖励一并翻译，原节点与按钮保持不�
   }
 })
 
+it('列表中的动作和嵌套链接整句发送，序号、链接与空容器原位保留', async () => {
+  const row =
+    '<li><span>1</span><span><span>Stage </span><a href="#item">Ancient tablets</a><span></span></span></li>'
+  const r = reader(
+    'poe2',
+    `<div class="entry-content"><ol>${row}</ol>${excluded}</div>`,
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">备好⟦0⟧。</t>`])
+    },
+  )
+  try {
+    const anchor = document.querySelector('li a')
+    await vi.waitFor(() => expect(r.bodies.length).toBeGreaterThan(0))
+    const prompt = JSON.parse(r.bodies[0] ?? '{}').messages[1].content
+    expect(prompt).toContain('Stage ⟦0⟧</s>')
+    expect(prompt).toContain('"name":"Ancient tablets"')
+    expect(prompt).not.toContain('Excluded')
+    await vi.waitFor(() =>
+      expect(document.querySelector('li')?.textContent).toBe('1备好Ancient tablets。'),
+    )
+    expect(r.bodies).toHaveLength(1)
+    r.command('toggle')
+    expect(document.querySelector('li')?.outerHTML).toBe(row)
+    expect(document.querySelector('li a')).toBe(anchor)
+    r.command('toggle')
+    expect(document.querySelector('li')?.textContent).toBe('1备好Ancient tablets。')
+  } finally {
+    r.close()
+  }
+})
+
+it('任务指令丢失动作时保留奖励和译文，只提示核对，不补发', async () => {
+  const row =
+    '<div class="step-content">Speak to <span class="npc">Rian</span> <span class="reward-tag">Skill Gem</span></div>'
+  const r = reader(
+    'domistae',
+    `<div class="index-container"><div class="step">${row}</div></div>`,
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">与⟦0⟧Rian⟦1⟧ ⟦2⟧技能宝石⟦3⟧</t>`])
+    },
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().done).toBe(1))
+    expect(r.command('status')).toMatchObject({ review: 1, failed: 0 })
+    expect(r.bodies).toHaveLength(1)
+    expect(document.querySelector('.reward-tag')?.textContent).toBe('技能宝石')
+    r.command('toggle')
+    expect(document.querySelector('.step-content')?.outerHTML).toBe(row)
+  } finally {
+    r.close()
+  }
+})
+
+it('同一句按本节区分库存和词缀池，隔离下一节和隐藏说明，不外发旁文', async () => {
+  const line = '<p>Check the pool.</p>'
+  const r = reader(
+    'maxroll',
+    maxroll(`
+    <section><h3>Waystone sustain</h3><p hidden>Excluded modifier pool.</p>${line}
+      <p>Keep your stash search with AND.</p></section>
+    <section><h3>Crafting modifiers</h3>${line}
+      <p>Slot in a better <a href="#chest">Body Armour</a>.</p></section>
+    <section><h3>General notes</h3>${line}</section>
+    <section><h2>Waystone sustain</h2><h3>Crafting modifiers</h3><p>Inspect the pool.</p></section>${excluded}`),
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().settled).toBe(true))
+    const prompts = r.bodies.map((b) => JSON.parse(b).messages[1].content).join('\n')
+    expect(prompts.match(/>Check the pool\.<\/s>/g)).toHaveLength(3)
+    expect(prompts).toMatch(/"topic":"物资库存".*<\/context>\n<s [^>]+>Check the pool\./)
+    expect(prompts).toMatch(/"topic":"词缀池".*<\/context>\n<s [^>]+>Check the pool\./)
+    expect(prompts).toMatch(/"topic":"词缀池".*<\/context>\n<s [^>]+>Inspect the pool\./)
+    expect(prompts).toContain('"topic":"仓库搜索"')
+    expect(prompts).toContain('"topic":"更换装备"')
+    expect(prompts).toContain('"name":"Body Armour"')
+    expect(prompts).not.toMatch(/Excluded|<context[^>]*>.*(?:Waystone sustain|Crafting modifiers)/)
+  } finally {
+    r.close()
+  }
+})
+
+it('宿主补挂子标题和嵌套章节后，外层已译段落沿用原主题且不重发', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll('<section><h2>Waystone sustain</h2><p id="stock">Count the pool.</p></section>'),
+  )
+  try {
+    const p = document.querySelector('#stock')
+    if (!p) throw Error('缺少库存段落')
+    await vi.waitFor(() => expect(p.textContent).toBe('继续向前。'))
+    p.insertAdjacentHTML(
+      'beforebegin',
+      '<h3>Run order</h3><section><h4>Crafting modifiers</h4><p id="craft">Check the pool.</p></section>',
+    )
+    p.insertAdjacentHTML('afterend', '<p id="later">Switch back once the pool is stable.</p>')
+    await vi.waitFor(() => expect(document.querySelector('#later')?.textContent).toBe('继续向前。'))
+    const prompts = r.bodies.map((b) => JSON.parse(b).messages[1].content).join('\n')
+    expect(prompts.match(/>Count the pool\.<\/s>/g)).toHaveLength(1)
+    expect(prompts).toMatch(/"topic":"词缀池".*<\/context>\n<s [^>]+>Check the pool\./)
+    expect(prompts).toMatch(/"topic":"物资库存".*<\/context>\n<s [^>]+>Switch back/)
+    expect(p.textContent).toBe('继续向前。')
+    r.command('toggle')
+    expect(p.textContent).toBe('Count the pool.')
+  } finally {
+    r.close()
+  }
+})
+
+it('用量预估包含主题和行内实体，装备、武器组和插槽分别判断', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll(`
+    <section><h2>Body Armour</h2><p>Slot in the unique one.</p></section>
+    <section><p>Use <a href="#jump">Leap</a> on Weapon Set 2.</p>
+    <p>Slot in a support gem in the socket.</p>
+    <p>Keep your mana pool full.</p></section>`),
+    undefined,
+    undefined,
+    'test',
+    { auto: false },
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().plans?.start?.count).toBe(4))
+    const plan = r.popup().plans?.start
+    expect(r.popup('start', plan?.stamp).ok).toBe(true)
+    await vi.waitFor(() => expect(r.popup().settled).toBe(true))
+    const prompts = r.bodies.map((b) => JSON.parse(b).messages[1].content).join('\n')
+    expect(prompts).toContain('"topic":"更换装备"')
+    expect(prompts).toContain('"topic":"武器组配置"')
+    expect(prompts).toContain('"topic":"插槽镶嵌"')
+    expect(prompts.match(/"topic":/g)).toHaveLength(3)
+    expect(r.popup().used).toBe(plan?.chars)
+  } finally {
+    r.close()
+  }
+})
+
 it('嵌套强调与数值属于同一句，恢复原文不替换强调节点', async () => {
   const html = '<li><span><strong><mark>Magic</mark></strong></span> items have 2 modifiers.</li>'
   const r = reader('maxroll', maxroll(`<ul>${html}</ul>`), undefined, (prompt) => {
@@ -1185,7 +1326,7 @@ it.each([
 )
 
 it.each([
-  ['按格返回', true],
+  ['带引号的普通译文', true],
   ['直接返回正文', true],
   ['链接仍旧倒序', false],
   ['数组残缺', false],
@@ -1220,9 +1361,10 @@ it.each([
         '。',
       ]
       if (mode === '链接仍旧倒序') reply.splice(7, 3, '⟦4⟧', '，再用', '⟦3⟧')
-      const answer = mode === '直接返回正文' ? reply.join('') : JSON.stringify(reply)
+      const answer =
+        mode === '带引号的普通译文' ? reply.join('').replace('⟦3⟧', '"⟦3⟧"') : reply.join('')
       return replayFrames([
-        `<t id="${parts[0]?.[1]}">${mode === '数组残缺' ? answer.slice(1) : answer}</t>`,
+        `<t id="${parts[0]?.[1]}">${mode === '数组残缺' ? JSON.stringify(reply).slice(1) : answer}</t>`,
       ])
     },
   )
@@ -1235,11 +1377,14 @@ it.each([
     expect(calls).toBe(2)
     const retry = JSON.parse(r.bodies[1] ?? '{}').messages
     expect(retry[1].content).not.toContain('Wait first')
-    expect(retry[1].content).toContain(
-      '["Use ","⟦0⟧",", then ","⟦1⟧",", then ","⟦2⟧",". Press ","⟦3⟧"," before ","⟦4⟧","."]',
-    )
-    expect(retry[0].content).toContain('11')
-    expect(p?.textContent).toBe(correct ? '用A，再用B和A。先按C，再用B。' : source)
+    expect(retry[1].content).toContain('Use ⟦0⟧, then ⟦1⟧, then ⟦2⟧. Press ⟦3⟧ before ⟦4⟧.')
+    expect(retry[0].content).not.toMatch(/JSON|数组/)
+    expect(retry[0].content).toContain('⟦0⟧ ⟦1⟧ ⟦2⟧ ⟦3⟧ ⟦4⟧')
+    const expected =
+      mode === '带引号的普通译文'
+        ? '用A，再用B和A。先按"C"，再用B。'
+        : '用A，再用B和A。先按C，再用B。'
+    expect(p?.textContent).toBe(correct ? expected : source)
     expect(anchors).toHaveLength(5)
     for (const [i, a] of anchors.entries()) expect(p?.querySelectorAll('a')[i]).toBe(a)
     if (!correct) expect(r.popup().error).toContain('链接顺序')

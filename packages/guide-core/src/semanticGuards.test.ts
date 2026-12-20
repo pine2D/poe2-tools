@@ -20,9 +20,9 @@ const check = (source: string, output: string, extra?: { entities?: [number, num
   checkTranslation(prepare(source, extra), output, { missing: [], duplicated: [] }, 'stop')
 
 describe('攻略提示词与语义定向护栏', () => {
-  it('提示词版本为 guide-v10，检查规则仍为 guide-check-v4', () => {
-    expect(PROMPT_VERSION).toBe('guide-v10')
-    expect(CHECK_VERSION).toBe('guide-check-v4')
+  it('提示词版本为 guide-v11，检查规则为 guide-check-v5', () => {
+    expect(PROMPT_VERSION).toBe('guide-v11')
+    expect(CHECK_VERSION).toBe('guide-check-v5')
   })
 
   it('系统提示词覆盖六类定向语义约束而不牺牲普通属性词翻译', () => {
@@ -39,6 +39,43 @@ describe('攻略提示词与语义定向护栏', () => {
     expect(SYSTEM_PROMPT).toMatch(/pool.*库存.*词缀池/)
     expect(SYSTEM_PROMPT).toMatch(/奖励.*前置/)
     expect(SYSTEM_PROMPT).not.toContain('动词 socket / slot in 译为')
+  })
+
+  it.each([
+    ['Talk to Rian for the reward.', '与 Rian，奖励一枚宝石', '与 Rian 交谈，奖励一枚宝石'],
+    ['• Speak with the guard.', '守衛', '找守衛對話'],
+    ['Pick up the seal.', '封印', '拾取封印'],
+    ['Defeat the captain.', '队长', '打倒队长'],
+    ['Kill the warden.', '典獄長', '擊殺典獄長'],
+    ['Return to camp.', '营地', '回营地'],
+  ])('短指令漏掉主要动作才提醒，缓存也重新核对 %s', (source, missing, good) => {
+    const block = prepare(source)
+    const issues = expect.arrayContaining([
+      expect.objectContaining({ detail: expect.stringContaining('动作') }),
+    ])
+    expect(acceptTranslation(block, missing, 'stop')).toMatchObject({ accepted: true, issues })
+    expect(acceptCachedTranslation(block, missing, [])).toMatchObject({ accepted: true, issues })
+    expect(
+      check(source, good)
+        .map((i) => i.detail)
+        .join(''),
+    ).not.toContain('动作')
+  })
+
+  it.each([
+    ['The reward is a seal.', '奖励为封印'],
+    ['Kill count', '击杀数'],
+    ['Return to Town Portal', '回城传送门'],
+    ['Speak with the guard.', '找守卫聊聊。'],
+    ['Talk to the vendor.', '向商人詢問。'],
+    ['Pick up the reward.', '拿走奖励。'],
+    ['Defeat the boss.', '战胜首领。'],
+  ])('标题、普通句和自然表达不触发动作提示 %s', (source, output) => {
+    expect(
+      check(source, output)
+        .map((i) => i.detail)
+        .join(''),
+    ).not.toContain('动作')
   })
 
   describe('density（密度）与稀有度混淆护栏', () => {

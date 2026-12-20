@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PoE2 中文助手",
-  "version": "0.15.9",
+  "version": "0.15.10",
   "description": "非官方扩展：支持国服简体和台服繁体，可在 Craft of Exile 搜索和转换装备文本，在 PoE2 攻略原页翻译正文或划词查词。",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "activeTab", "scripting"],

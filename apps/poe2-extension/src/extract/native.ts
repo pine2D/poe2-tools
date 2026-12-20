@@ -522,6 +522,11 @@ export function scanPage(
       !only &&
       accepted &&
       (el.matches('p,li,dd,figcaption') ||
+        // 列表序号与正文常分属两个容器。外层合并失败后，在真正包含动作和链接的行内层再试。
+        (el.matches('span') &&
+          el.closest('p,li,dd,figcaption') &&
+          !el.closest('a,[data-tooltip],[data-lexical-decorator]') &&
+          el.querySelector(':scope > a')) ||
         (site === 'domistae' && el.matches('.step-content,.step,.reward')) ||
         (site === 'mobalytics' &&
           el.matches('h4,h5,h6') &&

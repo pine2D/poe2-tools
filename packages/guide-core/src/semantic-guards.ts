@@ -18,6 +18,32 @@ function stripListPrefix(text: string): string {
   return text.trimStart().replace(LIST_PREFIX, '')
 }
 
+// 只核对短指令开头明确带宾语的动作。同义说法保留，疑似漏译也不阻止阅读或触发补发。
+const actions: readonly [RegExp, RegExp, string][] = [
+  [
+    /^(?:talk|speak) (?:to|with) /i,
+    /交[谈談]|[对對][话話]|[谈談][话話]|[说說][话話]|聊|[询詢][问問]|[搭交][话話]|[谈談]一[谈談]/,
+    '交谈',
+  ],
+  [/^pick up /i, /拾|[捡撿]|拿|[领領]取|取回|收集|取得|[获獲]得/, '拾取'],
+  [
+    /^(?:defeat|kill) (?!count\b|speed\b)/i,
+    /[杀殺]|[击擊][败敗倒退破]|打[败敗倒死]|[战戰][胜勝]|消[灭滅]|[讨討]伐|[击擊]斃|解[决決]/,
+    '击败',
+  ],
+  [/^return to /i, /回|返/, '返回'],
+]
+
+function missingAction(source: string, output: string) {
+  const line = stripListPrefix(source.replace(/〚[+-]\d+〛/g, '')).trim()
+  if (line.length > 160 || /[.!?;]\s+\S|\n/.test(line)) return
+  for (const [command, translated, action] of actions) {
+    const match = command.exec(line)
+    if (match && /^(?:[A-Za-z]|〚)/.test(line.slice(match[0].length)) && !translated.test(output))
+      return action
+  }
+}
+
 /** 原文包含怪群/稀有怪密度短语，但译文丢失密度语义（常见于与“稀有度”混淆）。 */
 export function hasMissingDensity(block: PreparedBlock, output: string): boolean {
   return DENSITY_PHRASE.test(block.protectedText) && !DENSITY_ZH.test(output)
@@ -27,7 +53,7 @@ export function hasMissingDensity(block: PreparedBlock, output: string): boolean
 export function hasStageNounMistranslation(block: PreparedBlock, output: string): boolean {
   const srcMatch = stripListPrefix(block.source).match(STAGE_HEAD_EN)
   if (!srcMatch) return false
-  const tail = srcMatch[1] ?? ''
+  const tail = (srcMatch[1] ?? '').replace(/^〚([^〚〛]+)〛/, '$1')
   if (STAGE_NOUN_TAIL.test(tail)) return false
   // 需明确接动词宾语（如 `5-mod ...`、`Overseer ...`），避免对标点或孤词误报。
   if (!/^(?:\d+-mod\b|[A-Za-z])/.test(tail)) return false
@@ -37,6 +63,9 @@ export function hasStageNounMistranslation(block: PreparedBlock, output: string)
 /** 返回定向语义护栏发现的待核对提示；只标提示，不修改译文。 */
 export function semanticGuardIssues(block: PreparedBlock, output: string): Issue[] {
   const issues: Issue[] = []
+  const action = missingAction(block.source, output)
+  if (action)
+    issues.push({ kind: 'term-missing', detail: `可能漏译了“${action}”的动作，请核对原文` })
   if (hasMissingDensity(block, output)) {
     issues.push({
       kind: 'term-missing',

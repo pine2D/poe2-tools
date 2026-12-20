@@ -6,6 +6,7 @@ import { orb, type Position } from './orb'
 import { originalSelection } from './original'
 import { estimatedChars, offerText, type PopupState, popupPlans, type Scope } from './popup-state'
 import { type Phase, readingState, reviewReason, unknownName, waitLabel } from './reader-state'
+import { readingTopics } from './reading-topic'
 
 declare const chrome: {
   runtime: { connect(o: { name: string }): SelectionPort; sendMessage(m: object): Promise<unknown> }
@@ -37,6 +38,7 @@ interface Entry {
   skip?: boolean
   inline: boolean | 'fixed'
   context?: string
+  topic: string
 }
 export function startQuick(site: Site, allowAuto = true, initialOriginal = false) {
   const timing = {
@@ -120,7 +122,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     for (const e of entries.values()) {
       if (
         !e.local &&
-        (e.inline || e.context) &&
+        (e.inline || e.context || e.topic) &&
         e.estimatedChars === undefined &&
         !e.skip &&
         !e.error &&
@@ -464,6 +466,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
     const next = new Map<string, Entry>()
     const fresh: Entry[] = []
     const retained = new Set(parts)
+    const topics = readingTopics(parts)
     for (const p of known.values()) if (!retained.has(p)) p.restore()
     known.clear()
     for (const part of parts) known.set(part.node, part)
@@ -489,7 +492,8 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         !p.local && skillNames.size
           ? [...new Set(p.text.match(/\b[A-Z][a-z]+\b/g))].filter((name) => skillNames.has(name))
           : []
-      const key = JSON.stringify([p.local, p.text, context, inline, p.gem, p.scope])
+      const topic = topics.get(p) ?? ''
+      const key = JSON.stringify([p.local, p.text, context, inline, p.gem, p.scope, topic])
       let entry = next.get(key)
       if (!entry) {
         entry = entries.get(key)
@@ -521,6 +525,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
             parts: [],
             inline,
             context,
+            topic,
           }
           fresh.push(entry)
         }
@@ -569,7 +574,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       post({
         type: 'sync',
         ids: [...byId.keys()],
-        items: unsent.map(({ id, text, local, context, inline, gem, scope, skills }) => ({
+        items: unsent.map(({ id, text, local, context, inline, gem, scope, skills, topic }) => ({
           id,
           ...(force && targetKeys && targetIds()?.includes(id) ? { retranslate: true } : {}),
           text,
@@ -579,6 +584,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
           local,
           context,
           inline,
+          ...(topic ? { topic } : {}),
         })),
         force: force && !targetKeys,
       })

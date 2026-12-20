@@ -33,15 +33,16 @@ type Input = {
   local: boolean
   inline?: boolean | 'fixed'
   context?: string
+  topic?: string
 }
 // 有 retryLimit 表示已用掉一次自动补发机会，同时限制补发的批量。
-type Retry = { retryLimit: number; slots?: string[]; rejectedEffort?: boolean }
+type Retry = { retryLimit: number; repairLinks?: boolean; rejectedEffort?: boolean }
 type Task = Partial<Retry> & {
   block: PreparedBlock
   hash: string
   force: boolean
   previousHash?: string | undefined
-  legacyHash?: string | undefined
+  legacyHashes: string[]
 }
 type Result = { text: string; issues: Issue[] }
 const taskChars = ({ block }: Task) => block.source.length + (block.context?.text.length ?? 0)
@@ -67,57 +68,39 @@ function inlineMarks(block: PreparedBlock) {
 }
 
 // 只列原页必须保序的标记。编号仍按整段取，不能把步骤号、数值或引用误当成链接。
-function fixedOrderHint(batch: readonly Task[], locale: Locale) {
+function fixedOrderHint(batch: readonly Task[]) {
   const rows: string[] = []
   const repair: string[] = []
-  for (const { block: b, slots } of batch) {
+  for (const { block: b, repairLinks } of batch) {
     if (b.context?.fingerprint !== 'inline-fixed') continue
     const marks = inlineMarks(b)
     if (marks.length > 1) rows.push(`${b.id} → ${marks.join(' ')}`)
-    if (slots) repair.push(`${b.id}（${slots.length} 项）`)
+    if (repairLinks) repair.push(b.id)
   }
   if (!rows.length) return ''
   return (
     '\n以下段落的行内链接位置固定。所列占位符（含强调边界和换行）必须按给定顺序各出现一次。其余占位符也要保留。调整两端和中间的中文，不输出顺序表。\n' +
     rows.join('\n') +
     (repair.length
-      ? `\n仅段号 ${repair.join('、')} 按格补译。在对应的 <t> 内输出与原数组等长的 JSON 字符串数组。文字和链接交替，首尾是文字，空位用空字符串。每个链接都留在原下标，只改写文字，可跨格调整表达，保留数字占位符、动作对象和先后顺序。例如两个链接可写成 ["用","⟦0⟧","${locale === 'zh-TW' ? '替換' : '替换'}","⟦1⟧","。"]。其他段仍输出正文。`
+      ? `\n段号 ${repair.join('、')} 上次链接位置有误。先按上表固定这些链接，只在链接之前、之间和之后填写中文，空处留空。用普通译文连成一句，不输出分隔符。按原意用“先…再…”或“用…搭配…”表达动作和对象，保留其余数字占位符。`
       : '\n遇到倒装，按原顺序说明各项的关系。例如 A before B 写成“先 A，再 B”，不要写成“在 B 之前 A”。')
   )
 }
 
-// 仅对换序的固定链接按格补译。强调、换行、带标注的词缀仍走原流程。
-function linkSlots(block: PreparedBlock) {
-  if (
-    block.context?.fingerprint !== 'inline-fixed' ||
-    block.modifiers.length ||
-    block.statEvidence?.length
-  )
-    return
-  const marks = inlineMarks(block)
-  if (marks.length < 2 || block.tokens.some((s) => /^〚(?:[+-]\d+|line break)〛$/.test(s))) return
-  const slots = ['']
-  for (const part of block.protectedText.split(/(⟦\d+⟧)/)) {
-    if (part === marks[(slots.length - 1) / 2]) slots.push(part, '')
-    else slots[slots.length - 1] += part
-  }
-  return slots.length === marks.length * 2 + 1 ? slots : undefined
-}
-
-// 不能靠交换链接、补缺项来凑齐译文。拼好后仍由原来的占位、格式和行内顺序检查验收。
-function readLinkSlots(value: string, source: string[]) {
-  // 服务也可能沿用首轮的正文格式。只接受不含数组、引号或代码围栏的纯文本，不能把损坏的数组写回。
-  if (!/[[\]{}"\\`~]/.test(value)) return /\p{Script=Han}/u.test(value) ? value : undefined
+// 补译和普通段使用相同的正文格式。若服务仍给出旧式数组，须与原链接逐项一致。
+function readLinkRepair(value: string, block: PreparedBlock) {
+  if (!/\p{Script=Han}/u.test(value)) return
+  if (!value.startsWith('['))
+    return /[[\]{}`~\\]|["']\s*[,，]\s*["']/.test(value) ? undefined : value
   try {
     const slots: unknown = JSON.parse(value)
+    const links = inlineMarks(block)
     if (
-      !Array.isArray(slots) ||
-      slots.length !== source.length ||
-      slots.some((s, i) => typeof s !== 'string' || (i % 2 === 1 && s !== source[i]))
+      Array.isArray(slots) &&
+      slots.length === links.length * 2 + 1 &&
+      slots.every((s, i) => typeof s === 'string' && (i % 2 === 0 || s === links[(i - 1) / 2]))
     )
-      return
-    const text = slots.join('')
-    if (/\p{Script=Han}/u.test(text)) return text
+      return slots.join('')
   } catch {
     return
   }
@@ -599,11 +582,9 @@ export function runQuick(
     const owner = Symbol()
     const finish = new Map<string, (v: SharedResult) => void>()
     const writes: Promise<void>[] = []
-    const blocks = batch.map(({ block, slots }) =>
-      slots ? { ...block, protectedText: JSON.stringify(slots) } : block,
-    )
-    const hasSlots = batch.some((t) => t.slots)
-    const reordered = new Map<string, string[] | undefined>()
+    const blocks = batch.map(({ block }) => block)
+    const repairing = batch.some((t) => t.repairLinks)
+    const reordered = new Set<string>()
     for (const {
       block: { id },
       hash,
@@ -636,14 +617,14 @@ export function runQuick(
       sample.closed ??= elapsed()
       // 分隔器只交付显式闭合的段落。尾段断流或被截断不能撤回前面通过校验的译文。
       const { block, hash } = task
-      // 同批普通段可能受示例影响也被写成数组，不能把数组当正文交付。
-      if (hasSlots && !task.slots && /^\s*(?:```|~~~|\[\s*["'])/.test(value)) return
-      const text = task.slots ? readLinkSlots(value, task.slots) : value
+      // 不把服务额外生成的数组或代码围栏当成普通段落。
+      if (repairing && !task.repairLinks && /^\s*(?:```|~~~|\[\s*["'])/.test(value)) return
+      const text = task.repairLinks ? readLinkRepair(value, block) : value
       if (!text) return
       const r = acceptTranslation(block, text, null)
       if (!r.accepted) return
       if (!validInline(block, r.text)) {
-        reordered.set(id, task.retryLimit ? undefined : linkSlots(block))
+        reordered.add(id)
         return
       }
       sample.accepted ??= elapsed()
@@ -680,7 +661,7 @@ export function runQuick(
       if (messages[0] && blocks.some((b) => b.tokens.some((t) => /^〚[+-]\d+〛$/.test(t))))
         messages[0].content +=
           '\n正文中每个编号占位符逐字复制一次，保留其前后的文字位置。例如「⟦0⟧Example⟦1⟧」译成「⟦0⟧示例⟦1⟧」。段内只写纯文本和原有占位符，勿添加尖括号或标签。'
-      if (messages[0]) messages[0].content += fixedOrderHint(batch, locale)
+      if (messages[0]) messages[0].content += fixedOrderHint(batch)
       let last = 0
       const result = await service.runner.run(
         messages,
@@ -706,9 +687,9 @@ export function runQuick(
       sample.prompt = result.usage?.prompt ?? null
       sample.completion = result.usage?.completion ?? null
       send({ type: 'batch', sample })
-      // 按格补译前服务已正确返回过段号。此时漏掉外层标签只拒收本批缺段。
+      // 链接补译前服务已正确返回过段号。此时漏掉外层标签只拒收本批缺段。
       if (
-        !hasSlots &&
+        !repairing &&
         sample.chunks &&
         sample.closed === null &&
         result.finishReason !== 'length' &&
@@ -777,10 +758,17 @@ export function runQuick(
         const id = t.block.id
         if (shared.get(t.hash)?.owner === owner) shared.delete(t.hash)
         if (!finish.has(id)) continue
-        const slots = reordered.get(id)
         let next = outcome
-        if (slots && outcome && 'retryLimit' in outcome) next = { ...outcome, slots }
-        else if (!outcome && (t.slots || reordered.has(id)))
+        // 只有纯链接换序才改用补译提示，强调边界和换行仍按原段处理。
+        if (
+          reordered.has(id) &&
+          outcome &&
+          'retryLimit' in outcome &&
+          t.block.context?.fingerprint === 'inline-fixed' &&
+          !t.block.tokens.some((s) => /^〚(?:[+-]\d+|line break)〛$/.test(s))
+        )
+          next = { ...outcome, repairLinks: true }
+        else if (!outcome && (t.repairLinks || reordered.has(id)))
           next = { message: '译文的链接顺序或格式有误，请重试。' }
         finish.get(id)?.(next)
         if (gen !== epoch || !current.has(id) || closed) continue
@@ -803,6 +791,7 @@ export function runQuick(
         text,
         local: only,
         context,
+        topic,
         inline,
         gem,
         scope,
@@ -897,13 +886,15 @@ export function runQuick(
               : [],
           )
           block.context = {
-            text: entities.length ? JSON.stringify({ entities }) : '[]',
+            text: entities.length || topic ? JSON.stringify({ entities, topic }) : '[]',
             fingerprint: inline === 'fixed' ? 'inline-fixed' : 'inline-v1',
           }
-        } else if (context)
+        } else if (context || topic)
           block.context = {
-            text: JSON.stringify([{ relation: 'paragraph', text: context }]),
-            fingerprint: context,
+            text: JSON.stringify(
+              context ? [{ relation: 'paragraph', text: context, topic }] : [{ topic }],
+            ),
+            fingerprint: context || '',
           }
         const original = block.terms
         block.terms = confirmSkills(block, skills)
@@ -915,10 +906,11 @@ export function runQuick(
             game: 'poe2',
             locale,
             dictHash: JSON.stringify([
-              block.context?.fingerprint,
+              block.context?.fingerprint || undefined,
               block.modifiers,
               block.abbreviations,
               block.restoreTokens,
+              ...(topic && promptVersion === PROMPT_VERSION ? [topic] : []),
             ]),
             terms,
             provider: 'native',
@@ -931,13 +923,15 @@ export function runQuick(
           Promise.all([
             hashFor(block.terms),
             !force && !retranslate && original !== block.terms ? hashFor(original) : undefined,
-            // v10 只调整译法，旧译文仍须通过当前段落、术语和行内结构核对。
-            !force && !retranslate ? hashFor(block.terms, 'guide-v9') : undefined,
-          ]).then(([hash, previousHash, legacyHash]) => ({
+            // 旧版没有小节提示。只查旧版的原始键，不跨用新版不同语境的译文。
+            force || retranslate
+              ? []
+              : Promise.all(['guide-v10', 'guide-v9'].map((v) => hashFor(block.terms, v))),
+          ]).then(([hash, previousHash, legacyHashes]) => ({
             block,
             hash,
             previousHash,
-            legacyHash,
+            legacyHashes,
             force: force || !!retranslate,
           })),
         )
@@ -947,10 +941,7 @@ export function runQuick(
       const hits =
         !force && d.store.getCachedBatch && work.length
           ? await d.store
-              .getCachedBatch([
-                ...work.map((t) => t.hash),
-                ...work.flatMap((t) => (t.legacyHash ? [t.legacyHash] : [])),
-              ])
+              .getCachedBatch([...work.map((t) => t.hash), ...work.flatMap((t) => t.legacyHashes)])
               .then(
                 (rows) => new Map(rows.flatMap((row) => (row ? [[row.hash, row] as const] : []))),
               )
@@ -978,7 +969,10 @@ export function runQuick(
             }
             hit = await d.store.getCached(t.previousHash).catch(() => null)
           }
-          if (!hit && t.legacyHash) hit = await lookup(t.legacyHash)
+          for (const legacy of t.legacyHashes) {
+            if (hit) break
+            hit = await lookup(legacy)
+          }
           if (closed || epoch !== gen || !current.has(t.block.id)) return
           const checked =
             hit && validInline(t.block, hit.text)
@@ -995,7 +989,7 @@ export function runQuick(
       if (
         !closed &&
         epoch === gen &&
-        items.some((item) => !item.local && (item.inline || item.context))
+        items.some((item) => !item.local && (item.inline || item.context || item.topic))
       )
         send({
           type: 'estimates',

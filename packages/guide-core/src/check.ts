@@ -1,5 +1,5 @@
 // acceptCachedTranslation 会用当前规则重新核对旧缓存中的译文。
-export const CHECK_VERSION = 'guide-check-v4'
+export const CHECK_VERSION = 'guide-check-v5'
 
 import { unexpectedPercentCounts } from './percent-count'
 import type { PreparedBlock } from './prepare'

@@ -1684,7 +1684,7 @@ it.each([
     send({ type: 'start' })
     await wait('failed', 'b1')
     expect(run).toHaveBeenCalledTimes(2)
-    expect(run.mock.calls[1]?.[0][1]?.content).toContain('["Use ","⟦0⟧"," on ","⟦1⟧","."]')
+    expect(run.mock.calls[1]?.[0][1]?.content).toContain('Use ⟦0⟧ on ⟦1⟧.')
     expect(put).not.toHaveBeenCalled()
     expect(messages).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'text', id: 'b1' }))
   } finally {
@@ -1718,7 +1718,7 @@ it('固定的链接换序时拒绝预览，并按原顺序补译', async () => {
     expect(retry?.[0][0]?.content).toContain('b1 → ⟦0⟧ ⟦1⟧')
     expect(retry?.[0][0]?.content).not.toEqual(first?.[0][0]?.content)
     expect(first?.[0][1]?.content).toContain('<s id="b1">Use ⟦0⟧ with ⟦1⟧.</s>')
-    expect(retry?.[0][1]?.content).toContain('<s id="b1">["Use ","⟦0⟧"," with ","⟦1⟧","."]</s>')
+    expect(retry?.[0][1]?.content).toContain('<s id="b1">Use ⟦0⟧ with ⟦1⟧.</s>')
     expect(messages).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'text', id: 'b1', text: '〚Alpha〛搭配〚Beta〛。' }),
     )
@@ -1910,45 +1910,84 @@ it('请求在途时才加载技能栏，用新证据核对原请求，不为同�
   }
 })
 
-it('提示词升级后普通阅读继续复用合格旧译文，主动重译优先使用新结果', async () => {
-  const { send, close, messages, wait, store, run } = fixture()
-  const text = 'Turn right at the gate.'
-  const hash = await cacheKey({
-    text,
-    protectedText: text,
-    tokens: [],
-    game: 'poe2',
-    locale: 'zh-CN',
-    dictHash: JSON.stringify([null, [], [], null]),
-    terms: [],
-    provider: 'native',
-    model: '',
-    params: '',
-    promptVersion: 'guide-v9',
-  })
-  await store.putCached({ hash: `mobalytics:${hash}`, text: '到门口右转。', issues: [] })
-  const read = (id: string, force = false) =>
-    send({ type: 'sync', ids: [id], items: [{ id, text, local: false }], force })
+it('同一行内正文分主题查缓存，重新打开时只读取该主题的译文', async () => {
+  const { send, close, messages, wait, run } = fixture()
+  const read = (id: string, topic: string) =>
+    send({
+      type: 'sync',
+      ids: [id],
+      items: [{ id, text: 'Check the pool of 〚Blue〛.', inline: true, local: false, topic }],
+    })
   try {
-    read('old')
-    send({ type: 'start' })
-    await wait('text', 'old')
+    run.mockImplementation(async (input, emit) => {
+      const body = input[1]?.content ?? ''
+      const id = body.match(/<s id="([^"]+)">/)?.[1]
+      emit(`<t id="${id}">查看⟦0⟧${body.includes('"topic":"词缀池"') ? '词缀池' : '库存'}。</t>`)
+      return { finishReason: 'stop', usage: null }
+    })
+    for (const [id, topic] of [
+      ['stock', '物资库存'],
+      ['mods', '词缀池'],
+      ['again', '物资库存'],
+    ] as const) {
+      read(id, topic)
+      if (id === 'stock') send({ type: 'start' })
+      await wait('text', id)
+    }
+    expect(run).toHaveBeenCalledTimes(2)
     expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'old', origin: 'cache', text: '到门口右转。' }),
+      expect.objectContaining({ id: 'mods', origin: 'engine', text: '查看〚Blue〛词缀池。' }),
     )
-    expect(run).not.toHaveBeenCalled()
-    read('new', true)
-    await wait('text', 'new')
-    read('again')
-    await wait('text', 'again')
     expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'again', origin: 'cache', text: '先查看这一节的说明。' }),
+      expect.objectContaining({ id: 'again', origin: 'cache', text: '查看〚Blue〛库存。' }),
     )
-    expect(run).toHaveBeenCalledOnce()
   } finally {
     close()
   }
 })
+
+it.each(['guide-v9', 'guide-v10'])(
+  '普通阅读复用合格 %s 译文，主动重译优先使用新结果',
+  async (promptVersion) => {
+    const { send, close, messages, wait, store, run } = fixture()
+    const text = 'Turn right at the gate.'
+    const hash = await cacheKey({
+      text,
+      protectedText: text,
+      tokens: [],
+      game: 'poe2',
+      locale: 'zh-CN',
+      dictHash: JSON.stringify([null, [], [], null]),
+      terms: [],
+      provider: 'native',
+      model: '',
+      params: '',
+      promptVersion,
+    })
+    await store.putCached({ hash: `mobalytics:${hash}`, text: '到门口右转。', issues: [] })
+    const read = (id: string, force = false) =>
+      send({ type: 'sync', ids: [id], items: [{ id, text, local: false }], force })
+    try {
+      read('old')
+      send({ type: 'start' })
+      await wait('text', 'old')
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'old', origin: 'cache', text: '到门口右转。' }),
+      )
+      expect(run).not.toHaveBeenCalled()
+      read('new', true)
+      await wait('text', 'new')
+      read('again')
+      await wait('text', 'again')
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'again', origin: 'cache', text: '先查看这一节的说明。' }),
+      )
+      expect(run).toHaveBeenCalledOnce()
+    } finally {
+      close()
+    }
+  },
+)
 
 it('缓存核对完整名称，保留专名、网址、代码和行内控件，拒绝缺失名称的旧译文', async () => {
   const { send, close, messages, wait, store, run } = fixture()
