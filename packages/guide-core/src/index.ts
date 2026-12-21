@@ -15,7 +15,13 @@ export {
   prepareBlock,
   sendable,
 } from './prepare'
-export { buildMessages, type ChatMessage, PROMPT_VERSION, SYSTEM_PROMPT } from './prompt'
+export {
+  buildMessages,
+  type ChatMessage,
+  PROMPT_VERSION,
+  SYSTEM_PROMPT,
+  TRANSLATION_CACHE_VERSION,
+} from './prompt'
 export {
   type BlockRoute,
   type PreserveReason,

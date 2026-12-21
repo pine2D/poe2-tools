@@ -98,3 +98,14 @@ it('跨页只更新授权和站点时不丢草稿，其他窗口换服务时仍�
   expect(api.refreshPermissions(catalog, (await api.read()).catalog)).toBe(false)
   await expect(api.withSettings(catalog, async () => {})).rejects.toThrow('设置有更新')
 })
+
+it.each([true, undefined])('后台忙碌状态为 %s 时不能切换翻译服务', async (busy) => {
+  const { api, raw } = await setup()
+  const { catalog } = await api.read()
+  const chrome = (globalThis as unknown as { chrome: { runtime: object } }).chrome
+  chrome.runtime = { sendMessage: async () => ({ busy }) }
+  await expect(api.changeService(catalog, { kind: 'activate', slot: 'gemini' })).rejects.toThrow(
+    busy ? '请先停止攻略翻译' : '无法确认翻译进度',
+  )
+  expect(raw.key?.apiKey).toBe('first')
+})

@@ -21,7 +21,7 @@ const check = (source: string, output: string, extra?: { entities?: [number, num
 
 describe('攻略提示词与语义定向护栏', () => {
   it('提示词和译后核对各自更新版本', () => {
-    expect(PROMPT_VERSION).toBe('guide-v15')
+    expect(PROMPT_VERSION).toBe('guide-v16')
     expect(CHECK_VERSION).toBe('guide-check-v7')
   })
   it.each([
@@ -31,7 +31,10 @@ describe('攻略提示词与语义定向护栏', () => {
     const prompt = buildMessages([prepare('Gain 3 Frenzy Charges.')], 'sep', locale)[0]?.content
     expect(prompt).toContain(wording)
     expect(prompt).toContain('百分比')
-    expect(prompt).toContain('属性效果')
+    expect(prompt).not.toContain('quoted-stat')
+    const stat = prepare('Gain 3 Frenzy Charges.')
+    stat.statEvidence = [{ start: 5, end: 6, token: 0, en: '3', zh: '3', evidence: [] }]
+    expect(buildMessages([stat], 'sep', locale)[0]?.content).toContain('属性效果')
   })
   it.each([
     ['zh-CN', '稀有', '传奇'],
@@ -42,7 +45,7 @@ describe('攻略提示词与语义定向护栏', () => {
     const prompt = buildMessages([block, other], 'end', locale)[1]?.content ?? ''
     expect(prompt.split('段号 g2')[0]).toContain(`Rare → ${rare}`)
     expect(prompt.split('段号 g2')[0]).toContain(`Unique → ${unique}`)
-    expect(prompt.split('段号 g2')[1]).not.toMatch(/Rare →|Unique →/)
+    expect(prompt).not.toMatch(/段号 g2：[\s\S]*(Rare →|Unique →)/)
     expect(SYSTEM_PROMPT).toContain('叠满')
   })
   it.each([

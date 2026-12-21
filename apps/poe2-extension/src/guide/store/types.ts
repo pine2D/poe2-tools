@@ -23,7 +23,8 @@ export interface GuideStore {
   getKey(): Promise<KeyRecord | null>
   putKey(record: KeyRecord): Promise<void>
   deleteKey(): Promise<void>
-  getCachedBatch?(hashes: string[]): Promise<(CachedTranslation | null)[]>
+  /** 试查历史候选时不刷新淘汰时间。 */
+  getCachedBatch?(hashes: string[], refresh?: boolean): Promise<(CachedTranslation | null)[]>
   getCached(hash: string): Promise<CachedTranslation | null>
   putCached(entry: CachedTranslation): Promise<void>
   usage(): Promise<number>

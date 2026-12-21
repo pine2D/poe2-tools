@@ -1,7 +1,12 @@
 import { createMatcher, prepareBlock, routeBlock } from '@poe2-tools/guide-core'
 import { describe, expect, it } from 'vitest'
 import { collectBlocks, createSink } from '../src/extract/blocks'
-import { extractGeneric } from '../src/extract/sites/generic'
+
+function selectedBlocks(d: Document) {
+  const sink = createSink()
+  collectBlocks(d.body, sink)
+  return sink.blocks
+}
 
 const doc = (html: string) => new DOMParser().parseFromString(html, 'text/html')
 
@@ -76,7 +81,7 @@ describe('collectBlocks 块级子元素', () => {
     const lead = sink.blocks[0]
     expect(lead?.emphasis?.map(([s, e]) => lead.text.slice(s, e))).toEqual(['text'])
   })
-  it('div 里段落前的长引导文字不丢，零碎短文字仍跳过', () => {
+  it('div 里段落前的长引导文字不丢，选中的短文字也保留', () => {
     const lead = 'This lead paragraph sits directly in the div. '
     const d = doc(
       `<body><div>${lead}<p>Then a paragraph.</p></div><div>Menu <p>Body text.</p></div></body>`,
@@ -86,6 +91,7 @@ describe('collectBlocks 块级子元素', () => {
     expect(sink.blocks.map((b) => [b.kind, b.text])).toEqual([
       ['paragraph', lead.trim()],
       ['paragraph', 'Then a paragraph.'],
+      ['paragraph', 'Menu'],
       ['paragraph', 'Body text.'],
     ])
   })
@@ -130,22 +136,13 @@ describe('createSink', () => {
   })
 })
 
-describe('extractGeneric', () => {
-  it('优先选正文最长的 article/main', () => {
-    const d = doc(
-      '<body><main><p>short</p></main><article><p>a much longer article body text here</p></article></body>',
-    )
-    expect(extractGeneric(d).map((b) => b.text)).toEqual(['a much longer article body text here'])
-  })
-})
-
 describe('通用结构与诊断', () => {
-  it('语义正文收集短 div，保留 BR、代码与标题/列表/表格关系，不重复或改 DOM', () => {
+  it('语义正文收集短 div，保留 BR、代码与标题/列表/表格文字，不重复或改 DOM', () => {
     const d = doc(
       '<article><h2>Gear</h2><div>+80 to maximum Life<br>25% reduced Attribute Requirements</div><p>Use <code>Life +80</code> here.</p><ul><li>First</li><li>Second</li></ul><table><tr><th>Slot</th><th>Goal</th></tr><tr><td>Gloves</td><td>Life</td></tr></table><nav><div>Menu</div></nav></article>',
     )
     const before = d.body.innerHTML
-    const bs = extractGeneric(d)
+    const bs = selectedBlocks(d)
     expect(bs.map((b) => b.text)).toEqual([
       'Gear',
       '+80 to maximum Life 25% reduced Attribute Requirements',
@@ -157,15 +154,9 @@ describe('通用结构与诊断', () => {
       'Gloves',
       'Life',
     ])
+    expect(bs.every((b) => !b.context)).toBe(true)
     expect(bs[1]?.breaks).toEqual([20])
-    expect(bs[1]?.context?.headingIds).toEqual(['b0'])
     expect(bs[2]?.verbatim?.map(([a, b]) => bs[2]?.text.slice(a, b))).toEqual(['Life +80'])
-    expect(bs[3]?.context?.listId).toBeTruthy()
-    expect(bs[3]?.context?.listId).toBe(bs[4]?.context?.listId)
-    expect(bs[5]?.context).toMatchObject({ header: true, column: 0 })
-    expect(bs[7]?.context?.tableId).toBe(bs[5]?.context?.tableId)
-    expect(bs[7]?.context?.rowId).toBe(bs[8]?.context?.rowId)
-    expect(bs[7]?.context?.rowId).not.toBe(bs[5]?.context?.rowId)
     expect(d.body.innerHTML).toBe(before)
   })
   it('单块和块数截断可见；范围不漂移且不伪造完整实体', () => {
@@ -186,7 +177,7 @@ describe('通用结构与诊断', () => {
 
 it('短正文容器里的直接文字和子 div 按顺序保留，不漏掉前后说明', () => {
   const d = doc('<main><div>Before<div>+80 Life</div>After</div></main>')
-  expect(extractGeneric(d).map((b) => b.text)).toEqual(['Before', '+80 Life', 'After'])
+  expect(selectedBlocks(d).map((b) => b.text)).toEqual(['Before', '+80 Life', 'After'])
 })
 
 describe('代码边界空白保持原样保护', () => {
@@ -208,7 +199,7 @@ describe('代码边界空白保持原样保护', () => {
   ])('不因首尾空白丢失保护：%s', (html, text, code) => {
     const d = doc(`<article>${html}</article>`)
     const before = d.body.innerHTML
-    const b = extractGeneric(d)[0]
+    const b = selectedBlocks(d)[0]
     if (!b) throw Error('missing block')
     expect(b.text).toBe(text)
     expect(b.verbatim?.map(([a, z]) => b.text.slice(a, z))).toEqual([code])
@@ -225,7 +216,7 @@ describe('代码边界空白保持原样保护', () => {
     expect(d.body.innerHTML).toBe(before)
   })
   it('整个 pre 的边界空白也不能改写', () => {
-    expect(extractGeneric(doc('<article><pre>  copy --force\n</pre></article>'))[0]).toMatchObject({
+    expect(selectedBlocks(doc('<article><pre>  copy --force\n</pre></article>'))[0]).toMatchObject({
       kind: 'verbatim',
       text: '  copy --force\n',
     })
@@ -233,7 +224,7 @@ describe('代码边界空白保持原样保护', () => {
 })
 
 describe('正文容器与内容标题', () => {
-  it('多张文章卡片不代表整页，收共同正文容器并保留前后章节', () => {
+  it('选区跨越文章卡片时保留前后章节和标题', () => {
     const d =
       doc(`<body><header role="banner"><nav>Site navigation</nav></header><div class="reading-shell">
       <header><h1>Campaign guide</h1></header><p>Introduction for the route.</p>
@@ -244,7 +235,7 @@ describe('正文容器与内容标题', () => {
       <h2>Permanent rewards</h2><p>Take the permanent reward.</p>
     </div><footer>Copyright footer</footer></body>`)
     const before = d.body.innerHTML
-    const blocks = extractGeneric(d)
+    const blocks = selectedBlocks(d)
     expect(blocks.map((b) => b.text)).toEqual([
       'Campaign guide',
       'Introduction for the route.',
@@ -273,7 +264,7 @@ describe('正文容器与内容标题', () => {
       doc(`<main><header><h1>Act I</h1></header><div class="zone-header"><label><input type="checkbox">Clearfell</label></div>
       <div class="step">Collect the reward.</div><p style="display:none">Hidden duplicate.</p><p hidden>Hidden attribute.</p>
       <details><summary>Optional</summary><p>Collapsed secret.</p></details><p>Visible instructions.</p></main>`)
-    const bs = extractGeneric(d)
+    const bs = selectedBlocks(d)
     expect(bs.map((b) => b.text)).toEqual([
       'Act I',
       'Clearfell',
@@ -283,48 +274,26 @@ describe('正文容器与内容标题', () => {
     ])
     expect(bs.find((b) => b.text === 'Clearfell')?.kind).toBe('heading')
   })
-  it('正文长度评分不被导航、脚本和隐藏内容撑大', () => {
-    const d = doc(
-      `<article><nav>${'Menu '.repeat(200)}</nav><script>${'script '.repeat(200)}</script><p style="display:none">${'hidden '.repeat(200)}</p></article><main><h1>Real guide</h1><p>Take this reward before entering the next zone.</p></main>`,
-    )
-    expect(extractGeneric(d).map((b) => b.text)).toEqual([
-      'Real guide',
-      'Take this reward before entering the next zone.',
-    ])
-  })
-})
-
-it('透明包装不阻断相邻卡片发现，明确main阻止扩展到站外栏', () => {
-  const a = 'First card guide instructions. '.repeat(5).trim()
-  const b = 'Second card guide instructions. '.repeat(7).trim()
-  const d = doc(
-    `<main><div class="cards"><div><article><p>${a}</p></article></div><div><article><p>${b}</p></article></div></div></main><div>${'Unrelated footer text. '.repeat(8)}</div>`,
-  )
-  expect(extractGeneric(d).map((b) => b.text)).toEqual([a, b])
-  const wrapped = doc(
-    `<div class="reading-shell"><h1>Whole guide</h1><div class="cards"><div><article><p>${a}</p></article></div><div><article><p>${b}</p></article></div></div></div>`,
-  )
-  expect(extractGeneric(wrapped).map((b) => b.text)).toEqual(['Whole guide', a, b])
 })
 
 it('标题旁的独立复选操作标签不并入标题，任务文字本身的label仍保留', () => {
   const d = doc(
     '<main><div class="zone-header"><span>Clearfell</span><label><input type="checkbox">mark required</label></div><p>Collect the reward.</p><div class="zone-header"><label><input type="checkbox">Defeat the boss.</label></div></main>',
   )
-  expect(extractGeneric(d).map((b) => b.text)).toEqual([
+  expect(selectedBlocks(d).map((b) => b.text)).toEqual([
     'Clearfell',
     'Collect the reward.',
     'Defeat the boss.',
   ])
 })
 
-it('扩展正文根时排除站点页眉，保留正文区域中的页眉与标题', () => {
+it('选区遍历时排除站点页眉，保留正文区域中的页眉与标题', () => {
   const d = doc(`<body>
     <header><h1>Site brand</h1><p>${'Account and marketing messages. '.repeat(8)}</p></header>
     <div><article><header><h1>Guide title</h1><p>Guide summary.</p></header><p>First guide instructions.</p></article>
       <section><header><h2>Next chapter</h2></header><p>${'Second guide instructions. '.repeat(4)}</p></section></div>
   </body>`)
-  expect(extractGeneric(d).map((b) => b.text)).toEqual([
+  expect(selectedBlocks(d).map((b) => b.text)).toEqual([
     'Guide title',
     'Guide summary.',
     'First guide instructions.',

@@ -695,7 +695,7 @@ describe('锻铁展台实感层叠（Batch 1 回归门禁）', () => {
     const paperdoll = parseRules(read('apps/site/src/shared/styles/paperdoll.css'))
     const layout = parseRules(read('apps/site/src/shared/styles/layout.css'))
     const controls = parseRules(read('packages/ui-theme/src/components/controls.css'))
-    const guide = parseRules(read('apps/poe2-extension/src/guide/guide.css'))
+    const sites = parseRules(read('apps/poe2-extension/src/sites/sites.css'))
 
     // 1) 全局聚焦兜底采用 :where(...) 降权至 (0,1,0)，不得再用裸 input:focus-visible 压死组件规则
     expect(
@@ -742,12 +742,10 @@ describe('锻铁展台实感层叠（Batch 1 回归门禁）', () => {
       finalValue(paperdoll, '.pd-slot.is-inherited.is-selected:focus-visible', 'outline'),
     ).toBe('var(--focus-ring)')
 
-    // 6) 构筑页主区仅隐藏鼠标程序化聚焦，保留键盘 skip-link 聚焦环；扩展表单补齐 2px 外偏
+    // 6) 构筑页主区仅隐藏鼠标程序化聚焦，保留键盘 skip-link 聚焦环；设置页保留键盘焦点环
     expect(() => finalValue(layout, '.app__main:focus', 'outline')).toThrow()
     expect(finalValue(layout, '.app__main:focus:not(:focus-visible)', 'outline')).toBe('none')
-    expect(finalValue(guide, '.guide-settings input:focus-visible', 'outline-offset')).toBe('2px')
-    expect(finalValue(guide, '.guide-settings textarea:focus-visible', 'outline-offset')).toBe(
-      '2px',
-    )
+    expect(finalValue(sites, ':focus-visible', 'outline')).toBe('2px solid #ffda8a')
+    expect(finalValue(sites, ':focus-visible', 'outline-offset')).toBe('3px')
   })
 })

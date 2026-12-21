@@ -1,4 +1,3 @@
-import { guideChrome } from '../guide/chrome'
 import type { Site } from '../guide/sites'
 import { createIdbStore } from '../guide/store/idb'
 import {
@@ -48,6 +47,7 @@ declare const chrome: {
   runtime: {
     id: string
     getURL(path: string): string
+    sendMessage(message: { type: 'reader-busy' }): Promise<{ busy: boolean } | undefined>
     getManifest(): { version: string }
     onMessage: {
       addListener(
@@ -119,7 +119,9 @@ export async function tasks() {
 }
 export async function idle() {
   if ((await tasks()).length) throw Error('请先处理未结束的攻略。')
-  await guideChrome.requireIdle()
+  const state = await chrome.runtime.sendMessage({ type: 'reader-busy' }).catch(() => null)
+  if (state?.busy) throw Error('请先停止攻略翻译，或等翻译结束后再试。')
+  if (state?.busy !== false) throw Error('无法确认翻译进度，请重新打开设置。')
 }
 const identity = (c: Catalogue) => JSON.stringify([c.locale, c.active, c.others, c.disabled])
 // 跨页只同步站点和授权。配置本身被别处替换时仍由写入锁拒绝覆盖。

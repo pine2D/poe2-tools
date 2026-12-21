@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { type CacheKeyParts, cacheKey } from './cache-key'
-import { PROMPT_VERSION } from './prompt'
+import { TRANSLATION_CACHE_VERSION } from './prompt'
 import type { TermSpan } from './types'
 
 const base: CacheKeyParts = {
@@ -28,7 +28,7 @@ const base: CacheKeyParts = {
 }
 
 describe('cacheKey', () => {
-  it('术语类型只影响侧栏显示，不改变缓存键，旧缓存继续命中', async () => {
+  it('术语的显示分类不改变缓存键，旧缓存继续命中', async () => {
     const k = await cacheKey(base)
     expect(
       await cacheKey({ ...base, terms: [{ ...(base.terms[0] as TermSpan), kind: 'gem' }] }),
@@ -78,7 +78,7 @@ it('相同原文的实体保护位置与恢复内容参与缓存键', async () =
 })
 
 it('未知实体保护启用后不复用 guide-v6 旧结果', async () => {
-  expect(await cacheKey({ ...base, promptVersion: PROMPT_VERSION })).not.toBe(
+  expect(await cacheKey({ ...base, promptVersion: TRANSLATION_CACHE_VERSION })).not.toBe(
     await cacheKey({ ...base, promptVersion: 'guide-v6' }),
   )
 })
@@ -88,7 +88,7 @@ it('数字保护启用后不读取旧 guide-v5 译文缓存', async () => {
   const current = await cacheKey({
     ...base,
     text: 'Keep 300,000+ gold.',
-    promptVersion: PROMPT_VERSION,
+    promptVersion: TRANSLATION_CACHE_VERSION,
   })
   expect(current).not.toBe(old)
 })

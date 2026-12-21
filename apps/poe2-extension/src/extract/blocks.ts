@@ -1,15 +1,8 @@
-import type {
-  BlockContextRef,
-  BlockKind,
-  ExtractionDiagnostic,
-  GuideBlock,
-  Range,
-} from '@poe2-tools/guide-core'
+import type { BlockKind, ExtractionDiagnostic, GuideBlock, Range } from '@poe2-tools/guide-core'
 
-import { type CaptureBlock, captureSource } from './source'
 import { excluded, headingLevel, BASE_SKIP as SKIP } from './visibility'
 
-// 只读遍历：不改 DOM；可将本地原文边界交给页面会话。
+// 仅收集选区内的文字和保护范围，不构建章节与相邻段落语境。
 const BLOCKS: Readonly<Record<string, BlockKind>> = {
   H1: 'heading',
   H2: 'heading',
@@ -51,8 +44,6 @@ export function createSink(diagnostics: ExtractionDiagnostic[] = []): BlockSink 
         return
       }
       const block: GuideBlock = { id: `b${blocks.length}`, kind, text: text.slice(0, 20000) }
-      if (extra.stageId !== undefined) block.stageId = extra.stageId
-      if (extra.context) block.context = extra.context
       if (text.length > block.text.length) {
         block.truncated = true
         diagnostics.push({ kind: 'text-truncated', blockId: block.id })
@@ -177,109 +168,27 @@ function textWithEmphasis(
   }
 }
 
-const directText = (nodes: readonly Node[]) =>
-  nodes
-    .filter((n) => n.nodeType === 3)
-    .map((n) => n.nodeValue ?? '')
-    .join(' ')
-
-export function collectBlocks(
-  root: Element,
-  sink: BlockSink,
-  extraSkip = '',
-  entityMarker?: EntityMarker,
-  allowShort = false,
-  onBlock?: CaptureBlock,
-): void {
-  const skip = extraSkip ? `${SKIP},${extraSkip}` : SKIP
-  const nested = (el: Element) => el.querySelector(BLOCK_SELECTOR) !== null
-  const ids = new WeakMap<Element, string>()
-  let nextId = 0
-  const id = (el: Element) => {
-    let found = ids.get(el)
-    if (!found) {
-      found = `c${nextId++}`
-      ids.set(el, found)
-    }
-    return found
+export function collectBlocks(root: Element, sink: BlockSink, entityMarker?: EntityMarker): void {
+  const add = (kind: BlockKind, nodes: Node[]) => {
+    const { text, ...extra } = textWithEmphasis(nodes, SKIP, entityMarker)
+    sink.add(kind, text, extra)
   }
-  const headings: { id: string; level: number }[] = []
-  const add = (
-    el: Element,
-    kind: BlockKind,
-    text: string,
-    extra: Omit<GuideBlock, 'id' | 'kind' | 'text'> = {},
-    nodes: readonly Node[] = Array.from(el.childNodes),
-  ) => {
-    const context: BlockContextRef = {}
-    const level = headingLevel(el)
-    if (level) {
-      while (headings.length && (headings.at(-1)?.level ?? 0) >= level) headings.pop()
-      context.headingLevel = level
-    }
-    if (headings.length) context.headingIds = headings.map((h) => h.id)
-    const list = el.closest('ul,ol')
-    if (list && root.contains(list)) context.listId = id(list)
-    const table = el.closest('table')
-    const cell = el.closest('td,th')
-    const row = el.closest('tr')
-    if (table && root.contains(table)) context.tableId = id(table)
-    if (row && root.contains(row)) context.rowId = id(row)
-    if (cell && row) {
-      context.column = Array.from(row.children)
-        .filter((c) => c.matches('td,th'))
-        .indexOf(cell)
-      context.header = cell.tagName === 'TH'
-    }
-    const previous = sink.blocks.length
-    sink.add(kind, text, { ...extra, ...(Object.keys(context).length ? { context } : {}) })
-    const added = sink.blocks[previous]
-    if (level && added) headings.push({ id: added.id, level })
-    if (added && onBlock) {
-      const source = captureSource(el, nodes, skip)
-      if (source) onBlock(added, source)
-    }
-  }
-  // 含块级后代的元素：子块之间连续的行内内容（文字与行内元素）单独成块。
-  // 本身是块标签（如 li）时照收；其他容器（div 等）沿用“直接文字满 40 字才算段落”，
-  // 不够时零碎文字丢弃，但行内包装元素（span、a、自定义元素）里可能还有 div 正文，照常递归。
   const flush = (parent: Element, run: Node[]) => {
-    if (!run.length) return
-    const own = BLOCKS[parent.tagName]
-    if (!own && !allowShort && directText(run).trim().length < 40) {
-      for (const node of run) if (node.nodeType === 1) visit(node as Element)
-      return
-    }
-    const { text, ...extra } = textWithEmphasis(run, skip, entityMarker)
-    add(parent, parent.tagName === 'LI' ? 'list-item' : 'paragraph', text, extra, run)
+    if (run.length) add(parent.tagName === 'LI' ? 'list-item' : 'paragraph', run)
   }
   const visit = (el: Element) => {
-    if (excluded(el, skip)) return
+    if (excluded(el)) return
     const kind = headingLevel(el) ? 'heading' : BLOCKS[el.tagName]
-    // 选区可能只留下代码元素的浅包装，必须把该包装本身交给范围收集器。
     if (el.matches(PROTECTED)) {
-      const { text, ...extra } = textWithEmphasis([el], skip, entityMarker)
-      add(el, 'paragraph', text, extra)
+      add('paragraph', [el])
       return
     }
-    if (!nested(el) && !(allowShort && !kind && Array.from(el.children).some(isBlockLevel))) {
-      if (kind) {
-        if (kind === 'verbatim') add(el, 'verbatim', el.textContent ?? '')
-        else {
-          const { text, ...extra } = textWithEmphasis(Array.from(el.childNodes), skip, entityMarker)
-          add(el, kind, text, extra)
-        }
-        return
-      }
-      if (
-        (el.tagName === 'DIV' && directText(Array.from(el.childNodes)).trim().length >= 40) ||
-        (allowShort && !Array.from(el.children).some(isBlockLevel))
-      ) {
-        const { text, ...extra } = textWithEmphasis(Array.from(el.childNodes), skip, entityMarker)
-        add(el, 'paragraph', text, extra)
-        return
-      }
-      for (const child of Array.from(el.children)) visit(child)
+    if (
+      !el.querySelector(BLOCK_SELECTOR) &&
+      (kind || !Array.from(el.children).some(isBlockLevel))
+    ) {
+      if (kind === 'verbatim') sink.add(kind, el.textContent ?? '')
+      else add(kind ?? 'paragraph', Array.from(el.childNodes))
       return
     }
     let run: Node[] = []
@@ -290,8 +199,12 @@ export function collectBlocks(
       }
       if (node.nodeType !== 1) continue
       const child = node as Element
-      if (excluded(child, skip)) continue
-      if (!nested(child) && !child.matches(BLOCK_SELECTOR) && !isBlockLevel(child)) {
+      if (excluded(child)) continue
+      if (
+        !child.querySelector(BLOCK_SELECTOR) &&
+        !child.matches(BLOCK_SELECTOR) &&
+        !isBlockLevel(child)
+      ) {
         run.push(child)
         continue
       }

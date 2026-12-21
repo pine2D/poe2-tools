@@ -1,7 +1,7 @@
 import type { GuideBlock, GuideDictionary } from '@poe2-tools/guide-core'
 import { describe, expect, it, vi } from 'vitest'
-import type { EngineHandle } from '../src/guide/controller'
 import { DEFAULT_PREFS } from '../src/guide/prefs'
+import type { EngineHandle } from '../src/guide/runtime'
 import { translateSelection } from '../src/guide/selection'
 import { createMemoryStore } from '../src/guide/store/memory'
 import { captureSelection } from '../src/selection/capture'
@@ -115,6 +115,60 @@ describe('划词范围与消息边界', () => {
 })
 
 describe('划词复用完整接纳管线', () => {
+  it('选中即查只读一次缓存，未命中不生成请求，明确翻译也只查一次', async () => {
+    const d = deps()
+    const read = vi.spyOn(d.store, 'getCached')
+    const random = vi.spyOn(d, 'random')
+    const signal = new AbortController().signal
+    await translateSelection(block, d, signal, 'lookup')
+    expect(read).toHaveBeenCalledOnce()
+    expect(random).not.toHaveBeenCalled()
+    expect(d.run).not.toHaveBeenCalled()
+    read.mockClear()
+    expect(await translateSelection(block, d, signal)).toMatchObject({
+      ok: true,
+      origin: 'engine',
+      usage: expect.stringContaining('20+10 tokens'),
+    })
+    expect(read).toHaveBeenCalledOnce()
+    expect(random).toHaveBeenCalledOnce()
+  })
+
+  it('流中已经闭合的译段仍等待正常结束，截断和断流都不保存', async () => {
+    const d = deps()
+    const signal = new AbortController().signal
+    for (const finish of ['length', 'disconnect']) {
+      d.run.mockImplementationOnce(async (_, emit) => {
+        emit('<t id="b0">继续穿过这片区域。</t>')
+        if (finish === 'disconnect') throw Error('断流')
+        return { finishReason: finish, usage: null }
+      })
+      expect(await translateSelection(block, d, signal)).toMatchObject({ ok: false })
+      expect(await d.store.usage()).toBe(0)
+    }
+    expect(d.run).toHaveBeenCalledTimes(2)
+  })
+
+  it('划词仍能复用旧服务的合格译文，切换服务参数后不会混用', async () => {
+    const d = deps()
+    // 0.15.15 对本文件中 block、词典和服务生成的真实缓存键。
+    await d.store.putCached({
+      hash: '6beb6aef9af055315154869a0a3b46bcf1dca8f9c7becd6c5af724ead0ce0ff1',
+      text: '继续穿过这片区域。',
+      issues: [],
+    })
+    const signal = new AbortController().signal
+    const next = { ...d, engine: async () => ({ ...(await d.engine()), params: 'changed' }) }
+    expect(await translateSelection(block, next, signal, 'lookup')).toMatchObject({
+      ok: false,
+      needsAction: true,
+    })
+    expect(await translateSelection(block, d, signal, 'lookup')).toMatchObject({
+      ok: true,
+      origin: 'cache',
+    })
+    expect(d.run).not.toHaveBeenCalled()
+  })
   it('完整选名本地查词，缺阶保留英文。只有主动解释才发送选中名称，结果不进入译文缓存', async () => {
     const d = deps()
     const signal = new AbortController().signal

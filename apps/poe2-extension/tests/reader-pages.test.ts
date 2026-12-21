@@ -2275,3 +2275,31 @@ it('Mobalytics 切换阶段只补当前正文，切回前一阶段复用缓存',
     r.close()
   }
 })
+
+it.each(['main', 'div'])(
+  'Mobalytics %s 中只请求已展开的攻略正文，可写回并恢复原文',
+  async (tag) => {
+    const text = 'Walk through the wooden gate.'
+    const r = reader(
+      'mobalytics',
+      `<p>Private account</p><${tag}>
+      <section><h2>Build Overview</h2><p id="body">${text}</p>
+      <section hidden><p>Private other stage.</p></section>
+      <p contenteditable="true">Private text</p>
+      </section><section><h2>Skill Gems</h2></section>
+      <section><h2>Comments</h2><p>Private comment</p></section>
+      <script>window.__PRELOADED_STATE__ = {"body":"Private variant"}</script>
+    </${tag}>`,
+    )
+    try {
+      const body = document.getElementById('body')
+      await vi.waitFor(() => expect(body?.textContent).toBe('继续向前。'))
+      expect(r.bodies.join('')).toContain(text)
+      expect(r.bodies.join('')).not.toContain('Private')
+      r.command('toggle')
+      expect(body?.textContent).toBe(text)
+    } finally {
+      r.close()
+    }
+  },
+)

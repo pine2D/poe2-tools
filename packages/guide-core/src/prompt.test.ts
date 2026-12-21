@@ -19,7 +19,28 @@ const dict: GuideDictionary = {
 const m = createMatcher(dict)
 
 describe('buildMessages', () => {
-  it('系统提示固定，用户消息含术语表、修饰词、简称与带段号的原文', () => {
+  it('普通短句省去空表和未使用的结构说明，保留数据边界和输出要求', () => {
+    const b = prepareBlock({ id: 'a', kind: 'paragraph', text: 'Keep moving.' }, m)
+    const [system, user] = buildMessages([b], 'S')
+    expect(system?.content).not.toMatch(/quoted-stat|<m zh|context|excerpt/)
+    expect(system?.content).toContain('分隔符')
+    expect(system?.content).toContain('<t id=')
+    expect(user?.content).not.toMatch(/术语表|修饰词|简称|（无）/)
+    expect(user?.content).toContain('<<<S>>>\n<s id="a">Keep moving.</s>\n<<<END-S>>>')
+  })
+
+  it('不同段落需要的说明整批只加入一次，标记仍跟随对应段落', () => {
+    const b = prepareBlock({ id: 'a', kind: 'paragraph', text: 'Get 30% more damage.' }, m)
+    const other = prepareBlock({ id: 'b', kind: 'paragraph', text: 'Get 20% more damage.' }, m)
+    other.context = { text: 'Use this item.', fingerprint: 'x' }
+    other.statEvidence = [{ start: 4, end: 7, en: '20%', zh: '20%', token: 0, evidence: [] }]
+    const [system, user] = buildMessages([b, other], 'S')
+    for (const word of ['quoted-stat', '<m zh', 'context'])
+      expect(system?.content.split(word)).toHaveLength(2)
+    expect(user?.content).toContain('<context for="b">')
+    expect(user?.content).toContain('<quoted-stat for="b" token="⟦0⟧">')
+  })
+  it('按需附加术语表、修饰词、简称与带段号的原文', () => {
     const blocks = [
       prepareBlock({ id: 'b1', kind: 'paragraph', text: 'Cast Contagion for 30% more ES.' }, m),
       prepareBlock(
@@ -28,7 +49,8 @@ describe('buildMessages', () => {
       ),
     ]
     const [system, user] = buildMessages(blocks, 'D7')
-    expect(system).toEqual({ role: 'system', content: SYSTEM_PROMPT })
+    expect(system?.content.startsWith(SYSTEM_PROMPT)).toBe(true)
+    expect(system?.content).toContain('<m zh=')
     expect(user?.role).toBe('user')
     const c = user?.content ?? ''
     expect(c).toContain('- Contagion → 瘟疫')
@@ -152,5 +174,6 @@ it('另一段的确认词条不能成为疑似名称所在段的强制译名', (
   ]
   const [system, user] = buildMessages(blocks, 'X')
   expect(system?.content).toContain('只适用于标注的段号')
-  expect(user?.content).toContain('段号 a：\n- （无）\n段号 b：\n- Freeze → 冻结\n- Frozen → 冻结')
+  expect(user?.content).not.toContain('段号 a：')
+  expect(user?.content).toContain('段号 b：\n- Freeze → 冻结\n- Frozen → 冻结')
 })

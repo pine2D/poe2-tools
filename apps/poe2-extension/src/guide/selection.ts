@@ -1,26 +1,42 @@
 import {
+  acceptCachedTranslation,
+  acceptTranslation,
+  buildMessages,
+  cacheKey,
+  createMatcher,
+  createTagSplitter,
   type GuideBlock,
+  type GuideDictionary,
+  type Issue,
   normalizeName,
-  type PreparedBlock,
+  type PreserveReason,
+  prepareGuideBlocks,
+  TRANSLATION_CACHE_VERSION,
   translatedTerms,
 } from '@poe2-tools/guide-core'
-import {
-  type SelectionAction,
-  type SelectionResult,
-  selectionDocument,
-} from '../selection/protocol'
-import { type ControllerDeps, createController } from './controller'
-import { nameOnly, readerDictionary } from './names'
+import type { SelectionAction, SelectionResult } from '../selection/protocol'
+import { EngineError } from './engines/openai'
+import { estimateTokens } from './engines/presets'
+import { nameOnly, protectGameNames, readerDictionary } from './names'
+import type { ReaderDeps } from './runtime'
 
-type SelectionDeps = Omit<ControllerDeps, 'extract' | 'page' | 'view'>
+const cancelled = { ok: false, message: '已取消翻译。' } as const
+const PRESERVED: Record<PreserveReason, string> = {
+  unmatched: '词典未收录，原样保留',
+  ambiguous: '词缀存在多个译义，原样保留',
+  'source-untranslated': '来源尚未提供中文，原样保留',
+  verbatim: '原样保留',
+  truncated: '提取已截断，请缩小选区重新读取',
+}
+
 async function selectedName(
   block: GuideBlock,
-  deps: SelectionDeps,
+  dict: GuideDictionary,
+  deps: ReaderDeps,
   signal: AbortSignal,
   action: SelectionAction,
 ): Promise<SelectionResult | null> {
   const name = block.text.trim()
-  const cancelled = { ok: false, message: '已取消翻译。' } as const
   if (signal.aborted) return cancelled
   if (
     block.kind !== 'verbatim' &&
@@ -29,7 +45,6 @@ async function selectedName(
     nameOnly.test(name) &&
     !block.breaks?.length
   ) {
-    const dict = readerDictionary(await deps.dictionary())
     const key = normalizeName(name)
     const matches = new Set<string>()
     const unranked = / (?:I{1,3}|IV|V)$/.test(name) ? key.slice(0, key.lastIndexOf(' ')) : ''
@@ -77,84 +92,119 @@ async function selectedName(
   return null
 }
 
-/** 无 DOM 的单段入口。普通选文沿用完整准备、词典路由、缓存、接纳、用量与取消机制。 */
+/** 后台已核对选区、收件方和动作。查词与显式翻译共用准备和验收，只有后者能发请求。 */
 export async function translateSelection(
   block: GuideBlock,
-  deps: SelectionDeps,
+  deps: ReaderDeps,
   signal: AbortSignal,
   action: SelectionAction = 'translate',
 ): Promise<SelectionResult> {
-  const name = await selectedName(block, deps, signal, action)
-  if (name) return name
-  if (action === 'explain') return { ok: false, message: '请只选中英文名称。' }
-  const outcome: { result: Extract<SelectionResult, { ok: true }> | null } = { result: null }
-  let prepared: readonly PreparedBlock[] = []
-  let setup = false,
-    usage = '',
-    error = '没有收到合格译文，请重试。'
-  const noop = () => {}
-  const controller = createController({
-    ...deps,
-    extract: async () => ({ ok: true, doc: selectionDocument(block) }),
-    view: {
-      showDocument: (_doc, blocks) => {
-        prepared = blocks
-      },
-      clearDocument: noop,
-      setStageState: noop,
-      setBusy: noop,
-      setReady: noop,
-      setProgress: noop,
-      setPageState: noop,
-      setTranslation: (id, text, origin, issues) => {
-        outcome.result = {
-          ok: true,
-          text,
-          origin,
-          issues,
-          usage,
-          terms: translatedTerms(text, prepared.find((b) => b.id === id)?.terms ?? []),
-        }
-      },
-      setBlockState: (_, state, message) => {
-        if (state === 'skipped')
-          outcome.result = {
-            ok: true,
-            text: block.text,
-            origin: 'preserved',
-            issues: [],
-            usage,
-            ...(message ? { message } : {}),
-          }
-        if (state === 'failed' || state === 'missing')
-          error = message ?? '模型未返回合格译文，请重试。'
-      },
-      setBanner: (kind, message) => {
-        if (kind === 'setup') {
-          setup = true
-          error = '请点扩展图标，打开“翻译与划词设置”并配置服务。'
-        } else if (kind === 'error' || kind === 'info') error = message
-      },
-      setUsage: (text) => {
-        usage = text
-      },
-      ask: async () => {
-        error = '选中文字超过设置的字符上限，请缩小选区或在翻译设置中调整。'
-        return false
-      },
-    },
-  })
-  const cancel = () => controller.stop()
-  signal.addEventListener('abort', cancel, { once: true })
+  if (signal.aborted) return cancelled
   try {
-    if (!signal.aborted) await controller.start('selection')
-    if (action === 'lookup' && !signal.aborted && !outcome.result)
-      return { ok: false, needsAction: true, setup, message: setup ? '配置翻译服务' : '翻译' }
-    if (!signal.aborted && !outcome.result && !setup) await controller.begin()
-    if (signal.aborted) return { ok: false, message: '已取消翻译。' }
-    return outcome.result ? { ...outcome.result, usage } : { ok: false, message: error }
-  } finally {
-    signal.removeEventListener('abort', cancel)
-    controller.stop()
+    const dictionary = await deps.dictionary()
+    const dict = readerDictionary(dictionary)
+    const name = await selectedName(block, dict, deps, signal, action)
+    if (signal.aborted) return cancelled
+    if (name) return name
+    if (action === 'explain') return { ok: false, message: '请只选中英文名称。' }
+
+    const [b] = await prepareGuideBlocks([block], createMatcher(dict), deps.stats)
+    if (signal.aborted) return cancelled
+    if (!b) return { ok: false, message: '请重新选择文字。' }
+    const success = (
+      text: string,
+      origin: 'dictionary' | 'engine' | 'cache',
+      issues: readonly Issue[],
+      usage = '',
+    ): SelectionResult => ({
+      ok: true,
+      text,
+      origin,
+      issues,
+      usage,
+      terms: translatedTerms(text, b.terms),
+    })
+    if (b.route?.kind === 'dictionary') return success(b.route.text, 'dictionary', [])
+    if (b.route?.kind === 'preserved')
+      return {
+        ok: true,
+        origin: 'preserved',
+        text: block.text,
+        message: PRESERVED[b.route.reason],
+        issues: [],
+        usage: '',
+      }
+
+    protectGameNames(b)
+    const engine = await deps.engine()
+    if (signal.aborted) return cancelled
+    if (!engine) return { ok: false, needsAction: true, setup: true, message: '配置翻译服务' }
+    const hash = await cacheKey({
+      text: b.source,
+      protectedText: b.protectedText,
+      tokens: b.tokens,
+      ...(b.restoreTokens ? { restoreTokens: b.restoreTokens } : {}),
+      ...(b.processing ? { processing: b.processing } : {}),
+      game: 'poe2',
+      locale: deps.locale ?? 'zh-CN',
+      dictHash: dictionary.hash,
+      terms: b.terms,
+      provider: engine.provider,
+      model: engine.model,
+      params: engine.params,
+      promptVersion: TRANSLATION_CACHE_VERSION,
+    })
+    const cached = await deps.store.getCached(hash).catch(() => null)
+    if (signal.aborted) return cancelled
+    if (cached) {
+      const hit = acceptCachedTranslation(b, cached.text, cached.issues)
+      if (hit.accepted) return success(hit.text, 'cache', hit.issues, '缓存命中 1 段')
+    }
+    if (action === 'lookup') return { ok: false, needsAction: true, message: '翻译' }
+    const { charLimit } = await deps.prefs()
+    if (signal.aborted) return cancelled
+    if (b.source.length + (b.context?.text.length ?? 0) > charLimit)
+      return { ok: false, message: '选中文字超过设置的字符上限，请缩小选区或在翻译设置中调整。' }
+
+    // 选区只产生一个结果。等流结束再拆段，避免断流或截断时提前交付、写缓存。
+    const messages = buildMessages([b], deps.random(), deps.locale)
+    let output = ''
+    const result = await engine.runner.run(
+      messages,
+      (delta) => {
+        output += delta
+      },
+      signal,
+    )
+    if (signal.aborted) return cancelled
+    let raw = ''
+    createTagSplitter([b], (_, text) => {
+      raw = text
+    }).push(output)
+    const accepted = acceptTranslation(b, raw, result.finishReason)
+    if (!accepted.accepted)
+      return {
+        ok: false,
+        message:
+          result.finishReason === 'length' ? '输出被截断，请缩小选区后重试。' : accepted.reason,
+      }
+    const { text, issues } = accepted
+    const { prompt, completion } = result.usage ?? {
+      prompt: estimateTokens(messages.map((m) => m.content).join('')),
+      completion: estimateTokens(output),
+    }
+    void deps.store.putCached({ hash, text, issues }).catch(() => {})
+    return success(
+      text,
+      'engine',
+      issues,
+      `本次约 ${prompt}+${completion} tokens · ${engine.costText(prompt, completion)}`,
+    )
+  } catch (error) {
+    if (signal.aborted) return cancelled
+    return {
+      ok: false,
+      message: error instanceof EngineError ? error.message : '划词翻译失败，请重试。',
+    }
   }
 }

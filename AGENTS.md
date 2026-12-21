@@ -102,7 +102,7 @@ poe2-tools 是《流放之路 2》（Path of Exile 2，PoE2）辅助工具集：
 
 ### 攻略阅读器回归
 
-- 原页走 `src/extract/index.ts` → `startQuick` / `scanPage` → `src/background/quick.ts` 的 `runQuick`。划词另走 `src/selection/capture.ts`。旧版 `extractPage` 的整页测试不能替代原页验收。入口变更时同步迁移验证和仓库地图。
+- 原页走 `src/extract/index.ts` → `startQuick` / `scanPage` → `src/background/quick.ts` 的 `runQuick`。划词另走 `src/selection/capture.ts` → 后台授权检查 → `src/guide/selection.ts` 的 `translateSelection`，单段测试不能替代原页验收。入口变更时同步迁移验证和仓库地图。
 - 按页面结构差异在 `apps/poe2-extension/tests/reader-pages.test.ts` 补脱敏样本，用合成文字覆盖正文出现前后、切阶段、实际请求范围与次数、写回和还原。默认测试不得依赖私有快照或真实 API。
 - 接口改动先用模拟响应覆盖参数冲突、断流和限流，再按当次授权轮换站点与服务商抽检。报告区分离线回归、实页识别、模拟翻译和真实服务结果，注明缓存命中与未测范围。单页成功不能推断整站或其他模型可用。
 

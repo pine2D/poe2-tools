@@ -2660,6 +2660,66 @@ it.each(['guide-v9', 'guide-v10', 'guide-v11'])(
   },
 )
 
+it('只为当前缺失或未通过验收的段查旧版，复用合格译文，主动重译完全跳过读取', async () => {
+  const { send, close, messages, wait, store, run } = fixture()
+  const keys = (text: string, promptVersion: string) =>
+    cacheKey({
+      text,
+      protectedText: text,
+      tokens: [],
+      game: 'poe2',
+      locale: 'zh-CN',
+      dictHash: JSON.stringify([null, [], [], null]),
+      terms: [],
+      provider: 'native',
+      model: '',
+      params: '',
+      promptVersion,
+    }).then((key) => `mobalytics:${key}`)
+  const items = ['Open the door.', 'Walk through the gate.', 'Turn right.'].map((text, i) => ({
+    id: String(i),
+    local: false,
+    text,
+  }))
+  const current = await Promise.all(items.map((t) => keys(t.text, 'guide-v15')))
+  const legacy = await Promise.all(items.map((t) => keys(t.text, 'guide-v14')))
+  const rows = new Map([
+    [current[0], '开门。'],
+    [current[1], '⟦0⟧'],
+    [legacy[1], '穿过大门。'],
+    [legacy[2], '右转。'],
+  ])
+  const read = vi.fn(async (hashes: string[], _refresh = true) =>
+    hashes.map((hash) => {
+      const text = rows.get(hash)
+      return text ? { hash, text, issues: [] } : null
+    }),
+  )
+  store.getCachedBatch = read
+  const sync = (force: boolean) => send({ type: 'sync', ids: items.map((t) => t.id), items, force })
+  try {
+    sync(false)
+    await wait('text', '2')
+    expect(read.mock.calls[0]?.[0]).toEqual(current)
+    const fallback = read.mock.calls[1]
+    expect(fallback?.[0]).not.toContain(legacy[0])
+    expect(fallback?.[0]).toEqual(expect.arrayContaining(legacy.slice(1)))
+    expect(fallback?.[1]).toBe(false)
+    expect(read.mock.calls[2]?.[0]).toEqual(legacy.slice(1))
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({ id: '1', origin: 'cache', text: '穿过大门。' }),
+    )
+    expect(run).not.toHaveBeenCalled()
+    read.mockClear()
+    sync(true)
+    send({ type: 'start' })
+    await vi.waitFor(() => expect(run).toHaveBeenCalled())
+    expect(read).not.toHaveBeenCalled()
+  } finally {
+    close()
+  }
+})
+
 it('缓存核对完整名称，保留专名、网址、代码和行内控件，拒绝缺失名称的旧译文', async () => {
   const { send, close, messages, wait, store, run } = fixture()
   try {
@@ -2722,7 +2782,10 @@ it('缓存批量命中时保留已还原的职业与技能，仍能划词回查�
       })),
     })
     await wait('text', 'a')
+    await wait('text', 'b')
     expect(get).toHaveBeenCalledTimes(1)
+    // 同文只读一个当前键。命中后不查询任何历史版本。
+    expect(get.mock.calls[0]?.[0]).toHaveLength(1)
     expect(messages).toHaveBeenCalledWith(
       expect.objectContaining({
         id: 'a',

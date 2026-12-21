@@ -112,16 +112,16 @@ export function createIdbStore(options: {
       tx.objectStore('meta').delete('key')
       await done(tx)
     },
-    async getCachedBatch(hashes) {
+    async getCachedBatch(hashes, refresh = true) {
       if (!hashes.length) return []
-      const tx = (await db()).transaction('cache', 'readwrite')
+      const tx = (await db()).transaction('cache', refresh ? 'readwrite' : 'readonly')
       const store = tx.objectStore('cache')
       const completed = done(tx)
       const now = options.now()
       const rows = hashes.map(async (hash) => {
         const row = (await req(store.get(hash))) as Row | undefined
         if (!row) return null
-        store.put({ ...row, lastUsed: now })
+        if (refresh) store.put({ ...row, lastUsed: now })
         return { hash: row.hash, text: row.text, issues: row.issues }
       })
       const [values] = await Promise.all([Promise.all(rows), completed])

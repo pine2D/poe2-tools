@@ -131,11 +131,10 @@ describe('根字号：弹窗固定，其余跟随浏览器', () => {
     expect(root?.declarations.get('font-size')).toBe('16px')
   })
 
-  it('阅读侧栏、设置、站点管理与网站页面样式不固定根字号', () => {
+  it('设置、站点管理与网站页面样式不固定根字号', () => {
     const sources: Record<string, string> = {
       'tokens.css': read('./tokens.css'),
       'index.css': read('./index.css'),
-      'guide.css': read('../../../apps/poe2-extension/src/guide/guide.css'),
       'sites.css': read('../../../apps/poe2-extension/src/sites/sites.css'),
     }
     const site = at('../../../apps/site/src/shared/styles/')
@@ -146,11 +145,8 @@ describe('根字号：弹窗固定，其余跟随浏览器', () => {
     for (const [name, css] of Object.entries(sources)) expect(rootFontSizes(css), name).toEqual([])
   })
 
-  it('侧栏与站点管理的扩展页面 HTML 不写内联根字号', () => {
-    for (const page of ['guide.html', 'sites.html']) {
-      const html = read(`../../../apps/poe2-extension/${page}`)
-      expect(html, page).not.toMatch(/font-size/)
-    }
+  it('设置与站点管理的扩展页面 HTML 不写内联根字号', () => {
+    expect(read('../../../apps/poe2-extension/sites.html')).not.toMatch(/font-size/)
   })
 })
 

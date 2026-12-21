@@ -149,25 +149,19 @@ function streamFile(res, filePath) {
   })
 }
 
-// 1. 构建轻量扩展交互表面沙盒（侧栏阅读 / 侧栏设置 / CoE Shadow DOM / 浅深宿主页划词气泡）
+// 1. 构建轻量扩展交互表面沙盒（原页翻译工具栏与上限确认 / CoE Shadow DOM / 浅深宿主页划词气泡）
 const harnessDir = await mkdtemp(path.join(tmpdir(), 'poe2-vf-harness-'))
 const entryTs = path.join(harnessDir, 'entry.ts')
 await writeFile(
   entryTs,
   `
-import { createMatcher, prepareBlock } from '${ROOT}/packages/guide-core/src/index.ts'
+import { orb } from '${ROOT}/apps/poe2-extension/src/extract/orb.ts'
 import { createLexicon } from '${ROOT}/packages/l10n-core/src/index.ts'
-import { createReadingView } from '${ROOT}/apps/poe2-extension/src/guide/view-reading.ts'
-import { createSettingsView } from '${ROOT}/apps/poe2-extension/src/guide/view-settings.ts'
 import { attachSearch } from '${ROOT}/apps/poe2-extension/src/content/search-controller.ts'
 import { installSelection } from '${ROOT}/apps/poe2-extension/src/selection/bubble.ts'
-import '${ROOT}/apps/poe2-extension/src/guide/guide.css'
 ;(window as any).__VF = {
-  createMatcher,
-  prepareBlock,
+  orb,
   createLexicon,
-  createReadingView,
-  createSettingsView,
   attachSearch,
   installSelection,
 }
@@ -190,20 +184,12 @@ await viteBuild({
   },
 })
 const harnessOut = path.join(harnessDir, 'out')
-const harnessCss = readdirSync(harnessOut).find((f) => f.endsWith('.css')) ?? ''
 
 // 2. 启动本机受限静态服务器（仅回环、严格根目录防越界）
 const server = http.createServer((req, res) => {
   const u = (req.url ?? '/').split('?')[0]
-  if (u === '/__vf__/harness') {
-    res.writeHead(200, { 'Content-Type': MIME['.html'] })
-    res.end(
-      `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VF Harness</title><link rel="stylesheet" href="/__vf__/${harnessCss}"></head><body style="margin:0;background:#0b0a0a;color:#e7decb"><script src="/__vf__/bundle.js"></script></body></html>`,
-    )
-    return
-  }
   if (u === '/__vf__/harness-isolated') {
-    // 独立纯净宿主页：绝不注入 guide.css / tokens.css，真实检验 Shadow DOM（CoE / 划词气泡）零宿主变量依赖
+    // 独立纯净宿主页：不注入扩展页面样式，真实检验 Shadow DOM（CoE / 划词气泡）零宿主变量依赖
     res.writeHead(200, { 'Content-Type': MIME['.html'] })
     res.end(
       `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VF Isolated Host</title></head><body style="margin:0;background:#0b0a0a;color:#e7decb;font:15px/1.6 system-ui,sans-serif"><script src="/__vf__/bundle.js"></script></body></html>`,
@@ -423,6 +409,7 @@ async function auditSurface(
         }
       };
       collectRoots(document, 'document');
+      if (window.__VF?.readerRoot) collectRoots(window.__VF.readerRoot, 'reader');
 
       // 0. 有效 CSS 视口校验（防止缺少 viewport meta 造成 980px 缩进 390px 假窄屏）
       const viewportMismatch = Math.abs(vw - expectedWidth) > 2
@@ -568,17 +555,16 @@ async function auditSurface(
           el.classList.contains('pt-btn--primary') ||
           el.classList.contains('pt-btn--gold') ||
           el.classList.contains('pt-forge-btn') ||
-          el.classList.contains('guide-begin') ||
           el.classList.contains('save') ||
           el.classList.contains('translate-btn') ||
-          el.hasAttribute('data-primary');
+          // 原页浮球用 data-primary 记录点击动作，绯红确认按钮由 accent 标识。
+          (scope === 'reader' ? el.classList.contains('accent') : el.hasAttribute('data-primary'));
         if (zone === 'C') {
           if (!isPrimaryCta || el.disabled) continue;
         } else if (zone === 'B') {
           if (el.disabled) continue;
           const isZoneBCompactControl =
-            el.classList.contains('guide-doubt-jump') ||
-            Boolean(el.closest?.('.reading-mode, .scope-choices, .guide-controlbar, .site-actions'));
+            Boolean(el.closest?.('.site-actions'));
           if (isZoneBCompactControl) continue;
         }
         const explicitSolidRole =
@@ -1463,7 +1449,7 @@ try {
     }),
   )
 
-  // 4. 真实扩展多表面（桌面非 mobile 视口：弹窗默认 / 弹窗网页翻译操作态 / 站点管理 / 攻略侧栏 / 翻译设置 / CoE Shadow DOM / 浅深划词气泡）
+  // 4. 真实扩展多表面（桌面非 mobile 视口：弹窗默认 / 弹窗网页翻译操作态 / 站点管理 / 原页翻译 / 翻译设置 / CoE Shadow DOM / 浅深划词气泡）
   // 导航前只替换活动页与消息快照。由实际弹窗脚本分流和绘制，不再强行取消按钮隐藏。
   for (const [id, label, tab, selector, phrase] of [
     ['ext-popup-first-360', '首次选服', '', '#begin', '开始使用'],
@@ -1590,102 +1576,64 @@ try {
           : '站点管理页未能展开划词网址输入框或误载了弹窗页面',
     }),
   )
-  results.push(
-    await runSurface({
-      id: 'ext-guide-390',
-      label: '扩展 · 攻略侧栏 + 迷你术语卡（390px）',
-      url: `${base}/__vf__/harness`,
-      width: 390,
-      height: 720,
-      zone: 'B',
-      setup: async (sid) => {
-        await evalJs(
-          sid,
-          `(() => {
-            const { createMatcher, prepareBlock, createReadingView } = window.__VF;
-            const matcher = createMatcher({
-              schemaVersion: 1, locale: 'zh-CN', hash: 'h',
-              entries: [
-                { id: 'gem:f', en: 'Firestorm', zh: '烈焰风暴', kind: 'gem', tier: 'gray' },
-                { id: 'u:s', en: 'Surefooted Sigil', zh: '稳步法印', kind: 'unique', tier: 'gray' },
-              ],
-              abbreviations: [],
+  for (const limit of [false, true]) {
+    results.push(
+      await runSurface({
+        id: limit ? 'ext-reader-limit-390' : 'ext-reader-toolbar-390',
+        label: limit ? '扩展 · 原页上限确认（390px）' : '扩展 · 原页翻译工具栏（390px）',
+        url: `${base}/__vf__/harness-isolated`,
+        width: 390,
+        height: 720,
+        zone: 'C',
+        setup: async (sid) => {
+          await evalJs(
+            sid,
+            `(() => {
+            // 只在隔离沙盒捕获闭合的 ShadowRoot，生产浮球保持原有封装。
+            const vf = window.__VF;
+            const attach = Element.prototype.attachShadow;
+            let ui;
+            try {
+              Element.prototype.attachShadow = function(init) {
+                const root = attach.call(this, init);
+                if (this.matches('[data-poe2-guide-owned="controls"]')) vf.readerRoot = root;
+                return root;
+              };
+              ui = vf.orb(() => {}, () => {});
+            } finally {
+              Element.prototype.attachShadow = attach;
+            }
+            const limit = ${limit};
+            ui.update({
+              action: limit ? 'limit' : 'pause', busy: !limit, done: 64, total: 113, remaining: 49,
+              ticket: limit ? 1 : undefined, offerCount: 49, status: limit ? '剩余 49 段，最多 1,960 个字符。' : '',
             });
-            const blocks = [{ id: 'b0', kind: 'paragraph', text: 'Cast Firestorm with Surefooted Sigil for 30% more Fire Damage.' }];
-            const doc = {
-              version: 1, game: 'poe2', targetLocale: 'zh-CN',
-              source: { url: 'https://example.com/guide', title: 'Firestorm Guide', siteId: 'generic', extractedAt: 't', scope: 'full' },
-              stages: [], blocks,
-            };
-            const handlers = { onStage(){}, onRetryBlock(){}, onStop(){}, onReload(){}, onSettings(){}, onScope(){}, onSelection(){}, onBegin(){}, onMode(){}, onLocate(){}, onRestore(){}, onIntroSeen(){} };
-            const v = createReadingView(document, handlers, '0.14.0');
-            document.body.append(v.root);
-            v.showDocument(doc, blocks.map((b) => prepareBlock(b, matcher)), null);
-            document.querySelector('.reading-mode [data-mode="sidebar"]')?.click();
-            v.setTranslation('b0', '施放烈焰风暴并搭配稳步法印，造成 30% 次火焰伤害。', 'engine', [
-              { kind: 'number-unit', detail: '请核对 30% 是否被译成了次数。' },
-            ]);
-            document.querySelector('.dst .poe2-term')?.click();
+            if (limit) ui.show('limit');
+            else ui.open(true);
           })()`,
-        )
-        return (await waitForCondition(
-          sid,
-          `(() => { ${IS_VISIBLE_FN} return isVis(document.querySelector('.term-card')); })()`,
-        ))
-          ? null
-          : '攻略侧栏点击术语后未显示可见迷你术语卡 (.term-card)'
-      },
-    }),
-  )
-  results.push(
-    await runSurface({
-      id: 'ext-guide-settings-390',
-      label: '扩展 · 翻译服务设置视图（390px）',
-      url: `${base}/__vf__/harness`,
-      width: 390,
-      height: 760,
-      zone: 'B',
-      setup: async (sid) => {
-        await evalJs(
-          sid,
-          `(() => {
-            const { createSettingsView } = window.__VF;
-            const handlers = {
-              async onSave(){ return null },
-              async onSaveLimits(){},
-              async onTest(){ return 'ok' },
-              async onClearCache(){},
-              async onClearAll(){},
-              async onRefresh(){},
-              onClose(){},
-            };
-            const view = createSettingsView(document, handlers);
-            document.body.append(view.root);
-            view.root.hidden = false;
-            view.fill(
-              { provider: 'deepseek', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat', extraBody: '' },
-              { charLimit: 30000, cacheLimitMb: 20 },
-              true,
-              4096,
-              ['https://api.deepseek.com'],
-            );
-          })()`,
-        )
-        return (await waitForCondition(
-          sid,
-          `(() => {
+          )
+        },
+        verify: async (sid) =>
+          (await waitForCondition(
+            sid,
+            `(() => {
             ${IS_VISIBLE_FN}
-            const form = document.querySelector('.settings-form');
-            const heading = form?.closest('section')?.querySelector('h1, h2') ?? document.querySelector('.settings h1, .settings h2');
-            const submit = form?.querySelector('button[type="submit"], button.pt-btn');
-            return isVis(form) && isVis(heading) && isVis(submit);
+            const root = window.__VF.readerRoot;
+            const action = root?.querySelector('[data-act="${limit ? 'approve' : 'pause'}"]');
+            const ball = root?.querySelector('.ball');
+            const control = ${limit}
+              ? action?.classList.contains('accent')
+              : isVis(ball?.querySelector('svg.brand-mark path')) && isVis(ball.querySelector('.face')) &&
+                ball.textContent.includes('64/113') && ball.getAttribute('aria-label')?.includes('64/113');
+            return control && isVis(action) && action.textContent.includes('${limit ? '49' : '暂停'}') &&
+              isVis(root.querySelector('${limit ? '.panel' : '.bar'} [data-act="stop"]'));
           })()`,
-        ))
-          ? null
-          : '扩展翻译服务设置表单 (.settings-form) 或按钮未实际渲染可见'
-      },
-    }),
-  )
+          ))
+            ? null
+            : '原页翻译操作、浮球进度或停止按钮未正确显示',
+      }),
+    )
+  }
   results.push(
     await runSurface({
       id: 'ext-coe-900',
@@ -2441,7 +2389,7 @@ try {
   }
   const md = `# 视觉保真防穿帮自动审计报告（\`${branch}@${commit}\`${dirtyCount ? ` · 工作区 ${dirtyCount} 处未提交改动` : ''}）
 
-- **构建溯源**：网站 \`apps/site/dist\`（${siteDistMtime}，home=\`${buildDigests.siteHomeHtml}\` / build=\`${buildDigests.siteBuildHtml}\` / ext=\`${buildDigests.siteExtHtml}\` / craft=\`${buildDigests.siteCraftHtml}\`）· 扩展 \`apps/poe2-extension/dist\`（${extDistMtime}，manifest=\`${buildDigests.extManifest}\` / popup=\`${buildDigests.extPopupHtml}\`）· 侧栏/划词沙盒即时由当前源码编译
+- **构建溯源**：网站 \`apps/site/dist\`（${siteDistMtime}，home=\`${buildDigests.siteHomeHtml}\` / build=\`${buildDigests.siteBuildHtml}\` / ext=\`${buildDigests.siteExtHtml}\` / craft=\`${buildDigests.siteCraftHtml}\`）· 扩展 \`apps/poe2-extension/dist\`（${extDistMtime}，manifest=\`${buildDigests.extManifest}\` / popup=\`${buildDigests.extPopupHtml}\`）· 原页翻译/划词沙盒即时由当前源码编译
 - **对比拼图**：${compares.length ? compares.map((c) => `\`${c}\``).join('、') : '无'}
 - **告警汇总**：状态断言失败 **${summary.totals.assertionFailures}** · 裸 \`<select>\` **${summary.totals.nativeSelects}** · 窄 \`<textarea>\` **${summary.totals.crampedTextareas}** · 基线错位 **${summary.totals.rowBaselineDrifts}** · 纯平按钮 **${summary.totals.flatButtons}** · 纯平卡片 **${summary.totals.flatCards}** · 溢出页面 **${summary.totals.overflowSurfaces}** · ARIA 断链 **${summary.totals.brokenAriaRefs}** · 未命名控件 **${summary.totals.unnamedInteractive}** · 过小字号 **${summary.totals.sub115Texts}** · 重叠/截断 **${summary.totals.overlapIssues}** · CTA 比例异常 **${summary.totals.ctaProportionIssues}**
 

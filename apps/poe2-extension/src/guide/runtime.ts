@@ -1,10 +1,42 @@
+import type { ChatMessage, GuideDictionary, GuideStats } from '@poe2-tools/guide-core'
 import { resolveConfig } from './config'
-import type { EngineHandle } from './controller'
-import { endpoint, requestParams, streamChat } from './engines/openai'
+import { type ChunkResult, endpoint, requestParams, streamChat } from './engines/openai'
 import { DEEPSEEK, deepseekPeak, estimateCost, REQUEST_PARAMS } from './engines/presets'
 import { type GuidePrefs, localDigest } from './prefs'
 import { keyForConfig } from './store/keys'
 import type { GuideStore } from './store/types'
+
+export interface EngineRunner {
+  run(
+    messages: readonly ChatMessage[],
+    onText: (delta: string) => void,
+    signal: AbortSignal,
+    options?: { omitDefaultEffort: boolean },
+  ): Promise<ChunkResult>
+}
+
+export interface EngineHandle {
+  runner: EngineRunner
+  provider: string
+  model: string
+  params: string
+  costText(prompt: number, completion: number): string
+  outputLimit?: number
+  /** 仅用于同源限流，地址不含路径和凭据。 */
+  origin?: string
+  /** 发送目标主机，用于开始翻译旁的发送摘要与超限确认 */
+  host?: string
+}
+
+export interface ReaderDeps {
+  locale?: 'zh-CN' | 'zh-TW'
+  dictionary(): Promise<GuideDictionary>
+  stats: GuideStats
+  store: GuideStore
+  prefs(): Promise<GuidePrefs>
+  engine(): Promise<EngineHandle | null>
+  random(): string
+}
 
 export async function guideEngine(
   prefs: GuidePrefs,

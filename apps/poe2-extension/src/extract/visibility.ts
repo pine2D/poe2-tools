@@ -45,12 +45,3 @@ export function headingLevel(el: Element): number | undefined {
     return 2
   return undefined
 }
-
-export function readableSize(root: Element): number {
-  const walk = (node: Node): number => {
-    if (node.nodeType === 3) return (node.nodeValue ?? '').trim().length
-    if (node.nodeType !== 1 || excluded(node as Element)) return 0
-    return Array.from(node.childNodes).reduce((sum, n) => sum + walk(n), 0)
-  }
-  return walk(root)
-}

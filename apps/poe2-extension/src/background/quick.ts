@@ -7,19 +7,20 @@ import {
   createTagSplitter,
   type Issue,
   type Matcher,
-  PROMPT_VERSION,
   type PreparedBlock,
   prepareBlock,
   type StatResult,
+  TRANSLATION_CACHE_VERSION,
 } from '@poe2-tools/guide-core'
 import type { Paragraph } from '../extract/native'
 import type { ReadingTopic } from '../extract/reading-topic'
-import type { ControllerDeps, EngineHandle } from '../guide/controller'
 import { EngineError } from '../guide/engines/openai'
 import { MAX_RETRY_WAIT_MS } from '../guide/engines/retry'
 import { protectGameNames, readerDictionary, readerRewards } from '../guide/names'
 import { confirmReferences } from '../guide/references'
+import type { ReaderDeps as Deps, EngineHandle } from '../guide/runtime'
 import type { Locale, ReaderScope, Site } from '../guide/sites'
+import type { GuideStore } from '../guide/store/types'
 import type { SelectionPort } from './broker'
 import { gameDetail } from './details'
 import { labels, mobLabel } from './labels'
@@ -27,7 +28,6 @@ import { pool } from './pool'
 import { confirmSkills, reviewTerms } from './reader-terms'
 import { fixedName, personSlot, taskLine } from './task-line'
 
-type Deps = Omit<ControllerDeps, 'extract' | 'view'>
 type Input = {
   id: string
   retranslate?: boolean
@@ -46,14 +46,33 @@ type Retry = { retryLimit: number; repairLinks?: boolean; rejectedEffort?: boole
 type ReaderBlock = PreparedBlock & { suffix?: string; person?: string }
 type Task = Partial<Retry> & {
   block: ReaderBlock
-  original: ReaderBlock
-  prior?: PreparedBlock | undefined
-  restoreCached?: ((s: string) => string) | undefined
   hash: string
   force: boolean
-  previousHash?: string | undefined
-  legacyHashes: string[]
 }
+
+// 历史格式只在当前译文不可用时准备，不随待发送任务进入队列。
+interface PreparedTask {
+  task: Task
+  history(): Promise<{
+    original: ReaderBlock
+    prior: PreparedBlock | undefined
+    restoreCached: ((text: string) => string) | undefined
+    previousHash: string | undefined
+    hashes: string[]
+  }>
+}
+
+async function readCache(store: GuideStore, keys: string[], refresh = true) {
+  const hashes = [...new Set(keys)]
+  const hits = new Map<string, Result>()
+  if (!hashes.length) return hits
+  const rows =
+    (await store.getCachedBatch?.(hashes, refresh).catch(() => null)) ??
+    (await Promise.all(hashes.map((hash) => store.getCached(hash).catch(() => null))))
+  for (const row of rows) if (row) hits.set(row.hash, row)
+  return hits
+}
+
 type Result = { text: string; issues: Issue[] }
 const taskChars = ({ block }: Task) =>
   block.person
@@ -819,13 +838,20 @@ export function runQuick(
     if (failure) throw failure
     return finish.size === 0
   }
+  function deliverCached(block: ReaderBlock, hit: Result) {
+    if (!validInline(block, hit.text)) return false
+    const checked = acceptCachedTranslation(block, hit.text, hit.issues)
+    if (!checked.accepted) return false
+    deliver(block, checked.text, 'cache', checked.issues)
+    return true
+  }
   async function prepare(input: Input[], force: boolean, gen: number) {
     const d = await deps
     // 本地标签不占首批正文的缓存查询名额。
     input.sort((a, b) => Number(a.local) - Number(b.local) || rank(a.id) - rank(b.id))
     for (let offset = 0; offset < input.length; offset += 48) {
       if (closed || epoch !== gen) return
-      const tasks: Promise<Task>[] = []
+      const tasks: Promise<PreparedTask>[] = []
       const items = input.slice(offset, offset + 48)
       for (const {
         id,
@@ -1024,7 +1050,7 @@ export function runQuick(
             : block
         const hashFor = (
           prepared: PreparedBlock,
-          promptVersion: string = PROMPT_VERSION,
+          promptVersion: string = TRANSLATION_CACHE_VERSION,
           fingerprint = block.context?.fingerprint,
         ) =>
           cacheKey({
@@ -1048,14 +1074,14 @@ export function runQuick(
             params: '',
             promptVersion,
           }).then((key) => `${site}:${key}`)
-        // 旧版多链接段只允许原序。仍用原键读取，并按当前结构重新验收。
-        const previousFormat =
-          inline === true && verbatim.length > 1 && !/〚[+-]\d+〛/.test(text)
-            ? 'inline-fixed'
-            : block.context?.fingerprint
-        const legacy: Promise<string>[] = []
-        let priorBlock: PreparedBlock | undefined
-        if (!force && !retranslate) {
+        const history = async () => {
+          // 旧版多链接段只允许原序。仍用原键读取，并按当前结构重新验收。
+          const previousFormat =
+            inline === true && verbatim.length > 1 && !/〚[+-]\d+〛/.test(text)
+              ? 'inline-fixed'
+              : block.context?.fingerprint
+          const legacy: Promise<string>[] = []
+          let priorBlock: PreparedBlock | undefined
           // v14 已分离奖励，缓存中仍有本行的真实人物，不能当作可跨人物复用的动作。
           legacy.push(hashFor(block, 'guide-v14'))
           // 任务标签和简写属性原先是普通正文。先按原范围验收旧缓存，再按新角色还原。
@@ -1102,94 +1128,96 @@ export function runQuick(
             for (const v of ['guide-v11', 'guide-v10', 'guide-v9'])
               legacy.push(hashFor(prior, v, previousFormat))
           }
-        }
-        tasks.push(
-          Promise.all([
-            hashFor(outgoing),
-            !force && !retranslate && original !== block.terms
-              ? hashFor({ ...block, terms: original })
-              : undefined,
+          const [previousHash, hashes] = await Promise.all([
+            original !== block.terms ? hashFor({ ...block, terms: original }) : undefined,
             Promise.all(legacy),
-          ]).then(([hash, previousHash, legacyHashes]) => ({
-            block: outgoing,
+          ])
+          return {
             original: block,
             prior: priorBlock,
             restoreCached: line?.restoreCached,
-            hash,
             previousHash,
-            legacyHashes,
-            force: force || !!retranslate,
+            hashes,
+          }
+        }
+        tasks.push(
+          hashFor(outgoing).then((hash) => ({
+            task: { block: outgoing, hash, force: force || !!retranslate },
+            history,
           })),
         )
       }
-      const work = (await Promise.all(tasks)).filter((t) => current.has(t.block.id))
-      if (closed || epoch !== gen) return
-      const hits =
-        !force && d.store.getCachedBatch && work.length
-          ? await d.store
-              .getCachedBatch([...work.map((t) => t.hash), ...work.flatMap((t) => t.legacyHashes)])
-              .then(
-                (rows) => new Map(rows.flatMap((row) => (row ? [[row.hash, row] as const] : []))),
-              )
-              .catch(() => undefined)
-          : undefined
-      await Promise.all(
-        work.map(async (t) => {
-          const lookup = (hash: string) =>
-            hits ? hits.get(hash) : d.store.getCached(hash).catch(() => null)
-          const cached = t.force ? null : await lookup(t.hash)
-          let hit = t.force ? null : (cached ?? shared.get(t.hash)?.result)
-          if (closed || epoch !== gen || !current.has(t.block.id)) return
-          // 暂停切章也要接收本页已发的同文结果，不能等到用户再次启动才查缓存。
-          const inflightText = paused && engine && !t.force && !hit && shared.get(t.hash)
-          if (inflightText && engine && inflightText.service === serviceKey(engine)) {
-            void follow(t, inflightText, gen)
-            return
-          }
-          if (!hit && t.previousHash) {
-            // 技能栏比正文晚挂载时，复用已发出的同段请求，其他段照常读缓存、排队。
-            const prior = shared.get(t.previousHash)
-            if (prior) {
-              void follow(t, prior, gen)
-              return
-            }
-            hit = await d.store.getCached(t.previousHash).catch(() => null)
-          }
-          let display = t.block
-          for (const [index, legacy] of t.legacyHashes.entries()) {
-            if (hit) break
-            hit = await lookup(legacy)
-            if (!hit) continue
-            display = t.original
-            if (index === 0) break
-            if (hit && t.prior) {
-              const prior = validInline(t.prior, hit.text)
-                ? acceptCachedTranslation(t.prior, hit.text, hit.issues)
-                : undefined
-              if (!prior?.accepted) {
-                hit = null
-                continue
-              }
-              if (!t.restoreCached) {
-                if (!closed && epoch === gen && current.has(t.block.id))
-                  deliver(t.prior, prior.text, 'cache', prior.issues)
-                return
-              }
-              hit = { ...hit, text: t.restoreCached(prior.text) }
-            }
-          }
-          if (closed || epoch !== gen || !current.has(t.block.id)) return
-          const checked =
-            hit && validInline(display, hit.text)
-              ? acceptCachedTranslation(display, hit.text, hit.issues)
-              : null
-          if (checked?.accepted) deliver(display, checked.text, 'cache', checked.issues)
-          else {
-            removePending(t.block.id)
-            pending.set(t.block.id, t)
-          }
-        }),
+      const live = (t: Task) => !closed && epoch === gen && current.has(t.block.id)
+      const prepared = (await Promise.all(tasks)).filter(({ task }) => live(task))
+      const work = prepared.map(({ task }) => task)
+      const currentHits = await readCache(
+        d.store,
+        work.filter((t) => !t.force).map((t) => t.hash),
       )
+      const misses = []
+      for (const { task, history } of prepared) {
+        if (!live(task)) continue
+        const { block, hash } = task
+        if (task.force) {
+          pending.set(block.id, task)
+          continue
+        }
+        const entry = shared.get(hash)
+        const hit = currentHits.get(hash) ?? entry?.result
+        if (hit && deliverCached(block, hit)) continue
+        // 暂停切章也要接收本页已发的同文结果。
+        if (paused && engine && entry && entry.service === serviceKey(engine)) {
+          void follow(task, entry, gen)
+          continue
+        }
+        misses.push(history().then((old) => ({ task, ...old })))
+      }
+
+      if (misses.length) {
+        const older = (await Promise.all(misses)).filter(({ task }) => live(task))
+        const hits = await readCache(
+          d.store,
+          older.flatMap((t) => (t.previousHash ? [t.previousHash, ...t.hashes] : t.hashes)),
+          false,
+        )
+        const used = new Set<string>()
+        for (const { task, previousHash, hashes, original, prior, restoreCached } of older) {
+          if (!live(task)) continue
+          // 技能栏比正文晚挂载时，先复用已发出的同段请求。
+          if (previousHash) {
+            const entry = shared.get(previousHash)
+            if (entry) {
+              void follow(task, entry, gen)
+              continue
+            }
+            const hit = hits.get(previousHash)
+            if (hit && deliverCached(task.block, hit)) {
+              used.add(previousHash)
+              continue
+            }
+          }
+          const found = hashes.find((hash, index) => {
+            const hit = hits.get(hash)
+            if (!hit) return false
+            // 第一项 v14 已分离奖励。更早的段落先按原范围验收，再按当前角色还原。
+            if (index === 0 || !prior) return deliverCached(original, hit)
+            if (!restoreCached) return deliverCached(prior, hit)
+            if (!validInline(prior, hit.text)) return false
+            const checked = acceptCachedTranslation(prior, hit.text, hit.issues)
+            return (
+              checked.accepted &&
+              deliverCached(original, { text: restoreCached(checked.text), issues: checked.issues })
+            )
+          })
+          if (found) used.add(found)
+          else {
+            removePending(task.block.id)
+            pending.set(task.block.id, task)
+          }
+        }
+        // 只刷新实际采用的旧译文，避免无关的历史记录长期占用缓存。
+        if (used.size) void d.store.getCachedBatch?.([...used]).catch(() => {})
+      }
       // 预估和实际发送按同一组去重。只回传字数和任务分组，不传姓名或译文。
       if (
         !closed &&
