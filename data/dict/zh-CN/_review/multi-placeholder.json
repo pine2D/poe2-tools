@@ -1,6 +1,6 @@
 {
   "locale": "zh-CN",
-  "generatedAt": "2026-12-17T06:20:07.825Z",
+  "generatedAt": "2026-12-21T14:08:42.601Z",
   "note": "多占位符词缀清单（按变体前的英文模板统计；字面数字变体机器推导的 order 不入清单）：逐条核对中英语序，语序不同的把 key 与顺序写进 _overrides/stat-order.json",
   "entries": [
     {
@@ -34,11 +34,6 @@
       "text": "附加 # - # 闪电伤害"
     },
     {
-      "key": "explicit.stat_2881298780#0",
-      "en": "# to # Physical Thorns damage",
-      "text": "# - # 物理荆棘伤害"
-    },
-    {
       "key": "explicit.stat_709508406#0",
       "en": "Adds # to # Fire Damage",
       "text": "附加 # - # 火焰伤害"
@@ -49,19 +44,24 @@
       "text": "附加 # - # 冰霜伤害"
     },
     {
+      "key": "explicit.stat_2881298780#0",
+      "en": "# to # Physical Thorns damage",
+      "text": "# - # 物理荆棘伤害"
+    },
+    {
       "key": "explicit.stat_2854751904#0",
       "en": "Allies in your Presence deal # to # added Attack Lightning Damage",
       "text": "在场的友军附加 # - # 攻击闪电伤害"
     },
     {
-      "key": "explicit.stat_2347036682#0",
-      "en": "Allies in your Presence deal # to # added Attack Cold Damage",
-      "text": "在场的友军附加 # - # 攻击冰霜伤害"
-    },
-    {
       "key": "explicit.stat_849987426#0",
       "en": "Allies in your Presence deal # to # added Attack Fire Damage",
       "text": "在场的友军附加 # - # 攻击火焰伤害"
+    },
+    {
+      "key": "explicit.stat_2347036682#0",
+      "en": "Allies in your Presence deal # to # added Attack Cold Damage",
+      "text": "在场的友军附加 # - # 攻击冰霜伤害"
     },
     {
       "key": "explicit.stat_1574590649#0",
@@ -94,14 +94,19 @@
       "text": "当你装填时，触发双灵涌动交替获得 # 次冰霜涌动或 # 次火焰涌动"
     },
     {
+      "key": "explicit.stat_1515531208#0",
+      "en": "# to # Cold Thorns damage",
+      "text": "# - # 冰霜荆棘伤害"
+    },
+    {
       "key": "explicit.stat_446715255#0",
       "en": "Attacks that consume Blood-Soaked deal # to # Added Physical Damage per 10 Blood Loss on you",
       "text": "你每有 10 点失血，消耗浸血的攻击附加 # 到 # 点物理伤害"
     },
     {
-      "key": "explicit.stat_1515531208#0",
-      "en": "# to # Cold Thorns damage",
-      "text": "# - # 冰霜荆棘伤害"
+      "key": "explicit.stat_1350284505#0",
+      "en": "Spells you cast remove #% of your maximum Life from a nearby Minion to deal #% more Damage",
+      "text": "你施放的法术会从附近的召唤生物身上移除 #% 的生命上限，使法术造成的伤害总增 #%"
     },
     {
       "key": "explicit.stat_2223678961#0",
@@ -109,9 +114,9 @@
       "text": "该装备附加 # - # 基础混沌伤害"
     },
     {
-      "key": "explicit.stat_1350284505#0",
-      "en": "Spells you cast remove #% of your maximum Life from a nearby Minion to deal #% more Damage",
-      "text": "你施放的法术会从附近的召唤生物身上移除 #% 的生命上限，使法术造成的伤害总增 #%"
+      "key": "explicit.stat_3835522656#0",
+      "en": "Adds # to # Lightning Damage to Unarmed Melee Hits",
+      "text": "徒手近战击中时附加 # 到 # 点闪电伤害"
     },
     {
       "key": "explicit.stat_3686924792#0",
@@ -124,14 +129,14 @@
       "text": "弓类攻击尽量消耗生命上限药剂充能的 #%，附加相当于药剂生命回复量 #% 的物理伤害"
     },
     {
-      "key": "explicit.stat_2163764037#0",
-      "en": "Gain Physical Thorns damage equal to #% - #% of maximum Life",
-      "text": "获得相当于生命上限 #% - #% 的 物理荆棘伤害"
-    },
-    {
       "key": "explicit.stat_3926910174#0",
       "en": "# to # added Physical Thorns damage per Runic Plate",
       "text": "每有一个符文护板，附加 # - # 物理荆棘伤害"
+    },
+    {
+      "key": "explicit.stat_2163764037#0",
+      "en": "Gain Physical Thorns damage equal to #% - #% of maximum Life",
+      "text": "获得相当于生命上限 #% - #% 的 物理荆棘伤害"
     },
     {
       "key": "explicit.stat_1955786041#0",
@@ -139,14 +144,24 @@
       "text": "具有 # - # 物理伤害，且每有一层首领破相，# 到 # 伤害"
     },
     {
-      "key": "explicit.stat_3835522656#0",
-      "en": "Adds # to # Lightning Damage to Unarmed Melee Hits",
-      "text": "徒手近战击中时附加 # 到 # 点闪电伤害"
-    },
-    {
       "key": "explicit.stat_2949855061#0",
       "en": "Gain Redblade Ferocity for # second when your Warcry counts at least # Power",
       "text": "当你的战吼计入至少 # 点威力值时，获得红刃狂暴，持续 # 秒"
+    },
+    {
+      "key": "explicit.stat_1893592604#0",
+      "en": "Hits with this Weapon have # to # Added Cold Damage per Player Level",
+      "text": "使用该武器击中时，每有一级玩家等级，附加 # - # 的冰霜伤害"
+    },
+    {
+      "key": "explicit.stat_4186798932#0",
+      "en": "# to # Added Attack Fire Damage per 25 Strength",
+      "text": "每有 25 点力量，附加 # - # 攻击火焰伤害"
+    },
+    {
+      "key": "explicit.stat_2760493352#0",
+      "en": "Every Rage also grants # to # Added Physical Damage to Melee Attacks",
+      "text": "每点怒火还会为近战攻击附加 # 到 # 点物理伤害"
     },
     {
       "key": "explicit.stat_2036307261#0",
@@ -159,14 +174,14 @@
       "text": "每秒暴击率提高 #%，最多 #%。每当你暴击击中时，会失去这部分暴击率"
     },
     {
-      "key": "explicit.stat_4186798932#0",
-      "en": "# to # Added Attack Fire Damage per 25 Strength",
-      "text": "每有 25 点力量，附加 # - # 攻击火焰伤害"
+      "key": "explicit.stat_566086661#0",
+      "en": "Attacks with this Weapon have Added Cold Damage equal to #% to #% of maximum Mana",
+      "text": "使用该武器攻击时附加冰霜伤害，等同于魔力上限的 #% 至 #%"
     },
     {
-      "key": "explicit.stat_262946222#0",
-      "en": "Allies in your Presence deal # to # added Attack Chaos Damage",
-      "text": "在场的友军附加 # - # 攻击混沌伤害"
+      "key": "explicit.stat_1004313259#0",
+      "en": "Allies in your Presence gain #% of the total Armour on your equipped Armour Items Allies in your Presence gain #% of the total Evasion on your equipped Armour Items",
+      "text": "在场的友军获得你已装备护甲物品总护甲值的 #% 在场的友军获得你已装备护甲物品总闪避值的 #%"
     },
     {
       "key": "explicit.stat_1593330890#0",
@@ -179,24 +194,9 @@
       "text": "效果结束时，失去当前 #% 的符文结界，并获得等同于其 #% 的防卫，持续 # 秒"
     },
     {
-      "key": "explicit.stat_1004313259#0",
-      "en": "Allies in your Presence gain #% of the total Armour on your equipped Armour Items Allies in your Presence gain #% of the total Evasion on your equipped Armour Items",
-      "text": "在场的友军获得你已装备护甲物品总护甲值的 #% 在场的友军获得你已装备护甲物品总闪避值的 #%"
-    },
-    {
-      "key": "explicit.stat_566086661#0",
-      "en": "Attacks with this Weapon have Added Cold Damage equal to #% to #% of maximum Mana",
-      "text": "使用该武器攻击时附加冰霜伤害，等同于魔力上限的 #% 至 #%"
-    },
-    {
-      "key": "explicit.stat_1893592604#0",
-      "en": "Hits with this Weapon have # to # Added Cold Damage per Player Level",
-      "text": "使用该武器击中时，每有一级玩家等级，附加 # - # 的冰霜伤害"
-    },
-    {
-      "key": "explicit.stat_287294012#0",
-      "en": "# to # Fire Thorns damage per 100 maximum Life",
-      "text": "每有 100 点生命上限，获得 # - # 火焰荆棘伤害"
+      "key": "explicit.stat_262946222#0",
+      "en": "Allies in your Presence deal # to # added Attack Chaos Damage",
+      "text": "在场的友军附加 # - # 攻击混沌伤害"
     },
     {
       "key": "explicit.stat_1356088065#0",
@@ -204,9 +204,9 @@
       "text": "有 #% 的几率使吸纳的生命或魔力的吸纳速度提高 #%"
     },
     {
-      "key": "explicit.stat_2760493352#0",
-      "en": "Every Rage also grants # to # Added Physical Damage to Melee Attacks",
-      "text": "每点怒火还会为近战攻击附加 # 到 # 点物理伤害"
+      "key": "explicit.stat_287294012#0",
+      "en": "# to # Fire Thorns damage per 100 maximum Life",
+      "text": "每有 100 点生命上限，获得 # - # 火焰荆棘伤害"
     },
     {
       "key": "implicit.stat_3397399321#0",
@@ -214,14 +214,14 @@
       "text": "每有一点怒火，获得 # 到 # 附加混沌伤害"
     },
     {
-      "key": "rune.stat_90012347#0",
-      "en": "Adds # to # Lightning Damage against Shocked Enemies",
-      "text": "对被感电敌人附加 # - # 基础闪电伤害"
-    },
-    {
       "key": "rune.stat_3738367433#0",
       "en": "Bonded: Adds # to # Physical Damage to Attacks",
       "text": "羁绊： 攻击附加 # - # 物理伤害"
+    },
+    {
+      "key": "rune.stat_90012347#0",
+      "en": "Adds # to # Lightning Damage against Shocked Enemies",
+      "text": "对被感电敌人附加 # - # 基础闪电伤害"
     },
     {
       "key": "rune.stat_3308150554#0",

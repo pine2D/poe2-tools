@@ -36,7 +36,7 @@ for (const group of ['passive', 'quest', 'keyword'] as const) {
       ? ['Keystone', 'Notable']
       : group === 'keyword'
         ? ['Keywords']
-        : ['Quest', 'Act_1', 'Act_2', 'Act_3', 'Act_4']
+        : ['Quest', 'Act_1', 'Act_2', 'Act_3', 'Act_4', 'Act_5', 'Act_6']
   async function collect(lang: string) {
     const names: ReturnType<typeof parseNames> = new Map()
     const sources = []

@@ -45,6 +45,39 @@ describe('buildPassivesDict', () => {
   })
 })
 
+it('仅忽略标题首尾空白，编号与字符串身份仍须同时吻合', () => {
+  const data = {
+    1: { id: 'a', name: 'One ' },
+    2: { id: 'b', name: 'Two ' },
+    3: { id: 'c', name: 'Three' },
+    4: { id: 'd', name: 'Four' },
+  }
+  const { dict } = buildPassivesDict(
+    { passives: data },
+    { nodes: { ...data, 2: { id: 'b', name: 'Two' }, 3: { id: 'bad', name: 'Three' } } },
+    meta,
+    [
+      { id: 'explicit.stat_2954116742|1', en: 'Allocates One', text: '配置 一' },
+      {
+        id: 'explicit.stat_2954116742|4',
+        en: 'Allocates Four',
+        text: '配置 DNT-UNUSED Placeholder Notable',
+      },
+    ],
+    new Map(),
+    new Map([
+      ['Two', '二'],
+      ['Three', '三'],
+      ['Four', '四'],
+    ]),
+  )
+  expect(dict.entries).toEqual({
+    a: { en: 'One ', text: '一' },
+    b: { en: 'Two ', text: '二' },
+    d: { en: 'Four', text: '四' },
+  })
+})
+
 it('国服树返回英文时只接受同编号、同英文的官方配置天赋词缀', () => {
   const source = { passives: { '23': { id: 'test', name: 'Test' } } }
   const english = { nodes: { '23': { id: 'test', name: 'Test' } } }

@@ -2,617 +2,610 @@
   "locale": "zh-CN",
   "gameVersion": "1.0",
   "leagueName": "瓦尔克拉斯征服者",
-  "builtAt": "2026-12-17T06:20:07.825Z",
+  "builtAt": "2026-12-21T14:08:42.601Z",
   "sources": [
     {
       "name": "trade2-en-stats",
       "url": "https://www.pathofexile.com/api/trade2/data/stats",
-      "sha256": "7808ad0f57f90a40f22265d3d82784581936b672b5f46b607fa9ae99f8283686",
-      "fetchedAt": "2026-12-17T06:17:44.317Z",
-      "fromCache": true
+      "sha256": "5072b8937392ab47e18c60fe390f0df0c11056632d98aff11e6408fe26b9f286",
+      "fetchedAt": "2026-12-21T14:08:44.418Z",
+      "fromCache": false
     },
     {
       "name": "trade2-zh-CN-stats",
       "url": "https://poe.game.qq.com/api/trade2/data/stats",
-      "sha256": "df78dc3a124d61a67670822be39a4ab04f6b5113e9182e78603e178bc7c34603",
-      "fetchedAt": "2026-12-17T06:17:46.422Z",
-      "fromCache": true
+      "sha256": "600a81d4461186645b12d5816ff3c8f4012f7f113767f22fcf6fe7d802ce8ee7",
+      "fetchedAt": "2026-12-21T14:09:49.735Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-tree-page",
       "url": "https://poe2db.tw/cn/passive-skill-tree",
-      "sha256": "e71db989adbde4e7f2162d44e14deb9f8948d7daa2758228a6004ff728cf410f",
-      "fetchedAt": "2026-12-15T04:58:46.043Z",
-      "fromCache": true
+      "sha256": "39489a18d2946a71417afae7799ab3c544e3b916e5c5463d070e9ffb882611bc",
+      "fetchedAt": "2026-12-21T14:08:45.684Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-tree-bundle",
-      "url": "https://cdn.poe2db.tw/js/passive-skill-tree-canvas.9557820e1f16bdd3.js",
-      "sha256": "09d4b6c37cfbf46bdbfd87dc67c61b02ef98f34dd771a902afd9e59110928a35",
-      "fetchedAt": "2026-12-15T05:00:23.041Z",
-      "fromCache": true
+      "url": "https://cdn.poe2db.tw/js/passive-skill-tree-canvas.4b82f5f6bed5cc64.js",
+      "sha256": "4adb2cf46e8ffb38b8e04d8066c797f14c42a24857fba03f5e5b1ccadf9a9fc3",
+      "fetchedAt": "2026-12-21T14:08:46.789Z",
+      "fromCache": false
     },
     {
       "name": "repoe-passives-default",
       "url": "https://raw.githubusercontent.com/repoe-fork/poe2/master/data/passive_skill_trees/Default.json",
-      "sha256": "d868911b7d01f84a6c4ba812d388aebe75e86c93cfbabc79091eebe7d97801bb",
-      "fetchedAt": "2026-12-15T04:58:48.701Z",
-      "fromCache": true
+      "sha256": "4b6242672f6a244d7995f1a0e8d7ee3760ae39c06fd29d493d57173a74f973ae",
+      "fetchedAt": "2026-12-21T14:08:50.106Z",
+      "fromCache": false
     },
     {
       "name": "repoe-skill-gems",
       "url": "https://raw.githubusercontent.com/repoe-fork/poe2/master/data/skill_gems.json",
-      "sha256": "34b7419b3d46008d2f8b06f08adc1013f6afe946faf75482fba044f1a8720545",
-      "fetchedAt": "2026-12-15T04:58:49.735Z",
-      "fromCache": true
+      "sha256": "f72077d869b5bb185a6b8032567fae11696b2c3faf9e06ff86ab5754145fa44a",
+      "fetchedAt": "2026-12-21T14:08:51.150Z",
+      "fromCache": false
     },
     {
       "name": "trade2-en-items",
       "url": "https://www.pathofexile.com/api/trade2/data/items",
-      "sha256": "466cdc1dd6612d0ceeb540aa50398651d0d86c47a9bd26509a27e76aa42cc02e",
-      "fetchedAt": "2026-12-15T04:58:50.858Z",
-      "fromCache": true
+      "sha256": "915039703e847e961976af9000eea26d6c9b8c4e7a59d325ab42895aa977d763",
+      "fetchedAt": "2026-12-21T14:08:52.203Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Gem",
       "url": "https://poe2db.tw/us/Gem",
-      "sha256": "ba0bd2538e6052709f0fce2524330b072259a9ae74096a323a4d3b76a69a0dd0",
-      "fetchedAt": "2026-12-15T04:58:53.667Z",
-      "fromCache": true
+      "sha256": "1920e6a07c2e61149c429320b1302c8e093e4128816ed354c7ca825bc3033b21",
+      "fetchedAt": "2026-12-21T14:08:54.484Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Unique_item",
       "url": "https://poe2db.tw/us/Unique_item",
-      "sha256": "ef1bf30df2979985f210729dbc5f15a4e46e84e27a1631cb3156c057d5ed6b89",
-      "fetchedAt": "2026-12-15T04:58:54.534Z",
-      "fromCache": true
+      "sha256": "1d261b945e9772ae1ecea0ee1fdb63a4d9745588523976ee7177843ef7aa1f04",
+      "fetchedAt": "2026-12-21T14:08:55.536Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Amulets",
       "url": "https://poe2db.tw/us/Amulets",
-      "sha256": "aa4366da210cedc818f6a1ebeca865acb932513a8509b97291d88ce004f3e4ef",
-      "fetchedAt": "2026-12-15T04:58:56.451Z",
-      "fromCache": true
+      "sha256": "ed58d059b4ba7626efc36def478f2d977990462aa976bd776af3479d903267e7",
+      "fetchedAt": "2026-12-21T14:08:57.193Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Belts",
       "url": "https://poe2db.tw/us/Belts",
-      "sha256": "ea0c43479c0c71a86ef3ea93e7af37eb768887ee951e5fe10662bc955434666a",
-      "fetchedAt": "2026-12-15T04:58:57.283Z",
-      "fromCache": true
+      "sha256": "33a110c3cd1bcf6a901f9e14429083da2f06db69de2456dca9d0bbfb1e1f898b",
+      "fetchedAt": "2026-12-21T14:08:58.499Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Body_Armours",
       "url": "https://poe2db.tw/us/Body_Armours",
-      "sha256": "dcc630ba9c80bc45b6f6df65ca21fb3dde8f5bcae88d07174755673020603c55",
-      "fetchedAt": "2026-12-15T04:58:58.903Z",
-      "fromCache": true
+      "sha256": "9b3f630c7d8aa87220f216667f6e8bc80677bc72c7ef223a51146e5e3aeed673",
+      "fetchedAt": "2026-12-21T14:08:59.846Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Boots",
       "url": "https://poe2db.tw/us/Boots",
-      "sha256": "baba97b1820cf3f6a14a9ac99e36eb2655e74a43fcdd239bf90ec8307f55ae2a",
-      "fetchedAt": "2026-12-15T04:59:00.282Z",
-      "fromCache": true
+      "sha256": "aebddffb7bd90e6da89ee102678e0ae45fa2a77d8a8a9c840fa6e8cda83f339a",
+      "fetchedAt": "2026-12-21T14:09:01.111Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Bows",
       "url": "https://poe2db.tw/us/Bows",
-      "sha256": "5b5bcdc94c6c69d5229f35a068047fc4f0e9cd4aa73ad9c7befd2c73f2e6bf5b",
-      "fetchedAt": "2026-12-15T04:59:01.888Z",
-      "fromCache": true
+      "sha256": "b5efe0421e104bc10922470ffc02f8353b26a9b31c07e73054dc041122395dc3",
+      "fetchedAt": "2026-12-21T14:09:02.794Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Bucklers",
       "url": "https://poe2db.tw/us/Bucklers",
-      "sha256": "c44bbd10e9913cd9c0137b7b80ed849c0ff5226422fb7475b4ca116d2feee943",
-      "fetchedAt": "2026-12-15T04:59:03.283Z",
-      "fromCache": true
+      "sha256": "b980762f4bff2f05fe8ab9d6e0de23790fb95428286cb003e28d9c547d9eceb7",
+      "fetchedAt": "2026-12-21T14:09:04.305Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Charms",
       "url": "https://poe2db.tw/us/Charms",
-      "sha256": "2d2e4f786ba33276e84c8f4997c990267cdbd2fab5ea290f7251af8f254fe5c6",
-      "fetchedAt": "2026-12-15T04:59:04.782Z",
-      "fromCache": true
+      "sha256": "c450e4c175e41817bc9ee2526d073230291aaf17051f46c31844eb0366d0cfe8",
+      "fetchedAt": "2026-12-21T14:09:05.863Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Crossbows",
       "url": "https://poe2db.tw/us/Crossbows",
-      "sha256": "9ee133e4ba9ee3a3709cb4008d0a01310e4a8bc2f7288dbf7c0a1ca89ac61372",
-      "fetchedAt": "2026-12-15T04:59:06.469Z",
-      "fromCache": true
+      "sha256": "f4a5477cd6eb60f00162c0d0591762275e6b5d6f9675d5a5f506a36b21be1552",
+      "fetchedAt": "2026-12-21T14:09:07.256Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Daggers",
       "url": "https://poe2db.tw/us/Daggers",
-      "sha256": "c637999d1d2b70b829083830081b52680bc12225946a5f2f4004c2de22de2819",
-      "fetchedAt": "2026-12-15T04:59:07.877Z",
-      "fromCache": true
+      "sha256": "e3561b091acecbf3fcb5fa0b6e3a4be90d5b5007cd71740590ad78335583d7e6",
+      "fetchedAt": "2026-12-21T14:09:08.820Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Flails",
       "url": "https://poe2db.tw/us/Flails",
-      "sha256": "e45b5d22ab5bfeb65654bd228cb328341d259600b145a643ad5f68e5c353aff1",
-      "fetchedAt": "2026-12-15T04:59:09.295Z",
-      "fromCache": true
+      "sha256": "1efae61dcf101b45e9f84b8a48828e25ac62c92747ebc2189c641dcb16a36f8b",
+      "fetchedAt": "2026-12-21T14:09:10.253Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Foci",
       "url": "https://poe2db.tw/us/Foci",
-      "sha256": "a68cf90b55af54ea5b6ee24d4a39eb332bfd1f9d62ae7049f2c80a72079e5941",
-      "fetchedAt": "2026-12-15T04:59:10.759Z",
-      "fromCache": true
+      "sha256": "868fd69fcff07b77ca44cb8f6c387263cc8a612fe1ba31aabfe8fb8745fd62b7",
+      "fetchedAt": "2026-12-21T14:09:11.818Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Gloves",
       "url": "https://poe2db.tw/us/Gloves",
-      "sha256": "73e6ea7b6f362d325a7d8b884fcd2136f43bb76a5a8ef779715922a4c1e64bc6",
-      "fetchedAt": "2026-12-15T04:59:12.476Z",
-      "fromCache": true
+      "sha256": "2edb418883890704df6e4fefb0a4350a3f39570427cf0f9cc79e25c8835141ee",
+      "fetchedAt": "2026-12-21T14:09:13.398Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Helmets",
       "url": "https://poe2db.tw/us/Helmets",
-      "sha256": "b0444961afc2e304b645aae8470696dc968d85a5f598efc9cb82f74b80ff7d35",
-      "fetchedAt": "2026-12-15T04:59:13.921Z",
-      "fromCache": true
+      "sha256": "52bfec9eeca2549b3752b61f9e7d3b017102d3c732742b25d3543c19584e144c",
+      "fetchedAt": "2026-12-21T14:09:14.850Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Jewels",
       "url": "https://poe2db.tw/us/Jewels",
-      "sha256": "506f291d5fee43d979bdd2894e8565a88d2bf7229b0cb42d8483c44cbe1d8269",
-      "fetchedAt": "2026-12-15T04:59:15.290Z",
-      "fromCache": true
+      "sha256": "6f144c55ea67ed636f839c6a101f622e2d8f68efa6fce9c0fdea7688f87268d4",
+      "fetchedAt": "2026-12-21T14:09:16.119Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Life_Flasks",
       "url": "https://poe2db.tw/us/Life_Flasks",
-      "sha256": "59848887abbb64d64d33b5145c1057af57aa3e2101983de305abb97e234abbaa",
-      "fetchedAt": "2026-12-15T04:59:17.106Z",
-      "fromCache": true
+      "sha256": "927be22ac6ad40f962ffa2c42a7b307b9d4ed0124f6917fb6b5641df8523593b",
+      "fetchedAt": "2026-12-21T14:09:17.996Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Mana_Flasks",
       "url": "https://poe2db.tw/us/Mana_Flasks",
-      "sha256": "0e882173ae9eb1972a083ba268a6a606075a330158f35419fc321cb0fefda8a4",
-      "fetchedAt": "2026-12-15T04:59:18.645Z",
-      "fromCache": true
+      "sha256": "c9d55f3478f0661e5c0e4c490ecaf4efaa1f11021e05b318a6dafd8926acf71f",
+      "fetchedAt": "2026-12-21T14:09:19.384Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-One_Hand_Axes",
       "url": "https://poe2db.tw/us/One_Hand_Axes",
-      "sha256": "f91e1a361ee262d8c35fb39715a8bb8ce6ec80657240536c55c7c0b5df3aa0ed",
-      "fetchedAt": "2026-12-15T04:59:19.783Z",
-      "fromCache": true
+      "sha256": "fac62249789306118f9c5a9b128d8c31ff85be590899d069313dad17deda8992",
+      "fetchedAt": "2026-12-21T14:09:21.183Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-One_Hand_Maces",
       "url": "https://poe2db.tw/us/One_Hand_Maces",
-      "sha256": "1a1f1f85c822455489c78f5b3bd5f13a8e2a9ed2a442c6fe072bbaab7875bbb4",
-      "fetchedAt": "2026-12-15T04:59:21.458Z",
-      "fromCache": true
+      "sha256": "7f141fd79841dde8f1a3635ba8ed89621f668c54247629a2d37f3fda8b827f78",
+      "fetchedAt": "2026-12-21T14:09:22.388Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-One_Hand_Swords",
       "url": "https://poe2db.tw/us/One_Hand_Swords",
-      "sha256": "e95c26b75b43f047aa9cf9d6b5f1d52b8634d7b8f11f75ba90143978ac9a21f2",
-      "fetchedAt": "2026-12-15T04:59:22.913Z",
-      "fromCache": true
+      "sha256": "16c89536de5aaf9bd6ae24ad1f2f5771c29dfc85a7107b4f29729ea50962051a",
+      "fetchedAt": "2026-12-21T14:09:23.969Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Quarterstaves",
       "url": "https://poe2db.tw/us/Quarterstaves",
-      "sha256": "e0c380a7cff2517bb1075385bfbb8b347ae4de5828290126deca43c21fe5941b",
-      "fetchedAt": "2026-12-15T04:59:24.426Z",
-      "fromCache": true
+      "sha256": "eb399c24612dd1dca1b5bcaee2cdc905ac985e8680e7968e0a0d35534e2ecc1f",
+      "fetchedAt": "2026-12-21T14:09:28.506Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Quivers",
       "url": "https://poe2db.tw/us/Quivers",
-      "sha256": "ca8895799b25c0c4648df0442a054c161a6bb1288ea105629233d356ac571cdb",
-      "fetchedAt": "2026-12-15T04:59:25.825Z",
-      "fromCache": true
+      "sha256": "c2f26dff9ebc4b204818c154e4b4ff507e45090d4f586c5ca96f207edfec26d9",
+      "fetchedAt": "2026-12-21T14:09:29.886Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Rings",
       "url": "https://poe2db.tw/us/Rings",
-      "sha256": "5f51086596931431391efcdcdc4f1dd6deba7dada905a27e3b6f135313f202ce",
-      "fetchedAt": "2026-12-15T04:59:27.414Z",
-      "fromCache": true
+      "sha256": "725b66abd794d74cc6f9d78f3c6f4ab0bd8df6463f9cfca92b62d71403ba8a15",
+      "fetchedAt": "2026-12-21T14:09:31.910Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Sceptres",
       "url": "https://poe2db.tw/us/Sceptres",
-      "sha256": "c82c6b5535529dd6bd0ba61656d619eaac5d8097b55b874a3b5d689d154bb7cb",
-      "fetchedAt": "2026-12-15T04:59:28.805Z",
-      "fromCache": true
+      "sha256": "384df87e316e702a799a586a372dd3b4bcda000827806fa44549f166d9f0780d",
+      "fetchedAt": "2026-12-21T14:09:33.102Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Crest_Shields",
       "url": "https://poe2db.tw/us/Crest_Shields",
-      "sha256": "8ab9421864259826c6d7646d31149b590cc631eb10f2b8cf6e861a0c7256a371",
-      "fetchedAt": "2026-12-15T05:00:58.111Z",
-      "fromCache": true
+      "sha256": "6d630001710701a4ed4816d9b6482976952d01e74c9ea7bb1d78bd5604a42b0b",
+      "fetchedAt": "2026-12-21T14:09:34.662Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Tower_Shields",
       "url": "https://poe2db.tw/us/Tower_Shields",
-      "sha256": "275293b39c952c750bea903edb3190d988e036ac8e487fa688ec90018d5435e2",
-      "fetchedAt": "2026-12-15T05:00:59.012Z",
-      "fromCache": true
+      "sha256": "46dd976356e742a02b92afd75f10977ecdb401adbcfa32b8e5b4a0c35455bc1c",
+      "fetchedAt": "2026-12-21T14:09:36.170Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Spears",
       "url": "https://poe2db.tw/us/Spears",
-      "sha256": "427689e4a3217383b36864facae54b46c0577487a137c8c6f6f9b94d3e7a6562",
-      "fetchedAt": "2026-12-15T05:01:00.611Z",
-      "fromCache": true
+      "sha256": "f61a03c1ffd4c3cf2b9285f89de858f1e70b266143e7cf280b565309221c1e0e",
+      "fetchedAt": "2026-12-21T14:09:37.658Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Staves",
       "url": "https://poe2db.tw/us/Staves",
-      "sha256": "f6a68e16d2d08199a2b1f74b79611339c1c38381a741d60c0829784abab5884d",
-      "fetchedAt": "2026-12-15T05:01:02.093Z",
-      "fromCache": true
+      "sha256": "0fc62391209c02625986bfe4d1c6fbe8ed3383d661570c1e67cbd5afcb52b6a7",
+      "fetchedAt": "2026-12-21T14:09:38.903Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Talismans",
       "url": "https://poe2db.tw/us/Talismans",
-      "sha256": "7720c2881604a7d891e280280984b3854f7a77123e95fb92d8ea61f5dc39a404",
-      "fetchedAt": "2026-12-15T05:01:03.608Z",
-      "fromCache": true
+      "sha256": "03461586f10e68458897825f5d302a7f7d6ff017e9f039f1531ed533e6ae1455",
+      "fetchedAt": "2026-12-21T14:09:40.429Z",
+      "fromCache": false
+    },
+    {
+      "name": "poe2db-list-us-Targes",
+      "url": "https://poe2db.tw/us/Targes",
+      "sha256": "c240c4b4480eb054263554dcdc3c0e0f571a24cae4292433bed6a934dda9490d",
+      "fetchedAt": "2026-12-21T14:09:41.740Z",
+      "fromCache": false
+    },
+    {
+      "name": "poe2db-list-us-Traps",
+      "url": "https://poe2db.tw/us/Traps",
+      "sha256": "f60bad905f9aff4f917d92f038c6af74d44cdbb5c457f8795514f29c07e00c5c",
+      "fetchedAt": "2026-12-21T14:09:43.478Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Two_Hand_Axes",
       "url": "https://poe2db.tw/us/Two_Hand_Axes",
-      "sha256": "fa3490605a24e709e8b80f5fcd976d870d89509e30a73dbcfa75a0e93c8a5e72",
-      "fetchedAt": "2026-12-15T05:01:04.948Z",
-      "fromCache": true
+      "sha256": "7a85146938f97d05a2984caadbb288f6493000d74cd8e97540430d44853de61a",
+      "fetchedAt": "2026-12-21T14:09:44.697Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Two_Hand_Maces",
       "url": "https://poe2db.tw/us/Two_Hand_Maces",
-      "sha256": "2431ca8e51bc7e9a122e9216da78893287981bdc570aa8919c408eb81704acd7",
-      "fetchedAt": "2026-12-15T05:01:06.604Z",
-      "fromCache": true
+      "sha256": "abc5d4decd2f3ed8d5956d891a243f4886fc7f70c2a45fd3d13f420b5f4eb63b",
+      "fetchedAt": "2026-12-21T14:09:46.269Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Two_Hand_Swords",
       "url": "https://poe2db.tw/us/Two_Hand_Swords",
-      "sha256": "8ddea0975e741dc4c1555430ebcce0efdc2e03e9529f16fcd1439d62c3da929e",
-      "fetchedAt": "2026-12-15T05:01:08.108Z",
-      "fromCache": true
+      "sha256": "0e6d1cb08a696e9965465e44b5e2de9243764399d6f6f58621381807460bc800",
+      "fetchedAt": "2026-12-21T14:09:47.975Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-us-Wands",
       "url": "https://poe2db.tw/us/Wands",
-      "sha256": "82daafab230f47d2462bc4fee92d47aba6de920f11b94faa3655a471a15af367",
-      "fetchedAt": "2026-12-15T05:01:09.553Z",
-      "fromCache": true
+      "sha256": "f284f93ee4d757171b2ddc87b55e8c7fdcf023820f502662e74130f5f0341dcd",
+      "fetchedAt": "2026-12-21T14:09:49.176Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-tree-zh-CN",
       "url": "https://poe2db.tw/data/passive-skill-tree/1.0/data_cn.json?5",
       "sha256": "8334ac622cbcf7e7fdb3e3f029fadc71a9e555d47e6971bdda9fe796ca5d35fb",
-      "fetchedAt": "2026-12-15T05:01:11.649Z",
-      "fromCache": true
+      "fetchedAt": "2026-12-21T14:09:54.782Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Gem",
       "url": "https://poe2db.tw/cn/Gem",
-      "sha256": "0d509180eea880425d63392b0a012add8327c6f9f5871c6ee35c11e9a55597c5",
-      "fetchedAt": "2026-12-15T05:01:12.917Z",
-      "fromCache": true
+      "sha256": "11c98a81e86d11fab7c909793c0b8925bfa405c26544975907afff5ef908c7c4",
+      "fetchedAt": "2026-12-21T14:09:56.479Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Unique_item",
       "url": "https://poe2db.tw/cn/Unique_item",
-      "sha256": "8337694c6a58d0074a450d18351e8bf0b5f4406b9de4ac5e5c3149f51b46733a",
-      "fetchedAt": "2026-12-15T05:01:14.228Z",
-      "fromCache": true
+      "sha256": "84e5548c284db164f4ec6d1960ec0c41de9f197a3c8bb5d113ac316b8f6b0507",
+      "fetchedAt": "2026-12-21T14:09:57.620Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Amulets",
       "url": "https://poe2db.tw/cn/Amulets",
-      "sha256": "0ecb3f163314180909a47f60a037b75521505b9ec3262379114da02de5c365a6",
-      "fetchedAt": "2026-12-15T05:01:15.757Z",
-      "fromCache": true
+      "sha256": "bc0c587cf416b6be8d042c26f04526ead62baa284851353110bdc80442c4fa6b",
+      "fetchedAt": "2026-12-21T14:09:59.103Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Belts",
       "url": "https://poe2db.tw/cn/Belts",
-      "sha256": "c2583e85ad707c61e110055d69425c479cd73a84555a2fd665657964e5374834",
-      "fetchedAt": "2026-12-15T05:01:16.915Z",
-      "fromCache": true
+      "sha256": "0fde07e44dc80e1f1cabf982464909237289c3af120ec19c39111aae2ba4c80c",
+      "fetchedAt": "2026-12-21T14:10:00.148Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Body_Armours",
       "url": "https://poe2db.tw/cn/Body_Armours",
-      "sha256": "16d60cb9704dacf558963252395b9f77e05c168de7807a4dec8e3b16a53fa021",
-      "fetchedAt": "2026-12-15T05:01:18.572Z",
-      "fromCache": true
+      "sha256": "7ff778180067431f9162cdc72cfe1b7dff4fe2cd5d52153f2e72f54bad252817",
+      "fetchedAt": "2026-12-21T14:10:01.797Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Boots",
       "url": "https://poe2db.tw/cn/Boots",
-      "sha256": "aed6e405c88ddc86c0388cf82984582828cf89d6b8be67d24f9b86d97556f2ad",
-      "fetchedAt": "2026-12-15T05:01:19.921Z",
-      "fromCache": true
+      "sha256": "e1f67f4b4d1841655af7817a7e192027b17e7761cd197eee3acdac6d91f7a45a",
+      "fetchedAt": "2026-12-21T14:10:03.198Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Bows",
       "url": "https://poe2db.tw/cn/Bows",
-      "sha256": "7233c98c087b1cdd42fcaeffede2265b305c70d1bbd19a475872a23ec965cb73",
-      "fetchedAt": "2026-12-15T05:01:21.673Z",
-      "fromCache": true
+      "sha256": "88dcacf4f4ad87b821e147ec7662a92c0520abb9a70aa66822efc3fe90bd037e",
+      "fetchedAt": "2026-12-21T14:10:04.873Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Bucklers",
       "url": "https://poe2db.tw/cn/Bucklers",
-      "sha256": "a98f3c90876af81af9478e1f05bdb130209b87e511ae30bda7b174ed7b13760f",
-      "fetchedAt": "2026-12-15T05:01:23.085Z",
-      "fromCache": true
+      "sha256": "1b13184396f7e6530aee89dad3899c6adbd45fde9805d4b1075fca45e64997d7",
+      "fetchedAt": "2026-12-21T14:10:06.300Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Charms",
       "url": "https://poe2db.tw/cn/Charms",
-      "sha256": "c870b9b25784979cb9ef5a6ca86f884cefa6d8e9d30f50b4df31ef4bc21c001c",
-      "fetchedAt": "2026-12-15T05:01:24.449Z",
-      "fromCache": true
+      "sha256": "be048a1bb0938c0bbbd598849463d769a75433e05108b195d3babc729a618407",
+      "fetchedAt": "2026-12-21T14:10:07.906Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Crossbows",
       "url": "https://poe2db.tw/cn/Crossbows",
-      "sha256": "7a6943828d8eab962f8dbe677b8dd3751ac7814f285a1d82185a8e71423b0537",
-      "fetchedAt": "2026-12-15T05:01:26.122Z",
-      "fromCache": true
+      "sha256": "10438d52034115c9f813fd17d6107ab41f424abb5b4e67d0eb3440051dc4b1fa",
+      "fetchedAt": "2026-12-21T14:10:09.364Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Daggers",
       "url": "https://poe2db.tw/cn/Daggers",
-      "sha256": "74540de2541dd221e822829c2c98323081230e87f9b94ed87621c68227f36ed7",
-      "fetchedAt": "2026-12-15T05:01:27.593Z",
-      "fromCache": true
+      "sha256": "95f484d854b06c74decafff006a3b955ca267dc090e103e506c11ea7e83c4831",
+      "fetchedAt": "2026-12-21T14:10:10.832Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Flails",
       "url": "https://poe2db.tw/cn/Flails",
-      "sha256": "9b19312f7f40ad2b2fa691bc9f5fcdaedd046eee7a5e99895fec3ad450ad6ab3",
-      "fetchedAt": "2026-12-15T05:01:29.050Z",
-      "fromCache": true
+      "sha256": "2f7706863b88259b39775b6139016e390e12b0892e1baf25c9f7c1561b264f32",
+      "fetchedAt": "2026-12-21T14:10:12.430Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Foci",
       "url": "https://poe2db.tw/cn/Foci",
-      "sha256": "63fe6492d55b12dc2b07538748787ddeb3491b4deda9a1bece54624f35660581",
-      "fetchedAt": "2026-12-15T05:01:30.540Z",
-      "fromCache": true
+      "sha256": "a67fcc88d1e4ebebea33c35f96803d10623b7fe57bae971a83bc118b911031d2",
+      "fetchedAt": "2026-12-21T14:10:13.726Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Gloves",
       "url": "https://poe2db.tw/cn/Gloves",
-      "sha256": "3e349cdedd7a1d2899a877d0033979a46aac2dea31ac9533b412dde9dccf4641",
-      "fetchedAt": "2026-12-15T05:01:32.068Z",
-      "fromCache": true
+      "sha256": "ca6a25fd4e38f4a32eddaffa579f39524cadc9f50f1285f91ca1adb1c278684e",
+      "fetchedAt": "2026-12-21T14:10:15.451Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Helmets",
       "url": "https://poe2db.tw/cn/Helmets",
-      "sha256": "60e70aaec2c88b71110cd2eb2014aa06d6670d2bd6662d68189f8e74f42d50e3",
-      "fetchedAt": "2026-12-15T05:01:33.563Z",
-      "fromCache": true
+      "sha256": "f525e5b294e244d5f34db0eee094008a5525be89d7704e1e6b3efd8db6493329",
+      "fetchedAt": "2026-12-21T14:10:16.781Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Jewels",
       "url": "https://poe2db.tw/cn/Jewels",
-      "sha256": "43fff0cf14dd1a581b60d51c721b22b43f4acb1fc445f8124ed70ae2933b309d",
-      "fetchedAt": "2026-12-15T05:01:34.916Z",
-      "fromCache": true
+      "sha256": "f34491487909ca37ad47a6668e5aff6ab45917721a8582334453463a66f96413",
+      "fetchedAt": "2026-12-21T14:10:18.217Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Life_Flasks",
       "url": "https://poe2db.tw/cn/Life_Flasks",
-      "sha256": "d7a1ba6e277a677e0c62c4117dc0288f5efd78d6e9b2a2e7ccd36da259ec30d9",
-      "fetchedAt": "2026-12-15T05:01:36.905Z",
-      "fromCache": true
+      "sha256": "f4160ef5bc5ecaaa65ffc965114eabf62ac6d4847f115544964e0db9d57dfb3e",
+      "fetchedAt": "2026-12-21T14:10:20.047Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Mana_Flasks",
       "url": "https://poe2db.tw/cn/Mana_Flasks",
-      "sha256": "f35afcee63a3f1bf91d043250069b92fc1e1cc8f17a2ddd68a1428747c905c95",
-      "fetchedAt": "2026-12-15T05:01:37.916Z",
-      "fromCache": true
+      "sha256": "936441d4da002c541baf483d36a780e43f33e811b9ad1f08dba888649a3f15eb",
+      "fetchedAt": "2026-12-21T14:10:21.260Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-One_Hand_Axes",
       "url": "https://poe2db.tw/cn/One_Hand_Axes",
-      "sha256": "58d8fee7c5d07b251e1c5310fb5ef5557c9e8d694b57bba1bf400029af733e49",
-      "fetchedAt": "2026-12-15T05:01:39.546Z",
-      "fromCache": true
+      "sha256": "728225671d2c3f7f23a4ea628c125423e4a8653b9d60919e92a416dcb33ddaf6",
+      "fetchedAt": "2026-12-21T14:10:22.863Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-One_Hand_Maces",
       "url": "https://poe2db.tw/cn/One_Hand_Maces",
-      "sha256": "4631166e940b01c6fc933f6a76ef936fb81515d7c363943aadb5ad6828454ad4",
-      "fetchedAt": "2026-12-15T05:01:41.114Z",
-      "fromCache": true
+      "sha256": "cabd074802607ff7c4810cac43096e9cf3e7dd00969de8fe6d3d4fdfdcfc1ff8",
+      "fetchedAt": "2026-12-21T14:10:24.270Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-One_Hand_Swords",
       "url": "https://poe2db.tw/cn/One_Hand_Swords",
-      "sha256": "bb1954c7e77d850c6f3b394047afa14cdde6102f1881bf55bece4994739787b4",
-      "fetchedAt": "2026-12-15T05:01:42.555Z",
-      "fromCache": true
+      "sha256": "ea18375aecf26bfc654a925f2227a9c173a0555e09bd5617aedafe996028f36f",
+      "fetchedAt": "2026-12-21T14:10:25.995Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Quarterstaves",
       "url": "https://poe2db.tw/cn/Quarterstaves",
-      "sha256": "46803492349dafbb05b4564a3799e3f22a1128c20d2584e2176bc1e1be960eaf",
-      "fetchedAt": "2026-12-15T05:01:44.057Z",
-      "fromCache": true
+      "sha256": "033c157438d31b200a17157069b058038724a5802aea5f3e45e115b86cedab9c",
+      "fetchedAt": "2026-12-21T14:10:27.902Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Quivers",
       "url": "https://poe2db.tw/cn/Quivers",
-      "sha256": "27a5a8939daf053d15963642804cdda7a8703552bf6e4b39fe3be782ff8e7716",
-      "fetchedAt": "2026-12-15T05:01:45.418Z",
-      "fromCache": true
+      "sha256": "9b8cfdbc02a9618bf275290535cb4ad3899b995bc19d45fd982adf983de9fa16",
+      "fetchedAt": "2026-12-21T14:10:28.852Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Rings",
       "url": "https://poe2db.tw/cn/Rings",
-      "sha256": "74699f102990a886c98394e252182c834944289a2deb43f792b3c7dfaa17b206",
-      "fetchedAt": "2026-12-15T05:01:47.056Z",
-      "fromCache": true
+      "sha256": "6d3b78e19077d36ea752dfefc8040b1f3b84d52548119eaeed8589bb97a03309",
+      "fetchedAt": "2026-12-21T14:10:30.344Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Sceptres",
       "url": "https://poe2db.tw/cn/Sceptres",
-      "sha256": "182e49b4410fa4750b354307205f2b4a62d43b5d8be2e3179e8019b569bf019a",
-      "fetchedAt": "2026-12-15T05:01:48.469Z",
-      "fromCache": true
+      "sha256": "c25a4c0dc11262be0043690969ebeb458ec33850e1b65309249428bca7e9e9d1",
+      "fetchedAt": "2026-12-21T14:10:32.203Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Crest_Shields",
       "url": "https://poe2db.tw/cn/Crest_Shields",
-      "sha256": "278acf2ca518fb74b01fba66ae7b15428a2fac151bd0712d7d76e6da199e0383",
-      "fetchedAt": "2026-12-15T05:01:49.926Z",
-      "fromCache": true
+      "sha256": "1db64d42b6c7d66f586891e7ce435c13ba2eb03a05473413f2b671f84c1de209",
+      "fetchedAt": "2026-12-21T14:10:35.327Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Tower_Shields",
       "url": "https://poe2db.tw/cn/Tower_Shields",
-      "sha256": "ac7fb469b798221253bd1ab737bb819be9d8b615b5fceffb985784eac263a6d6",
-      "fetchedAt": "2026-12-15T05:01:51.591Z",
-      "fromCache": true
+      "sha256": "aa8f9bff4d5854e9821d65f7a981e0d7da7bf2d011d960241b0b55aace809c62",
+      "fetchedAt": "2026-12-21T14:10:37.409Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Spears",
       "url": "https://poe2db.tw/cn/Spears",
-      "sha256": "e1634cb34384507d5c18b91e47d85ec16c936510e60d30ce01ca7f4ec4197149",
-      "fetchedAt": "2026-12-15T05:01:53.066Z",
-      "fromCache": true
+      "sha256": "1ba1bb55314a1599394787e1e5860ef3adec1a06ddc29de7510df8f4f0f1d9ad",
+      "fetchedAt": "2026-12-21T14:10:39.929Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Staves",
       "url": "https://poe2db.tw/cn/Staves",
-      "sha256": "5c0786aa189532ceca86f9e882094e5a956ad076ed1cd7ced56fb42d00f36d6d",
-      "fetchedAt": "2026-12-15T05:01:54.596Z",
-      "fromCache": true
+      "sha256": "1a00082cefc04166340b2a2304124e3b2eae1b15b4f1f12993cd17c6eb830444",
+      "fetchedAt": "2026-12-21T14:10:41.155Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Talismans",
       "url": "https://poe2db.tw/cn/Talismans",
-      "sha256": "64858ae927d114d0a8e325ca6f81277574abcc0ce791e0cc1f9860ce3955bbaa",
-      "fetchedAt": "2026-12-15T05:01:56.103Z",
-      "fromCache": true
-    },
-    {
-      "name": "poe2db-list-cn-Two_Hand_Axes",
-      "url": "https://poe2db.tw/cn/Two_Hand_Axes",
-      "sha256": "4e0f641eca327000788d5d9b7d27444920f57025ce1c6dad80d1f2592d2bc03d",
-      "fetchedAt": "2026-12-15T05:01:57.602Z",
-      "fromCache": true
-    },
-    {
-      "name": "poe2db-list-cn-Two_Hand_Maces",
-      "url": "https://poe2db.tw/cn/Two_Hand_Maces",
-      "sha256": "afee195a1e5e6cfd05de379b0ba05f2b8e3ac9785a49c21519b6220d3144f1bb",
-      "fetchedAt": "2026-12-15T05:01:59.063Z",
-      "fromCache": true
-    },
-    {
-      "name": "poe2db-list-cn-Two_Hand_Swords",
-      "url": "https://poe2db.tw/cn/Two_Hand_Swords",
-      "sha256": "83cda57a5a4a8e23506e720543aa2e8c857ad472f72409916ce775801f3cead7",
-      "fetchedAt": "2026-12-15T05:02:00.556Z",
-      "fromCache": true
-    },
-    {
-      "name": "poe2db-list-cn-Wands",
-      "url": "https://poe2db.tw/cn/Wands",
-      "sha256": "847db8774a2a01762653b7d235cb64bbf2cef89acb88a1ccfc1948b998a68744",
-      "fetchedAt": "2026-12-15T05:02:02.364Z",
-      "fromCache": true
-    },
-    {
-      "name": "trade2-en-items-1.0-bases",
-      "url": "https://www.pathofexile.com/api/trade2/data/items",
-      "sha256": "eb1d39662c395139c7b10b6e1d971dc02089f1ab3076c976e082e59353319626",
-      "fetchedAt": "2026-12-17T06:17:42.241Z",
-      "fromCache": true
-    },
-    {
-      "name": "poe2db-list-us-Targes",
-      "url": "https://poe2db.tw/us/Targes",
-      "sha256": "8bb00f28f163e73bba5e5c65f34969750c94fb5ed99af91c6a039eed5aa08582",
-      "fetchedAt": "2026-12-17T04:40:48.691Z",
-      "fromCache": true
-    },
-    {
-      "name": "poe2db-list-us-Traps",
-      "url": "https://poe2db.tw/us/Traps",
-      "sha256": "7843c795eaf7f1a6356bf5d81217f70d4c94f57128c9b14779724e5c21ee2763",
-      "fetchedAt": "2026-12-17T04:40:52.720Z",
-      "fromCache": true
+      "sha256": "92d0f7241fd2fdd4a0ea374a2a23c54321528dbd8466e3732e74e8a34222f2ff",
+      "fetchedAt": "2026-12-21T14:10:42.551Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Targes",
       "url": "https://poe2db.tw/cn/Targes",
-      "sha256": "2900632b5f635432e22ab829ab37b090f3a0de13e5306bb2793a44ddca18cece",
-      "fetchedAt": "2026-12-17T04:40:49.586Z",
-      "fromCache": true
+      "sha256": "3fd146431fa587db2d07152eb7c944753db9856784be7f49a71263078a24dc3e",
+      "fetchedAt": "2026-12-21T14:10:43.805Z",
+      "fromCache": false
     },
     {
       "name": "poe2db-list-cn-Traps",
       "url": "https://poe2db.tw/cn/Traps",
-      "sha256": "ae29c50d4ece0ce88ca9825a5656874e3147ebb1c1cd726e1fdb9db4420c515d",
-      "fetchedAt": "2026-12-17T04:40:54.192Z",
-      "fromCache": true
+      "sha256": "6731a45f4b4d8e8e30798ea4b4562f0482d41cf39eb31288e297ebca72695d9f",
+      "fetchedAt": "2026-12-21T14:10:45.797Z",
+      "fromCache": false
+    },
+    {
+      "name": "poe2db-list-cn-Two_Hand_Axes",
+      "url": "https://poe2db.tw/cn/Two_Hand_Axes",
+      "sha256": "452e5f024c7a28ba5ee71bb17f63c9fade82fb6faf347baa5c28036862ffb320",
+      "fetchedAt": "2026-12-21T14:10:46.760Z",
+      "fromCache": false
+    },
+    {
+      "name": "poe2db-list-cn-Two_Hand_Maces",
+      "url": "https://poe2db.tw/cn/Two_Hand_Maces",
+      "sha256": "d905a83065dcc7732f2341cb0b99f58393551184197eb2fbb8bba37b712a5b14",
+      "fetchedAt": "2026-12-21T14:10:48.276Z",
+      "fromCache": false
+    },
+    {
+      "name": "poe2db-list-cn-Two_Hand_Swords",
+      "url": "https://poe2db.tw/cn/Two_Hand_Swords",
+      "sha256": "9bbf854d8f7d39f55b163a59b8110f9490085c76629155e09dcf88d4a96efb10",
+      "fetchedAt": "2026-12-21T14:10:49.909Z",
+      "fromCache": false
+    },
+    {
+      "name": "poe2db-list-cn-Wands",
+      "url": "https://poe2db.tw/cn/Wands",
+      "sha256": "96d7d63e356bd41950b61f159f66bab168510dda3c6590d91cba468155ed6fa4",
+      "fetchedAt": "2026-12-21T14:10:51.355Z",
+      "fromCache": false
     }
   ],
   "counts": {
-    "stats": 4489,
-    "passives": 4287,
+    "stats": 4554,
+    "passives": 4296,
     "gems": 1350,
-    "bases": 1768,
-    "uniques": 509,
+    "bases": 1771,
+    "uniques": 511,
     "ascendancies": 27,
     "classes": 10,
     "inventories": 14
   },
   "audit": {
     "stats": {
-      "enIds": 9331,
-      "targetIds": 8645,
-      "joined": 4488,
-      "missingInTarget": 730,
+      "enIds": 9407,
+      "targetIds": 8755,
+      "joined": 4553,
+      "missingInTarget": 700,
       "groupMismatch": 0,
       "placeholderMismatch": [],
       "duplicateIds": 76,
       "multiPlaceholder": 50,
       "orderApplied": 0,
       "residualSuffix": [
-        "explicit.forgemarked|17#0",
-        "explicit.forgemarked|18#0",
+        "explicit.forgemarked|2#0",
         "explicit.forgemarked|1#0",
         "explicit.forgemarked|5#0",
-        "explicit.forgemarked|2#0",
-        "explicit.forgemarked|3#0",
+        "explicit.forgemarked|17#0",
+        "explicit.forgemarked|18#0",
+        "explicit.forgemarked|4#0",
         "explicit.forgemarked|8#0",
         "explicit.forgemarked|7#0",
-        "explicit.forgemarked|9#0",
-        "explicit.forgemarked|14#0",
-        "explicit.forgemarked|6#0",
         "explicit.forgemarked|19#0",
-        "explicit.forgemarked|4#0"
+        "explicit.forgemarked|14#0",
+        "explicit.forgemarked|3#0",
+        "explicit.forgemarked|9#0",
+        "explicit.forgemarked|6#0"
       ],
-      "mergedSameText": 4189,
-      "excludedEntries": 36,
-      "literalNumber": 215,
+      "mergedSameText": 4227,
+      "excludedEntries": 39,
+      "literalNumber": 216,
       "literalVariant": 212,
-      "untranslatedSameAsEn": 2,
+      "untranslatedSameAsEn": 0,
       "untranslatedDemoted": 0,
       "unusedOrderKeys": [],
       "unusedWinnerKeys": [],
@@ -621,17 +614,17 @@
       ]
     },
     "passives": {
-      "repoeNodes": 5613,
-      "joined": 4287,
-      "missingInTree": 20,
+      "repoeNodes": 5615,
+      "joined": 4296,
+      "missingInTree": 22,
       "idMismatch": 97,
       "emptyName": 1,
       "duplicateId": 0,
       "dntSkipped": 74,
-      "fromManual": 2928,
+      "fromManual": 2931,
       "fromList": 407,
-      "untranslated": 1134,
-      "fromTrade": 952
+      "untranslated": 1125,
+      "fromTrade": 958
     },
     "gems": {
       "candidates": 1395,
@@ -647,17 +640,17 @@
     },
     "items": {
       "bases": {
-        "candidates": 1771,
-        "joined": 1768,
-        "missingInEn": 3,
+        "candidates": 1772,
+        "joined": 1771,
+        "missingInEn": 1,
         "enMismatch": [],
         "missingInTarget": 0,
         "sameAsEn": 0
       },
       "uniques": {
         "candidates": 524,
-        "joined": 509,
-        "missingInEn": 15,
+        "joined": 511,
+        "missingInEn": 13,
         "enMismatch": [],
         "missingInTarget": 0,
         "sameAsEn": 0

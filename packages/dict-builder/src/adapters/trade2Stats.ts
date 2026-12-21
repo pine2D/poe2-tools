@@ -1,6 +1,7 @@
 // 官方交易站 /api/trade2/data/stats：三服 stat id 同构，按 id 对齐即可得到 en → 目标语言的词缀模板。
 import { type Locale, type StatEntry, type StatsDict, templateKey } from '@poe2-tools/build-core'
 import recovery from '../../../../data/dict/_overrides/recovery-stat.json' with { type: 'json' }
+import { isStatPlaceholder } from '../stat-signature.mjs'
 import { countPlaceholders } from '../util/json'
 import { toLiteralVariant } from './literalNumbers'
 import { stripTradeSuffix } from './tradeSuffix'
@@ -51,7 +52,7 @@ export interface StatsAudit {
   orderApplied: number
   residualSuffix: string[]
   mergedSameText: number
-  // pseudo 组从不印在装备上：整组跳过，这里记录被跳过的 en 条目数
+  // 跳过不印在装备上的 pseudo 组，以及网站词典不能用作译文的占位内容。
   excludedEntries: number
   // 含字面数字（如 "per 20 Dexterity"）的词缀数；能对应的已改写成全归一化变体（literalVariant），
   // 对应不上的保持原样并列在 literalSkipped（消费端永远匹配不上）
@@ -225,6 +226,11 @@ export function buildStatsDict(input: StatsBuildInput): { dict: StatsDict; audit
       const key = variantKey(id, k)
       const enStripped = stripTradeSuffix(foldMultiline(occurrence.text), 'en')
       const textStripped = stripTradeSuffix(foldMultiline(targetText), input.locale)
+      // 原始投影保留上游占位供扩展审计。网站缺项由翻译器保留英文并计为未命中。
+      if (!input.preserveLiteralNumbers && isStatPlaceholder(enStripped, textStripped)) {
+        audit.excludedEntries += 1
+        continue
+      }
       const enCount = countPlaceholders(enStripped)
       // 占位符个数不一致：不输出（运行期本就 fail-closed），order 也救不了
       if (enCount !== countPlaceholders(textStripped)) {

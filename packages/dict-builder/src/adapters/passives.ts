@@ -106,12 +106,15 @@ export function buildPassivesDict(
       const match =
         byHash.get(`explicit.stat_2954116742|${hash}`) ??
         byHash.get(`enchant.stat_2954116742|${hash}`)
-      const fallback = text === passive.name ? labels.get(text) : undefined
-      const title = text === passive.name ? listed.get(text) : undefined
+      // 列表和交易站会去掉节点名末尾的空格。只在查找时修剪，保留原始英文身份。
+      const name = passive.name.trim()
+      const sameName = name !== '' && text.trim() === name
+      const fallback = sameName ? labels.get(name) : undefined
+      const title = sameName ? listed.get(name) : undefined
       if (
         match &&
-        match.en === `Allocates ${passive.name}` &&
-        text === passive.name &&
+        match.en.trim() === `Allocates ${name}` &&
+        sameName &&
         /^配置\s+[一-龥]/.test(match.text)
       ) {
         text = match.text.replace(/^配置\s+/, '')

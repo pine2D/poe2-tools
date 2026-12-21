@@ -3,7 +3,7 @@
     "tier": "gray",
     "locale": "zh-CN",
     "gameVersion": "1.0",
-    "count": 1359,
+    "count": 1363,
     "sources": [
       {
         "url": "https://poe2db.tw/us/Keystone",
@@ -11,7 +11,7 @@
       },
       {
         "url": "https://poe2db.tw/us/Notable",
-        "sha256": "61e59e45b81195edb99ea30da3a28b3832f677d74cb0bf03dbd602e447bdc00d"
+        "sha256": "47545abbeef68225813eae784402297b8251b3d3411df8c1676ea8449e96c497"
       },
       {
         "url": "https://poe2db.tw/cn/Keystone",
@@ -19,7 +19,7 @@
       },
       {
         "url": "https://poe2db.tw/cn/Notable",
-        "sha256": "577b45c660a19f4e8bc78574ec4f7c0ddf663deb19053f7dfe0083bc8c29d86e"
+        "sha256": "1e01fe2e35d4d170baeaecc580990202681bc6858c6260fff3ddbe28f84994e1"
       }
     ]
   },
@@ -463,6 +463,14 @@
     [
       "Blade Transistor",
       "刀刃晶管"
+    ],
+    [
+      "Bladekeeper",
+      "守刃者"
+    ],
+    [
+      "Blademaster",
+      "刀剑宗师"
     ],
     [
       "Blazing Arms",
@@ -3453,6 +3461,10 @@
       "永冻"
     ],
     [
+      "Perpetual Motion",
+      "持久运动"
+    ],
+    [
       "Personal Touch",
       "英姿勃发"
     ],
@@ -4887,6 +4899,10 @@
     [
       "Throatseeker",
       "割战者"
+    ],
+    [
+      "Throne of Blades",
+      "剑刃王座"
     ],
     [
       "Thunderstruck",

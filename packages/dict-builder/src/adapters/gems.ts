@@ -1,6 +1,7 @@
 // 宝石中文名：repoe skill_gems.json 给 gameId → 英文显示名（primary），poe2db /{us,cn,tw}/Gem 列表页给
 // slug → 名称（gray）。键为 gameId 末段（build-core gemKey），与 .build 的 skills[].id 两种前缀都能对上。
 import { gemKey, type NamedDict, type NamedEntry } from '@poe2-tools/build-core'
+import { gemRankMismatch } from '../gem-rank.mjs'
 import { type JoinAudit, lookupName, newJoinAudit } from './poe2dbList'
 
 export interface RepoeGem {
@@ -9,6 +10,7 @@ export interface RepoeGem {
 }
 
 export interface GemsAudit extends JoinAudit {
+  rankMismatch?: string[]
   repoeGems: number
   // base_item 为 null 的条目（没有可见名字）
   noBaseItem: number
@@ -66,7 +68,14 @@ export function buildGemsDict(input: GemsBuildInput): { dict: NamedDict; audit: 
     if (text === null) continue
     const key = gemKey(gem.gameId)
     if (entries[key] !== undefined) audit.duplicateKey += 1
-    entries[key] = { en: gem.name, text }
+    if (gemRankMismatch(gem.name, text)) {
+      // 留下可读的英文名，避免预览退化为内部 ID。
+      audit.rankMismatch ??= []
+      audit.rankMismatch.push(key)
+      entries[key] = { en: gem.name, text: gem.name }
+    } else {
+      entries[key] = { en: gem.name, text }
+    }
   }
   return {
     dict: { _meta: { ...input.meta, tier: 'gray', count: Object.keys(entries).length }, entries },

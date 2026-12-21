@@ -864,6 +864,11 @@ v126 同样沿用该固定 MIT 来源，接入8个 staff 特殊符文分支；st
 
 DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号方式。该版本的 CLI 自测记录了带 `Has` 的咒符栏范围，词缀过滤器会保留这行。两服回归中的无 `Has` 写法、生命范围和完整构筑均为本项目自造。既有 13 份私有样本由宿主单独匿名核验，本轮尚无可归属玩家的公开原件。[导出格式](https://github.com/NickWeder99/DotBuildExporter/blob/4117e78e151616b65dfcf3c5b0a6b2925f2c0e54/src/PobToDotBuild/Converter/Converter.cs#L303-L325) · [CLI 自测](https://github.com/NickWeder99/DotBuildExporter/blob/4117e78e151616b65dfcf3c5b0a6b2925f2c0e54/src/PobToDotBuild/Cli.cs#L879-L894) · [过滤器](https://github.com/NickWeder99/DotBuildExporter/blob/4117e78e151616b65dfcf3c5b0a6b2925f2c0e54/src/PobToDotBuild/Pob2/ItemsSection.cs#L62-L85) · [两服验证](validation-week-build-input.md)
 
+### 1.0 章节名称与装备校验（2026-12-21）
+
+- 攻略名称沿用 PoE2DB 列表页（gray），补充 `/{us,cn,tw}/Act_5`、`Act_6`，复核 `/{us,cn}/Notable`。按同一链接类型和路径对齐英文与各服原名，排除歧义和占位内容。沿用日缓存、串行限速、项目 User-Agent 与 `DICT_ENABLE_POE2DB` 开关。没有采用 WeGame 数据。
+- 网站词缀过滤 DNT 等占位项，宝石只在英文和译名均标出等阶时检查是否一致。台服 `Remnant Potency III` 暂留英文。扩展的原始词缀表独立更新，仍保留审核记录。
+
 ### 1.0 攻略汉化词库（2026-12-15）
 
 延用已登记的交易站静态词缀（primary）、RePoE 与 PoE2DB（gray）。天赋树入口兼容 canvas 资源名，盾牌基底分别读取 Crest Shields 和 Tower Shields。国服 1.0 树返回英文名时，用同批交易站配置天赋选项（explicit 或 enchant 的 stat_2954116742）核对节点编号、英文全名、RePoE 身份后提取中文。缺失的名称保留英文，不沿用旧版本或台服名称。旧构筑的 increased Charges 只按原完整模板和原交易站 ID 兼容，不视为新版 increased maximum Charges 的同义词。台服攻略使用独立词表，不加载国服手工术语和简称表。

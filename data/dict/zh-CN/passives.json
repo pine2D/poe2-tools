@@ -2,9 +2,9 @@
   "_meta": {
     "source": "repoe-fork/poe2 + poe2db.tw + _overrides/passive-list.zh-CN.json + trade2 zh-CN + _overrides/passive-titles.zh-CN.json",
     "gameVersion": "1.0",
-    "fetchedAt": "2026-12-15T05:01:11.649Z",
+    "fetchedAt": "2026-12-21T14:09:54.782Z",
     "tier": "gray",
-    "count": 4287
+    "count": 4296
   },
   "entries": {
     "lightning14": {
@@ -3927,6 +3927,10 @@
       "en": "Melee Damage",
       "text": "近战伤害"
     },
+    "duelist39": {
+      "en": "Perpetual Motion",
+      "text": "持久运动"
+    },
     "jewel_slot2005": {
       "en": "[Jewel] Socket",
       "text": "珠宝插槽"
@@ -4494,6 +4498,10 @@
     "attributes77_": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "melee23_": {
+      "en": "Melee Damage ",
+      "text": "近战伤害"
     },
     "DeliriumAnoint_AugmentedFlesh": {
       "en": "Augmented Flesh",
@@ -5474,6 +5482,10 @@
     "azmerianimals64": {
       "en": "Flammability Magnitude",
       "text": "易燃强度"
+    },
+    "rage28": {
+      "en": "Later Rage Loss Start ",
+      "text": "延后开始流失怒火"
     },
     "fissure14": {
       "en": "Chance for Additional Fissures",
@@ -8447,6 +8459,10 @@
       "en": "Gem Enthusiast",
       "text": "宝石爱好者"
     },
+    "duelist36": {
+      "en": "Blademaster",
+      "text": "刀剑宗师"
+    },
     "shadow_poison9": {
       "en": "Poison Duration",
       "text": "中毒持续时间"
@@ -9782,6 +9798,10 @@
     "evasion1": {
       "en": "Evasion",
       "text": "闪避"
+    },
+    "mana_leech19": {
+      "en": "Shuriken ",
+      "text": "手里剑"
     },
     "ignite18": {
       "en": "Flammability Magnitude",
@@ -11319,6 +11339,10 @@
       "en": "Attack Speed",
       "text": "攻击速度"
     },
+    "melee24_": {
+      "en": "Melee Damage ",
+      "text": "近战伤害"
+    },
     "mana_regeneration15": {
       "en": "Mana Regeneration",
       "text": "魔力再生"
@@ -12202,6 +12226,10 @@
     "slam_area2": {
       "en": "Attack Area",
       "text": "攻击范围"
+    },
+    "warcries49": {
+      "en": "Inherited Strength ",
+      "text": "继承力量"
     },
     "flasks9": {
       "en": "Efficient Alchemy",
@@ -13907,6 +13935,10 @@
       "en": "Life Mastery",
       "text": "生命专精"
     },
+    "duelist30": {
+      "en": "Bladekeeper",
+      "text": "守刃者"
+    },
     "ailments48": {
       "en": "Nature's Bite",
       "text": "自然之咬"
@@ -13994,6 +14026,10 @@
     "poison4": {
       "en": "Poison Damage",
       "text": "中毒伤害"
+    },
+    "duelist33": {
+      "en": "Throne of Blades",
+      "text": "剑刃王座"
     },
     "ballista17": {
       "en": "Fortified Location",

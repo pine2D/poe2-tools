@@ -18,6 +18,29 @@ describe('parseTrade2Stats', () => {
 })
 
 describe('buildStatsDict', () => {
+  it('网站不把带中文前缀的上游占位当译文，原始投影仍可审计', () => {
+    const response = (text: string) => ({
+      result: [
+        {
+          id: 'explicit',
+          label: 'Group',
+          entries: [{ id: 'explicit.stat_1', type: 'explicit', text }],
+        },
+      ],
+    })
+    const input = {
+      en: response('Allocates Clear Mind'),
+      target: response('配置 DNT-UNUSED Placeholder Notable'),
+      locale: 'zh-CN' as const,
+      orderOverrides: {},
+      winners: {},
+      meta,
+    }
+    expect(buildStatsDict(input).dict.entries).toHaveLength(0)
+    expect(buildStatsDict({ ...input, preserveLiteralNumbers: true }).dict.entries).toHaveLength(1)
+    expect(buildStatsDict({ ...input, target: response('配置 清明') }).dict.entries).toHaveLength(1)
+  })
+
   it('展示投影只将源 # 当变量，固定条件和原变量顺序不泛化', () => {
     const { dict, audit } = buildStatsDict({
       en,

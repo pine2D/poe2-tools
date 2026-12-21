@@ -27,6 +27,19 @@ describe('parseRepoeSkillGems', () => {
 })
 
 describe('buildGemsDict', () => {
+  it('宝石两边阶数不同则显示原名，同阶无空格仍可用', () => {
+    const entry = (text: string) =>
+      buildGemsDict({
+        gems: [{ gameId: 'Metadata/Items/Gem/SupportGemPower', name: 'Power III' }],
+        noBaseItem: 0,
+        en: new Map([['Power_III', 'Power III']]),
+        target: new Map([['Power_III', text]]),
+        meta,
+      }).dict.entries.SupportGemPower
+    expect(entry('力量 II')?.text).toBe('Power III')
+    expect(entry('力量III')?.text).toBe('力量III')
+  })
+
   const { dict, audit } = buildGemsDict({ ...repoe, en, target: cn, meta })
 
   it('键为 gameId 末段；重名宝石共享译名；占位名跳过；us 页英文名不等或目标页缺失不输出', () => {

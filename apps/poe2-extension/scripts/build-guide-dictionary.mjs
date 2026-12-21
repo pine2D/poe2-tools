@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gemRankMismatch } from '../../../packages/dict-builder/src/gem-rank.mjs'
 import { guideStaticNames } from './static-names.mjs'
 
 // 攻略翻译用的正文术语词典。与 CoE 用的 assets/dictionary.json 分开打包，攻略页启动时可预读。
@@ -43,12 +44,7 @@ export async function buildGuideDictionary(
     const e = clean(en)
     const z = clean(zh)
     if (rejected(e, z)) return
-    // 两侧都明确标阶时，错阶译名不能进入完整标题或正文术语。保留原始快照供复核。
-    if (kind === 'gem') {
-      const rank = / (I|II|III|IV|V)$/.exec(e)?.[1]
-      const translated = /[\s\u3400-\u9fff]([IV]+)$/.exec(z)?.[1]
-      if (rank && translated && rank !== translated) return
-    }
+    if (kind === 'gem' && gemRankMismatch(e, z)) return
     const key = id
     if (seen.has(key)) return
     seen.add(key)

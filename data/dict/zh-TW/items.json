@@ -2,9 +2,9 @@
   "_meta": {
     "source": "trade2 https://www.pathofexile.com + poe2db.tw",
     "gameVersion": "1.0",
-    "fetchedAt": "2026-12-17T04:40:55.681Z",
+    "fetchedAt": "2026-12-21T14:10:58.944Z",
     "tier": "gray",
-    "count": 2277
+    "count": 2282
   },
   "bases": {
     "Aberrant Sledge": "怪異攻城錘",
@@ -767,6 +767,7 @@
     "Runeforged Arcane Raiment": "符鍛奧術之衣",
     "Runeforged Arced Blade": "符鍛弧形彎刀",
     "Runeforged Archon Crown": "符鍛統治者之冠",
+    "Runeforged Array Buckler": "符鍛排列輕盾",
     "Runeforged Arrayed Focus": "符鍛陣列法器",
     "Runeforged Ascetic Garb": "符鍛苦行者裝束",
     "Runeforged Assassin Garb": "符鍛刺客裝束",
@@ -1277,6 +1278,7 @@
     "Runemastered Braced Tower Shield": "符煉加固塔盾",
     "Runemastered Brimmed Helm": "符煉邊緣之盔",
     "Runemastered Bronze Greaves": "符煉青銅脛甲",
+    "Runemastered Buckled Wraps": "符煉帶扣裹手",
     "Runemastered Burnished Gauntlets": "符煉拋光護手",
     "Runemastered Chain Mail": "符煉鎖鍊鎖甲",
     "Runemastered Chain Tiara": "符煉鎖鍊頭冠",
@@ -1431,6 +1433,7 @@
     "Runemastered Stone Greaves": "符煉岩石脛甲",
     "Runemastered Straw Sandals": "符煉乾草便鞋",
     "Runemastered Strider Vest": "符煉疾行者背心",
+    "Runemastered Studded Boots": "符煉鉚釘長靴",
     "Runemastered Studded Greatclub": "符煉鑲釘巨棍棒",
     "Runemastered Studded Vest": "符煉鑲釘背心",
     "Runemastered Suede Bracers": "符煉麂皮護腕",
@@ -1945,6 +1948,7 @@
     "Forsaken Bangle": "遺落的手鐲",
     "Foxshade": "狐毛鎧",
     "Freedom of Faith": "信仰的自由",
+    "From Nothing": "從無到有",
     "Frostbreath": "霜息",
     "Fury of the King": "帝王之怒",
     "Gamblesprint": "豪賭",
@@ -2030,6 +2034,7 @@
     "Mask of the Stitched Demon": "惡縫之面",
     "Mastered Domain": "主宰領地",
     "Matsya": "摩蹉",
+    "Megalomaniac": "妄想症",
     "Meginord's Girdle": "梅吉諾德的力量泉源",
     "Melting Maelstrom": "融解漩渦",
     "Midnight Braid": "午夜護鏈",

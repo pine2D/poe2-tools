@@ -24,7 +24,11 @@ export function parseNames(
             'questitem QuestItem',
             'PassiveSkills',
           ]
-  for (const [, attrs, body] of html.matchAll(/<a\s+([^>]+)>([^<>]+)<\/a>/g)) {
+  // 章节表之后的社区攻略有另一套译名，不能用它覆盖或否决游戏列表。
+  const wiki =
+    group === 'quest' ? html.search(/<h[1-6]\b[^>]*\bdata-tabname="Community Wiki"/i) : -1
+  const listing = wiki < 0 ? html : html.slice(0, wiki)
+  for (const [, attrs, body] of listing.matchAll(/<a\s+([^>]+)>([^<>]+)<\/a>/g)) {
     const kind = attrs?.match(/(?:^|\s)class="([^"]+)"/)?.[1]
     const slug = attrs?.match(/(?:^|\s)href="([^"]+)"/)?.[1]
     if (!kind || !classes.includes(kind) || !slug || /[/?#]/.test(slug) || !body) continue

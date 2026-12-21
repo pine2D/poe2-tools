@@ -1,6 +1,6 @@
 {
   "name": "@poe2-tools/poe2-extension",
-  "version": "0.15.16",
+  "version": "0.15.17",
   "private": true,
   "type": "module",
   "scripts": {
