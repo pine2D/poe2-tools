@@ -30,6 +30,7 @@ export interface PassivesAudit {
   fromTrade?: number
   fromManual?: number
   fromList?: number
+  fromNodes?: number
   duplicateId: number
   // repoe 或树节点的 name 以 "[DNT"（Do Not Translate）开头：占位/未使用节点，跳过并计数
   dntSkipped: number
@@ -66,13 +67,53 @@ export function parsePoe2dbTree(raw: unknown): Poe2dbTree {
   return { nodes }
 }
 
+interface NodeTitle extends NamedEntry {
+  id: string
+}
+
+// 按树中的数字编号索引，匹配时仍须核对字符串 ID 和英文全名。
+export function parsePassiveNodes(raw: unknown, gameVersion: string): Map<string, NodeTitle> {
+  const nodes = new Map<string, NodeTitle>()
+  if (
+    !isRecord(raw) ||
+    !isRecord(raw._meta) ||
+    raw._meta.locale !== 'zh-CN' ||
+    raw._meta.tier !== 'gray' ||
+    !Array.isArray(raw.entries) ||
+    raw.entries.length !== raw._meta.count
+  )
+    throw Error('国服天赋节点补名表异常')
+  if (raw._meta.gameVersion !== gameVersion) return nodes
+  const ids = new Set<string>()
+  for (const row of raw.entries) {
+    if (!Array.isArray(row) || row.length !== 5) throw Error('天赋节点补名字段不完整')
+    const [hash, id, en, text, page] = row
+    if (
+      !Number.isSafeInteger(hash) ||
+      hash < 0 ||
+      ![id, en, text, page].every((v) => typeof v === 'string' && v.trim()) ||
+      !/[一-龥]/.test(text) ||
+      /占位|\bDNT\b|Placeholder/i.test(text) ||
+      nodes.has(String(hash)) ||
+      ids.has(id)
+    )
+      throw Error(`天赋节点补名无效或重复：${hash}`)
+    ids.add(id)
+    nodes.set(String(hash), { id, en, text })
+  }
+  return nodes
+}
+
 export function buildPassivesDict(
   repoe: RepoePassives,
   tree: Poe2dbTree,
   meta: { source: string; gameVersion: string; fetchedAt: string },
   allocations?: readonly { id: string; en: string; text: string }[],
-  labels: ReadonlyMap<string, string> = new Map(),
-  listed: ReadonlyMap<string, string> = new Map(),
+  titles: {
+    nodes?: ReadonlyMap<string, NodeTitle> | undefined
+    manual?: ReadonlyMap<string, string> | undefined
+    listed?: ReadonlyMap<string, string> | undefined
+  } = {},
 ): { dict: NamedDict; audit: PassivesAudit } {
   const entries: Record<string, NamedEntry> = {}
   const byHash = new Map(allocations?.map((e) => [e.id, e]))
@@ -109,8 +150,9 @@ export function buildPassivesDict(
       // 列表和交易站会去掉节点名末尾的空格。只在查找时修剪，保留原始英文身份。
       const name = passive.name.trim()
       const sameName = name !== '' && text.trim() === name
-      const fallback = sameName ? labels.get(name) : undefined
-      const title = sameName ? listed.get(name) : undefined
+      const exact = sameName ? titles.nodes?.get(hash) : undefined
+      const fallback = sameName ? titles.manual?.get(name) : undefined
+      const title = sameName ? titles.listed?.get(name) : undefined
       if (
         match &&
         match.en.trim() === `Allocates ${name}` &&
@@ -119,6 +161,9 @@ export function buildPassivesDict(
       ) {
         text = match.text.replace(/^配置\s+/, '')
         audit.fromTrade = (audit.fromTrade ?? 0) + 1
+      } else if (exact && exact.id === passive.id && exact.en === name) {
+        text = exact.text
+        audit.fromNodes = (audit.fromNodes ?? 0) + 1
       } else if (fallback) {
         text = fallback
         audit.fromManual = (audit.fromManual ?? 0) + 1

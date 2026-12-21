@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "source": "repoe-fork/poe2 + poe2db.tw + _overrides/passive-list.zh-CN.json + trade2 zh-CN + _overrides/passive-titles.zh-CN.json",
+    "source": "repoe-fork/poe2 + poe2db.tw + _overrides/passive-nodes.zh-CN.json + _overrides/passive-list.zh-CN.json + trade2 zh-CN + _overrides/passive-titles.zh-CN.json",
     "gameVersion": "1.0",
     "fetchedAt": "2026-12-21T14:09:54.782Z",
     "tier": "gray",
-    "count": 4296
+    "count": 4785
   },
   "entries": {
     "lightning14": {
@@ -18,6 +18,10 @@
     "AscendancyRanger1Notable3": {
       "en": "Gathering Winds",
       "text": "聚风"
+    },
+    "AscendancyDuelist1Style3Choice2Notable1": {
+      "en": "Maraketh Artefacts",
+      "text": "马拉克斯神器"
     },
     "AscendancyRanger3Notable5": {
       "en": "Sustainable Practices",
@@ -199,9 +203,17 @@
       "en": "Attack and Spell Damage",
       "text": "攻击和法术伤害"
     },
+    "projectiles32": {
+      "en": "Projectile Damage against Enemies at Distance",
+      "text": "对远处敌人的投射物伤害"
+    },
     "energy_shield11": {
       "en": "Stun and Ailment Threshold from Energy Shield",
       "text": "来自能量护盾的晕眩和异常状态阈值"
+    },
+    "mace5": {
+      "en": "Mace Stun Buildup",
+      "text": "锤类晕眩积累"
     },
     "AscendancyHuntress1Small2": {
       "en": "Accuracy",
@@ -218,6 +230,10 @@
     "fire12": {
       "en": "Fire Damage",
       "text": "火焰伤害"
+    },
+    "glory23": {
+      "en": "Rage on Melee Hit",
+      "text": "近战击中时获得怒火"
     },
     "criticals42": {
       "en": "Critical Damage",
@@ -255,6 +271,10 @@
       "en": "Tribal Fury",
       "text": "部落之怒"
     },
+    "minion_reservation7_": {
+      "en": "Minion Damage and Duration",
+      "text": "召唤生物伤害和持续时间"
+    },
     "oracle_solo_commander1": {
       "en": "Command Skill Cooldown",
       "text": "指令技能冷却时间"
@@ -283,9 +303,17 @@
       "en": "Chaos Damage",
       "text": "混沌伤害"
     },
+    "energy_shield_and_armour34": {
+      "en": "Armour and Energy Shield Delay",
+      "text": "护甲和能量护盾充能延迟"
+    },
     "fissure6": {
       "en": "Fissure Damage",
       "text": "裂隙伤害"
+    },
+    "mana_regeneration4": {
+      "en": "Mana Regeneration and Arcane Surge Effect",
+      "text": "魔力再生和秘术增强效果"
     },
     "stun10": {
       "en": "Stun Threshold",
@@ -294,6 +322,10 @@
     "spell_suppression14": {
       "en": "Natural Immunity",
       "text": "天然免疫力"
+    },
+    "fire7_": {
+      "en": "Fire Damage and Area",
+      "text": "火焰伤害和效果范围"
     },
     "vampire19": {
       "en": "Physical Damage",
@@ -310,6 +342,10 @@
     "quivers7": {
       "en": "Quiver Effect",
       "text": "箭袋效果"
+    },
+    "shadow_stealth37": {
+      "en": "Shade Damage",
+      "text": "幽影伤害"
     },
     "fire73": {
       "en": "Fire Damage",
@@ -366,6 +402,10 @@
     "strength18": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "block4": {
+      "en": "Block and Shield Defences",
+      "text": "格挡和盾牌防御"
     },
     "mastery_energyshield106": {
       "en": "Evasion and Energy Shield Mastery",
@@ -499,9 +539,21 @@
       "en": "Stun Threshold",
       "text": "晕眩阈值"
     },
+    "charms10": {
+      "en": "Charm Duration",
+      "text": "咒符持续时间"
+    },
     "ground8": {
       "en": "Cold Damage",
       "text": "冰霜伤害"
+    },
+    "shadow_traps17": {
+      "en": "Hazard Area of Effect",
+      "text": "危害效果范围"
+    },
+    "AscendancyDuelist1Style3Choice1Notable1": {
+      "en": "Vaal Artefacts",
+      "text": "瓦尔神器"
     },
     "poison8": {
       "en": "Poison Duration",
@@ -514,6 +566,10 @@
     "spell_criticals2__": {
       "en": "Spell Damage",
       "text": "法术伤害"
+    },
+    "ailments36": {
+      "en": "Ailment Effect and Duration",
+      "text": "异常状态强度和持续时间"
     },
     "blind1": {
       "en": "Blind Effect",
@@ -571,6 +627,10 @@
       "en": "Caster Mastery",
       "text": "施法者专精"
     },
+    "minion_offence48": {
+      "en": "Minion Attack and Cast Speed",
+      "text": "召唤生物攻击和施法速度"
+    },
     "shock19": {
       "en": "Shock Effect",
       "text": "感电效果"
@@ -627,6 +687,10 @@
       "en": "Life Leech",
       "text": "生命偷取"
     },
+    "hazards17": {
+      "en": "Hazard Area",
+      "text": "危害效果范围"
+    },
     "poison38": {
       "en": "Toxic Tolerance",
       "text": "剧毒耐受"
@@ -650,6 +714,10 @@
     "decay2_": {
       "en": "Apostle of Decay",
       "text": "朽坏使徒"
+    },
+    "mana_regeneration29": {
+      "en": "Arcane Surge on Critical Hit",
+      "text": "暴击时获得秘术增强"
     },
     "witch_sorceress_notable2": {
       "en": "Pure Energy",
@@ -823,6 +891,10 @@
       "en": "Projectile Damage",
       "text": "投射物伤害"
     },
+    "getting_hit7": {
+      "en": "Thorns and Leech",
+      "text": "荆棘伤害和生命偷取"
+    },
     "physical_witch30": {
       "en": "Eternal Agony",
       "text": "永恒苦痛"
@@ -830,6 +902,10 @@
     "mastery_trap_6758": {
       "en": "Trap Mastery",
       "text": "陷阱专精"
+    },
+    "AscendancyWitch3Small8": {
+      "en": "Energy Shield if Consumed Power Charge",
+      "text": "消耗暴击球后的能量护盾"
     },
     "cast_speed30": {
       "en": "Final Barrage",
@@ -907,6 +983,10 @@
       "en": "Mana Regeneration",
       "text": "魔力再生"
     },
+    "getting_hit5": {
+      "en": "Thorns and Block",
+      "text": "荆棘伤害和格挡"
+    },
     "attributes1": {
       "en": "Attribute",
       "text": "属性"
@@ -931,6 +1011,10 @@
       "en": "Immobilisation Buildup",
       "text": "不可移动积蓄"
     },
+    "shadow_impale10": {
+      "en": "Impale Magnitude",
+      "text": "穿刺强度"
+    },
     "dagger4": {
       "en": "Dagger Damage",
       "text": "匕首伤害"
@@ -942,6 +1026,14 @@
     "duelist104": {
       "en": "Attack Critical Damage",
       "text": "攻击暴击伤害"
+    },
+    "decay10_": {
+      "en": "Decay",
+      "text": "腐蚀"
+    },
+    "triggers21": {
+      "en": "Invocation Spell Damage",
+      "text": "祈唤法术伤害"
     },
     "minion_offence25": {
       "en": "Minion Damage",
@@ -966,6 +1058,10 @@
     "chaos36": {
       "en": "Void",
       "text": "虚空"
+    },
+    "melee43": {
+      "en": "Readied Stance Damage",
+      "text": "在就绪姿态下使用技能后的伤害"
     },
     "oracle_rust_king5_": {
       "en": "Lightning Damage",
@@ -999,6 +1095,10 @@
       "en": "Evasion and Energy Shield Delay",
       "text": "闪避和能量护盾充能延迟"
     },
+    "projectiles47": {
+      "en": "Projectile Speed and Physical Damage",
+      "text": "投射物速度和物理伤害"
+    },
     "attack_speed44": {
       "en": "Physical Damage",
       "text": "物理伤害"
@@ -1006,6 +1106,10 @@
     "DeliriumAnoint_KaomsBlessing": {
       "en": "Kaom's Blessing",
       "text": "冈姆祝福"
+    },
+    "oracle_beast_corruption5": {
+      "en": "Elemental Threshold",
+      "text": "元素异常状态阈值"
     },
     "all_attributes11": {
       "en": "All Attributes",
@@ -1022,6 +1126,14 @@
     "AscendancyMercenary2Notable3_": {
       "en": "Witchbane",
       "text": "女巫克星"
+    },
+    "crossbow1": {
+      "en": "Crossbow Damage",
+      "text": "战弩伤害"
+    },
+    "minion_attack1": {
+      "en": "Attack and Minion Damage",
+      "text": "攻击伤害和召唤生物伤害"
     },
     "AscendancyDuelist2Small6": {
       "en": "Banner Duration",
@@ -1078,6 +1190,10 @@
     "melee17": {
       "en": "Melee Damage",
       "text": "近战伤害"
+    },
+    "warcries38": {
+      "en": "Empowered Attack Damage and Power Counted",
+      "text": "强化攻击伤害和战吼计入的威力值"
     },
     "aftershock6_": {
       "en": "Area Damage",
@@ -1203,9 +1319,17 @@
       "en": "The Mhacha's Gift",
       "text": "玛查女神的礼物"
     },
+    "accuracy31": {
+      "en": "Accuracy and Attack Damage",
+      "text": "命中值和攻击伤害"
+    },
     "dagger17": {
       "en": "Blighted Blade",
       "text": "菌潮之刃"
+    },
+    "maximum_resistances10": {
+      "en": "Armour Applies to Lightning Damage Hits",
+      "text": "护甲适用于闪电击中伤害"
     },
     "pin8": {
       "en": "Pin their Motivation",
@@ -1234,6 +1358,10 @@
     "ranged34_": {
       "en": "Piercing Shot",
       "text": "穿射箭矢"
+    },
+    "quarterstaff7": {
+      "en": "Quarterstaff Speed",
+      "text": "节杖攻击速度"
     },
     "azmerianimals66": {
       "en": "Distilled Power",
@@ -1275,6 +1403,10 @@
       "en": "Minion Mastery",
       "text": "召唤生物专精"
     },
+    "trap5": {
+      "en": "Surpassing Trap Rearm Chance",
+      "text": "陷阱重新武装的溢出几率"
+    },
     "life_regeneration19": {
       "en": "Life Regeneration",
       "text": "生命再生"
@@ -1290,6 +1422,10 @@
     "evasion35": {
       "en": "Afterimage",
       "text": "残影"
+    },
+    "sentinels5": {
+      "en": "Sentinels",
+      "text": "哨兵"
     },
     "spells18": {
       "en": "Spell Damage",
@@ -1335,6 +1471,10 @@
       "en": "Cast Speed",
       "text": "施法速度"
     },
+    "lightning44": {
+      "en": "Shock Effect and Mana Regeneration",
+      "text": "感电强度和魔力再生"
+    },
     "mastery_daze2": {
       "en": "Daze Mastery",
       "text": "恍惚专精"
@@ -1375,9 +1515,21 @@
       "en": "Heavy Frost",
       "text": "深厚霜寒"
     },
+    "companions47": {
+      "en": "Life and Mana Regeneration Rate",
+      "text": "生命和魔力回复速度"
+    },
+    "totems78": {
+      "en": "Damage Redirection to Totem",
+      "text": "图腾分担击中伤害"
+    },
     "stun18": {
       "en": "Flip the Script",
       "text": "力挽狂澜"
+    },
+    "AscendancyShadow2Small1": {
+      "en": "Impale Effect",
+      "text": "穿刺效果"
     },
     "daze_1": {
       "en": "Seeing Stars",
@@ -1386,6 +1538,10 @@
     "poison40": {
       "en": "Poison Damage",
       "text": "中毒伤害"
+    },
+    "mercenary6": {
+      "en": "Curse Effect on you",
+      "text": "受到的诅咒效果"
     },
     "ignite16": {
       "en": "Flammability Magnitude",
@@ -1398,6 +1554,10 @@
     "AscendancyShadow1Start": {
       "en": "Assassin",
       "text": "刺客"
+    },
+    "knockback1": {
+      "en": "Knockback and Stun Buildup",
+      "text": "击退距离和晕眩积累"
     },
     "chaos25": {
       "en": "Chaos Damage",
@@ -1503,6 +1663,10 @@
       "en": "Behemoth",
       "text": "巨兽"
     },
+    "shadow_impale15": {
+      "en": "Impale Magnitude and Poison Damage",
+      "text": "穿刺和中毒强度"
+    },
     "totems57": {
       "en": "Hinekora's Protection",
       "text": "辛格拉的庇佑"
@@ -1531,6 +1695,10 @@
       "en": "Echoing Thunder",
       "text": "回响雷霆"
     },
+    "accuracy38": {
+      "en": "Accuracy and Attack Speed",
+      "text": "命中值和攻击速度"
+    },
     "marauder_brute_notable1": {
       "en": "Brutal",
       "text": "凶残"
@@ -1542,6 +1710,10 @@
     "energy_shield_and_armour11": {
       "en": "Ancient Aegis",
       "text": "上古神盾"
+    },
+    "AscendancyHuntress2Small8": {
+      "en": "Spirit",
+      "text": "精魂"
     },
     "glory20": {
       "en": "Presence Area",
@@ -1558,6 +1730,10 @@
     "life_flasks58_": {
       "en": "Forager",
       "text": "觅食者"
+    },
+    "daze_15": {
+      "en": "Freeze Buildup and Cold Damage",
+      "text": "冻结积累和冰霜伤害"
     },
     "accuracy41": {
       "en": "Attack Damage and Accuracy",
@@ -1671,6 +1847,10 @@
       "en": "[Jewel] Socket",
       "text": "珠宝插槽"
     },
+    "shadow_stealth42": {
+      "en": "Shade Duration",
+      "text": "幽影持续时间"
+    },
     "mercenary1": {
       "en": "Damage",
       "text": "伤害"
@@ -1690,6 +1870,10 @@
     "life_regeneration38": {
       "en": "Stand Ground",
       "text": "不动如山"
+    },
+    "accuracy21": {
+      "en": "Accuracy and Attack Damage",
+      "text": "命中值和攻击伤害"
     },
     "mastery_energyshield105": {
       "en": "Energy Shield Mastery",
@@ -1739,6 +1923,10 @@
       "en": "Attack Speed",
       "text": "攻击速度"
     },
+    "banners8": {
+      "en": "Banner Aura Effect",
+      "text": "旗帜光环效果"
+    },
     "armour_and_evasion10": {
       "en": "Armour and Evasion",
       "text": "护甲和闪避"
@@ -1758,6 +1946,10 @@
     "shield4": {
       "en": "Shield Damage",
       "text": "盾牌伤害"
+    },
+    "energy_shield13": {
+      "en": "Energy Shield and Mana Regeneration",
+      "text": "能量护盾和魔力再生"
     },
     "intelligence32": {
       "en": "Attribute",
@@ -1843,9 +2035,17 @@
       "en": "Reusable Ammunition",
       "text": "复用式弹药"
     },
+    "oracle_bow_movement6": {
+      "en": "Bow Attack Speed",
+      "text": "弓类攻击速度"
+    },
     "AscendancyHuntress3Notable1_": {
       "en": "Mystic Attunement",
       "text": "神秘协调"
+    },
+    "duelist15": {
+      "en": "Readied Stance Damage",
+      "text": "在就绪姿态下使用技能后的伤害"
     },
     "AscendancyMercenary2Start": {
       "en": "Witchhunter",
@@ -1859,9 +2059,21 @@
       "en": "Stimulants",
       "text": "兴奋鼓舞"
     },
+    "life_flasks23_": {
+      "en": "Flask Duration",
+      "text": "药剂持续时间"
+    },
+    "projectiles33": {
+      "en": "Projectile Damage against Enemies at Distance",
+      "text": "对远处敌人的投射物伤害"
+    },
     "stun6": {
       "en": "Stun Buildup",
       "text": "晕眩积累"
+    },
+    "shadow_stealth20": {
+      "en": "Shade Duration",
+      "text": "幽影持续时间"
     },
     "attributes109": {
       "en": "Strength",
@@ -1878,6 +2090,10 @@
     "shock_mitigation12": {
       "en": "Electrocuting Exposure",
       "text": "电击曝露"
+    },
+    "physical47": {
+      "en": "Armour Break and Physical Damage",
+      "text": "护甲粉碎和物理伤害"
     },
     "area_spells26": {
       "en": "Echoing Pulse",
@@ -1915,6 +2131,10 @@
       "en": "Retaliation",
       "text": "反击"
     },
+    "lightning28": {
+      "en": "Shock Effect and Mana Regeneration",
+      "text": "感电强度和魔力再生"
+    },
     "life_flasks7": {
       "en": "Life Flask Charges",
       "text": "生命药剂充能次数"
@@ -1922,6 +2142,10 @@
     "energy_shield29": {
       "en": "Energy Shield",
       "text": "能量护盾"
+    },
+    "mana_flasks21": {
+      "en": "Mana Flask Recovery and Fire Damage",
+      "text": "魔力药剂回复和火焰伤害"
     },
     "physical39": {
       "en": "Splinters",
@@ -2011,6 +2235,14 @@
       "en": "Shield Block",
       "text": "盾牌格挡"
     },
+    "unarmed2": {
+      "en": "Combo Gain",
+      "text": "连击积累"
+    },
+    "life_flasks22": {
+      "en": "Flask Duration",
+      "text": "药剂持续时间"
+    },
     "mastery_stealth8": {
       "en": "Stealth Mastery",
       "text": "潜行专精"
@@ -2022,6 +2254,10 @@
     "mana_regeneration24": {
       "en": "Mana Regeneration",
       "text": "魔力再生"
+    },
+    "endurance_charges2": {
+      "en": "Endurance Charge Duration",
+      "text": "耐力球持续时间"
     },
     "AscendancyHuntress1Notable6": {
       "en": "Elemental Surge",
@@ -2062,6 +2298,18 @@
     "glory13": {
       "en": "Presence Area",
       "text": "在场范围"
+    },
+    "attack8": {
+      "en": "Surpassing Impale Extraction Chance",
+      "text": "额外提取穿刺的溢出几率"
+    },
+    "oracle_bleed1": {
+      "en": "Bleed Duration",
+      "text": "流血持续时间"
+    },
+    "armour_break5": {
+      "en": "Armour Break Duration",
+      "text": "护甲破损持续时间"
     },
     "AscendancyMercenary2Notable8": {
       "en": "Weapon Master",
@@ -2107,6 +2355,10 @@
       "en": "Cold Resistance",
       "text": "冰霜抗性"
     },
+    "oracle_bow_movement8": {
+      "en": "Bow Attack Speed",
+      "text": "弓类攻击速度"
+    },
     "mastery_warcry254": {
       "en": "Warcry Mastery",
       "text": "战吼专精"
@@ -2115,6 +2367,10 @@
       "en": "Weapon Mastery: Malice",
       "text": "武器专精：恶意"
     },
+    "decay11": {
+      "en": "Decay",
+      "text": "腐蚀"
+    },
     "area_spells28": {
       "en": "Ruin",
       "text": "摧灭"
@@ -2122,6 +2378,10 @@
     "attributes7": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "ailments25": {
+      "en": "Faster Ailments",
+      "text": "伤害性异常状态加速生效"
     },
     "triggers12": {
       "en": "Energy",
@@ -2235,6 +2495,10 @@
       "en": "Curse Mastery",
       "text": "诅咒专精"
     },
+    "duelist_minions3_": {
+      "en": "Companion Damage and Companion Life",
+      "text": "伙伴伤害和生命"
+    },
     "duelist_minions11": {
       "en": "Sturdy Ally",
       "text": "顽强的战友"
@@ -2331,6 +2595,10 @@
       "en": "The Storm Lord",
       "text": "风暴领主"
     },
+    "shapeshifting2": {
+      "en": "Shapeshifted Skill Speed",
+      "text": "变形时的技能速度"
+    },
     "attack25": {
       "en": "Attack Speed",
       "text": "攻击速度"
@@ -2350,6 +2618,10 @@
     "passive_keystone_crimson_dance_": {
       "en": "Crimson Assault",
       "text": "猩红强袭"
+    },
+    "deflect50_": {
+      "en": "Evasion Rating",
+      "text": "闪避值"
     },
     "rage16": {
       "en": "Rage when Hit",
@@ -2403,6 +2675,10 @@
       "en": "Pin Duration",
       "text": "定身持续时间"
     },
+    "accuracy37": {
+      "en": "Accuracy and Attack Speed",
+      "text": "命中值和攻击速度"
+    },
     "bleed32": {
       "en": "Coagulation",
       "text": "伤口凝结"
@@ -2414,6 +2690,10 @@
     "glory27_": {
       "en": "Craving Slaughter",
       "text": "杀戮之渴"
+    },
+    "ignite_mitigation11_": {
+      "en": "Ignite Duration",
+      "text": "点燃持续时间"
     },
     "bear10_": {
       "en": "Spirit of the Bear",
@@ -2443,6 +2723,10 @@
       "en": "Piercing Ice",
       "text": "冰寒穿刺"
     },
+    "wolf12": {
+      "en": "Fragment Skill Damage",
+      "text": "碎片技能伤害"
+    },
     "quarterstaff14": {
       "en": "One with the Storm",
       "text": "身随狂岚"
@@ -2459,6 +2743,14 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "energy_shield_recovery37": {
+      "en": "Energy Shield Recoup",
+      "text": "能量护盾吸纳"
+    },
+    "duelist14": {
+      "en": "Sand Disk Area",
+      "text": "沙盘效果范围"
+    },
     "warcries15": {
       "en": "Warcry Cooldown Speed",
       "text": "战吼冷却回复速度"
@@ -2474,6 +2766,10 @@
     "totems18": {
       "en": "Totem Life",
       "text": "图腾生命"
+    },
+    "ranged20": {
+      "en": "Melee Damage if Projectile Hit",
+      "text": "投射物击中后的近战伤害"
     },
     "spells20": {
       "en": "Intelligence",
@@ -2575,6 +2871,10 @@
       "en": "Smith's Masterwork",
       "text": "匠人的杰作"
     },
+    "AscendancyMonk2Start": {
+      "en": "Master of the Elements",
+      "text": "四象尊"
+    },
     "AscendancyWarrior3Notable6_9": {
       "en": "Molten Symbol",
       "text": "熔火符印"
@@ -2671,6 +2971,10 @@
       "en": "Accuracy",
       "text": "命中值"
     },
+    "armour_break6": {
+      "en": "Armour Break and Armour",
+      "text": "护甲粉碎和护甲"
+    },
     "cast_speed33": {
       "en": "Overzealous",
       "text": "非凡狂热"
@@ -2714,6 +3018,10 @@
     "spell_criticals11_": {
       "en": "Sudden Escalation",
       "text": "骤升"
+    },
+    "AscendancyShadow1Small7": {
+      "en": "Darkness Effect",
+      "text": "黑暗效果"
     },
     "fire_penetration22": {
       "en": "Exposed to the Inferno",
@@ -2807,6 +3115,10 @@
       "en": "Attack Damage",
       "text": "攻击伤害"
     },
+    "stun_threshold_if_no_recent_stun3": {
+      "en": "Stun Threshold if not Stunned recently",
+      "text": "近期未被晕眩时的晕眩阈值"
+    },
     "shield18_": {
       "en": "Defensive Stance",
       "text": "防御姿态"
@@ -2899,6 +3211,10 @@
       "en": "Totem Mastery",
       "text": "图腾专精"
     },
+    "hazards15": {
+      "en": "Hazard Damage",
+      "text": "危害伤害"
+    },
     "mastery_energyshield101": {
       "en": "Evasion and Energy Shield Mastery",
       "text": "闪避和能量护盾专精"
@@ -2907,9 +3223,17 @@
       "en": "Volatile Catalyst",
       "text": "动荡催化剂"
     },
+    "minion_reservation10": {
+      "en": "Minion Damage and Duration",
+      "text": "召唤生物伤害和持续时间"
+    },
     "channelling6": {
       "en": "Channelling Damage",
       "text": "持续吟唱伤害"
+    },
+    "charms17_": {
+      "en": "Charm Effect",
+      "text": "咒符效果"
     },
     "oracle_beast_corruption14": {
       "en": "Relinquish Your Life",
@@ -2959,6 +3283,14 @@
       "en": "Life Regeneration",
       "text": "生命再生"
     },
+    "slowed_enemies20": {
+      "en": "Debuff Expiry Rate",
+      "text": "减益消失速度"
+    },
+    "AscendancyDruid1Small1": {
+      "en": "Passive Point",
+      "text": "天赋点数"
+    },
     "chill_and_freeze10": {
       "en": "Chill Magnitude",
       "text": "冰缓强度"
@@ -2999,9 +3331,21 @@
       "en": "Fire Mastery",
       "text": "火焰专精"
     },
+    "ignite2__": {
+      "en": "Flammability and Ignite Magnitude",
+      "text": "易燃和点燃强度"
+    },
     "bow14": {
       "en": "Sniper",
       "text": "狙击手"
+    },
+    "shadow_stealth28": {
+      "en": "Shade Life",
+      "text": "幽影生命"
+    },
+    "life_recoup22": {
+      "en": "Arcane Surge Effect and Life Regeneration",
+      "text": "秘术增强效果和生命再生"
     },
     "lightning37": {
       "en": "Spreading Shocks",
@@ -3010,6 +3354,10 @@
     "oracle_life_corruption5": {
       "en": "Life Regeneration Rate",
       "text": "生命再生速度"
+    },
+    "quarterstaff8": {
+      "en": "Quarterstaff Speed",
+      "text": "节杖攻击速度"
     },
     "attributes28": {
       "en": "Attribute",
@@ -3043,6 +3391,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "spells28": {
+      "en": "Seal Generation Frequency",
+      "text": "封印生成频率"
+    },
     "lightning17": {
       "en": "Lightning Damage",
       "text": "闪电伤害"
@@ -3058,6 +3410,10 @@
     "jewel_slot1986": {
       "en": "[Jewel] Socket",
       "text": "珠宝插槽"
+    },
+    "slowed_enemies1": {
+      "en": "Debuff Expiry",
+      "text": "减益消失速度"
     },
     "AscendancyMonk3Small6": {
       "en": "Skill Speed",
@@ -3147,9 +3503,17 @@
       "en": "Totem Damage",
       "text": "图腾伤害"
     },
+    "azmerianimals58": {
+      "en": "Aura Magnitude",
+      "text": "光环强度"
+    },
     "projectiles13": {
       "en": "Projectile Damage",
       "text": "投射物伤害"
+    },
+    "shadow_stealth16": {
+      "en": "Movement Speed while Stealthed",
+      "text": "潜行时移动速度"
     },
     "vampire3": {
       "en": "Skill Effect Duration",
@@ -3171,6 +3535,14 @@
       "en": "Physical Mastery",
       "text": "物理专精"
     },
+    "azmerianimals43": {
+      "en": "Ailment Magnitude",
+      "text": "异常状态强度"
+    },
+    "AscendancyRanger3Small8": {
+      "en": "Passive Points",
+      "text": "天赋点数"
+    },
     "physical60": {
       "en": "Plant Skill Damage",
       "text": "植物技能伤害"
@@ -3178,6 +3550,10 @@
     "life_flasks18_": {
       "en": "Life Flask Recovery",
       "text": "生命药剂回复"
+    },
+    "shadow_impale12": {
+      "en": "Impale Magnitude and Poison Damage",
+      "text": "穿刺和中毒强度"
     },
     "fire63_": {
       "en": "Arsonist",
@@ -3203,6 +3579,14 @@
       "en": "Crossbow Reload Speed",
       "text": "弩装填速度"
     },
+    "infusion6": {
+      "en": "Infusion Chance",
+      "text": "额外元素灌注几率"
+    },
+    "hazards8": {
+      "en": "Hazard Damage",
+      "text": "危害伤害"
+    },
     "lightning35": {
       "en": "Flash Storm",
       "text": "迅闪雷暴"
@@ -3215,6 +3599,10 @@
       "en": "Life Mastery",
       "text": "生命专精"
     },
+    "shadow_impale8": {
+      "en": "Impale Magnitude",
+      "text": "穿刺强度"
+    },
     "slowed_enemies23_": {
       "en": "Temporal Mastery",
       "text": "时光掌控"
@@ -3222,6 +3610,10 @@
     "warcries7_": {
       "en": "Empowered Attack Damage",
       "text": "增助攻击伤害"
+    },
+    "chaos12": {
+      "en": "Chaos Damage and Duration",
+      "text": "混沌伤害和技能效果持续时间"
     },
     "melee2": {
       "en": "Melee Damage",
@@ -3239,6 +3631,14 @@
       "en": "Armour Break",
       "text": "破甲"
     },
+    "accuracy52": {
+      "en": "Attack Elemental Damage",
+      "text": "攻击技能的元素伤害"
+    },
+    "AscendancySorceress1Small9": {
+      "en": "Remnant Range",
+      "text": "残片范围"
+    },
     "quivers3": {
       "en": "Quiver Effect",
       "text": "箭袋效果"
@@ -3246,6 +3646,10 @@
     "spell_suppression9": {
       "en": "Ailment Threshold",
       "text": "异常状态阈值"
+    },
+    "getting_hit4_": {
+      "en": "Thorns and Block",
+      "text": "荆棘伤害和格挡"
     },
     "oracle_energy_gain1": {
       "en": "Energy",
@@ -3290,6 +3694,10 @@
     "AscendancyShadow1Notable1": {
       "en": "Reaper's Touch",
       "text": "死神之触"
+    },
+    "Sprint6": {
+      "en": "Evasion while Sprinting",
+      "text": "疾跑时的闪避值"
     },
     "shield23": {
       "en": "Shield Defences",
@@ -3351,6 +3759,10 @@
       "en": "Warm the Heart",
       "text": "温暖心扉"
     },
+    "ailments22": {
+      "en": "Faster Ailments",
+      "text": "伤害性异常状态加速生效"
+    },
     "AscendancyMonk2Small10_": {
       "en": "Triggered Spell Damage",
       "text": "触发法术伤害"
@@ -3362,6 +3774,10 @@
     "projectiles21_": {
       "en": "Projectile Damage",
       "text": "投射物伤害"
+    },
+    "Puppetmaster7__": {
+      "en": "Puppet Master Chance",
+      "text": "获得傀儡大师层数的几率"
     },
     "life_flasks26": {
       "en": "Life Flask Recovery",
@@ -3391,6 +3807,10 @@
       "en": "Armour",
       "text": "护甲"
     },
+    "slowed_enemies8": {
+      "en": "Duration",
+      "text": "持续时间"
+    },
     "stun_threshold_from_energy_shield16": {
       "en": "Stun and Ailment Threshold from Energy Shield",
       "text": "来自能量护盾的晕眩和异常状态阈值"
@@ -3398,6 +3818,10 @@
     "vampire22": {
       "en": "Life",
       "text": "生命"
+    },
+    "AscendancyShadow2Small3": {
+      "en": "Runic Ward",
+      "text": "符文结界"
     },
     "fire69": {
       "en": "Fire Damage",
@@ -3471,6 +3895,10 @@
       "en": "Unbreakable",
       "text": "坚不可摧"
     },
+    "mana_regeneration35": {
+      "en": "Mana Recoup",
+      "text": "魔力吸纳"
+    },
     "life_regeneration15_": {
       "en": "Resilient Soul",
       "text": "抗争之魂"
@@ -3499,9 +3927,21 @@
       "en": "Lightning Skill Speed",
       "text": "闪电技能速度"
     },
+    "fire60_": {
+      "en": "Faster Ignites and Flammability Magnitude",
+      "text": "点燃加速生效和易燃强度"
+    },
     "life_flasks19": {
       "en": "Life Flask Charges",
       "text": "生命药剂充能次数"
+    },
+    "marks15": {
+      "en": "Mark Duration",
+      "text": "印记持续时间"
+    },
+    "AscendancySorceress1Small7": {
+      "en": "Chill Duration",
+      "text": "冰缓持续时间"
     },
     "oracle_totems_mastery1": {
       "en": "Totem Mastery",
@@ -3510,6 +3950,10 @@
     "cold58": {
       "en": "Rhythm of Ice",
       "text": "冰霜韵律"
+    },
+    "freeze_and_chill_mitigation4": {
+      "en": "Freeze and Chill Resistance",
+      "text": "冻结阈值和冰缓抗性"
     },
     "two_handed15": {
       "en": "Curved Weapon",
@@ -3567,6 +4011,10 @@
       "en": "Armour and Energy Shield",
       "text": "护甲和能量护盾"
     },
+    "slow_attacks6_": {
+      "en": "Ailment Effect",
+      "text": "异常状态效果"
+    },
     "mastery_plant_6798": {
       "en": "Plant Mastery",
       "text": "植物专精"
@@ -3574,6 +4022,14 @@
     "mastery_mana162": {
       "en": "Mana Mastery",
       "text": "魔力专精"
+    },
+    "shadow_stealth30": {
+      "en": "Shade Life",
+      "text": "幽影生命"
+    },
+    "shadow_impale9": {
+      "en": "Surpassing Impale Extraction Chance",
+      "text": "额外提取穿刺的溢出几率"
     },
     "spear13": {
       "en": "Precise Point",
@@ -3595,6 +4051,14 @@
       "en": "Split the Earth",
       "text": "撕裂大地"
     },
+    "charms11": {
+      "en": "Charm Charges Used",
+      "text": "咒符充能消耗"
+    },
+    "spells55": {
+      "en": "Spell and Minion Damage",
+      "text": "法术伤害和召唤生物伤害"
+    },
     "fire_penetration12": {
       "en": "Fire Penetration",
       "text": "火焰穿透"
@@ -3606,6 +4070,10 @@
     "physical25": {
       "en": "Physical Damage",
       "text": "物理伤害"
+    },
+    "armour_break28": {
+      "en": "Armour Break and Physical Damage",
+      "text": "护甲粉碎和物理伤害"
     },
     "cast_speed29": {
       "en": "Cast Speed",
@@ -3727,6 +4195,14 @@
       "en": "Minion Offence Mastery",
       "text": "召唤生物攻击专精"
     },
+    "AscendancyRanger3Small1": {
+      "en": "Poison Effect",
+      "text": "中毒效果"
+    },
+    "glory22": {
+      "en": "Rage on Melee Hit",
+      "text": "近战击中时获得怒火"
+    },
     "evasion27": {
       "en": "Deflection and Evasion",
       "text": "偏转和闪避"
@@ -3771,9 +4247,21 @@
       "en": "Stun and Ailment Threshold from Energy Shield",
       "text": "来自能量护盾的晕眩和异常状态阈值"
     },
+    "Puppetmaster1": {
+      "en": "Puppet Master Chance",
+      "text": "获得傀儡大师层数的几率"
+    },
     "minion_defence8": {
       "en": "Minion Life",
       "text": "召唤生物生命"
+    },
+    "shadow_stealth12": {
+      "en": "Shade Life",
+      "text": "幽影生命"
+    },
+    "shock17": {
+      "en": "Shock Duration",
+      "text": "感电持续时间"
     },
     "attack_speed46": {
       "en": "Skill Speed",
@@ -3875,6 +4363,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "accuracy22": {
+      "en": "Accuracy and Attack Damage",
+      "text": "命中值和攻击伤害"
+    },
     "AscendancyDuelist1Style2Choice1Notable4_": {
       "en": "Molten Offering",
       "text": "熔火献祭"
@@ -3955,6 +4447,14 @@
       "en": "Ignite Magnitude",
       "text": "点燃强度"
     },
+    "oracle_damage_and_minions3": {
+      "en": "Damage and Minion Damage",
+      "text": "自身和召唤生物伤害"
+    },
+    "area_attacks42": {
+      "en": "Detonator Area",
+      "text": "引爆范围"
+    },
     "glory16": {
       "en": "Thrill of the Fight",
       "text": "战斗的快感"
@@ -4015,6 +4515,10 @@
       "en": "Minion Critical Damage",
       "text": "召唤生物暴击伤害"
     },
+    "Sprint5": {
+      "en": "Evasion while Sprinting",
+      "text": "疾跑时的闪避值"
+    },
     "energy_shield_and_armour49_": {
       "en": "Bhatair's Storm",
       "text": "巴蒂尔的风暴"
@@ -4038,6 +4542,10 @@
     "intelligence47": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "armour_break8": {
+      "en": "Damage vs Armour Broken Enemies",
+      "text": "对护甲完全破损敌人的伤害"
     },
     "bleed17": {
       "en": "Bleeding Duration",
@@ -4079,6 +4587,10 @@
       "en": "Evasion",
       "text": "闪避"
     },
+    "shadow_impale14": {
+      "en": "Impale Magnitude",
+      "text": "穿刺强度"
+    },
     "attack38_": {
       "en": "Attack Damage while Surrounded",
       "text": "被包围时的攻击伤害"
@@ -4118,6 +4630,10 @@
     "duelist95": {
       "en": "Bleeding Duration",
       "text": "流血持续时间"
+    },
+    "duelist16": {
+      "en": "Readied Stance Damage",
+      "text": "在就绪姿态下使用技能后的伤害"
     },
     "AscendancyMercenary1Notable2": {
       "en": "Watch How I Do It",
@@ -4162,6 +4678,14 @@
     "attributes41": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "lightning47": {
+      "en": "Lightning Damage and Electrocute Buildup",
+      "text": "闪电伤害和触电积累"
+    },
+    "minion_attack2": {
+      "en": "Attack and Minion Damage",
+      "text": "攻击伤害和召唤生物伤害"
     },
     "AscendancyRanger3Notable8_Choice_": {
       "en": "Path Seeker",
@@ -4230,6 +4754,10 @@
     "crossbow15_": {
       "en": "Crossbow Reload Speed",
       "text": "弩装填速度"
+    },
+    "energy_shield_recovery38": {
+      "en": "Energy Shield Recoup",
+      "text": "能量护盾吸纳"
     },
     "intelligence66": {
       "en": "Attribute",
@@ -4315,6 +4843,14 @@
       "en": "Lightning Damage",
       "text": "闪电伤害"
     },
+    "AscendancyHuntress3Small1_3": {
+      "en": "Reduced Resistances",
+      "text": "抗性降低"
+    },
+    "archon6_": {
+      "en": "Archon Delay",
+      "text": "执政官间隔期"
+    },
     "slow_mitigation9": {
       "en": "Attack Damage while Moving",
       "text": "移动时的攻击伤害"
@@ -4331,6 +4867,10 @@
       "en": "Attack Damage",
       "text": "攻击伤害"
     },
+    "melee63": {
+      "en": "Ancestral Boosted Attack Damage and Stun",
+      "text": "先祖加持的攻击伤害和晕眩积累"
+    },
     "attributes47": {
       "en": "Attribute",
       "text": "属性"
@@ -4339,9 +4879,17 @@
       "en": "Melee Damage",
       "text": "近战伤害"
     },
+    "deflect2_": {
+      "en": "Parry Damage",
+      "text": "招架伤害"
+    },
     "armour37": {
       "en": "General's Bindings",
       "text": "将军的铁壁"
+    },
+    "monkchakra2_": {
+      "en": "Mana Regeneration and Attack Speed",
+      "text": "魔力再生和攻击速度"
     },
     "mastery_caster_6361": {
       "en": "Caster Mastery",
@@ -4350,6 +4898,14 @@
     "sentinels9": {
       "en": "Silent Guardian",
       "text": "沉默卫士"
+    },
+    "shadow_stealth38": {
+      "en": "Shade Damage",
+      "text": "幽影伤害"
+    },
+    "shadow_impale20": {
+      "en": "Surpassing Extraction Chance",
+      "text": "额外提取穿刺的溢出几率"
     },
     "intelligence4": {
       "en": "Attribute",
@@ -4427,9 +4983,17 @@
       "en": "Cold Mastery",
       "text": "冰霜专精"
     },
+    "minion_offence23": {
+      "en": "Minion Stun Buildup",
+      "text": "召唤生物晕眩积累"
+    },
     "mastery_dualwield89": {
       "en": "Caster Mastery",
       "text": "施法者专精"
+    },
+    "projectiles45": {
+      "en": "Projectile Speed and Physical Damage",
+      "text": "投射物速度和物理伤害"
     },
     "lightning4": {
       "en": "Lightning Damage",
@@ -4454,6 +5018,10 @@
     "area_of_effect1": {
       "en": "Area of Effect",
       "text": "效果区域"
+    },
+    "hazards12": {
+      "en": "Hazard Damage",
+      "text": "危害伤害"
     },
     "criticals38_": {
       "en": "Moment of Truth",
@@ -4495,6 +5063,10 @@
       "en": "Decisive Retreat",
       "text": "果断撤退"
     },
+    "monkchakra3": {
+      "en": "Mana Regeneration and Attack Speed",
+      "text": "魔力再生和攻击速度"
+    },
     "attributes77_": {
       "en": "Attribute",
       "text": "属性"
@@ -4502,6 +5074,10 @@
     "melee23_": {
       "en": "Melee Damage ",
       "text": "近战伤害"
+    },
+    "mana_flasks2": {
+      "en": "Mana Flask Charges",
+      "text": "魔力药剂充能"
     },
     "DeliriumAnoint_AugmentedFlesh": {
       "en": "Augmented Flesh",
@@ -4535,6 +5111,10 @@
       "en": "Stun Buildup",
       "text": "晕眩积累"
     },
+    "oracle_spell_poison3": {
+      "en": "Poison and Spell Damage",
+      "text": "中毒强度和法术伤害"
+    },
     "mastery_totem_6149": {
       "en": "Totem Mastery",
       "text": "图腾专精"
@@ -4554,6 +5134,10 @@
     "AscendancyWitch3Notable1": {
       "en": "Crystalline Phylactery",
       "text": "结晶护命匣"
+    },
+    "mace3": {
+      "en": "Mace Stun Buildup",
+      "text": "锤类晕眩积累"
     },
     "azmerianimals56": {
       "en": "Presence Area",
@@ -4575,9 +5159,21 @@
       "en": "Escape Velocity",
       "text": "动如脱兔"
     },
+    "slowed_enemies28": {
+      "en": "Exposure Effect and Slow Effect",
+      "text": "曝露效果和减速强度"
+    },
+    "freeze_and_chill_mitigation2": {
+      "en": "Freeze and Chill Resistance",
+      "text": "冻结阈值和冰缓抗性"
+    },
     "grenades18": {
       "en": "Volatile Grenades",
       "text": "动荡榴弹"
+    },
+    "ignite_mitigation7": {
+      "en": "Ignite Magnitude on You",
+      "text": "受到的点燃强度"
     },
     "oracle_bow_movement9": {
       "en": "Her Final Bite",
@@ -4671,6 +5267,10 @@
       "en": "Attack Damage while Moving",
       "text": "移动时的攻击伤害"
     },
+    "shadow_stealth31": {
+      "en": "Shade Life",
+      "text": "幽影生命"
+    },
     "AscendancyDuelist1Style1Choice2Notable3": {
       "en": "Weapon Mastery: Consideration",
       "text": "武器专精：审慎"
@@ -4698,6 +5298,10 @@
     "shadow_impale5__": {
       "en": "Torturer's Thrill",
       "text": "折磨快感"
+    },
+    "getting_hit8_": {
+      "en": "Thorns and Leech",
+      "text": "荆棘伤害和生命偷取"
     },
     "AscendancyDuelist1Style1Choice2Notable2": {
       "en": "Weapon Mastery: Bombardment",
@@ -4767,6 +5371,10 @@
       "en": "Lightning Damage",
       "text": "闪电伤害"
     },
+    "hazards10": {
+      "en": "Hazard Damage",
+      "text": "危害伤害"
+    },
     "block7_": {
       "en": "Block",
       "text": "格挡"
@@ -4774,6 +5382,10 @@
     "lightning19": {
       "en": "Lightning Damage",
       "text": "闪电伤害"
+    },
+    "AscendancySorceress2Small1": {
+      "en": "Buff Expiry Rate",
+      "text": "增益状态消减速度"
     },
     "passive_keystone_avatar_of_fire": {
       "en": "Avatar of Fire",
@@ -4802,6 +5414,10 @@
     "life_flasks50": {
       "en": "Flask Charges",
       "text": "药剂充能次数"
+    },
+    "infusion14": {
+      "en": "Infusion Consumption Chance",
+      "text": "消耗元素灌注时保留灌注的几率"
     },
     "banners5": {
       "en": "Banner Duration",
@@ -4835,6 +5451,14 @@
       "en": "Shaper of Winter",
       "text": "寒冬塑形"
     },
+    "triggers22": {
+      "en": "Invocation Spell Damage",
+      "text": "祈唤法术伤害"
+    },
+    "azmerianimals44": {
+      "en": "Ailment Magnitude",
+      "text": "异常状态强度"
+    },
     "dexterity68": {
       "en": "Attribute",
       "text": "属性"
@@ -4842,6 +5466,18 @@
     "stun_threshold_from_energy_shield3": {
       "en": "Stun Threshold from Energy Shield",
       "text": "来自能量护盾的晕眩阈值"
+    },
+    "azmerianimals51": {
+      "en": "Evasion Rating",
+      "text": "闪避值"
+    },
+    "spear2": {
+      "en": "Spear Critical Damage",
+      "text": "战矛暴击伤害"
+    },
+    "chaos2": {
+      "en": "Chaos Damage and Duration",
+      "text": "混沌伤害和技能效果持续时间"
     },
     "mastery_stealth10_": {
       "en": "Stealth Mastery",
@@ -4854,6 +5490,10 @@
     "energy_shield_and_armour35": {
       "en": "Ruinic Helm",
       "text": "符文战盔"
+    },
+    "bow16": {
+      "en": "Bow Speed",
+      "text": "弓类攻击速度"
     },
     "evasion_and_energy_shield3": {
       "en": "Evasion and Energy Shield",
@@ -4878,6 +5518,10 @@
     "melee56": {
       "en": "Melee Damage",
       "text": "近战伤害"
+    },
+    "azmerianimals14": {
+      "en": "Charge Duration",
+      "text": "能量球持续时间"
     },
     "mana37": {
       "en": "Arcane Intensity",
@@ -4999,6 +5643,10 @@
       "en": "Prolonged Assault",
       "text": "鏖战不息"
     },
+    "flasks19_": {
+      "en": "Life and Mana Flask Recovery",
+      "text": "生命和魔力药剂回复"
+    },
     "AscendancyWitch1Small1": {
       "en": "Life",
       "text": "生命"
@@ -5051,6 +5699,10 @@
       "en": "Armour and Evasion Mastery",
       "text": "护甲和闪避专精"
     },
+    "chill_and_freeze22": {
+      "en": "Freeze Threshold",
+      "text": "冻结阈值"
+    },
     "mastery_plant_6801": {
       "en": "Plant Mastery",
       "text": "植物专精"
@@ -5062,6 +5714,10 @@
     "chaos10": {
       "en": "Chaos Damage",
       "text": "混沌伤害"
+    },
+    "ignite_mitigation5": {
+      "en": "Ignite Magnitude on You",
+      "text": "受到的点燃强度"
     },
     "bleed16": {
       "en": "Attack Damage against Bleeding Enemies",
@@ -5083,6 +5739,10 @@
       "en": "Fire Damage",
       "text": "火焰伤害"
     },
+    "accuracy53": {
+      "en": "Attack Elemental Damage",
+      "text": "攻击技能的元素伤害"
+    },
     "oracle_rust_king6": {
       "en": "Lightning Damage",
       "text": "闪电伤害"
@@ -5094,6 +5754,10 @@
     "oracle_big_family5": {
       "en": "Minion Duration",
       "text": "召唤生物持续时间"
+    },
+    "crossbow2": {
+      "en": "Crossbow Damage",
+      "text": "战弩伤害"
     },
     "ranged25": {
       "en": "Unleash Fire",
@@ -5147,6 +5811,14 @@
       "en": "Fire Mastery",
       "text": "火焰专精"
     },
+    "stun_threshold_if_no_recent_stun15": {
+      "en": "Stun Threshold if no recent Stun",
+      "text": "近期未被晕眩时的晕眩阈值"
+    },
+    "criticals19": {
+      "en": "Movement Speed while Stealthed",
+      "text": "潜行时移动速度"
+    },
     "area_attacks40_": {
       "en": "Splitting Ground",
       "text": "分裂大地"
@@ -5199,6 +5871,10 @@
       "en": "Attributes",
       "text": "属性"
     },
+    "slaying1": {
+      "en": "Culling Strike Threshold",
+      "text": "终结阈值"
+    },
     "DeliriumAnoint_DarkEntropy": {
       "en": "Dark Entropy",
       "text": "黑暗熵增"
@@ -5226,6 +5902,10 @@
     "minion_offence59": {
       "en": "Among the Hordes",
       "text": "统御兽群"
+    },
+    "buckler3": {
+      "en": "Parried Duration",
+      "text": "被招架持续时间"
     },
     "mastery_caster_6353": {
       "en": "Caster Mastery",
@@ -5258,6 +5938,10 @@
     "AscendancySorceress3Notable5_": {
       "en": "Instruments of Power",
       "text": "力量法器"
+    },
+    "slowed_enemies6": {
+      "en": "Duration",
+      "text": "持续时间"
     },
     "mastery_flask124": {
       "en": "Flask Mastery",
@@ -5323,6 +6007,10 @@
       "en": "Plant Skill Damage",
       "text": "植物技能伤害"
     },
+    "triggers11": {
+      "en": "Invocation Spell Damage",
+      "text": "祈唤法术伤害"
+    },
     "attributes84": {
       "en": "Attribute",
       "text": "属性"
@@ -5375,6 +6063,10 @@
       "en": "Banner Area",
       "text": "旗帜范围"
     },
+    "charms15": {
+      "en": "Charm Activation Chance",
+      "text": "额外触发咒符的几率"
+    },
     "bow5": {
       "en": "Bow Damage",
       "text": "弓类伤害"
@@ -5386,6 +6078,10 @@
     "area_attacks51": {
       "en": "Attack Area",
       "text": "攻击范围"
+    },
+    "azmerianimals13": {
+      "en": "Charge Duration",
+      "text": "能量球持续时间"
     },
     "minion_defence22_": {
       "en": "Fleshcrafting",
@@ -5402,6 +6098,10 @@
     "fire36": {
       "en": "Explosive Impact",
       "text": "暴烈冲击"
+    },
+    "curses4": {
+      "en": "Curse Activation Speed and Effect",
+      "text": "诅咒激活速度和效果"
     },
     "energy_shield_and_armour56_": {
       "en": "Cirel of Tarth's Light",
@@ -5439,6 +6139,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "AscendancyDruid1Small3": {
+      "en": "Life and Mana Regeneration Rate",
+      "text": "生命和魔力回复速度"
+    },
     "armour21_": {
       "en": "Armour",
       "text": "护甲"
@@ -5463,6 +6167,10 @@
       "en": "Life Mastery",
       "text": "生命专精"
     },
+    "decay8_": {
+      "en": "Decay",
+      "text": "腐蚀"
+    },
     "criticals39": {
       "en": "Preemptive Strike",
       "text": "先发制人"
@@ -5470,6 +6178,10 @@
     "strength67": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "endurance_charges3": {
+      "en": "Endurance Charge Duration",
+      "text": "耐力球持续时间"
     },
     "mastery_bleeding_6329": {
       "en": "Bleeding Mastery",
@@ -5507,6 +6219,14 @@
       "en": "Elemental Attack Damage",
       "text": "攻击元素伤害"
     },
+    "duelist78": {
+      "en": "Readied Stance Damage",
+      "text": "在就绪姿态下使用技能后的伤害"
+    },
+    "AscendancyHuntress2Small4": {
+      "en": "Shared Companion Damage",
+      "text": "自身和伙伴伤害"
+    },
     "frenzy_charges9": {
       "en": "Fervour",
       "text": "激情"
@@ -5542,6 +6262,10 @@
     "stun7": {
       "en": "Stun Buildup",
       "text": "晕眩积累"
+    },
+    "block3": {
+      "en": "Block and Shield Defences",
+      "text": "格挡和盾牌防御"
     },
     "accuracy12": {
       "en": "Accuracy",
@@ -5627,6 +6351,10 @@
       "en": "Shield Defences",
       "text": "盾牌防御"
     },
+    "daze_16": {
+      "en": "Freeze Buildup and Cold Damage",
+      "text": "冻结积累和冰霜伤害"
+    },
     "azmerianimals65": {
       "en": "Mana Flask Recovery",
       "text": "魔力药剂回复"
@@ -5646,6 +6374,10 @@
     "cast_speed13": {
       "en": "Cast Speed",
       "text": "施法速度"
+    },
+    "slowed_enemies21": {
+      "en": "Debuff Expiry Rate",
+      "text": "减益消失速度"
     },
     "heralds7": {
       "en": "Herald Reservation",
@@ -5879,6 +6611,10 @@
       "en": "Block",
       "text": "格挡"
     },
+    "companions48": {
+      "en": "Life and Mana Regeneration Rate",
+      "text": "生命和魔力回复速度"
+    },
     "azmerianimals32": {
       "en": "Freeze Buildup",
       "text": "冻结积累"
@@ -5967,6 +6703,10 @@
       "en": "Grenade Damage",
       "text": "手雷伤害"
     },
+    "oracle_archon_crit2": {
+      "en": "Archon Duration and Critical Damage",
+      "text": "执政官持续时间和暴击伤害"
+    },
     "fire11_": {
       "en": "Fire Damage",
       "text": "火焰伤害"
@@ -6019,6 +6759,14 @@
       "en": "Attack Speed",
       "text": "攻击速度"
     },
+    "AscendancyWitch3Start_": {
+      "en": "Necromancer",
+      "text": "召唤师"
+    },
+    "duelist13": {
+      "en": "Sand Disk Area",
+      "text": "沙盘效果范围"
+    },
     "shock_mitigation11": {
       "en": "Electrocute Buildup",
       "text": "触电积累"
@@ -6042,6 +6790,10 @@
     "jewel_slot1987": {
       "en": "[Jewel] Socket",
       "text": "珠宝插槽"
+    },
+    "armour43": {
+      "en": "Armour and  Applies to Lightning Damage",
+      "text": "护甲提高并适用于闪电伤害"
     },
     "deflect61": {
       "en": "Life Recoup",
@@ -6082,6 +6834,10 @@
     "elemental8_": {
       "en": "Elemental Damage",
       "text": "元素伤害"
+    },
+    "oracle_bow_movement7_": {
+      "en": "Bow Attack Speed",
+      "text": "弓类攻击速度"
     },
     "totems64": {
       "en": "Hinekora's Fury",
@@ -6175,6 +6931,10 @@
       "en": "Frenzy Charge Duration",
       "text": "狂怒球持续时间"
     },
+    "life_recoup24": {
+      "en": "Life Regeneration Rate and Presence",
+      "text": "生命再生速度和在场范围"
+    },
     "life_flasks38": {
       "en": "Life Flask Recovery",
       "text": "生命药剂回复"
@@ -6194,6 +6954,10 @@
     "poison37": {
       "en": "Poison Damage",
       "text": "中毒伤害"
+    },
+    "criticals93_": {
+      "en": "Fragment Skill Damage",
+      "text": "碎片技能伤害"
     },
     "elemental9": {
       "en": "Elemental Damage",
@@ -6283,6 +7047,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "glory10": {
+      "en": "Attack Damage and Presence Area",
+      "text": "攻击伤害和在场范围"
+    },
     "AscendancyWarrior1Notable8": {
       "en": "Stone Skin",
       "text": "磐石之肤"
@@ -6314,6 +7082,10 @@
     "attack_speed4": {
       "en": "Attack Speed",
       "text": "攻击速度"
+    },
+    "area_attacks49": {
+      "en": "Attack Area and Combo",
+      "text": "攻击范围和连击"
     },
     "mastery_attack5": {
       "en": "Attack Mastery",
@@ -6371,6 +7143,10 @@
       "en": "Attack Area",
       "text": "攻击范围"
     },
+    "AscendancyDruid1Small7": {
+      "en": "Critical Damage Bonus on You",
+      "text": "对你的暴击伤害加成"
+    },
     "passive_keystone_oasis": {
       "en": "Oasis",
       "text": "荒漠绿洲"
@@ -6383,6 +7159,10 @@
       "en": "Attack Area",
       "text": "攻击范围"
     },
+    "attack10": {
+      "en": "Attack Damage and Skill Duration",
+      "text": "攻击伤害和技能效果持续时间"
+    },
     "AscendancyMercenary2Small3": {
       "en": "Cooldown Recovery Rate",
       "text": "冷却回复速度"
@@ -6394,6 +7174,10 @@
     "slowed_enemies19": {
       "en": "Waning Hindrances",
       "text": "衰落妨碍"
+    },
+    "endurance_charges1_": {
+      "en": "Endurance Charge Duration",
+      "text": "耐力球持续时间"
     },
     "AscendancyWitch1Notable5": {
       "en": "Demonic Possession",
@@ -6419,6 +7203,10 @@
       "en": "Poison Duration",
       "text": "中毒持续时间"
     },
+    "AscendancyShadow1Small8": {
+      "en": "Reduced Enemy Detection Range",
+      "text": "敌人侦测范围降低"
+    },
     "area_attacks57_": {
       "en": "Resolute Reach",
       "text": "决意之触"
@@ -6438,6 +7226,10 @@
     "duration15": {
       "en": "Grounded in the Earth",
       "text": "扎根大地"
+    },
+    "AscendancyMonk2Small4": {
+      "en": "Chill Effect",
+      "text": "冰缓效果"
     },
     "AscendancyWarrior3Notable6_12_": {
       "en": "Heatproofing",
@@ -6511,6 +7303,10 @@
       "en": "Ruzhan's Reckoning",
       "text": "鲁詹之清算"
     },
+    "elemental25": {
+      "en": "Elemental Damage and Shock Chance",
+      "text": "元素伤害和感电几率"
+    },
     "being_surrounded10": {
       "en": "Thrill of Battle",
       "text": "激战热血"
@@ -6559,6 +7355,10 @@
       "en": "Additional Spell Projectiles",
       "text": "额外法术投射物"
     },
+    "orb3": {
+      "en": "Spell Damage and Cast Speed",
+      "text": "法术伤害和施法速度"
+    },
     "chaos4": {
       "en": "Stun Buildup",
       "text": "晕眩积累"
@@ -6567,6 +7367,14 @@
       "en": "Flask Mastery",
       "text": "药剂专精"
     },
+    "AscendancyMonk3Small8": {
+      "en": "Damage as Chaos",
+      "text": "额外混沌伤害"
+    },
+    "power_charges13": {
+      "en": "Recover Mana on consuming Power Charge",
+      "text": "消耗暴击球时回复魔力"
+    },
     "mana24": {
       "en": "Energy Shield Delay",
       "text": "能量护盾充能延迟"
@@ -6574,6 +7382,10 @@
     "bear15": {
       "en": "Shapeshifted Damage",
       "text": "变形时的伤害"
+    },
+    "minion_offence44_": {
+      "en": "Command Skill Damage",
+      "text": "命令技能伤害"
     },
     "mastery_twohand244": {
       "en": "Two Hand Mastery",
@@ -6590,6 +7402,10 @@
     "attack_speed30": {
       "en": "Tenfold Attacks",
       "text": "十重迅击"
+    },
+    "fire55": {
+      "en": "Fire Damage and Attack Damage",
+      "text": "火焰伤害和攻击伤害"
     },
     "bow12": {
       "en": "Bow Accuracy Rating",
@@ -6647,6 +7463,10 @@
       "en": "[Jewel] Socket",
       "text": "珠宝插槽"
     },
+    "area_attacks46": {
+      "en": "Attack Area and Combo",
+      "text": "攻击范围和连击"
+    },
     "DeliriumAnoint_Dominion": {
       "en": "Dominion",
       "text": "主宰"
@@ -6678,6 +7498,10 @@
     "AscendancyHuntress2Small1": {
       "en": "Movement Speed",
       "text": "移动速度"
+    },
+    "oracle_archon_crit3": {
+      "en": "Archon Duration and Critical Damage",
+      "text": "执政官持续时间和暴击伤害"
     },
     "criticals81_": {
       "en": "Critical Damage",
@@ -6803,9 +7627,17 @@
       "en": "[Jewel] Socket",
       "text": "珠宝插槽"
     },
+    "knockback3": {
+      "en": "Knockback and Stun Buildup",
+      "text": "击退距离和晕眩积累"
+    },
     "elemental13": {
       "en": "Elemental Damage",
       "text": "元素伤害"
+    },
+    "chaos29": {
+      "en": "Withered Effect",
+      "text": "死亡凋零效果"
     },
     "slowed_enemies4": {
       "en": "Slow Effect",
@@ -6826,6 +7658,10 @@
     "armour_break22": {
       "en": "Armour Break Effect",
       "text": "护甲粉碎效果"
+    },
+    "power_charges14": {
+      "en": "Recover Mana on consuming Power Charge",
+      "text": "消耗暴击球时回复魔力"
     },
     "chaos24": {
       "en": "Chaos Damage",
@@ -6919,6 +7755,10 @@
       "en": "Reduced Movement Penalty",
       "text": "移动惩罚降低"
     },
+    "ailments15": {
+      "en": "Ailment Chance and Effect",
+      "text": "异常状态几率和强度"
+    },
     "mastery_cold_6395": {
       "en": "Cold Mastery",
       "text": "冰霜专精"
@@ -7003,6 +7843,10 @@
       "en": "Material Solidification",
       "text": "材料固化"
     },
+    "warcries22": {
+      "en": "Warcry Power Counted",
+      "text": "战吼计入的威力值"
+    },
     "oracle_hierarchy6": {
       "en": "Chaos Damage",
       "text": "混沌伤害"
@@ -7046,6 +7890,10 @@
     "energy_shield_recovery34": {
       "en": "Energy Shield Delay",
       "text": "能量护盾充能延迟"
+    },
+    "AscendancyMonk2Small9": {
+      "en": "Energy Shield Recharge Rate",
+      "text": "能量护盾充能速度"
     },
     "shield9": {
       "en": "Greatest Defence",
@@ -7155,6 +8003,10 @@
       "en": "Cold Penetration",
       "text": "冰霜穿透"
     },
+    "archon5__": {
+      "en": "Archon Delay",
+      "text": "执政官间隔期"
+    },
     "totems70": {
       "en": "Totem Life",
       "text": "图腾生命"
@@ -7198,6 +8050,10 @@
     "AscendancyHuntress2Notable9": {
       "en": "Sacred Unity",
       "text": "神圣统合"
+    },
+    "mana_flasks28": {
+      "en": "Mana Flask Recovery and Fire Damage",
+      "text": "魔力药剂回复和火焰伤害"
     },
     "marks5_": {
       "en": "Mark Effect",
@@ -7295,6 +8151,10 @@
       "en": "Minion Life",
       "text": "召唤生物生命"
     },
+    "mana_regeneration3": {
+      "en": "Mana Regeneration and Arcane Surge Effect",
+      "text": "魔力再生和秘术增强效果"
+    },
     "warcries39": {
       "en": "Roaring Cries",
       "text": "咆哮战吼"
@@ -7302,6 +8162,10 @@
     "flasks17": {
       "en": "Flask Recovery",
       "text": "药剂回复"
+    },
+    "shadow_traps12": {
+      "en": "Hazard Area of Effect",
+      "text": "危害效果范围"
     },
     "mastery_caster45": {
       "en": "Caster Mastery",
@@ -7339,6 +8203,10 @@
       "en": "Projectile Damage",
       "text": "投射物伤害"
     },
+    "charms13": {
+      "en": "Charm Activation Chance",
+      "text": "额外触发咒符的几率"
+    },
     "heralds10": {
       "en": "Herald Damage",
       "text": "捷技能伤害"
@@ -7346,6 +8214,10 @@
     "cast_speed14": {
       "en": "Cast Speed",
       "text": "施法速度"
+    },
+    "ailments47": {
+      "en": "Ailment Chance and Elemental Damage",
+      "text": "异常状态几率和元素伤害"
     },
     "armour_break26": {
       "en": "Armour Break",
@@ -7403,6 +8275,10 @@
       "en": "Slow Effect on You",
       "text": "受到的减速效果"
     },
+    "charms9": {
+      "en": "Charm Duration",
+      "text": "咒符持续时间"
+    },
     "mastery_bleeding_6327": {
       "en": "Bleeding Mastery",
       "text": "流血专精"
@@ -7435,9 +8311,21 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "AscendancyMercenary1Small1": {
+      "en": "Spirit",
+      "text": "精神"
+    },
+    "oracle_archon_crit1": {
+      "en": "Archon Duration and Critical Damage",
+      "text": "执政官持续时间和暴击伤害"
+    },
     "attributes61": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "buckler9": {
+      "en": "Parried Debuff Magnitude",
+      "text": "被招架减益强度"
     },
     "life_leech7": {
       "en": "Attack Damage",
@@ -7499,6 +8387,10 @@
       "en": "Sudden Infuriation",
       "text": "无名火起"
     },
+    "AscendancySorceress1Small8": {
+      "en": "Chill Duration",
+      "text": "冰缓持续时间"
+    },
     "armour_and_evasion22": {
       "en": "Armour and Evasion",
       "text": "护甲和闪避"
@@ -7522,6 +8414,10 @@
     "poison2": {
       "en": "Poison Damage",
       "text": "中毒伤害"
+    },
+    "shadow_traps9": {
+      "en": "Hazard Area of Effect and Trap Cooldown Recovery Rate",
+      "text": "危害效果范围和陷阱冷却回复速度"
     },
     "dexterity87": {
       "en": "Attribute",
@@ -7550,6 +8446,10 @@
     "azmerianimals61": {
       "en": "Solaris' Wrath",
       "text": "日耀的愤怒"
+    },
+    "duelist84": {
+      "en": "Parry Debuff Duration",
+      "text": "被招架减益持续时间"
     },
     "totems61": {
       "en": "Totem Damage",
@@ -7615,6 +8515,10 @@
       "en": "Finish Them",
       "text": "禁锢终结"
     },
+    "duelist_minions5_": {
+      "en": "Companion Damage and Companion Life",
+      "text": "伙伴伤害和生命"
+    },
     "bleed36": {
       "en": "Bleeding Duration",
       "text": "流血持续时间"
@@ -7675,6 +8579,10 @@
       "en": "Hulking Form",
       "text": "雄伟英姿"
     },
+    "AscendancyWitch2Small1": {
+      "en": "Spell Critical Chance",
+      "text": "法术暴击率"
+    },
     "two_handed3": {
       "en": "Two Handed Damage",
       "text": "双手武器伤害"
@@ -7682,6 +8590,10 @@
     "quivers9": {
       "en": "Wrapped Quiver",
       "text": "封装箭袋"
+    },
+    "armour_break9": {
+      "en": "Damage vs Armour Broken Enemies",
+      "text": "对护甲完全破损敌人的伤害"
     },
     "attributes15": {
       "en": "Attribute",
@@ -7695,6 +8607,14 @@
       "en": "Armour and Evasion",
       "text": "护甲和闪避"
     },
+    "companions31_": {
+      "en": "Attack Speed with Companion in Presence",
+      "text": "伙伴在场时的攻击速度"
+    },
+    "stun_threshold18": {
+      "en": "Evasion Rating",
+      "text": "闪避值"
+    },
     "accuracy47": {
       "en": "Accuracy",
       "text": "命中值"
@@ -7702,6 +8622,10 @@
     "AscendancyHuntress3Notable7": {
       "en": "As the Whispers Demand",
       "text": "如低语所愿"
+    },
+    "charms18": {
+      "en": "Charm Effect",
+      "text": "咒符效果"
     },
     "AscendancySorceress3Small1": {
       "en": "Energy Shield",
@@ -7714,6 +8638,10 @@
     "bleed55": {
       "en": "Rage Decay Rate",
       "text": "怒火流失速度"
+    },
+    "ignite_mitigation10": {
+      "en": "Ignite Duration",
+      "text": "点燃持续时间"
     },
     "quivers4": {
       "en": "Master Fletching",
@@ -7831,6 +8759,10 @@
       "en": "Vile Wounds",
       "text": "恶毒创伤"
     },
+    "life_regeneration12": {
+      "en": "Life Regeneration and Damage",
+      "text": "生命再生和伤害"
+    },
     "minion_reservation14": {
       "en": "Entropic Incarnation",
       "text": "熵能化身"
@@ -7847,9 +8779,17 @@
       "en": "Movement Speed",
       "text": "移动速度"
     },
+    "AscendancyShadow2Small8": {
+      "en": "Detonator Area",
+      "text": "引爆范围"
+    },
     "attributes11": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "attack7": {
+      "en": "Attack Damage and Skill Duration",
+      "text": "攻击伤害和技能效果持续时间"
     },
     "accuracy27": {
       "en": "Accuracy",
@@ -7887,6 +8827,14 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "infusion7": {
+      "en": "Infusion Chance",
+      "text": "额外元素灌注几率"
+    },
+    "criticals82": {
+      "en": "Critical Hit Damage",
+      "text": "暴击伤害加成"
+    },
     "AscendancyMercenary3Notable3": {
       "en": "Gem Studded",
       "text": "嵌宝美玉"
@@ -7899,9 +8847,17 @@
       "en": "Totem Damage",
       "text": "图腾伤害"
     },
+    "remnant2": {
+      "en": "Remnant Effect",
+      "text": "残片效果"
+    },
     "mastery_criticals65": {
       "en": "Critical Mastery",
       "text": "暴击专精"
+    },
+    "bow15": {
+      "en": "Bow Speed",
+      "text": "弓类攻击速度"
     },
     "AscendancyMonk3Notable8": {
       "en": "Grasp of the Void",
@@ -7947,6 +8903,10 @@
       "en": "Physical Damage",
       "text": "物理伤害"
     },
+    "shadow_impale7": {
+      "en": "Impale Magnitude",
+      "text": "穿刺强度"
+    },
     "energy_shield_and_armour52": {
       "en": "Armour and Energy Shield",
       "text": "护甲和能量护盾"
@@ -7971,6 +8931,10 @@
       "en": "Primal Protection",
       "text": "原始防护"
     },
+    "armour44": {
+      "en": "Armour and  Applies to Lightning Damage",
+      "text": "护甲提高并适用于闪电伤害"
+    },
     "warcries12": {
       "en": "Vocal Empowerment",
       "text": "言出力随"
@@ -7991,6 +8955,18 @@
       "en": "Catalysis",
       "text": "催化反应"
     },
+    "shadow_traps23": {
+      "en": "Hazard Area of Effect and Trap Cooldown Recovery Rate",
+      "text": "危害效果范围和陷阱冷却回复速度"
+    },
+    "spells27": {
+      "en": "Seal Generation Frequency",
+      "text": "封印生成频率"
+    },
+    "glory9": {
+      "en": "Attack Damage and Presence Area",
+      "text": "攻击伤害和在场范围"
+    },
     "oracle_duration_physical8": {
       "en": "Increased Duration",
       "text": "持续时间延长"
@@ -7998,6 +8974,10 @@
     "block24": {
       "en": "Shield Defences",
       "text": "盾牌防御"
+    },
+    "area_attacks62": {
+      "en": "Attack Area and Flammability Magnitude",
+      "text": "攻击范围和易燃强度"
     },
     "energy_shield_recovery28": {
       "en": "Energy Shield Delay",
@@ -8067,9 +9047,17 @@
       "en": "Long Distance Relationship",
       "text": "长距离关系"
     },
+    "shadow_stealth21": {
+      "en": "Shade Life",
+      "text": "幽影生命"
+    },
     "life_flasks1": {
       "en": "Life Flask Recovery",
       "text": "生命药剂回复"
+    },
+    "duelist81": {
+      "en": "Parry Debuff Duration",
+      "text": "被招架减益持续时间"
     },
     "mana_regeneration8": {
       "en": "Mana Cost Efficiency",
@@ -8110,6 +9098,10 @@
     "energy_shield_and_armour44": {
       "en": "Voll's Protection",
       "text": "福尔的庇护"
+    },
+    "totems58": {
+      "en": "Totem Mana Cost Efficiency",
+      "text": "图腾魔力消耗效能"
     },
     "mana34": {
       "en": "Mana Regeneration",
@@ -8162,6 +9154,10 @@
     "attributes99": {
       "en": "Crystalline Resistance",
       "text": "结晶抗性"
+    },
+    "elemental18": {
+      "en": "Elemental Damage and Shock Chance",
+      "text": "元素伤害和感电几率"
     },
     "attributes22_": {
       "en": "Attribute",
@@ -8251,6 +9247,10 @@
       "en": "Chaos Damage",
       "text": "混沌伤害"
     },
+    "shadow_impale11": {
+      "en": "Impale Magnitude",
+      "text": "穿刺强度"
+    },
     "armour45_": {
       "en": "Shockproof",
       "text": "防感电"
@@ -8339,6 +9339,10 @@
       "en": "[Jewel] Socket",
       "text": "珠宝插槽"
     },
+    "freeze_and_chill_mitigation1": {
+      "en": "Freeze and Chill Resistance",
+      "text": "冻结阈值和冰缓抗性"
+    },
     "unarmed8": {
       "en": "Evasion and Energy Shield Delay",
       "text": "闪避和能量护盾充能延迟"
@@ -8362,6 +9366,10 @@
     "blind12": {
       "en": "Distracted Target",
       "text": "声东击西"
+    },
+    "physical20": {
+      "en": "Spell Impale Magnitude",
+      "text": "法术穿刺强度"
     },
     "physical14": {
       "en": "Physical Damage",
@@ -8407,6 +9415,10 @@
       "en": "Fire Damage",
       "text": "火焰伤害"
     },
+    "minion_offence50": {
+      "en": "Command Skill Damage",
+      "text": "命令技能伤害"
+    },
     "AscendancySorceress2Small6": {
       "en": "Cooldown Recovery Rate",
       "text": "冷却回复速度"
@@ -8439,6 +9451,10 @@
       "en": "Entwined Realities",
       "text": "纠缠实相"
     },
+    "life_recoup25": {
+      "en": "Arcane Surge Effect and Life Regeneration",
+      "text": "秘术增强效果和生命再生"
+    },
     "fire58": {
       "en": "Ichlotl's Inferno",
       "text": "伊柯洛塔的狱火"
@@ -8467,6 +9483,10 @@
       "en": "Poison Duration",
       "text": "中毒持续时间"
     },
+    "ranged46": {
+      "en": "Chaining Projectiles",
+      "text": "投射物连锁"
+    },
     "ranged1": {
       "en": "Projectile Damage",
       "text": "投射物伤害"
@@ -8479,6 +9499,10 @@
       "en": "Bleeding Duration",
       "text": "流血持续时间"
     },
+    "deflect20": {
+      "en": "Parry Debuff Magnitude",
+      "text": "被招架减益强度"
+    },
     "cast_speed32": {
       "en": "Effervescent",
       "text": "沸熔"
@@ -8486,6 +9510,10 @@
     "charms8": {
       "en": "Hunter's Talisman",
       "text": "猎人的魔符"
+    },
+    "decay6": {
+      "en": "Decay",
+      "text": "腐蚀"
     },
     "focus7": {
       "en": "Focus Energy Shield",
@@ -8667,6 +9695,14 @@
       "en": "[Jewel] Socket",
       "text": "珠宝插槽"
     },
+    "infusion15": {
+      "en": "Infusion Consumption Chance",
+      "text": "消耗元素灌注时保留灌注的几率"
+    },
+    "shadow_stealth40": {
+      "en": "Shade Duration",
+      "text": "幽影持续时间"
+    },
     "projectiles9_": {
       "en": "Projectile Speed",
       "text": "投射物速度"
@@ -8674,6 +9710,10 @@
     "intelligence72": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "elemental24": {
+      "en": "Elemental Damage and Flammability Magnitude",
+      "text": "元素伤害和易燃强度"
     },
     "channelling9": {
       "en": "Focused Channel",
@@ -8695,13 +9735,25 @@
       "en": "Area and Presence",
       "text": "范围和在场范围"
     },
+    "AscendancyWarrior2Start": {
+      "en": "Brute",
+      "text": "死士"
+    },
     "poison15": {
       "en": "Poison Duration",
       "text": "中毒持续时间"
     },
+    "AscendancyDruid2Small8": {
+      "en": "Defences",
+      "text": "防御"
+    },
     "monkchakra17_": {
       "en": "Life Regeneration",
       "text": "生命再生"
+    },
+    "ailments44": {
+      "en": "Ailment Chance and Duration",
+      "text": "异常状态几率和持续时间"
     },
     "ranged13": {
       "en": "Projectile Speed",
@@ -8722,6 +9774,10 @@
     "elemental61_": {
       "en": "Stripped Defences",
       "text": "剥夺防御"
+    },
+    "criticals75_": {
+      "en": "Critical Hit Damage",
+      "text": "暴击伤害加成"
     },
     "trap10": {
       "en": "Trap Cooldown Recovery Rate",
@@ -8907,6 +9963,10 @@
       "en": "Trap Cooldown Recovery Rate",
       "text": "陷阱冷却回复速度"
     },
+    "AscendancyDuelist1Style1Choice1Small3": {
+      "en": "Passive Points",
+      "text": "天赋点数"
+    },
     "chaos32": {
       "en": "Spaghettification",
       "text": "扭曲湮没"
@@ -8922,6 +9982,10 @@
     "mastery_totem230": {
       "en": "Totem Mastery",
       "text": "图腾专精"
+    },
+    "sentinels1": {
+      "en": "Sentinels",
+      "text": "哨兵"
     },
     "passive_keystone_heartstopper": {
       "en": "Heartstopper",
@@ -8975,6 +10039,10 @@
       "en": "Critical Damage",
       "text": "暴击伤害"
     },
+    "endurance_charges6": {
+      "en": "Recover Life on consuming Endurance Charge",
+      "text": "消耗耐力球时回复生命"
+    },
     "totems10": {
       "en": "Totem Placement Speed",
       "text": "图腾放置速度"
@@ -9007,6 +10075,10 @@
       "en": "All Attributes",
       "text": "全属性"
     },
+    "shadow_stealth19": {
+      "en": "Shade Duration",
+      "text": "幽影持续时间"
+    },
     "AscendancyMonk3Notable9": {
       "en": "Herald of the Dreamer",
       "text": "幻梦者之捷"
@@ -9019,9 +10091,29 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "hazards19": {
+      "en": "Hazard Area",
+      "text": "危害效果范围"
+    },
+    "remnant3": {
+      "en": "Remnant Effect",
+      "text": "残片效果"
+    },
     "rage35": {
       "en": "Rage when Hit",
       "text": "被击中时获得怒火"
+    },
+    "AscendancyMercenary3Small1": {
+      "en": "Skill Gem Quality",
+      "text": "技能宝石品质"
+    },
+    "azmerianimals57": {
+      "en": "Aura Magnitude",
+      "text": "光环强度"
+    },
+    "slowed_enemies7": {
+      "en": "Debuff Expiry",
+      "text": "减益消失速度"
     },
     "deflect53": {
       "en": "Staunch Deflection",
@@ -9067,9 +10159,17 @@
       "en": "Skill Speed",
       "text": "技能速度"
     },
+    "buckler7": {
+      "en": "Parried Debuff Magnitude",
+      "text": "被招架减益强度"
+    },
     "DeliriumAnoint_MysticAvalanche": {
       "en": "Mystic Avalanche",
       "text": "神秘雪崩"
+    },
+    "stun_threshold17": {
+      "en": "Stun Threshold if no recent Stun",
+      "text": "近期未被晕眩时的晕眩阈值"
     },
     "mastery_criticals66": {
       "en": "Critical Mastery",
@@ -9107,6 +10207,10 @@
       "en": "Ruination",
       "text": "毁灭"
     },
+    "spear11": {
+      "en": "Spear Attack Speed",
+      "text": "战矛攻击速度"
+    },
     "projectiles22": {
       "en": "Projectile Damage",
       "text": "投射物伤害"
@@ -9123,6 +10227,10 @@
       "en": "Fissure Damage",
       "text": "裂隙伤害"
     },
+    "shadow_traps13": {
+      "en": "Surpassing Trap Rearm Chance",
+      "text": "陷阱重新武装的溢出几率"
+    },
     "ignite17": {
       "en": "Burnout",
       "text": "焚尽"
@@ -9138,6 +10246,10 @@
     "mana_regeneration16": {
       "en": "Investing Energies",
       "text": "蓄能聚力"
+    },
+    "chaos22": {
+      "en": "Withered Effect",
+      "text": "死亡凋零效果"
     },
     "cold60__": {
       "en": "Cold Damage",
@@ -9159,6 +10271,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "AscendancyWarrior1Small1": {
+      "en": "Slam Area of Effect",
+      "text": "猛击效果范围"
+    },
     "accuracy29": {
       "en": "Far Sighted",
       "text": "远眺之目"
@@ -9166,6 +10282,10 @@
     "mastery_minion_offence_6621": {
       "en": "Minion Offence Mastery",
       "text": "召唤生物攻击专精"
+    },
+    "lightning48": {
+      "en": "Shock Effect and Mana Regeneration",
+      "text": "感电强度和魔力再生"
     },
     "marks32": {
       "en": "Mark Use Speed",
@@ -9327,6 +10447,10 @@
       "en": "Heart Tissue",
       "text": "心源强健"
     },
+    "totems19": {
+      "en": "Totem Life and Mana Cost Efficiency",
+      "text": "图腾生命和魔力消耗效能"
+    },
     "mastery_warcry251": {
       "en": "Warcry Mastery",
       "text": "战吼专精"
@@ -9411,6 +10535,10 @@
       "en": "Stun Buildup",
       "text": "晕眩积累"
     },
+    "spells53": {
+      "en": "Spell and Minion Damage",
+      "text": "法术伤害和召唤生物伤害"
+    },
     "energy_shield_recovery7": {
       "en": "Deflection and Energy Shield Delay",
       "text": "偏转和能量护盾充能延迟"
@@ -9418,6 +10546,10 @@
     "lightning_penetration15_": {
       "en": "Lightning Penetration",
       "text": "闪电穿透"
+    },
+    "ailments23": {
+      "en": "Ailment Effect",
+      "text": "异常状态效果"
     },
     "cast_speed36_": {
       "en": "Practiced Signs",
@@ -9434,6 +10566,10 @@
     "boss_slaying9_": {
       "en": "Cull the Hordes",
       "text": "汰除"
+    },
+    "shadow_impale22": {
+      "en": "Surpassing Extraction Chance",
+      "text": "额外提取穿刺的溢出几率"
     },
     "chaos16": {
       "en": "Chaos Damage",
@@ -9466,6 +10602,10 @@
     "armour_break31": {
       "en": "Blind Effect",
       "text": "致盲效果"
+    },
+    "AscendancyShadow1Small2_": {
+      "en": "Life and Mana on Kill",
+      "text": "击败时生命和魔力"
     },
     "focus2": {
       "en": "Curse Effect on Self",
@@ -9531,6 +10671,10 @@
       "en": "Curse Duration",
       "text": "诅咒持续时间"
     },
+    "AscendancyMonk1Small6": {
+      "en": "Additional Power Charge Chance",
+      "text": "额外暴击球几率"
+    },
     "AscendancyWarrior2Notable2": {
       "en": "Imploding Impacts",
       "text": "内爆冲击"
@@ -9538,6 +10682,10 @@
     "AscendancyShadow2Small5_": {
       "en": "Cooldown Recovery Rate",
       "text": "冷却回复速度"
+    },
+    "AscendancyRanger3Small9": {
+      "en": "Passive Points",
+      "text": "天赋点数"
     },
     "spear12": {
       "en": "Spear Damage",
@@ -9583,6 +10731,10 @@
       "en": "Freeze Buildup",
       "text": "冻结积累"
     },
+    "AscendancyMonk3Small3": {
+      "en": "Leech",
+      "text": "偷取"
+    },
     "block17": {
       "en": "Spiked Shield",
       "text": "倒刺护盾"
@@ -9623,6 +10775,10 @@
       "en": "Stun Threshold during Parry",
       "text": "招架期间的晕眩阈值"
     },
+    "physical49": {
+      "en": "Armour Break and Physical Damage",
+      "text": "护甲粉碎和物理伤害"
+    },
     "AscendancyHuntress3Notable6": {
       "en": "Corrupted Lifeforce",
       "text": "被腐化的命能"
@@ -9634,6 +10790,10 @@
     "duelist76": {
       "en": "Two Handed Damage",
       "text": "双手武器伤害"
+    },
+    "slowed_enemies29": {
+      "en": "Exposure Effect and Slow Effect",
+      "text": "曝露效果和减速强度"
     },
     "lightning50": {
       "en": "Lightning Damage",
@@ -9666,6 +10826,10 @@
     "attributes18": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "wolf13_": {
+      "en": "Fragment Skill Damage",
+      "text": "碎片技能伤害"
     },
     "duelist_minions9": {
       "en": "Nourishing Ally",
@@ -9743,6 +10907,14 @@
       "en": "Full Recovery",
       "text": "完全康复"
     },
+    "mana_leech6": {
+      "en": "Surpassing Impale Extraction Chance",
+      "text": "额外提取穿刺的溢出几率"
+    },
+    "AscendancyShadow2Small4": {
+      "en": "Impale Effect",
+      "text": "穿刺效果"
+    },
     "remnant7": {
       "en": "Remnant Pickup Range",
       "text": "残片拾取范围"
@@ -9811,9 +10983,17 @@
       "en": "Attack Speed",
       "text": "攻击速度"
     },
+    "AscendancyHuntress2Small3": {
+      "en": "Shared Companion Damage",
+      "text": "自身和伙伴伤害"
+    },
     "oracle_self_sacrificing5_": {
       "en": "Self Sacrificing",
       "text": "舍己为人"
+    },
+    "unarmed6": {
+      "en": "Combo Gain",
+      "text": "连击积累"
     },
     "AscendancyDruid1Notable5": {
       "en": "Fateful Vision",
@@ -9822,6 +11002,10 @@
     "shock5": {
       "en": "Branching Bolts",
       "text": "分叉闪电"
+    },
+    "shock16": {
+      "en": "Shock Duration",
+      "text": "感电持续时间"
     },
     "DeliriumAnoint_BastionOfLight": {
       "en": "Bastion of Light",
@@ -9842,6 +11026,10 @@
     "oracle_movement_cooldown5_": {
       "en": "Limitless Pursuit",
       "text": "无尽追猎"
+    },
+    "shadow_traps16": {
+      "en": "Hazard Area of Effect",
+      "text": "危害效果范围"
     },
     "fire_penetration3_": {
       "en": "Flammability Magnitude",
@@ -9891,6 +11079,10 @@
       "en": "Glory Generation and Attack Damage",
       "text": "荣耀生成和攻击伤害"
     },
+    "AscendancyWarrior1Small2": {
+      "en": "Slam Area of Effect",
+      "text": "猛击效果范围"
+    },
     "flasks29_": {
       "en": "Flask Effect Duration and Physical Damage",
       "text": "药剂效果持续时间和物理伤害"
@@ -9907,6 +11099,10 @@
       "en": "Armour and Evasion",
       "text": "护甲和闪避"
     },
+    "armour_break3_": {
+      "en": "Armour Break and Armour",
+      "text": "护甲粉碎和护甲"
+    },
     "elemental52": {
       "en": "Elemental Ailment Chance",
       "text": "元素异常状态几率"
@@ -9914,6 +11110,10 @@
     "triggers14": {
       "en": "Energy",
       "text": "能量"
+    },
+    "duration14": {
+      "en": "Increased Duration and Stun Threshold",
+      "text": "持续时间延长和晕眩阈值"
     },
     "energy_shield22": {
       "en": "Energy Shield",
@@ -10007,6 +11207,18 @@
       "en": "Evasion Mastery",
       "text": "闪避专精"
     },
+    "endurance_charges4_": {
+      "en": "Recover Life on consuming Endurance Charge",
+      "text": "消耗耐力球时回复生命"
+    },
+    "life_recoup6": {
+      "en": "Life Recoup and Recoup Speed",
+      "text": "生命吸纳和吸纳速度"
+    },
+    "spear1": {
+      "en": "Spear Critical Damage",
+      "text": "战矛暴击伤害"
+    },
     "mastery_totem234": {
       "en": "Totem Mastery",
       "text": "图腾专精"
@@ -10046,6 +11258,10 @@
     "vampire23_": {
       "en": "Life",
       "text": "生命"
+    },
+    "charms14": {
+      "en": "Charm Charges Used",
+      "text": "咒符充能消耗"
     },
     "attack_speed29": {
       "en": "Attack Speed",
@@ -10187,6 +11403,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "slowed_enemies2": {
+      "en": "Debuff Expiry",
+      "text": "减益消失速度"
+    },
     "melee36_": {
       "en": "Unerring Impact",
       "text": "精准冲击"
@@ -10202,6 +11422,10 @@
     "attacks_and_spells4": {
       "en": "Skill Speed",
       "text": "技能速度"
+    },
+    "daze_13": {
+      "en": "Shock Chance and Lightning Damage",
+      "text": "感电几率和闪电伤害"
     },
     "infusion1": {
       "en": "Infused Limits",
@@ -10250,6 +11474,10 @@
     "mastery_stealth5": {
       "en": "Stealth Mastery",
       "text": "潜行专精"
+    },
+    "shadow_traps8": {
+      "en": "Hazard Area of Effect",
+      "text": "危害效果范围"
     },
     "melee10": {
       "en": "Melee Damage",
@@ -10371,6 +11599,10 @@
       "en": "Way of the Stonefist",
       "text": "石拳之道"
     },
+    "warcries36": {
+      "en": "Empowered Attack Damage and Power Counted",
+      "text": "强化攻击伤害和战吼计入的威力值"
+    },
     "flasks2": {
       "en": "Flask Charges Gained",
       "text": "获得的药剂充能次数"
@@ -10407,9 +11639,17 @@
       "en": "Accuracy",
       "text": "命中值"
     },
+    "elemental50": {
+      "en": "Elemental Ailment Duration",
+      "text": "元素异常状态持续时间"
+    },
     "life_regeneration30": {
       "en": "Life Regeneration",
       "text": "生命再生"
+    },
+    "stun_threshold_if_no_recent_stun14": {
+      "en": "Stun Threshold if no recent Stun",
+      "text": "近期未被晕眩时的晕眩阈值"
     },
     "oracle_solo_commander3": {
       "en": "Mentorship",
@@ -10447,9 +11687,21 @@
       "en": "Companion Damage",
       "text": "伙伴伤害"
     },
+    "chaos1": {
+      "en": "Chaos Damage and Duration",
+      "text": "混沌伤害和技能效果持续时间"
+    },
     "slowed_enemies10": {
       "en": "Chronomancy",
       "text": "时占术"
+    },
+    "life_recoup27": {
+      "en": "Life Regeneration Rate and Presence",
+      "text": "生命再生速度和在场范围"
+    },
+    "AscendancyShadow1Small9": {
+      "en": "Movement Speed while Stealthed",
+      "text": "潜行时移动速度"
     },
     "poison20": {
       "en": "Poison Duration",
@@ -10514,6 +11766,10 @@
     "accuracy45_": {
       "en": "Nimble Strength",
       "text": "灵巧力量"
+    },
+    "duelist112": {
+      "en": "Readied Stance Damage",
+      "text": "在就绪姿态下使用技能后的伤害"
     },
     "stun_threshold9": {
       "en": "Resolution",
@@ -10615,6 +11871,10 @@
       "en": "Fire Penetration",
       "text": "火焰穿透"
     },
+    "AscendancyMercenary2Small2": {
+      "en": "Damage vs Low Life Enemies",
+      "text": "对低血敌人的伤害"
+    },
     "AscendancySorceress1Start_": {
       "en": "Stormweaver",
       "text": "风暴编织者"
@@ -10643,6 +11903,10 @@
       "en": "Wooden Wall",
       "text": "木垒高筑"
     },
+    "ailments35": {
+      "en": "Ailment Effect and Duration",
+      "text": "异常状态强度和持续时间"
+    },
     "fissure18": {
       "en": "Despoliation",
       "text": "掠夺"
@@ -10662,6 +11926,14 @@
     "AscendancyHuntress1Notable2": {
       "en": "Penetrate",
       "text": "穿透"
+    },
+    "totems63": {
+      "en": "Damage Redirection to Totem",
+      "text": "图腾分担击中伤害"
+    },
+    "fire49_": {
+      "en": "Fire Damage and Armour ",
+      "text": "火焰伤害和护甲"
     },
     "mastery_attack18": {
       "en": "Flask Mastery",
@@ -10687,6 +11959,10 @@
       "en": "Utmost Offering",
       "text": "至高奉献"
     },
+    "mana_regeneration37": {
+      "en": "Mana Recoup",
+      "text": "魔力吸纳"
+    },
     "mastery_projectile_6649": {
       "en": "Projectile Mastery",
       "text": "投射物专精"
@@ -10699,9 +11975,25 @@
       "en": "Projectile Damage",
       "text": "投射物伤害"
     },
+    "elemental28": {
+      "en": "Elemental Damage and Shock Chance",
+      "text": "元素伤害和感电几率"
+    },
+    "life_recoup19": {
+      "en": "Life Recoup and Recoup Speed",
+      "text": "生命吸纳和吸纳速度"
+    },
     "area_attacks6__": {
       "en": "Area Damage",
       "text": "范围伤害"
+    },
+    "spells57": {
+      "en": "Spell and Minion Damage",
+      "text": "法术伤害和召唤生物伤害"
+    },
+    "armour42": {
+      "en": "Armour and  Applies to Lightning Damage",
+      "text": "护甲提高并适用于闪电伤害"
     },
     "chill_and_freeze17": {
       "en": "Freeze Buildup",
@@ -10747,6 +12039,10 @@
       "en": "Lightning Resistance",
       "text": "闪电抗性"
     },
+    "energy_shield7": {
+      "en": "Energy Shield and Mana Regeneration",
+      "text": "能量护盾和魔力再生"
+    },
     "energy_shield_and_armour42": {
       "en": "Armour Applies to Elemental Damage and Energy Shield Delay",
       "text": "护甲适用于元素伤害和能量护盾充能延迟"
@@ -10771,6 +12067,14 @@
       "en": "Mana Regeneration",
       "text": "魔力再生"
     },
+    "shield31": {
+      "en": "Block and Stun Threshold",
+      "text": "格挡和晕眩阈值"
+    },
+    "area_attacks61": {
+      "en": "Attack Area and Flammability Magnitude",
+      "text": "攻击范围和易燃强度"
+    },
     "slams1": {
       "en": "Attack Area Damage and Area",
       "text": "攻击范围伤害和范围"
@@ -10778,6 +12082,10 @@
     "minion_defence1": {
       "en": "Minion Life and Chaos Resistance",
       "text": "召唤生物生命和混沌抗性"
+    },
+    "minion_offence43": {
+      "en": "Command Skill Damage",
+      "text": "命令技能伤害"
     },
     "melee37_": {
       "en": "Heavy Weaponry",
@@ -10875,6 +12183,10 @@
       "en": "Attack Mastery",
       "text": "攻击专精"
     },
+    "duration13": {
+      "en": "Increased Duration and Stun Threshold",
+      "text": "持续时间延长和晕眩阈值"
+    },
     "passive_keystone_two_companions": {
       "en": "Trusted Kinship",
       "text": "情比金坚"
@@ -10911,6 +12223,10 @@
       "en": "Flask Charges",
       "text": "药剂充能次数"
     },
+    "AscendancyHuntress3Small1_2_": {
+      "en": "Reduced Spirit",
+      "text": "精神降低"
+    },
     "warcries35": {
       "en": "Warcry Speed",
       "text": "战吼速度"
@@ -10934,6 +12250,10 @@
     "warcries45": {
       "en": "Empowered Attack Damage",
       "text": "增助攻击伤害"
+    },
+    "decay4": {
+      "en": "Decay",
+      "text": "腐蚀"
     },
     "lightning_penetration26__": {
       "en": "Surging Currents",
@@ -11018,6 +12338,10 @@
     "ranged35": {
       "en": "Split Shot",
       "text": "分裂射击"
+    },
+    "remnant17": {
+      "en": "Additional Remnant Chance",
+      "text": "额外残片几率"
     },
     "monkchakra12": {
       "en": "Chakra of Sight",
@@ -11155,6 +12479,10 @@
       "en": "Tides of Change",
       "text": "激变浪潮"
     },
+    "mana_flasks19": {
+      "en": "Mana Flask Recovery and Fire Damage",
+      "text": "魔力药剂回复和火焰伤害"
+    },
     "energy_shield_recovery32_": {
       "en": "Energy Shield Delay",
       "text": "能量护盾充能延迟"
@@ -11235,6 +12563,14 @@
       "en": "Damage with Companion in Presence",
       "text": "伙伴在场时的伤害"
     },
+    "AscendancySorceress2Small8": {
+      "en": "Skill Speed and Area of Effect",
+      "text": "技能速度和效果范围"
+    },
+    "AscendancyMercenary2Small1": {
+      "en": "Damage vs Low Life Enemies",
+      "text": "对低血敌人的伤害"
+    },
     "elemental40": {
       "en": "Stormbreaker",
       "text": "风暴克星"
@@ -11271,6 +12607,10 @@
       "en": "Adaptive Skin",
       "text": "应变外观"
     },
+    "deflect21": {
+      "en": "Parry Debuff Magnitude",
+      "text": "被招架减益强度"
+    },
     "one_handed6": {
       "en": "One Handed Damage",
       "text": "单手武器伤害"
@@ -11295,6 +12635,10 @@
       "en": "Life Costs",
       "text": "生命消耗"
     },
+    "daze_14": {
+      "en": "Shock Chance and Lightning Damage",
+      "text": "感电几率和闪电伤害"
+    },
     "duelist34": {
       "en": "Champion of Sarn",
       "text": "萨恩冠军"
@@ -11311,6 +12655,10 @@
       "en": "Tasalio's Torrent",
       "text": "塔萨里奥的洪流"
     },
+    "AscendancyShadow1Small6_": {
+      "en": "Damage against Unique Targets",
+      "text": "对传奇目标的伤害"
+    },
     "elemental_attacks11": {
       "en": "Emboldened Avatar",
       "text": "刚胆化身"
@@ -11323,6 +12671,14 @@
       "en": "Deflection",
       "text": "偏转"
     },
+    "Sprint4": {
+      "en": "Sprint Movement Speed",
+      "text": "疾跑移动速度"
+    },
+    "fire56": {
+      "en": "Fire Damage and Attack Damage",
+      "text": "火焰伤害和攻击伤害"
+    },
     "mastery_fire_6514": {
       "en": "Fire Mastery",
       "text": "火焰专精"
@@ -11330,6 +12686,14 @@
     "accuracy44": {
       "en": "Attack Damage and Accuracy",
       "text": "攻击伤害和命中值"
+    },
+    "charms20": {
+      "en": "Charm Charges Used",
+      "text": "咒符充能消耗"
+    },
+    "AscendancyShadow2Small10": {
+      "en": "Hazard Damage",
+      "text": "危害伤害"
     },
     "minion_offence37_": {
       "en": "Minion Critical Damage",
@@ -11423,6 +12787,10 @@
       "en": "Archon Effect",
       "text": "执政官效果"
     },
+    "projectiles46": {
+      "en": "Projectile Speed and Physical Damage",
+      "text": "投射物速度和物理伤害"
+    },
     "auras34": {
       "en": "All For One",
       "text": "众志成城"
@@ -11443,9 +12811,17 @@
       "en": "Accuracy",
       "text": "命中值"
     },
+    "trap6": {
+      "en": "Surpassing Trap Rearm Chance",
+      "text": "陷阱重新武装的溢出几率"
+    },
     "ignite_mitigation12": {
       "en": "Melting Flames",
       "text": "熔化烈焰"
+    },
+    "wolf2_": {
+      "en": "Shapeshifted Skill Speed",
+      "text": "变形时的技能速度"
     },
     "physical24": {
       "en": "Armour Break Effect",
@@ -11479,6 +12855,10 @@
       "en": "Stun and Ailment Threshold from Energy Shield",
       "text": "来自能量护盾的晕眩和异常状态阈值"
     },
+    "bow17": {
+      "en": "Bow Speed",
+      "text": "弓类攻击速度"
+    },
     "all_attributes1": {
       "en": "All Attributes",
       "text": "全属性"
@@ -11494,6 +12874,14 @@
     "projectile_spells6": {
       "en": "Additional Spell Projectiles",
       "text": "额外法术投射物"
+    },
+    "elemental23": {
+      "en": "Elemental Damage and Flammability Magnitude",
+      "text": "元素伤害和易燃强度"
+    },
+    "energy_shield_and_armour32_": {
+      "en": "Armour and Energy Shield Delay",
+      "text": "护甲和能量护盾充能延迟"
     },
     "criticals15": {
       "en": "Critical Damage",
@@ -11567,6 +12955,10 @@
       "en": "Polish That Gear",
       "text": "抛光装备"
     },
+    "orb1": {
+      "en": "Spell Damage and Cast Speed",
+      "text": "法术伤害和施法速度"
+    },
     "chaos38": {
       "en": "Wither Away",
       "text": "凋谢"
@@ -11595,6 +12987,10 @@
       "en": "For Battle",
       "text": "为了战斗"
     },
+    "crossbow3": {
+      "en": "Crossbow Damage",
+      "text": "战弩伤害"
+    },
     "oracle_duration_physical2": {
       "en": "Physical Damage and Increased Duration",
       "text": "物理伤害和持续时间延长"
@@ -11611,6 +13007,10 @@
       "en": "Increased Duration",
       "text": "持续时间延长"
     },
+    "AscendancySorceress1Small10": {
+      "en": "Remnant Range",
+      "text": "残片范围"
+    },
     "oracle_big_family3": {
       "en": "Companion Damage",
       "text": "伙伴伤害"
@@ -11619,6 +13019,10 @@
       "en": "Ignite Magnitude",
       "text": "点燃强度"
     },
+    "lightning49": {
+      "en": "Lightning Damage and Electrocute Buildup",
+      "text": "闪电伤害和触电积累"
+    },
     "attributes83": {
       "en": "Attribute",
       "text": "属性"
@@ -11626,6 +13030,10 @@
     "elemental34": {
       "en": "Exposure Effect",
       "text": "曝露效果"
+    },
+    "quarterstaff9_": {
+      "en": "Quarterstaff Speed",
+      "text": "节杖攻击速度"
     },
     "deflect44": {
       "en": "Deflection",
@@ -11723,6 +13131,10 @@
       "en": "Feel no Pain",
       "text": "不惧疼痛"
     },
+    "marks13": {
+      "en": "Mark Duration",
+      "text": "印记持续时间"
+    },
     "mastery_recovery_6673": {
       "en": "Recovery Mastery",
       "text": "回复专精"
@@ -11742,6 +13154,10 @@
     "cold_penetration2": {
       "en": "Cold Penetration",
       "text": "冰霜穿透"
+    },
+    "shadow_stealth29": {
+      "en": "Shade Life",
+      "text": "幽影生命"
     },
     "attacks_and_spells5_": {
       "en": "Attack and Spell Damage",
@@ -11803,6 +13219,10 @@
       "en": "Attack Damage",
       "text": "攻击伤害"
     },
+    "attack_speed15": {
+      "en": "Attack Speed and Flask Duration",
+      "text": "攻击速度和药剂持续时间"
+    },
     "curses13": {
       "en": "Curse Duration",
       "text": "诅咒持续时间"
@@ -11839,6 +13259,10 @@
       "en": "Armour Break",
       "text": "破甲"
     },
+    "AscendancyHuntress2Small7": {
+      "en": "Companion Life and Area",
+      "text": "伙伴生命和范围"
+    },
     "curses9": {
       "en": "Curse Area",
       "text": "诅咒范围"
@@ -11846,6 +13270,10 @@
     "life_flasks3": {
       "en": "Refills",
       "text": "灌装"
+    },
+    "AscendancyMercenary3Small4": {
+      "en": "Skill Gem Quality",
+      "text": "技能宝石品质"
     },
     "all_attributes2": {
       "en": "All Attributes",
@@ -11875,9 +13303,21 @@
       "en": "Delayed Danger",
       "text": "延迟危害"
     },
+    "ranged8": {
+      "en": "Chaining Projectiles",
+      "text": "投射物连锁"
+    },
     "archon24": {
       "en": "Archon Effect",
       "text": "执政官效果"
+    },
+    "minion_offence22": {
+      "en": "Minion Area",
+      "text": "召唤生物效果范围"
+    },
+    "triggers15": {
+      "en": "Invocation Spell Damage",
+      "text": "祈唤法术伤害"
     },
     "auras26": {
       "en": "Aura Effect",
@@ -11894,6 +13334,10 @@
     "cold65": {
       "en": "Cold Damage",
       "text": "冰霜伤害"
+    },
+    "ailments46": {
+      "en": "Ailment Chance and Elemental Damage",
+      "text": "异常状态几率和元素伤害"
     },
     "lightning3": {
       "en": "Lightning Damage",
@@ -11935,6 +13379,10 @@
       "en": "Flammability Magnitude",
       "text": "易燃强度"
     },
+    "minion_offence24_": {
+      "en": "Minion Stun Buildup",
+      "text": "召唤生物晕眩积累"
+    },
     "criticals34": {
       "en": "Spell Critical Damage",
       "text": "法术暴击伤害"
@@ -11967,6 +13415,10 @@
       "en": "Mind Eraser",
       "text": "抹除心智"
     },
+    "ranged19_": {
+      "en": "Melee Damage if Projectile Hit",
+      "text": "投射物击中后的近战伤害"
+    },
     "deflect1_": {
       "en": "Shield Defences",
       "text": "盾牌防御"
@@ -11974,6 +13426,10 @@
     "life_flasks10": {
       "en": "Life Flask Charges",
       "text": "生命药剂充能次数"
+    },
+    "elemental29": {
+      "en": "Elemental Damage and Flammability Magnitude",
+      "text": "元素伤害和易燃强度"
     },
     "flasks18": {
       "en": "Savouring",
@@ -12015,6 +13471,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "fire9": {
+      "en": "Fire Damage and Area",
+      "text": "火焰伤害和效果范围"
+    },
     "life_regeneration37": {
       "en": "Life Regeneration",
       "text": "生命再生"
@@ -12022,6 +13482,10 @@
     "passive_keystone_mind_over_matter": {
       "en": "Mind Over Matter",
       "text": "心灵升华"
+    },
+    "decay5": {
+      "en": "Decay",
+      "text": "腐蚀"
     },
     "strength4": {
       "en": "Attribute",
@@ -12095,6 +13559,14 @@
       "en": "Blind Effect",
       "text": "致盲效果"
     },
+    "shock2": {
+      "en": "Lightning Skill Chain Chance",
+      "text": "闪电技能连锁几率"
+    },
+    "monkelemental4": {
+      "en": "Spirit Reservation Efficiency",
+      "text": "精魂保留效能"
+    },
     "ailments43": {
       "en": "Intense Dose",
       "text": "强效药剂"
@@ -12151,6 +13623,10 @@
       "en": "Companion Damage",
       "text": "伙伴伤害"
     },
+    "glory24_": {
+      "en": "Rage on Melee Hit",
+      "text": "近战击中时获得怒火"
+    },
     "evasion8": {
       "en": "Evasion",
       "text": "闪避"
@@ -12158,6 +13634,14 @@
     "mastery_aura_6309": {
       "en": "Aura Mastery",
       "text": "光环专精"
+    },
+    "hazards14": {
+      "en": "Hazard Damage",
+      "text": "危害伤害"
+    },
+    "shadow_impale18": {
+      "en": "Shade Life",
+      "text": "幽影生命"
     },
     "AscendancyDuelist1Style3Choice2Notable2": {
       "en": "Weapon Mastery: Determination",
@@ -12207,9 +13691,17 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "decay12": {
+      "en": "Decay",
+      "text": "腐蚀"
+    },
     "AscendancyWitch1Notable3": {
       "en": "Beidat's Will",
       "text": "贝达特的意志"
+    },
+    "AscendancyDruid2Small5": {
+      "en": "Elemental Resistances",
+      "text": "元素抗性"
     },
     "shadow_traps15": {
       "en": "Trap Damage",
@@ -12238,6 +13730,10 @@
     "one_handed20": {
       "en": "Impair",
       "text": "妨害"
+    },
+    "ranged18": {
+      "en": "Projectile Damage if Melee Hit",
+      "text": "近战击中后的投射物伤害"
     },
     "stun3__": {
       "en": "Stun Buildup",
@@ -12323,6 +13819,10 @@
       "en": "Minion Damage",
       "text": "召唤生物伤害"
     },
+    "projectiles31": {
+      "en": "Projectile Damage against Enemies at Distance",
+      "text": "对远处敌人的投射物伤害"
+    },
     "intelligence52": {
       "en": "Attribute",
       "text": "属性"
@@ -12338,6 +13838,10 @@
     "AscendancyWarrior3Notable2": {
       "en": "Living Weapon",
       "text": "活体武器"
+    },
+    "AscendancyDruid1Small2": {
+      "en": "Passive Point",
+      "text": "天赋点数"
     },
     "fire1_": {
       "en": "Fire Damage",
@@ -12455,6 +13959,10 @@
       "en": "A Debt to Darkness",
       "text": "黑暗之债"
     },
+    "mana_regeneration36_": {
+      "en": "Mana Recoup",
+      "text": "魔力吸纳"
+    },
     "mastery_rage_6668": {
       "en": "Rage Mastery",
       "text": "怒火专精"
@@ -12479,9 +13987,17 @@
       "en": "Projectile Speed",
       "text": "投射物速度"
     },
+    "ranged44": {
+      "en": "Chaining Projectiles",
+      "text": "投射物连锁"
+    },
     "bleed26": {
       "en": "Bleeding Speed",
       "text": "流血伤害生效速度"
+    },
+    "warcries25": {
+      "en": "Warcry Damage",
+      "text": "战吼伤害"
     },
     "totems75": {
       "en": "Totem Life",
@@ -12506,6 +14022,10 @@
     "attack_speed13_": {
       "en": "Attack Speed",
       "text": "攻击速度"
+    },
+    "corpses19": {
+      "en": "Offering Effect",
+      "text": "奉献效果"
     },
     "deflect43": {
       "en": "Deflection and Energy Shield Delay",
@@ -12563,6 +14083,10 @@
       "en": "Life Regeneration",
       "text": "生命再生"
     },
+    "oracle_bleed2": {
+      "en": "Bleed Duration",
+      "text": "流血持续时间"
+    },
     "knockback18": {
       "en": "Forcewave",
       "text": "撼地波"
@@ -12615,6 +14139,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "wolf5": {
+      "en": "Shapeshifted Skill Speed",
+      "text": "变形时的技能速度"
+    },
     "physical53": {
       "en": "Physical Damage",
       "text": "物理伤害"
@@ -12630,6 +14158,10 @@
     "grenades7": {
       "en": "Grenade Cooldown Recovery Rate",
       "text": "手雷冷却回复速度"
+    },
+    "charms12": {
+      "en": "Charm Effect",
+      "text": "咒符效果"
     },
     "mastery_life142": {
       "en": "Life Mastery",
@@ -12803,9 +14335,17 @@
       "en": "Blessing of the Moon",
       "text": "月之赐福"
     },
+    "oracle_flat_lightning1": {
+      "en": "Attack Added Lighting Damage",
+      "text": "攻击附加闪电伤害"
+    },
     "mana_flasks10": {
       "en": "Altered Brain Chemistry",
       "text": "易思换灵"
+    },
+    "totems52_": {
+      "en": "Totem Life and Mana Cost Efficiency",
+      "text": "图腾生命和魔力消耗效能"
     },
     "shield21": {
       "en": "Shield Block",
@@ -12823,6 +14363,14 @@
       "en": "Armed Force",
       "text": "武装力量"
     },
+    "azmerianimals45": {
+      "en": "Spirit Reservation Efficiency",
+      "text": "精魂保留效能"
+    },
+    "ailments14": {
+      "en": "Ailment Chance and Effect",
+      "text": "异常状态几率和强度"
+    },
     "mastery_attack_6300": {
       "en": "Attack Mastery",
       "text": "攻击专精"
@@ -12834,6 +14382,10 @@
     "oracle_damage_and_minions4": {
       "en": "Comradery",
       "text": "同舟共济"
+    },
+    "AscendancyShadow1Small1": {
+      "en": "Critical Hits against Unique Targets",
+      "text": "对传奇目标的暴击"
     },
     "AscendancyRanger1Small7": {
       "en": "Mark Effect",
@@ -12959,9 +14511,21 @@
       "en": "Dexterity",
       "text": "敏捷"
     },
+    "slaying3": {
+      "en": "Culling Strike Threshold",
+      "text": "终结阈值"
+    },
+    "AscendancyRanger3Small7": {
+      "en": "Mana Flask Charges",
+      "text": "魔力药剂充能"
+    },
     "intelligence46": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "deflect13": {
+      "en": "Parry Damage",
+      "text": "招架伤害"
     },
     "passive_keystone_alternate_es_recovery": {
       "en": "Scarred Faith",
@@ -12975,6 +14539,10 @@
       "en": "Mana Flask Recovery",
       "text": "魔力药剂回复"
     },
+    "sentinels4": {
+      "en": "Sentinels",
+      "text": "哨兵"
+    },
     "melee39": {
       "en": "Deadly Flourish",
       "text": "致命剑花"
@@ -12986,6 +14554,10 @@
     "totems6": {
       "en": "Totem Damage",
       "text": "图腾伤害"
+    },
+    "shadow_traps11_": {
+      "en": "Hazard Area of Effect",
+      "text": "危害效果范围"
     },
     "dexterity30_": {
       "en": "Attribute",
@@ -13043,6 +14615,14 @@
       "en": "Companion Mastery",
       "text": "伙伴专精"
     },
+    "AscendancyDuelist1Style3Choice3Notable1": {
+      "en": "Karui Artefacts",
+      "text": "卡鲁神器"
+    },
+    "AscendancyShadow2Small9": {
+      "en": "Runic Ward",
+      "text": "符文结界"
+    },
     "oracle_duration_physical9": {
       "en": "Everlasting Bloom",
       "text": "永恒绽放"
@@ -13050,6 +14630,10 @@
     "strength13": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "slow_attacks4": {
+      "en": "Ailment Effect",
+      "text": "异常状态效果"
     },
     "spells34": {
       "en": "Spellblade",
@@ -13062,6 +14646,10 @@
     "attributes35": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "duelist73": {
+      "en": "Warcry Area of Effect",
+      "text": "战吼效果范围"
     },
     "AscendancyDuelist1ThreeWeaponSetsNode_": {
       "en": "Manifold Master",
@@ -13111,6 +14699,10 @@
       "en": "Life",
       "text": "生命"
     },
+    "mana2": {
+      "en": "Mana Regeneration and Skill Speed",
+      "text": "魔力再生和技能速度"
+    },
     "AscendancySorceress2Small3": {
       "en": "Area of Effect",
       "text": "效果区域"
@@ -13138,6 +14730,10 @@
     "life_costs2": {
       "en": "Life Costs",
       "text": "生命消耗"
+    },
+    "flasks20_": {
+      "en": "Life and Mana Flask Recovery",
+      "text": "生命和魔力药剂回复"
     },
     "evasion15": {
       "en": "Evasion",
@@ -13175,6 +14771,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "minion_offence8": {
+      "en": "Minion Area",
+      "text": "召唤生物效果范围"
+    },
     "curses6": {
       "en": "Zone of Control",
       "text": "封锁区域"
@@ -13186,6 +14786,14 @@
     "shield8": {
       "en": "Shield Block",
       "text": "盾牌格挡"
+    },
+    "area_attacks60": {
+      "en": "Attack Area and Flammability Magnitude",
+      "text": "攻击范围和易燃强度"
+    },
+    "totems60": {
+      "en": "Totem Mana Cost Efficiency",
+      "text": "图腾魔力消耗效能"
     },
     "cold19": {
       "en": "Archon Effect",
@@ -13391,6 +14999,10 @@
       "en": "Cast Speed",
       "text": "施法速度"
     },
+    "duelist75": {
+      "en": "Readied Stance Damage",
+      "text": "在就绪姿态下使用技能后的伤害"
+    },
     "evasion38_": {
       "en": "Leather Bound Gauntlets",
       "text": "皮缚手甲"
@@ -13495,6 +15107,10 @@
       "en": "Blood Magic",
       "text": "祭血术"
     },
+    "mercenary7": {
+      "en": "Curse Effect on you",
+      "text": "受到的诅咒效果"
+    },
     "life_recoup7": {
       "en": "Life Recoup",
       "text": "生命吸纳"
@@ -13518,6 +15134,10 @@
     "two_handed20": {
       "en": "Two Handed Damage",
       "text": "双手武器伤害"
+    },
+    "warcries10": {
+      "en": "Warcry Damage",
+      "text": "战吼伤害"
     },
     "shadow_traps14": {
       "en": "Trap Cooldown Recovery Rate",
@@ -13643,6 +15263,10 @@
       "en": "Secrets of the Orb",
       "text": "法球之秘"
     },
+    "mana_regeneration47_": {
+      "en": "Mana on Kill",
+      "text": "击败敌人时回复魔力"
+    },
     "monkchaos6": {
       "en": "Distant Dreamer",
       "text": "远方的幻梦者"
@@ -13719,6 +15343,10 @@
       "en": "Stun Threshold during Parry",
       "text": "招架期间的晕眩阈值"
     },
+    "companions32": {
+      "en": "Attack Speed with Companion in Presence",
+      "text": "伙伴在场时的攻击速度"
+    },
     "cast_speed26": {
       "en": "Cast Speed",
       "text": "施法速度"
@@ -13755,6 +15383,10 @@
       "en": "Life on Kill",
       "text": "击败时获得生命"
     },
+    "shadow_impale19": {
+      "en": "Shade Life",
+      "text": "幽影生命"
+    },
     "cold_penetration4": {
       "en": "Cold Penetration",
       "text": "冰霜穿透"
@@ -13770,6 +15402,10 @@
     "area_attacks21": {
       "en": "Attack Area Damage and Area",
       "text": "攻击范围伤害和范围"
+    },
+    "immobilisation4": {
+      "en": "Damage vs Immobilised",
+      "text": "对不可移动敌人的伤害"
     },
     "mastery_plant_6797": {
       "en": "Plant Mastery",
@@ -13883,6 +15519,10 @@
       "en": "Immolation",
       "text": "焚化"
     },
+    "shadow_impale24": {
+      "en": "Shade Duration",
+      "text": "幽影持续时间"
+    },
     "area_attacks13": {
       "en": "Attack Area",
       "text": "攻击范围"
@@ -13971,6 +15611,14 @@
       "en": "Banner Glory Gained",
       "text": "旗帜荣耀获取"
     },
+    "Puppetmaster4": {
+      "en": "Puppet Master Chance",
+      "text": "获得傀儡大师层数的几率"
+    },
+    "ignite4": {
+      "en": "Flammability and Ignite Magnitude",
+      "text": "易燃和点燃强度"
+    },
     "banners11": {
       "en": "Symbol of Defiance",
       "text": "抗争的象征"
@@ -14007,6 +15655,10 @@
       "en": "Life Leech",
       "text": "生命偷取"
     },
+    "physical21": {
+      "en": "Spell Impale Magnitude",
+      "text": "法术穿刺强度"
+    },
     "stun17": {
       "en": "Shattering Blow",
       "text": "碎裂痛击"
@@ -14014,6 +15666,14 @@
     "mastery_plant_6802": {
       "en": "Plant Mastery",
       "text": "植物专精"
+    },
+    "ranged17": {
+      "en": "Projectile Damage if Melee Hit",
+      "text": "近战击中后的投射物伤害"
+    },
+    "shock1": {
+      "en": "Lightning Skill Chain Chance",
+      "text": "闪电技能连锁几率"
     },
     "slow_mitigation16": {
       "en": "Run and Gun",
@@ -14067,6 +15727,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "decay7": {
+      "en": "Decay",
+      "text": "腐蚀"
+    },
     "AscendancyMercenary3Small8": {
       "en": "Reduced Attribute Requirements",
       "text": "属性需求降低"
@@ -14082,6 +15746,10 @@
     "area_attacks8": {
       "en": "Attack Area",
       "text": "攻击范围"
+    },
+    "Puppetmaster2_": {
+      "en": "Puppet Master Chance",
+      "text": "获得傀儡大师层数的几率"
     },
     "warcries46": {
       "en": "Fire Damage",
@@ -14159,6 +15827,10 @@
       "en": "Minion Damage",
       "text": "召唤生物伤害"
     },
+    "mana_regeneration30": {
+      "en": "Arcane Surge on Critical Hit",
+      "text": "暴击时获得秘术增强"
+    },
     "strength83": {
       "en": "Attribute",
       "text": "属性"
@@ -14170,6 +15842,10 @@
     "fire_penetration25": {
       "en": "Smoke Inhalation",
       "text": "燎烟窒息"
+    },
+    "Sprint3": {
+      "en": "Sprint Movement Speed",
+      "text": "疾跑移动速度"
     },
     "shock8": {
       "en": "Lightning Damage",
@@ -14239,6 +15915,10 @@
       "en": "Life on Kill",
       "text": "击败时获得生命"
     },
+    "power_charges15": {
+      "en": "Recover Mana on consuming Power Charge",
+      "text": "消耗暴击球时回复魔力"
+    },
     "oracle_poison_mastery1": {
       "en": "Poison Mastery",
       "text": "中毒专精"
@@ -14279,6 +15959,10 @@
       "en": "Cold Penetration",
       "text": "冰霜穿透"
     },
+    "azmerianimals46": {
+      "en": "Spirit Reservation Efficiency",
+      "text": "精魂保留效能"
+    },
     "fissure20_": {
       "en": "Cataclysm",
       "text": "灾变"
@@ -14310,6 +15994,14 @@
     "mana_regeneration1": {
       "en": "Mana Regeneration",
       "text": "魔力再生"
+    },
+    "curses1": {
+      "en": "Curse Activation Speed and Effect",
+      "text": "诅咒激活速度和效果"
+    },
+    "ailments16": {
+      "en": "Ailment Chance and Effect",
+      "text": "异常状态几率和强度"
     },
     "mastery_energy_shield_6485": {
       "en": "Mana Mastery",
@@ -14371,6 +16063,10 @@
       "en": "Vengeful Fury",
       "text": "复仇之怒"
     },
+    "sentinels3": {
+      "en": "Sentinels",
+      "text": "哨兵"
+    },
     "slowed_enemies3_": {
       "en": "Slow Effect",
       "text": "减速效果"
@@ -14383,6 +16079,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "crossbow28": {
+      "en": "Bolt Speed",
+      "text": "弩箭速度"
+    },
     "AscendancyDuelist1Style2Choice2Notable3": {
       "en": "One with Winter",
       "text": "与冬合一"
@@ -14394,6 +16094,10 @@
     "duration5": {
       "en": "Protraction",
       "text": "延继"
+    },
+    "melee58": {
+      "en": "Ancestral Boosted Attack Damage and Stun",
+      "text": "先祖加持的攻击伤害和晕眩积累"
     },
     "mastery_caster_6355": {
       "en": "Caster Mastery",
@@ -14483,6 +16187,10 @@
       "en": "Cold Penetration",
       "text": "冰霜穿透"
     },
+    "chill_and_freeze21": {
+      "en": "Freeze Threshold",
+      "text": "冻结阈值"
+    },
     "pin2": {
       "en": "Pin Buildup",
       "text": "定身积累"
@@ -14503,6 +16211,10 @@
       "en": "Sling Shots",
       "text": "弹弓射击"
     },
+    "buckler5": {
+      "en": "Parried Duration",
+      "text": "被招架持续时间"
+    },
     "intelligence3": {
       "en": "Attribute",
       "text": "属性"
@@ -14518,6 +16230,10 @@
     "companions50": {
       "en": "Licking Wounds",
       "text": "舔舐伤口"
+    },
+    "area_attacks45__": {
+      "en": "Attack Area and Combo",
+      "text": "攻击范围和连击"
     },
     "flasks22": {
       "en": "Flask Charges Gained",
@@ -14575,6 +16291,10 @@
       "en": "Elemental Damage",
       "text": "元素伤害"
     },
+    "AscendancyMercenary3Start": {
+      "en": "Gambler",
+      "text": "博弈者"
+    },
     "lightning18": {
       "en": "Shock Chance",
       "text": "感电几率"
@@ -14582,6 +16302,14 @@
     "duration11": {
       "en": "Forthcoming",
       "text": "绵延不绝"
+    },
+    "cold9": {
+      "en": "Cold and Fire Damage",
+      "text": "冰霜伤害和火焰伤害"
+    },
+    "AscendancyMercenary3Small2": {
+      "en": "Skill Gem Quality",
+      "text": "技能宝石品质"
     },
     "criticals35": {
       "en": "Critical Damage",
@@ -14606,6 +16334,10 @@
     "intelligence63__": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "spear7": {
+      "en": "Spear Attack Speed",
+      "text": "战矛攻击速度"
     },
     "all_attributes4": {
       "en": "All Attributes",
@@ -14663,6 +16395,10 @@
       "en": "Ice Walls",
       "text": "寒冰之壁"
     },
+    "corpses22": {
+      "en": "Offering Effect",
+      "text": "奉献效果"
+    },
     "energy_shield_and_armour8": {
       "en": "Armour and Energy Shield",
       "text": "护甲和能量护盾"
@@ -14670,6 +16406,10 @@
     "AscendancyDuelist2Small7_": {
       "en": "Armour and Evasion",
       "text": "护甲和闪避"
+    },
+    "shadow_stealth39": {
+      "en": "Shade Damage",
+      "text": "幽影伤害"
     },
     "glory19": {
       "en": "Glory Generation",
@@ -14711,6 +16451,10 @@
       "en": "Lingering Horror",
       "text": "延宕恐惧"
     },
+    "oracle_spell_poison1_": {
+      "en": "Poison and Spell Damage",
+      "text": "中毒强度和法术伤害"
+    },
     "armour_break27": {
       "en": "Armour Break",
       "text": "破甲"
@@ -14735,6 +16479,14 @@
       "en": "Armour",
       "text": "护甲"
     },
+    "decay3_": {
+      "en": "Decay",
+      "text": "腐蚀"
+    },
+    "ignite_mitigation9": {
+      "en": "Ignite Duration",
+      "text": "点燃持续时间"
+    },
     "intelligence21": {
       "en": "Attribute",
       "text": "属性"
@@ -14751,6 +16503,10 @@
       "en": "Throatseeker",
       "text": "割战者"
     },
+    "minion_offence46": {
+      "en": "Minion Attack and Cast Speed",
+      "text": "召唤生物攻击和施法速度"
+    },
     "oracle_iron_blood_mastery1": {
       "en": "Armour Mastery",
       "text": "护甲专精"
@@ -14762,6 +16518,10 @@
     "monkelemental3": {
       "en": "Energy",
       "text": "能量"
+    },
+    "curses2": {
+      "en": "Curse Activation Speed and Effect",
+      "text": "诅咒激活速度和效果"
     },
     "rage4": {
       "en": "Rage when Hit",
@@ -14786,6 +16546,10 @@
     "elemental51": {
       "en": "Elemental Ailment Chance",
       "text": "元素异常状态几率"
+    },
+    "AscendancyShadow2Small2": {
+      "en": "Hazard Damage",
+      "text": "危害伤害"
     },
     "attack27": {
       "en": "Killer Instinct",
@@ -14842,6 +16606,10 @@
     "life_regeneration8_": {
       "en": "Desperate Times",
       "text": "绝处逢生"
+    },
+    "stun_threshold_if_no_recent_stun4": {
+      "en": "Stun Threshold if not Stunned recently",
+      "text": "近期未被晕眩时的晕眩阈值"
     },
     "spell_criticals5": {
       "en": "Spell Critical Damage",
@@ -14955,6 +16723,10 @@
       "en": "Minion Defence Mastery",
       "text": "召唤生物防御专精"
     },
+    "attack_speed16": {
+      "en": "Attack Speed and Flask Duration",
+      "text": "攻击速度和药剂持续时间"
+    },
     "AscendancyDruid2Notable3": {
       "en": "Druidic Champion",
       "text": "德鲁伊英杰"
@@ -15006,6 +16778,10 @@
     "AscendancyDuelist1Style3Choice2Notable3": {
       "en": "Defensive Styles",
       "text": "防御流派"
+    },
+    "minion_offence27_": {
+      "en": "Minion Area",
+      "text": "召唤生物效果范围"
     },
     "cooldowns1": {
       "en": "Cooldown Recovery Rate",
@@ -15083,6 +16859,10 @@
       "en": "In Your Face",
       "text": "当头棒喝"
     },
+    "oracle_beast_corruption6": {
+      "en": "Elemental Threshold",
+      "text": "元素异常状态阈值"
+    },
     "criticals64": {
       "en": "Overwhelming Strike",
       "text": "压制打击"
@@ -15114,6 +16894,10 @@
     "bleed37": {
       "en": "Bleeding Damage",
       "text": "流血伤害"
+    },
+    "deflect3": {
+      "en": "Parry Damage",
+      "text": "招架伤害"
     },
     "shadow_impale3": {
       "en": "Blighted Barbs",
@@ -15147,6 +16931,10 @@
       "en": "Attack Damage while Moving",
       "text": "移动时的攻击伤害"
     },
+    "cold8_": {
+      "en": "Cold and Fire Damage",
+      "text": "冰霜伤害和火焰伤害"
+    },
     "monkchakra14": {
       "en": "Life Recoup",
       "text": "生命吸纳"
@@ -15170,6 +16958,10 @@
     "ballista15": {
       "en": "Trained Turrets",
       "text": "训练炮台"
+    },
+    "orb4": {
+      "en": "Spell Damage and Cast Speed",
+      "text": "法术伤害和施法速度"
     },
     "shock13": {
       "en": "Shock Chance",
@@ -15198,6 +16990,10 @@
     "life_flasks31": {
       "en": "Life Flask Recovery",
       "text": "生命药剂回复"
+    },
+    "area_attacks43": {
+      "en": "Detonator Area",
+      "text": "引爆范围"
     },
     "physical_witch24": {
       "en": "Pin Duration",
@@ -15267,6 +17063,10 @@
       "en": "Attribute",
       "text": "属性"
     },
+    "mana_regeneration48": {
+      "en": "Mana on Kill",
+      "text": "击败敌人时回复魔力"
+    },
     "totems39": {
       "en": "Totem Damage",
       "text": "图腾伤害"
@@ -15278,6 +17078,10 @@
     "mastery_armour_and_energy_shield_6274": {
       "en": "Armour and Energy Shield Mastery",
       "text": "护甲和能量护盾专精"
+    },
+    "AscendancyHuntress3Small5": {
+      "en": "Life Recovery Rate",
+      "text": "生命回复速度"
     },
     "monkchakra28": {
       "en": "Stun Recovery",
@@ -15315,6 +17119,10 @@
       "en": "Accuracy Mastery",
       "text": "命中专精"
     },
+    "slaying2_": {
+      "en": "Culling Strike Threshold",
+      "text": "终结阈值"
+    },
     "intelligence77": {
       "en": "Attribute",
       "text": "属性"
@@ -15338,6 +17146,10 @@
     "life_flasks4": {
       "en": "Life Flask Recovery",
       "text": "生命药剂回复"
+    },
+    "shadow_impale21": {
+      "en": "Surpassing Extraction Chance",
+      "text": "额外提取穿刺的溢出几率"
     },
     "dexterity102": {
       "en": "Proficiency",
@@ -15366,6 +17178,10 @@
     "spell_suppression36": {
       "en": "Reduced Movement Penalty",
       "text": "移动惩罚降低"
+    },
+    "AscendancyHuntress3Small1_1": {
+      "en": "Reduced Mana",
+      "text": "魔力降低"
     },
     "AscendancyMercenary3Notable5__": {
       "en": "Enhanced Effectiveness",
@@ -15514,6 +17330,10 @@
     "intelligence71": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "oracle_spell_poison2": {
+      "en": "Poison and Spell Damage",
+      "text": "中毒强度和法术伤害"
     },
     "being_surrounded24": {
       "en": "Frantic Fighter",
@@ -15667,6 +17487,10 @@
       "en": "First Teachings of the Keeper",
       "text": "守护者第一教令"
     },
+    "fire59": {
+      "en": "Faster Ignites and Flammability Magnitude",
+      "text": "点燃加速生效和易燃强度"
+    },
     "mana_regeneration9": {
       "en": "Mana Regeneration",
       "text": "魔力再生"
@@ -15722,6 +17546,10 @@
     "dexterity28": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "maximum_resistances11": {
+      "en": "Armour Applies to Lightning Damage Hits",
+      "text": "护甲适用于闪电击中伤害"
     },
     "corpses7": {
       "en": "Corpses",
@@ -15803,6 +17631,10 @@
       "en": "Ambush Damage",
       "text": "伏击伤害"
     },
+    "crossbow27": {
+      "en": "Bolt Speed",
+      "text": "弩箭速度"
+    },
     "attributes112": {
       "en": "Strength",
       "text": "力量"
@@ -15866,6 +17698,10 @@
     "criticals88_": {
       "en": "Critical Damage",
       "text": "暴击伤害"
+    },
+    "AscendancyShadow2Small7": {
+      "en": "Shade Life",
+      "text": "幽影生命"
     },
     "stun16": {
       "en": "Perfect Opportunity",
@@ -15987,6 +17823,10 @@
       "en": "Kaom's Roar",
       "text": "冈姆之怒吼"
     },
+    "remnant12_": {
+      "en": "Additional Remnant Chance",
+      "text": "额外残片几率"
+    },
     "companions3": {
       "en": "Nurturing Guardian",
       "text": "贴心的守护者"
@@ -16039,6 +17879,10 @@
       "en": "Poison Duration",
       "text": "中毒持续时间"
     },
+    "endurance_charges5": {
+      "en": "Recover Life on consuming Endurance Charge",
+      "text": "消耗耐力球时回复生命"
+    },
     "monkchakra29": {
       "en": "Stun Recovery",
       "text": "晕眩恢复"
@@ -16075,6 +17919,10 @@
       "en": "One Handed Damage",
       "text": "单手武器伤害"
     },
+    "duelist72": {
+      "en": "Warcry Area of Effect",
+      "text": "战吼效果范围"
+    },
     "armour_and_evasion44": {
       "en": "Redblade Discipline",
       "text": "赤刃之训"
@@ -16106,6 +17954,10 @@
     "area_of_effect19": {
       "en": "Area Damage",
       "text": "范围伤害"
+    },
+    "oracle_flat_lightning2": {
+      "en": "Attack Added Lighting Damage",
+      "text": "攻击附加闪电伤害"
     },
     "blind5": {
       "en": "Damage vs Blinded",
@@ -16155,6 +18007,10 @@
       "en": "Projectile Speed",
       "text": "投射物速度"
     },
+    "oracle_damage_and_minions1": {
+      "en": "Damage and Minion Damage",
+      "text": "自身和召唤生物伤害"
+    },
     "strength107": {
       "en": "Strength",
       "text": "力量"
@@ -16191,9 +18047,17 @@
       "en": "Mana Flask Recovery",
       "text": "魔力药剂回复"
     },
+    "AscendancyDruid2Small4_": {
+      "en": "Elemental Resistances",
+      "text": "元素抗性"
+    },
     "poison28": {
       "en": "Lasting Toxins",
       "text": "持久毒素"
+    },
+    "armour_break2": {
+      "en": "Armour Break Duration",
+      "text": "护甲破损持续时间"
     },
     "oracle_duration_physical1__": {
       "en": "Physical Damage and Increased Duration",
@@ -16243,6 +18107,10 @@
       "en": "Mana Regeneration",
       "text": "魔力再生"
     },
+    "energy_shield_recovery39": {
+      "en": "Energy Shield Recoup",
+      "text": "能量护盾吸纳"
+    },
     "rage7": {
       "en": "Rage on Hit",
       "text": "击中时获得怒火"
@@ -16258,6 +18126,10 @@
     "attributes43": {
       "en": "Attribute",
       "text": "属性"
+    },
+    "oracle_damage_and_minions2": {
+      "en": "Damage and Minion Damage",
+      "text": "自身和召唤生物伤害"
     },
     "AscendancyDruid2Notable5": {
       "en": "Avatar of Evolution",
@@ -16295,6 +18167,10 @@
       "en": "Prism Guard",
       "text": "棱彩卫士"
     },
+    "melee42": {
+      "en": "Readied Stance Damage",
+      "text": "在就绪姿态下使用技能后的伤害"
+    },
     "mastery_plant_6799_": {
       "en": "Plant Mastery",
       "text": "植物专精"
@@ -16306,6 +18182,10 @@
     "life_recoup11": {
       "en": "Life Recoup",
       "text": "生命吸纳"
+    },
+    "accuracy39": {
+      "en": "Accuracy and Attack Speed",
+      "text": "命中值和攻击速度"
     },
     "shock18": {
       "en": "Rattled",
@@ -16358,6 +18238,10 @@
     "block9": {
       "en": "Block",
       "text": "格挡"
+    },
+    "attack_speed17": {
+      "en": "Attack Speed and Flask Duration",
+      "text": "攻击速度和药剂持续时间"
     },
     "warcries41": {
       "en": "Empowered Attack Damage",
@@ -16487,6 +18371,10 @@
       "en": "Movement Speed",
       "text": "移动速度"
     },
+    "Puppetmaster8": {
+      "en": "Puppet Master Chance",
+      "text": "获得傀儡大师层数的几率"
+    },
     "stun_threshold11": {
       "en": "Titan's Determination",
       "text": "巨人的决意"
@@ -16547,6 +18435,10 @@
       "en": "Flamewalker",
       "text": "火焰行者"
     },
+    "warcries28": {
+      "en": "Warcry Power Counted",
+      "text": "战吼计入的威力值"
+    },
     "evasion_and_energy_shield35_": {
       "en": "Mindful Awareness",
       "text": "机警感知"
@@ -16558,6 +18450,10 @@
     "shock_mitigation2": {
       "en": "Electrocute Buildup",
       "text": "触电积累"
+    },
+    "AscendancySorceress2Small2": {
+      "en": "Buff Expiry Rate",
+      "text": "增益状态消减速度"
     },
     "remnant6": {
       "en": "Remnant Pickup Range",
@@ -16583,6 +18479,10 @@
       "en": "Dark Entries",
       "text": "没入黑暗"
     },
+    "shadow_stealth11": {
+      "en": "Shade Duration",
+      "text": "幽影持续时间"
+    },
     "bear6": {
       "en": "Shapeshifted Damage",
       "text": "变形时的伤害"
@@ -16602,6 +18502,10 @@
     "duelist_minions7": {
       "en": "Defences and Companion Life",
       "text": "防御和伙伴生命"
+    },
+    "life_regeneration11": {
+      "en": "Life Regeneration and Damage",
+      "text": "生命再生和伤害"
     },
     "AscendancyMonk2Notable9": {
       "en": "The Soul Springs Eternal",
@@ -16658,6 +18562,10 @@
     "stun15": {
       "en": "Cranial Impact",
       "text": "裂颅强击"
+    },
+    "mana1": {
+      "en": "Mana Regeneration and Skill Speed",
+      "text": "魔力再生和技能速度"
     },
     "life_costs1": {
       "en": "Life Costs",
@@ -16875,6 +18783,10 @@
       "en": "Stomped",
       "text": "践踏"
     },
+    "shield33": {
+      "en": "Block and Stun Threshold",
+      "text": "格挡和晕眩阈值"
+    },
     "poison23": {
       "en": "Poison Damage",
       "text": "中毒伤害"
@@ -16886,6 +18798,10 @@
     "block15": {
       "en": "Defender's Resolve",
       "text": "守护者的决心"
+    },
+    "shadow_impale23_": {
+      "en": "Shade Damage",
+      "text": "幽影伤害"
     },
     "ranged22": {
       "en": "Projectile Stun Buildup",
@@ -16955,6 +18871,10 @@
       "en": "Unbound Forces",
       "text": "无拘之力"
     },
+    "immobilisation5": {
+      "en": "Damage vs Immobilised",
+      "text": "对不可移动敌人的伤害"
+    },
     "chill_and_freeze28": {
       "en": "Freeze Buildup",
       "text": "冻结积累"
@@ -16991,13 +18911,29 @@
       "en": "Attack Damage and Accuracy",
       "text": "攻击伤害和命中值"
     },
+    "shadow_impale13": {
+      "en": "Impale Magnitude and Poison Damage",
+      "text": "穿刺和中毒强度"
+    },
     "mastery_armour_6287": {
       "en": "Armour Mastery",
       "text": "护甲专精"
     },
+    "shadow_stealth36": {
+      "en": "Shade Damage",
+      "text": "幽影伤害"
+    },
+    "ignite3": {
+      "en": "Flammability and Ignite Magnitude",
+      "text": "易燃和点燃强度"
+    },
     "mastery_projectile_6651": {
       "en": "Projectile Mastery",
       "text": "投射物专精"
+    },
+    "ailments45": {
+      "en": "Ailment Chance and Duration",
+      "text": "异常状态几率和持续时间"
     },
     "physical_witch33": {
       "en": "Pin Duration",
@@ -17019,9 +18955,17 @@
       "en": "Attack Area Damage and Area",
       "text": "攻击范围伤害和范围"
     },
+    "ignite_mitigation2": {
+      "en": "Fire Damage and Armour ",
+      "text": "火焰伤害和护甲"
+    },
     "deflect10": {
       "en": "Flashy Parrying",
       "text": "飞速格挡"
+    },
+    "melee59_": {
+      "en": "Ancestral Boosted Attack Damage and Stun",
+      "text": "先祖加持的攻击伤害和晕眩积累"
     },
     "life_on_kill4": {
       "en": "Mana Leech",
@@ -17123,6 +19067,10 @@
       "en": "Enveloping Presence",
       "text": "裹挟气场"
     },
+    "elemental49": {
+      "en": "Elemental Ailment Duration",
+      "text": "元素异常状态持续时间"
+    },
     "hazards18": {
       "en": "Pefected Priming",
       "text": "完美预备"
@@ -17147,6 +19095,10 @@
       "en": "Armour applies to Elemental Damage and Deflection",
       "text": "护甲适用于元素伤害和偏转"
     },
+    "sentinels2": {
+      "en": "Sentinels",
+      "text": "哨兵"
+    },
     "AscendancyDuelist1BlankNotable1": {
       "en": "Warband: Introduction",
       "text": "军团：入门"
@@ -17162,6 +19114,10 @@
     "energy_shield_recovery4": {
       "en": "Energy Shield Delay",
       "text": "能量护盾充能延迟"
+    },
+    "banners2": {
+      "en": "Banner Aura Effect",
+      "text": "旗帜光环效果"
     },
     "crossbow10": {
       "en": "Repeating Explosives",

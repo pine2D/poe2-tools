@@ -1,6 +1,6 @@
 {
   "locale": "zh-CN",
-  "generatedAt": "2026-12-21T14:08:42.601Z",
+  "generatedAt": "2026-12-21T16:32:45.696Z",
   "note": "多占位符词缀清单（按变体前的英文模板统计；字面数字变体机器推导的 order 不入清单）：逐条核对中英语序，语序不同的把 key 与顺序写进 _overrides/stat-order.json",
   "entries": [
     {

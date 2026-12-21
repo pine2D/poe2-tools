@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { buildPassivesDict, parsePoe2dbTree, parseRepoePassives } from './passives'
+import {
+  buildPassivesDict,
+  parsePassiveNodes,
+  parsePoe2dbTree,
+  parseRepoePassives,
+} from './passives'
 
 const fixtures = fileURLToPath(new URL('../../fixtures/', import.meta.url))
 const repoe = parseRepoePassives(
@@ -64,12 +69,13 @@ it('仅忽略标题首尾空白，编号与字符串身份仍须同时吻合', (
         text: '配置 DNT-UNUSED Placeholder Notable',
       },
     ],
-    new Map(),
-    new Map([
-      ['Two', '二'],
-      ['Three', '三'],
-      ['Four', '四'],
-    ]),
+    {
+      listed: new Map([
+        ['Two', '二'],
+        ['Three', '三'],
+        ['Four', '四'],
+      ]),
+    },
   )
   expect(dict.entries).toEqual({
     a: { en: 'One ', text: '一' },
@@ -109,10 +115,86 @@ it('列表补名只接受树与英文源同名同身份的节点，保留现有�
       4: { id: 'd', name: '已有' },
     },
   }
-  const r = buildPassivesDict(input, source, meta, [], new Map(), new Map([['First', '标题']]))
+  const r = buildPassivesDict(input, source, meta, [], { listed: new Map([['First', '标题']]) })
   expect(r.dict.entries).toEqual({
     a: { en: 'First', text: '标题' },
     d: { en: 'First', text: '已有' },
   })
   expect(r.audit.fromList).toBe(1)
+})
+
+const snapshot = {
+  _meta: { tier: 'gray', locale: 'zh-CN', gameVersion: '1.0', count: 2 },
+  entries: [
+    [1, 'a', 'Spirit', '精魂', 'Spirit_Walker'],
+    [2, 'b', 'Spirit', '精神', 'Tactician'],
+  ],
+}
+
+it('同名升华按数字编号、字符串 ID 和全名补译，普通节点仍可用通用译名', () => {
+  const input = {
+    1: { id: 'a', name: 'Spirit' },
+    2: { id: 'b', name: 'Spirit' },
+    3: { id: 'c', name: 'Spirit' },
+  }
+  const nodes = parsePassiveNodes(snapshot, '1.0')
+  const r = buildPassivesDict(
+    { passives: input },
+    { nodes: input },
+    { ...meta, gameVersion: '1.0' },
+    [],
+    {
+      nodes,
+      manual: new Map([['Spirit', '通用']]),
+    },
+  )
+  expect(r.dict.entries).toEqual({
+    a: { en: 'Spirit', text: '精魂' },
+    b: { en: 'Spirit', text: '精神' },
+    c: { en: 'Spirit', text: '通用' },
+  })
+  expect(r.audit).toMatchObject({ fromNodes: 2, fromManual: 1 })
+  const changed = {
+    1: { id: 'other', name: 'Spirit' },
+    2: { id: 'b', name: 'Spirit Gain' },
+    3: { id: 'a', name: 'Spirit' },
+  }
+  const stale = buildPassivesDict(
+    { passives: changed },
+    { nodes: changed },
+    { ...meta, gameVersion: '1.0' },
+    [],
+    { nodes },
+  )
+  expect(stale.dict.entries).toEqual({})
+  expect(stale.audit.untranslated).toBe(3)
+})
+
+it('节点补名不能覆盖树内中文和官方配置词缀，也不能用于其他版本', () => {
+  const a = { id: 'a', name: 'Spirit' }
+  const b = { id: 'b', name: 'Spirit' }
+  const r = buildPassivesDict(
+    { passives: { 1: a, 2: b } },
+    { nodes: { 1: { ...a, name: '树内' }, 2: b } },
+    { ...meta, gameVersion: '1.0' },
+    [{ id: 'explicit.stat_2954116742|2', en: 'Allocates Spirit', text: '配置 官方' }],
+    { nodes: parsePassiveNodes(snapshot, '1.0') },
+  )
+  expect(r.dict.entries.a?.text).toBe('树内')
+  expect(r.dict.entries.b?.text).toBe('官方')
+  expect(parsePassiveNodes(snapshot, '1.1').size).toBe(0)
+})
+
+it('节点快照拒绝重复身份、占位和跨服数据', () => {
+  for (const row of [
+    [1, 'b', 'Spirit', '精神', 'Tactician'],
+    [2, 'a', 'Spirit', '精神', 'Tactician'],
+    [2, 'b', 'Spirit', '占位', 'Tactician'],
+  ])
+    expect(() =>
+      parsePassiveNodes({ ...snapshot, entries: [snapshot.entries[0], row] }, '1.0'),
+    ).toThrow()
+  expect(() =>
+    parsePassiveNodes({ ...snapshot, _meta: { ...snapshot._meta, locale: 'zh-TW' } }, '1.0'),
+  ).toThrow()
 })

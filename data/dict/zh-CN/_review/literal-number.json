@@ -1,6 +1,6 @@
 {
   "locale": "zh-CN",
-  "generatedAt": "2026-12-21T14:08:42.601Z",
+  "generatedAt": "2026-12-21T16:32:45.696Z",
   "note": "含字面数字的词缀：entries 是全部（变体前原文）；skipped 是无法对应（text 缺该数字或同一数字在 en 里重复）而保持原样、运行期永远匹配不上的条目",
   "entries": [
     {

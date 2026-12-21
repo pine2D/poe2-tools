@@ -265,3 +265,24 @@ it('通用天赋标题不改变正文的术语和缓存身份，保留明确标�
   expect(matcher.find('Fire Damage')).toMatchObject([{ entryId: 'kw:fire' }])
   expect(matcher.find('Damage', { entities: [[0, 6]] })).toMatchObject([{ entryId: 'passive:d' }])
 })
+
+it('降低消耗和保留的描述仍匹配完整属性词，精确标注的升华节点保留标题', () => {
+  const matcher = createMatcher({
+    ...dict,
+    entries: [
+      e('passive:mana', 'Reduced Mana', '魔力降低', 'passive'),
+      e('passive:spirit', 'Reduced Spirit', '精神降低', 'passive'),
+      e('kw:mana', 'Mana', '魔力', 'keyword', 'manual'),
+      e('kw:regen', 'Mana Regeneration', '魔力再生', 'keyword', 'manual'),
+      e('kw:spirit', 'Spirit', '精魂', 'keyword', 'manual'),
+    ],
+  })
+  expect(matcher.find('Get reduced Mana Cost and reduced Spirit Reservation.')).toMatchObject([
+    { entryId: 'kw:mana' },
+    { entryId: 'kw:spirit' },
+  ])
+  expect(matcher.find('20% reduced Mana Regeneration')).toMatchObject([{ entryId: 'kw:regen' }])
+  expect(matcher.find('Reduced Spirit', { entities: [[0, 14]] })).toMatchObject([
+    { entryId: 'passive:spirit', zh: '精神降低' },
+  ])
+})

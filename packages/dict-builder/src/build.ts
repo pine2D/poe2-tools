@@ -13,7 +13,12 @@ import {
   parseVersions,
   toNamesTable,
 } from './adapters/manualTables'
-import { buildPassivesDict, parsePoe2dbTree, parseRepoePassives } from './adapters/passives'
+import {
+  buildPassivesDict,
+  parsePassiveNodes,
+  parsePoe2dbTree,
+  parseRepoePassives,
+} from './adapters/passives'
 import { type ListKind, type ListParse, mergeLists, parseListPage } from './adapters/poe2dbList'
 import { bundleUrl, findTreeBundleFile, findTreeVersion } from './adapters/poe2dbTree'
 import { buildStatsDict, parseTrade2Stats } from './adapters/trade2Stats'
@@ -282,6 +287,13 @@ async function buildGray(
         new Map(list.entries).size !== list.entries.length)
     )
       throw Error('天赋补名列表异常')
+    const nodes =
+      locale === 'zh-CN'
+        ? parsePassiveNodes(
+            await readJson(join(options.overridesDir, 'passive-nodes.zh-CN.json')),
+            gameVersion,
+          )
+        : undefined
     const passives = buildPassivesDict(
       gray.repoe,
       parsePoe2dbTree(JSON.parse(treeFetched.body)),
@@ -291,9 +303,14 @@ async function buildGray(
         fetchedAt: treeFetched.meta.fetchedAt,
       },
       locale === 'zh-CN' ? allocations : undefined,
-      labels,
-      list?._meta.gameVersion === gameVersion ? new Map(list.entries) : undefined,
+      {
+        nodes,
+        manual: labels,
+        listed: list?._meta.gameVersion === gameVersion ? new Map(list.entries) : undefined,
+      },
     )
+    if (passives.audit.fromNodes)
+      passives.dict._meta.source += ' + _overrides/passive-nodes.zh-CN.json'
     if (passives.audit.fromList)
       passives.dict._meta.source += ' + _overrides/passive-list.zh-CN.json'
     if (passives.audit.fromTrade || passives.audit.fromManual || passives.audit.untranslated) {

@@ -940,6 +940,13 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 - 沿用 PoE2DB（gray）的两服攻略名称表，按 us、cn、tw 的 Overseer_Tablet 页面核对完整名称。仅以完整名称及其规则复数匹配正文和链接，关闭 gray 时不加载。
 - 带等级的未切割宝石沿用三服交易站 static（primary）。正文、独立奖励和链接中的 Lv、Lv.、Level 写法按名称和原等级查找完整条目。没有对应等级时不补造译名或套用其他等级。
 
+### 1.0 国服升华与小天赋补名（2026-12-22）
+
+- `data/dict/_overrides/passive-nodes.zh-CN.json` 是人工核对的 PoE2DB 名称快照（gray）。数据库页未见明确的再分发许可。仅在国服 1.0 树缺中文时使用，随 `DICT_ENABLE_POE2DB` 整体关闭。按条目最后一列可查 `https://poe2db.tw/cn/<页面>`，英语列表使用相同的 `/us/` 路径。更新快照时复核版本、数字编号、字符串 ID 和完整英文名，保留节点间的同名异译。
+- 从 [升华职业](https://poe2db.tw/cn/Ascendancy_class) 进入对应职业页。59 个节点由简中树图的数字编号对应到链接，再与同职业英、简中列表的同一链接核对，不按列表顺序或重复次数推断。4 个升华起点和 6 个普通节点按条目页的 ID 与 PassiveSkillsHash 人工核对。只记录标题和核对依据，构建不抓取详情页。页面标题有明显笔误或与效果相反时按国服词缀校订。
+- `passive-nodes` 中有 4 个标题经人工校订。Life Recovery Rate 去掉重复的“复”，Energy Shield if Consumed Power Charge 理顺条件语序。Shared Companion Damage 的两条效果分别提高自身和伙伴伤害，Damage as Chaos 的效果是获得额外混沌伤害，避免误写为分摊或伤害转化。
+- `data/dict/_overrides/passive-titles.zh-CN.json`（manual）补充 163 个重复小天赋标题。以 [GGG 1.0 天赋树](https://github.com/grindinggear/poe2-skilltree-export) 的英文标题、节点效果和国服 trade2 词缀为依据人工编写。只接受复核过的完整标题，保留英文身份中的空格和拼写。不会由词缀自动拼成天赋名。选用顺序为树内中文、官方配置词缀、按编号核对的标题、人工通用标题、核心与基石列表。
+
 ### 1.0 双服攻略核对与天赋补名（2026-12-16）
 
 - PoE2DB（gray）的 us、cn、tw 列表页 Quest、Act_1 至 Act_4、Keywords 按相同类别与链接标识对齐。仅提取标题。任务、区域、NPC、怪物和任务物品按上面的任务表范围使用，机制名限定在本地游戏详情。歧义、缺译和只有单服证据的配对不加入。保留 reader-names 中已核对的章节特例。构建关闭 gray 时不加载。

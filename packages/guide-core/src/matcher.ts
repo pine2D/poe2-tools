@@ -48,7 +48,8 @@ const within = (ranges: readonly Range[] | undefined, start: number, end: number
 
 // 小天赋的通用标题只在站点明确标注实体时参与正文匹配。
 // 独立控件仍查完整词库，长词（如 Fire Damage）按原规则优先。
-const entityOnlyPassives = new Set(['Damage'])
+// Reduced Mana / Spirit 也会出现在消耗、再生和保留等属性前面。
+const entityOnlyPassives = new Set(['Damage', 'Reduced Mana', 'Reduced Spirit'])
 
 export function createMatcher(dict: GuideDictionary): Matcher {
   const index = new Map<string, Hit[]>()
