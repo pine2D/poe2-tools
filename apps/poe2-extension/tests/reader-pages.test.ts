@@ -92,7 +92,11 @@ function reader(
         schemaVersion: 1,
         locale: 'zh-CN',
         hash: 'test',
-        readerNames: [['item:Overseer Tablet', '霸主石板']],
+        readerNames: [
+          ['item:Overseer Tablet', '霸主石板'],
+          ['npc:The Archivist', '档案管理员'],
+        ],
+        details: [['Uncut Skill Gem (Level 5)', '未切割的技能宝石（等级 5）']],
         entries: [
           {
             id: 'kw:waystone',
@@ -255,7 +259,7 @@ it.each([false, true])(
   },
 )
 
-it('Domistae 对话、人名和奖励一并翻译，原节点与按钮保持不变', async () => {
+it('Domistae 只翻译任务动作，保留人名和独立奖励的原节点', async () => {
   const row =
     '<div class="step-content">Talk to <span class="npc">Rian</span> <span class="reward-tag gem">Skill Gem</span></div>'
   const r = reader(
@@ -264,7 +268,7 @@ it('Domistae 对话、人名和奖励一并翻译，原节点与按钮保持不�
     undefined,
     (prompt) => {
       const id = prompt.match(/<s id="([^"]+)">/)?.[1]
-      return replayFrames([`<t id="${id}">与⟦0⟧Rian⟦1⟧交谈，⟦2⟧技能宝石⟦3⟧</t>`])
+      return replayFrames([`<t id="${id}">与⟦0⟧交谈</t>`])
     },
   )
   try {
@@ -274,15 +278,127 @@ it('Domistae 对话、人名和奖励一并翻译，原节点与按钮保持不�
     await vi.waitFor(() => expect(r.bodies.length).toBeGreaterThan(0))
     const prompt = JSON.parse(r.bodies[0] ?? '{}').messages[1].content
     expect(prompt.match(/<s id=/g)).toHaveLength(1)
-    expect(prompt).toContain('Talk to ⟦0⟧Rian⟦1⟧ ⟦2⟧Skill Gem⟦3⟧')
-    expect(prompt).not.toContain('Excluded')
-    await vi.waitFor(() => expect(line.textContent).toBe('与Rian交谈，技能宝石'))
+    expect(prompt).toContain('Talk to ⟦0⟧</s>')
+    expect(prompt).not.toMatch(/Excluded|Rian|Skill Gem/)
+    await vi.waitFor(() => expect(line.textContent).toBe('与Rian交谈 技能宝石'))
     expect(line.firstElementChild).toBe(npc)
     expect(line.lastElementChild).toBe(reward)
     expect(reward?.textContent).toBe('技能宝石')
     r.command('toggle')
     expect(line.outerHTML).toBe(row)
+    r.command('toggle')
+    expect(line.textContent).toBe('与Rian交谈 技能宝石')
     expect(r.bodies).toHaveLength(1)
+  } finally {
+    r.close()
+  }
+})
+
+it('任务行可同时保护同名技能、词库中的人物、多个尾部徽标和原有空格', async () => {
+  const row =
+    '<div class="step-content">Talk to <span class="npc">Waystone</span> and <span class="npc">The Archivist</span> <span class="reward-tag">Uncut Skill Gem Lv5</span> <span class="reward-tag">Mystery Badge</span></div>'
+  const r = reader(
+    'domistae',
+    `<div class="index-container"><div class="step">${row}</div></div>`,
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">与⟦0⟧和⟦1⟧交谈</t>`])
+    },
+  )
+  try {
+    const el = document.querySelector('.step-content')
+    await vi.waitFor(() => expect(r.popup().done).toBe(1))
+    expect(r.bodies).toHaveLength(1)
+    const request = JSON.parse(r.bodies[0] ?? '{}').messages[1].content
+    expect(request).toContain('Talk to ⟦0⟧ and ⟦1⟧</s>')
+    expect(request).not.toMatch(/Waystone|Archivist|Skill Gem|Badge/)
+    expect(el?.textContent).toBe(
+      '与Waystone和档案管理员交谈 未切割的技能宝石（等级 5） Mystery Badge',
+    )
+    expect(r.command('status')).toMatchObject({ review: 0, failed: 0 })
+    r.command('toggle')
+    expect(el?.outerHTML).toBe(row)
+  } finally {
+    r.close()
+  }
+})
+
+it('任务中间的奖励和普通强调仍留在句中，不能把任务目标拆出去', async () => {
+  const row =
+    '<div class="step-content">Give <span class="reward-tag">a letter</span> to <span class="npc">Mila</span> in <strong>town</strong>.</div>'
+  const r = reader(
+    'domistae',
+    `<div class="index-container"><div class="step">${row}</div></div>`,
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">把⟦0⟧信⟦1⟧交给⟦2⟧，地点在⟦3⟧镇上⟦4⟧。</t>`])
+    },
+  )
+  try {
+    await vi.waitFor(() => expect(r.bodies).toHaveLength(1))
+    expect(r.bodies[0]).toContain('Give ⟦0⟧a letter⟦1⟧ to ⟦2⟧ in ⟦3⟧town⟦4⟧.')
+    await vi.waitFor(() =>
+      expect(document.querySelector('.step-content')?.textContent).toBe(
+        '把信交给Mila，地点在镇上。',
+      ),
+    )
+    r.command('toggle')
+    expect(document.querySelector('.step-content')?.outerHTML).toBe(row)
+  } finally {
+    r.close()
+  }
+})
+
+it('前后对照的短指令只继承本节明确的活动，不送邻段，也不越过小节', async () => {
+  const r = reader(
+    'poe2',
+    '<div class="entry-content"><section><h2>Mapping</h2><p>Use spare waystones. Private clue.</p><p>Count maps before and after.</p><h2>Notes</h2><p>Count maps before and after.</p></section><section><p>Log your waystone drops.</p><p>Record the totals before and after.</p></section></div>',
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().settled).toBe(true))
+    const inputs = r.bodies.flatMap((b) => JSON.parse(b).messages[1].content)
+    const all = inputs.join('\n')
+    expect(all.match(/>Count maps before and after\.<\/s>/g)).toHaveLength(2)
+    expect(all.match(/"topic":"刷图前后"/g)).toHaveLength(2)
+    expect(all.match(/<context[^>]*>.*Private clue/g)).toBeNull()
+    expect(JSON.parse(r.bodies[0] ?? '{}').messages[0].content).toContain('分别')
+  } finally {
+    r.close()
+  }
+})
+
+it.each([
+  ['Do not collect ', 'Do not collect ⟦0⟧a letter⟦1⟧', '不要领取⟦0⟧信件⟦1⟧'],
+  ['Give <span class="npc">Rian</span> ', 'Give ⟦0⟧ ⟦1⟧a letter⟦2⟧', '给⟦0⟧⟦1⟧信件⟦2⟧'],
+  [
+    'Talk to <span class="npc">Rian</span> for ',
+    'Talk to ⟦0⟧ for ⟦1⟧a letter⟦2⟧',
+    '与⟦0⟧交谈领取⟦1⟧信件⟦2⟧',
+  ],
+  [
+    'Talk to <span class="npc">Mila</span>, then give <span class="npc">Rian</span> ',
+    'Talk to ⟦0⟧, then give ⟦1⟧ ⟦2⟧a letter⟦3⟧',
+    '与⟦0⟧交谈，然后给⟦1⟧⟦2⟧信件⟦3⟧',
+  ],
+])('句尾的奖励仍是动作对象时保持完整指令 %s', async (action, expected, translation) => {
+  const row = `<div class="step-content">${action}<span class="reward-tag">a letter</span></div>`
+  const r = reader(
+    'domistae',
+    `<div class="index-container"><div class="step">${row}</div></div>`,
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">${translation}</t>`])
+    },
+  )
+  try {
+    await vi.waitFor(() => expect(r.bodies).toHaveLength(1))
+    expect(r.bodies[0]).toContain(expected)
+    await vi.waitFor(() => expect(document.querySelector('.reward-tag')?.textContent).toBe('信件'))
+    r.command('toggle')
+    expect(document.querySelector('.step-content')?.outerHTML).toBe(row)
   } finally {
     r.close()
   }
@@ -330,7 +446,7 @@ it('任务指令丢失动作时保留奖励和译文，只提示核对，不补�
     undefined,
     (prompt) => {
       const id = prompt.match(/<s id="([^"]+)">/)?.[1]
-      return replayFrames([`<t id="${id}">与⟦0⟧Rian⟦1⟧ ⟦2⟧技能宝石⟦3⟧</t>`])
+      return replayFrames([`<t id="${id}">与⟦0⟧</t>`])
     },
   )
   try {

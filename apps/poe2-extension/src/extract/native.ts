@@ -225,6 +225,14 @@ export class Paragraph extends Part {
   }
   private breaks: Element[]
   private portals = new Map<Element, Element>()
+  // 沿用强调标记的编号，只传角色，不附带属性或额外原文。
+  get taskTags() {
+    if (!this.host.matches('.step-content,.step')) return undefined
+    const tags = Array.from(this.styles.keys(), (el): 'npc' | 'reward' | '' =>
+      el.matches('.npc') ? 'npc' : el.matches('.reward-tag') ? 'reward' : '',
+    )
+    return tags.some(Boolean) ? tags : undefined
+  }
   constructor(
     readonly host: Element,
     readonly source: ChildNode[],
@@ -470,7 +478,12 @@ function paragraphParts(host: Element, known: Map<Text, Part>, site: Site) {
       // 编辑器会把链接间的空格包在独立的 strong 中，不应给空白生成强调标记。
       // 任务行用独立的 span 标记角色和奖励，保留这些标记并给出完整句子。
       const emphasis =
-        node && el && (el.children.length || !el.matches('span') || host.matches('.step-content'))
+        node &&
+        el &&
+        (el.children.length ||
+          !el.matches('span') ||
+          host.matches('.step-content') ||
+          (site === 'domistae' && el.matches('.npc,.reward-tag')))
       if (el && (el.children.length || emphasis) && (!node || styleLeaf(el) !== node)) return
       for (const n of nodes) {
         const old = known.get(n)
@@ -606,6 +619,7 @@ export function scanPage(
     const only =
       local ||
       el.matches(localRegion) ||
+      (site === 'domistae' && el.matches('.npc')) ||
       (site !== 'mobalytics' && el.matches(articleControls)) ||
       el.matches('a[data-tooltip],a[href*="poe2db"],a[href*="/skills/"],[data-gem],[data-item]')
     if (
@@ -689,6 +703,10 @@ export function scanPage(
     }
     if (!part.local) {
       if (part.text === 'Master of Arms') part.scope = masterAtArms ? 'ascendancy' : ''
+      continue
+    }
+    if (site === 'domistae' && part.node.parentElement?.closest('.npc')) {
+      part.scope = 'npc'
       continue
     }
     const card = part.node.parentElement?.closest(tooltipRegion)

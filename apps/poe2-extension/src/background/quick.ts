@@ -12,6 +12,7 @@ import {
   prepareBlock,
   type StatResult,
 } from '@poe2-tools/guide-core'
+import type { Paragraph } from '../extract/native'
 import type { ReadingTopic } from '../extract/reading-topic'
 import type { ControllerDeps, EngineHandle } from '../guide/controller'
 import { EngineError } from '../guide/engines/openai'
@@ -24,6 +25,7 @@ import { gameDetail } from './details'
 import { labels, mobLabel } from './labels'
 import { pool } from './pool'
 import { confirmSkills, reviewTerms } from './reader-terms'
+import { fixedName, taskLine } from './task-line'
 
 type Deps = Omit<ControllerDeps, 'extract' | 'view'>
 type Input = {
@@ -37,11 +39,15 @@ type Input = {
   inline?: boolean | 'fixed'
   context?: string
   topic?: ReadingTopic
+  taskTags?: Paragraph['taskTags']
 }
 // 有 retryLimit 表示已用掉一次自动补发机会，同时限制补发的批量。
 type Retry = { retryLimit: number; repairLinks?: boolean; rejectedEffort?: boolean }
+type ReaderBlock = PreparedBlock & { suffix?: string }
 type Task = Partial<Retry> & {
-  block: PreparedBlock
+  block: ReaderBlock
+  prior?: PreparedBlock | undefined
+  restoreCached?: ((s: string) => string) | undefined
   hash: string
   force: boolean
   previousHash?: string | undefined
@@ -66,7 +72,11 @@ export interface BatchTiming {
   completion: number | null
 }
 function isInlineToken(token: string) {
-  return /^〚[^〚〛]+〛$/.test(token)
+  return /^〚[^〚〛]+〛$/.test(token) || fixedName.test(token)
+}
+
+function inlineTags(block: PreparedBlock) {
+  return block.tokens.filter(isInlineToken).flatMap((s) => s.match(/〚[^〚〛]+〛/g) ?? [])
 }
 
 function inlineMarks(block: PreparedBlock) {
@@ -116,7 +126,7 @@ function readLinkRepair(value: string, block: PreparedBlock) {
 function validInline(block: PreparedBlock, text: string) {
   const fixed = block.context?.fingerprint === 'inline-fixed'
   if (!fixed && block.context?.fingerprint !== 'inline-v1') return true
-  const expected = block.tokens.filter(isInlineToken)
+  const expected = inlineTags(block)
   const actual = text.match(/〚[^〚〛]+〛/g) ?? []
   if (!fixed) {
     expected.sort()
@@ -224,12 +234,14 @@ export function runQuick(
     if (current.has(id)) send({ id, ...data })
   }
   const deliver = (
-    block: PreparedBlock,
+    block: ReaderBlock,
     text: string,
     origin: 'cache' | 'engine',
     issues?: Issue[],
   ) => {
-    emit(block.id, { type: 'text', origin, ...reviewTerms(block, text, issues) })
+    const result = reviewTerms(block, text, issues)
+    if (block.suffix) result.text += block.suffix
+    emit(block.id, { type: 'text', origin, ...result })
   }
   const local = labels(locale)
   let consecutiveFailures = 0
@@ -520,6 +532,8 @@ export function runQuick(
     for (const id of sorted()) {
       const t = pending.get(id)
       if (!t || (confirmed && !confirmed.tasks.has(t))) continue
+      // 任务的尾部奖励可能不同，正文相同的条目复用这一批的在途结果。
+      if (batch.some((row) => row.hash === t.hash)) continue
       const size = taskChars(t)
       // prepareBlock 已保护链接、强调边界、数值等。固定顺序额外占一个名额，
       // 只影响分批，不影响字数、用量确认或缓存。超长单段仍可独立发出。
@@ -567,12 +581,16 @@ export function runQuick(
         return false
       }
       const tasks = new Set<Task>()
+      // 确认覆盖每个位置，显示的段数和字符数按实际会送出的正文去重。
+      const outgoing = new Set<string>()
       let remainingChars = 0
       let retryCount = 0
       for (const id of sorted()) {
         const task = pending.get(id)
         if (!task) continue
         tasks.add(task)
+        if (outgoing.has(task.hash)) continue
+        outgoing.add(task.hash)
         remainingChars += taskChars(task)
         if (task.retryLimit) retryCount++
       }
@@ -582,7 +600,7 @@ export function runQuick(
         ticket,
         used,
         chars: remainingChars,
-        count: tasks.size,
+        count: outgoing.size,
         retryCount,
         provider: service.host ?? service.provider,
       })
@@ -610,7 +628,7 @@ export function runQuick(
         promise: new Promise((resolve) => finish.set(id, resolve)),
       })
     }
-    for (const join of readers.keys()) if (join !== joinShared) join()
+    for (const join of readers.keys()) join()
     const sample: BatchTiming = {
       count: batch.length,
       chars,
@@ -807,6 +825,7 @@ export function runQuick(
         id,
         text,
         local: only,
+        taskTags,
         context,
         topic: reading,
         inline,
@@ -830,6 +849,11 @@ export function runQuick(
         const equipment = only && site === 'mobalytics' && scope === 'equipment'
         const support = only && site === 'mobalytics' && scope === 'support'
         const key = text.toLowerCase()
+        if (only && scope === 'npc') {
+          const name = d.readerNames(`npc:${text}`)
+          emit(id, name ? { type: 'text', text: name, origin: 'dictionary' } : { type: 'skip' })
+          continue
+        }
         if (
           only &&
           site === 'mobalytics' &&
@@ -881,49 +905,80 @@ export function runQuick(
           emit(id, { type: text.length > 5000 ? 'failed' : 'skip', message: '原文过长' })
           continue
         }
-        const verbatim = inline
-          ? Array.from(
-              text.matchAll(/〚[^〚〛]+〛/g),
-              (m) => [m.index, m.index + m[0].length] as const,
-            )
-          : []
+        const line =
+          site === 'domistae' && taskTags && inline
+            ? taskLine(
+                text,
+                taskTags,
+                (s) => d.readerNames(`npc:${s}`) || s,
+                (s) => {
+                  const first = d.rewards(s)[0]
+                  if (first?.start === 0 && first.end === s.length) return first.zh
+                  return d.details(s) || local(s) || d.names(s.toLowerCase()) || s
+                },
+              )
+            : undefined
         const subject = typeof reading === 'string' ? reading : reading?.subject
-        const block = prepareBlock(
-          {
-            id,
-            text,
-            kind: 'paragraph',
-            verbatim: [...verbatim, ...rewards.map(({ start, end }) => [start, end] as const)],
-          },
-          d.matcher,
-          d.stats.resolve,
-        )
-        if (subject) block.topic = subject
-        protectGameNames(block)
-        const beforeReferences = block.terms
-        const refs =
-          typeof reading === 'object' ? confirmReferences(block, reading.references, d.matcher) : []
-        const topic = [subject, ...refs].filter(Boolean).join('，') || undefined
-        // 与代码、检索式或链接重叠时，只有完整独立的奖励才可以替换。
-        for (const { start, end, zh } of rewards) {
-          const i = block.protectedRanges.findIndex(([a, b]) => a === start && b === end)
-          if (i < 0) continue
-          block.restoreTokens ??= [...block.tokens]
-          block.restoreTokens[i] = zh
+        function prepareText(source: string, previous: boolean) {
+          const markers = inline
+            ? Array.from(
+                source.matchAll(/〚[^〚〛]+〛/g),
+                (m) => [m.index, m.index + m[0].length] as const,
+              )
+            : []
+          const replacements = previous
+            ? rewards
+            : [...(line?.people ?? []), ...rewards.filter(({ end }) => end <= source.length)]
+          const prepared: ReaderBlock = prepareBlock(
+            {
+              id,
+              text: source,
+              kind: 'paragraph',
+              verbatim: [
+                ...markers,
+                ...replacements.map(({ start, end }) => [start, end] as const),
+              ],
+            },
+            d.matcher,
+            d.stats.resolve,
+          )
+          if (subject) prepared.topic = subject
+          protectGameNames(prepared, previous ? undefined : locale)
+          const before = prepared.terms
+          const refs =
+            typeof reading === 'object'
+              ? confirmReferences(prepared, reading.references, d.matcher)
+              : []
+          // 只替换独立、完整命中的范围。不得覆盖相交的代码或检索式。
+          for (const { start, end, zh } of replacements) {
+            const i = prepared.protectedRanges.findIndex(([a, b]) => a === start && b === end)
+            if (i < 0) continue
+            prepared.restoreTokens ??= [...prepared.tokens]
+            prepared.restoreTokens[i] = zh
+          }
+          return { prepared, markers, before, refs }
         }
+        const {
+          prepared: block,
+          markers: verbatim,
+          before: beforeReferences,
+          refs,
+        } = prepareText(line?.instruction ?? text, false)
+        if (line?.suffix) block.suffix = line.suffix
+        const topic = [subject, ...refs].filter(Boolean).join('，') || undefined
         // 只剩一个受保护的原名（例如没有本服译名的完整阶级），无需付费翻译。
         if (block.protectedText === '⟦0⟧' && block.restoreTokens?.[0] === text) {
           emit(id, { type: 'skip' })
           continue
         }
-        if (inline) {
-          if (!verbatim.length || block.tokens.filter(isInlineToken).length !== verbatim.length) {
+        if (inline && (verbatim.length || !line?.suffix)) {
+          if (!verbatim.length || inlineTags(block).length !== verbatim.length) {
             emit(id, { type: 'failed', message: '无法保留行内链接' })
             continue
           }
           // 仅向模型解释真实链接。强调边界已经占位，再命名会诱使服务把它改写成格式标签。
           const entities = block.tokens.flatMap((token, i) =>
-            isInlineToken(token) && !/^〚[+-]\d+〛$/.test(token)
+            isInlineToken(token) && !fixedName.test(token) && !/^〚[+-]\d+〛$/.test(token)
               ? [{ placeholder: `⟦${i}⟧`, name: token.slice(1, -1) }]
               : [],
           )
@@ -946,7 +1001,7 @@ export function runQuick(
           fingerprint = block.context?.fingerprint,
         ) =>
           cacheKey({
-            text,
+            text: prepared.source,
             protectedText: prepared.protectedText,
             tokens: prepared.tokens,
             game: 'poe2',
@@ -972,10 +1027,27 @@ export function runQuick(
             ? 'inline-fixed'
             : block.context?.fingerprint
         const legacy: Promise<string>[] = []
+        let priorBlock: PreparedBlock | undefined
         if (!force && !retranslate) {
-          let prior = { ...block, terms: previousTerms(beforeReferences) }
+          // 任务标签和简写属性原先是普通正文。先按原范围验收旧缓存，再按新角色还原。
+          const old =
+            line || /\barmou?r applies to elemental\b/i.test(text)
+              ? prepareText(text, true)
+              : undefined
+          if (old) {
+            priorBlock = old.prepared
+            if (inline)
+              priorBlock.context = {
+                text: '[]',
+                fingerprint: inline === 'fixed' ? 'inline-fixed' : 'inline-v1',
+              }
+            priorBlock.terms = confirmSkills(priorBlock, skills)
+          }
+          const v13 = priorBlock ?? block
+          legacy.push(hashFor(v13, 'guide-v13', v13.context?.fingerprint))
+          let prior = { ...v13, terms: previousTerms(old?.before ?? beforeReferences) }
           prior.terms = confirmSkills(prior, skills)
-          legacy.push(hashFor(prior, 'guide-v12'))
+          legacy.push(hashFor(prior, 'guide-v12', v13.context?.fingerprint))
           // 更早的版本没有简称语境，不能让不同指代的段落互借旧译文。
           if (
             !refs.length &&
@@ -984,7 +1056,7 @@ export function runQuick(
               block.tokens.some((s) => /\b(?:AND|OR|NOT)\b|^[A-Z]{2}\//.test(s)))
           ) {
             prior = prepareBlock(
-              { id, text, kind: 'paragraph', verbatim },
+              { id, text, kind: 'paragraph', verbatim: old?.markers ?? verbatim },
               d.legacyMatcher,
               d.stats.resolve,
               'legacy-cache',
@@ -1011,6 +1083,8 @@ export function runQuick(
             Promise.all(legacy),
           ]).then(([hash, previousHash, legacyHashes]) => ({
             block,
+            prior: priorBlock,
+            restoreCached: line?.restoreCached,
             hash,
             previousHash,
             legacyHashes,
@@ -1054,6 +1128,21 @@ export function runQuick(
           for (const legacy of t.legacyHashes) {
             if (hit) break
             hit = await lookup(legacy)
+            if (hit && t.prior) {
+              const prior = validInline(t.prior, hit.text)
+                ? acceptCachedTranslation(t.prior, hit.text, hit.issues)
+                : undefined
+              if (!prior?.accepted) {
+                hit = null
+                continue
+              }
+              if (!t.restoreCached) {
+                if (!closed && epoch === gen && current.has(t.block.id))
+                  deliver(t.prior, prior.text, 'cache', prior.issues)
+                return
+              }
+              hit = { ...hit, text: t.restoreCached(prior.text) }
+            }
           }
           if (closed || epoch !== gen || !current.has(t.block.id)) return
           const checked =

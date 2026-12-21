@@ -13,6 +13,7 @@ export const sites = {
 } as const
 export type Site = keyof typeof sites
 export type ReaderScope =
+  | 'npc'
   | 'quest'
   | 'passive'
   | 'ascendancy'

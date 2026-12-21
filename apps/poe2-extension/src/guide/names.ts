@@ -6,6 +6,7 @@ import {
   protect,
 } from '@poe2-tools/guide-core'
 import { confirmLeague } from './references'
+import type { Locale } from './sites'
 
 // 只借用任务表和物品表的完整多词专名，不把单词和悬停说明扩散到正文。
 export function readerDictionary(dict: GuideDictionary): GuideDictionary {
@@ -51,7 +52,7 @@ export const equippedNames =
   /\b(?:[Uu]se|[Ee]quip|[Ss]ocket|[Ll]ink) ((?:[A-Z][a-z][\w'’-]* (?:of (?:the )?)?)+(?:[A-Z][a-z][\w'’-]*|[IV]+))\b/g
 
 // 用原有占位符和本服还原表固定名称，写回、缓存与划词共用同一份保护内容。
-export function protectGameNames(b: PreparedBlock) {
+export function protectGameNames(b: PreparedBlock, locale?: Locale) {
   confirmLeague(b)
   const ranges = [...b.protectedRanges]
   const values = new Map(ranges.map(([start], i) => [start, (b.restoreTokens ?? b.tokens)[i]]))
@@ -61,6 +62,19 @@ export function protectGameNames(b: PreparedBlock) {
     values.set(start, zh ?? b.source.slice(start, end))
   }
   const previous = ranges.length
+  // 装备说明常省略 Damage。只认完整短语的边界，不截断后面的异常状态、击中或完整天赋名。
+  if (locale) {
+    for (const m of b.source.matchAll(
+      /\barmou?r applies to elemental(?=$|[.,;:!?)}\]]|\s+(?:on|is|will|would|can)\b)/gi,
+    )) {
+      const end = m.index + m[0].length
+      if (
+        b.terms.some((t) => t.start < end && m.index < t.end && (t.start < m.index || t.end > end))
+      )
+        continue
+      add(m.index, end, locale === 'zh-TW' ? '護甲套用至元素傷害' : '护甲适用于元素伤害')
+    }
+  }
   // 装配动作后的多词名称必须整项命中。只命中其中一个词不能拆译。
   for (const m of b.source.matchAll(equippedNames)) {
     const name = m[1] as string

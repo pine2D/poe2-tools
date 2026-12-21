@@ -7,10 +7,20 @@ import { headingLevel } from './visibility'
 const weaponSet = /\bweapon sets?\b/i
 const supplies = /\b(?:waystones?|stockpile|inventory|supplies|restock|refill)\b/i
 const modifiers = /\b(?:affix(?:es)?|modifiers?|mods?|prefix(?:es)?|suffix(?:es)?)\b/i
+const comparison = /\bbefore and after[.!]?$/i
+const mapping =
+  /\b(?:mapping|map runs?|run(?:ning)? maps|waystone drops?|use (?:\w+ )?waystones?)\b/i
+const crafting = /\b(?:crafting|craft an?|recraft(?:ing)?)\b/i
+
+function activity(text: string) {
+  if (mapping.test(text) === crafting.test(text)) return ''
+  return mapping.test(text) ? '刷图前后' : '制作前后'
+}
 
 interface Section {
   headings: string[]
   previous: string
+  activity?: string
   names: Map<string, 'known' | 'conflict' | [Part, string][]>
 }
 
@@ -40,6 +50,11 @@ function topicFor(text: string, section: Section) {
   )
     return '仓库搜索'
   if (/\bslot in\b/i.test(text)) return equipmentTopic(evidence((s) => !!equipmentTopic(s)))
+  if (
+    comparison.test(text) &&
+    /^(?:count|check|compare|record|note|track|measure|log)\b/i.test(text)
+  )
+    return section.activity ?? ''
   return weaponSet.test(text) ? '武器组配置' : ''
 }
 
@@ -47,7 +62,9 @@ export function readingTopics(parts: readonly Part[]) {
   const topics = new Map<Part, ReadingTopic>()
   if (
     !parts.some(
-      (p) => !p.local && /\b(?:pool|slot in|weapon sets?|stash|stones?|overseers?)\b/i.test(p.text),
+      (p) =>
+        !p.local &&
+        /\b(?:pool|slot in|weapon sets?|stash|stones?|overseers?|before and after)\b/i.test(p.text),
     )
   )
     return topics
@@ -75,9 +92,11 @@ export function readingTopics(parts: readonly Part[]) {
       state.headings.length = level
       state.headings[level - 1] = text
       state.previous = ''
+      state.activity = ''
       state.names.clear()
       for (const title of state.headings) {
         if (!title) continue
+        if (mapping.test(title) || crafting.test(title)) state.activity = activity(title)
         for (const { name, full, conflict } of references) {
           if (conflict.test(title)) state.names.set(name, 'conflict')
           else if (full.test(title)) state.names.set(name, 'known')
@@ -85,6 +104,7 @@ export function readingTopics(parts: readonly Part[]) {
       }
       continue
     }
+    if (mapping.test(text) || crafting.test(text)) state.activity = activity(text)
     const subject = topicFor(text, state)
     if (subject) topics.set(part, subject)
     for (const { short, full, conflict, name } of references) {

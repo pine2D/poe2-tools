@@ -95,6 +95,7 @@ const names: Record<string, [string, string]> = {
   Equipment: ['装备', '裝備'],
   Gear: ['装备', '裝備'],
   'Skill Gems': ['技能宝石', '技能寶石'],
+  'Skill Gem': ['技能宝石', '技能寶石'],
   Skills: ['技能', '技能'],
   Gems: ['宝石', '寶石'],
   'Passive Tree': ['天赋树', '天賦樹'],

@@ -24,6 +24,7 @@ function fixture(
   usage?: { initial: number; save(n: number): void },
   locale: 'zh-CN' | 'zh-TW' = 'zh-CN',
   store = createMemoryStore({ capacityBytes: 1e6, now: () => 1 }),
+  site: 'domistae' | 'mobalytics' = 'mobalytics',
 ) {
   let send: (v: unknown) => void = () => {}
   let close = () => {}
@@ -153,7 +154,7 @@ function fixture(
       },
       random: () => 'R',
     }),
-    'mobalytics',
+    site,
     locale,
     usage,
   )
@@ -363,6 +364,224 @@ it('同段中的普通形容词与联盟简称混用时只确认完整名称', a
         id: 'a',
         text: '在标准联盟中使用 Standard 装备，在 Standard 继续游戏。',
       }),
+    )
+  } finally {
+    close()
+  }
+})
+
+it.each([
+  ['zh-CN', '护甲适用于元素伤害'],
+  ['zh-TW', '護甲套用至元素傷害'],
+] as const)(
+  '%s 装备属性省略 Damage 时保护完整含义，不拆词或覆盖后续限定',
+  async (locale, armor) => {
+    const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, locale)
+    try {
+      const items = [
+        {
+          id: 'a',
+          text: 'Look for Life or Armor Applies to Elemental on the chest.',
+          local: false,
+        },
+        { id: 'b', text: 'Get Armour applies to Elemental.', local: false },
+        { id: 'c', text: 'Armor applies to elemental ailments.', local: false },
+        { id: 'd', text: 'Search for `Armor Applies to Elemental`.', local: false },
+        { id: 'e', text: 'Armour applies to Elemental Damage and Deflection.', local: false },
+      ]
+      run.mockImplementation(async (input, emit) => {
+        for (const [, id] of (input[1]?.content ?? '').matchAll(/<s id="([^"]+)">/g))
+          emit(
+            '<t id="' +
+              id +
+              '">' +
+              (id === 'a' || id === 'b' || id === 'd' ? '优先考虑⟦0⟧。' : '请看说明。') +
+              '</t>',
+          )
+        return { finishReason: 'stop', usage: null }
+      })
+      send({ type: 'sync', ids: items.map((i) => i.id), items })
+      send({ type: 'start' })
+      await wait('text', 'e')
+      const inputs = run.mock.calls.map(([ms]) => ms[1]?.content).join('\n')
+      expect(inputs).toContain('Look for Life or ⟦0⟧ on the chest.')
+      expect(inputs).toContain('Get ⟦0⟧.')
+      expect(inputs).toContain('Armor applies to elemental ailments.')
+      expect(inputs).toContain('Armour applies to Elemental Damage and Deflection.')
+      for (const id of ['a', 'b'])
+        expect(messages).toHaveBeenCalledWith(
+          expect.objectContaining({ id, text: `优先考虑${armor}。` }),
+        )
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'd', text: '优先考虑`Armor Applies to Elemental`。' }),
+      )
+    } finally {
+      close()
+    }
+  },
+)
+
+it('旧任务缓存先通过原有格式检查，再把动作移到徽标前并恢复 NPC 原名', async () => {
+  const { send, wait, store, messages, run, close } = fixture(
+    5000,
+    false,
+    undefined,
+    undefined,
+    'zh-CN',
+    undefined,
+    'domistae',
+  )
+  try {
+    const text = 'Talk to 〚+0〛Rian〚-0〛 〚+1〛Uncut Skill Gem Lv5〚-1〛'
+    const tokens = ['〚+0〛', '〚-0〛', '〚+1〛', 'Uncut Skill Gem Lv5', '〚-1〛']
+    const restored = [...tokens]
+    restored[3] = '未切割的技能宝石（等级 5）'
+    const hash =
+      'domistae:' +
+      (await cacheKey({
+        text,
+        protectedText: 'Talk to ⟦0⟧Rian⟦1⟧ ⟦2⟧⟦3⟧⟦4⟧',
+        tokens,
+        game: 'poe2',
+        locale: 'zh-CN',
+        dictHash: JSON.stringify(['inline-fixed', [], [], restored]),
+        terms: [],
+        provider: 'native',
+        model: '',
+        params: '',
+        promptVersion: 'guide-v13',
+      }))
+    const previous = '与〚+0〛里安〚-0〛〚+1〛未切割的技能宝石（等级 5）〚-1〛交谈'
+    await store.putCached({ hash, text: previous, issues: [] })
+    const item = { id: 'a', local: false, text, inline: 'fixed', taskTags: ['npc', 'reward'] }
+    send({ type: 'sync', ids: ['a'], items: [item] })
+    await wait('text', 'a')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'a',
+        origin: 'cache',
+        text: '与〚+0〛Rian〚-0〛交谈 〚+1〛未切割的技能宝石（等级 5）〚-1〛',
+      }),
+    )
+    expect((await store.getCached(hash))?.text).toBe(previous)
+    expect(run).not.toHaveBeenCalled()
+    run.mockImplementationOnce(async (_, emit) => {
+      emit('<t id="b">和⟦0⟧对话</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    send({ type: 'sync', ids: ['b'], items: [{ ...item, id: 'b', retranslate: true }] })
+    send({ type: 'start' })
+    await wait('text', 'b')
+    expect(run).toHaveBeenCalledOnce()
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'b',
+        origin: 'engine',
+        text: '和〚+0〛Rian〚-0〛对话 〚+1〛未切割的技能宝石（等级 5）〚-1〛',
+      }),
+    )
+  } finally {
+    close()
+  }
+})
+it('同一条任务重复出现时，缓存只复用动作，两个不同的奖励分别保留', async () => {
+  const { send, wait, messages, run, close } = fixture(
+    5000,
+    false,
+    undefined,
+    undefined,
+    'zh-TW',
+    undefined,
+    'domistae',
+  )
+  try {
+    run.mockImplementation(async (_, emit) => {
+      emit('<t id="a">與⟦0⟧交談</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    const item = (id: string, reward: string) => ({
+      id,
+      text: `Talk to 〚+0〛Rian〚-0〛 〚+1〛${reward}〚-1〛`,
+      inline: 'fixed',
+      taskTags: ['npc', 'reward'],
+      local: false,
+    })
+    send({ type: 'sync', ids: ['a'], items: [item('a', 'Uncut Skill Gem Lv5')] })
+    send({ type: 'start' })
+    await wait('text', 'a')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'a',
+        text: '與〚+0〛Rian〚-0〛交談 〚+1〛未切割的技能寶石（等級 5）〚-1〛',
+      }),
+    )
+    send({ type: 'sync', ids: ['b'], items: [item('b', 'Another Badge')] })
+    await wait('text', 'b')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'b',
+        text: '與〚+0〛Rian〚-0〛交談 〚+1〛Another Badge〚-1〛',
+      }),
+    )
+    expect(run).toHaveBeenCalledOnce()
+  } finally {
+    close()
+  }
+})
+
+it.each([0, 4999])('同批不同奖励的两步只发送和计算一次动作（已用 %i）', async (initial) => {
+  const save = vi.fn()
+  const { send, wait, messages, run, close } = fixture(
+    5000,
+    false,
+    undefined,
+    { initial, save },
+    'zh-CN',
+    undefined,
+    'domistae',
+  )
+  try {
+    const items = ['First', 'Second'].map((reward, i) => ({
+      id: `b${i}`,
+      text: `Talk to 〚+0〛Rian〚-0〛 〚+1〛${reward}〚-1〛`,
+      inline: 'fixed',
+      taskTags: ['npc', 'reward'],
+      local: false,
+    }))
+    run.mockImplementation(async (input, emit) => {
+      for (const [, id] of (input[1]?.content ?? '').matchAll(/<s id="(.+?)">/g))
+        emit(`<t id="${id}">与⟦0⟧交谈</t>`)
+      return { finishReason: 'stop', usage: null }
+    })
+    send({ type: 'sync', ids: ['b0', 'b1'], items })
+    send({ type: 'start' })
+    const chars = 'Talk to 〚+0〛Rian〚-0〛'.length + '[]'.length
+    if (initial) {
+      await vi.waitFor(() =>
+        expect(messages).toHaveBeenCalledWith(
+          expect.objectContaining({ type: 'ask', count: 1, chars }),
+        ),
+      )
+      expect(run).not.toHaveBeenCalled()
+      send({
+        type: 'approve',
+        ticket: messages.mock.calls.find(([m]) => m.type === 'ask')?.[0].ticket,
+      })
+    }
+    await wait('text', 'b0')
+    await wait('text', 'b1')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'request', ids: ['b0'], chars }),
+    )
+    expect(save).toHaveBeenCalledExactlyOnceWith(initial + chars)
+    expect(
+      run.mock.calls
+        .map(([ms]) => ms[1]?.content)
+        .join('')
+        .match(/<s id=/g),
+    ).toHaveLength(1)
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'b1', text: '与〚+0〛Rian〚-0〛交谈 〚+1〛Second〚-1〛' }),
     )
   } finally {
     close()

@@ -37,6 +37,7 @@ interface Entry {
   pendingReward?: boolean
   skip?: boolean
   inline: boolean | 'fixed'
+  taskTags?: Paragraph['taskTags']
   context?: string
   topic: ReadingTopic
 }
@@ -493,7 +494,17 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
           ? [...new Set(p.text.match(/\b[A-Z][a-z]+\b/g))].filter((name) => skillNames.has(name))
           : []
       const topic = topics.get(p) ?? ''
-      const key = JSON.stringify([p.local, p.text, context, inline, p.gem, p.scope, topic])
+      const taskTags = site === 'domistae' && p instanceof Paragraph ? p.taskTags : undefined
+      const key = JSON.stringify([
+        p.local,
+        p.text,
+        context,
+        inline,
+        p.gem,
+        p.scope,
+        topic,
+        taskTags,
+      ])
       let entry = next.get(key)
       if (!entry) {
         entry = entries.get(key)
@@ -524,6 +535,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
             local: p.local,
             parts: [],
             inline,
+            taskTags,
             context,
             topic,
           }
@@ -580,18 +592,21 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       post({
         type: 'sync',
         ids: [...byId.keys()],
-        items: unsent.map(({ id, text, local, context, inline, gem, scope, skills, topic }) => ({
-          id,
-          ...(force && targetKeys && targetIds()?.includes(id) ? { retranslate: true } : {}),
-          text,
-          ...(skills.length ? { skills } : {}),
-          gem,
-          scope,
-          local,
-          context,
-          inline,
-          ...(topic ? { topic } : {}),
-        })),
+        items: unsent.map(
+          ({ id, text, local, context, inline, gem, scope, skills, topic, taskTags }) => ({
+            id,
+            ...(force && targetKeys && targetIds()?.includes(id) ? { retranslate: true } : {}),
+            text,
+            ...(skills.length ? { skills } : {}),
+            gem,
+            scope,
+            local,
+            context,
+            inline,
+            ...(topic ? { topic } : {}),
+            ...(taskTags ? { taskTags } : {}),
+          }),
+        ),
         force: force && !targetKeys,
       })
     }

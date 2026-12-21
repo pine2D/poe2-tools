@@ -916,6 +916,12 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 
 `data/l10n/guide/reader-names.{zh-CN,zh-TW}.json` 为 PoE 2 1.0 的 gray 人工核对表。按 PoE2DB 的 us、cn、tw 同页名称分别核对，逐项来源见文件内 sources。任务奖励、天赋章节的本地控件做全文匹配。任务表中完整的多词专名也用于攻略正文、链接与划词，不进入全局词库或 .build。Medallion 取巨人之谷场景。未确认的旧名不映射。无自动抓取，构建沿用 --no-gray 开关。
 
+### 任务标记和装备属性简写（2026-12-21）
+
+任务行沿用站点标明的人物和奖励边界。人名只接受本服专用的完整名称，缺项时保留原文，不从同名技能、装备或相近拼写推断。带等级的宝石仍查本服对应等级的完整名称。
+
+简写 Armour / Armor applies to Elemental 沿用 1.0 两服词典。依据为被动表 Armour applies to Elemental Damage and Deflection 和词缀表 #% of Armour also applies to Elemental Damage。简中用“护甲适用于元素伤害”，繁中用「護甲套用至元素傷害」。仅还原独立的省略表达，不补百分比、伤害类型或其他条件，未引入新的网页数据。
+
 ### 攻略中的模式、联盟和装备稀有度（2026-12-21）
 
 两服攻略手工表 `terms.{zh-CN,zh-TW}.json` 沿用 manual 层。简中参考[国服资讯中的角色迁移规则](https://news.17173.com/content/05232026/161637727.shtml)和[赛季统计](https://news.17173.com/content/06152026/155549116.shtml)，繁中参考[台服更新公告](https://pathofexile.tw/forum/view-thread/293372/filter-account-type/staff)。不同报道对赛季和联盟的称呼有差异，攻略统一采用“专家模式、标准联盟”和「專家模式、標準聯盟」，属于项目译法。仅同段有完整联盟名且语境明确时，才将 Standard 识别为该联盟的简称。

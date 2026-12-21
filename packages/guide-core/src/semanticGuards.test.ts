@@ -21,7 +21,7 @@ const check = (source: string, output: string, extra?: { entities?: [number, num
 
 describe('攻略提示词与语义定向护栏', () => {
   it('提示词和译后核对各自更新版本', () => {
-    expect(PROMPT_VERSION).toBe('guide-v13')
+    expect(PROMPT_VERSION).toBe('guide-v14')
     expect(CHECK_VERSION).toBe('guide-check-v7')
   })
   it.each([
