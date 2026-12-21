@@ -363,6 +363,7 @@ it('正文简称只引用本句、本节可确认的完整术语，不转发旁�
     const prompts = r.bodies.map((b) => JSON.parse(b).messages[1].content).join('\n')
     expect(prompts.match(/>Keep these stones\.<\/s>/g)).toHaveLength(2)
     expect(prompts.match(/stones 指 Waystone（引路石）/g)).toHaveLength(3)
+    expect(prompts.match(/^- stones → 引路石$/gm)).toHaveLength(3)
     expect(prompts).toMatch(
       /物资库存.*stones 指 Waystone（引路石）.*<\/context>\n<s [^>]+>Prefer stones with waystone drop chance \(⟦0⟧\)/,
     )
@@ -385,6 +386,7 @@ it('后文链接可确认本节指代，另一标题下的同名简称保持独�
     const prompts = r.bodies.map((b) => JSON.parse(b).messages[1].content).join('\n')
     expect(prompts.match(/>Stage Overseers\.<\/s>/g)).toHaveLength(2)
     expect(prompts.match(/Overseers 指 Overseer Tablet（霸主石板）/g)).toHaveLength(1)
+    expect(prompts.match(/^- Overseers → 霸主石板$/gm)).toHaveLength(1)
     expect(document.querySelector('a')?.textContent).toBe('霸主石板')
     expect(prompts).not.toContain('today.</context>')
   } finally {

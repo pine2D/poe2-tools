@@ -17,6 +17,7 @@ import type { ControllerDeps, EngineHandle } from '../guide/controller'
 import { EngineError } from '../guide/engines/openai'
 import { MAX_RETRY_WAIT_MS } from '../guide/engines/retry'
 import { protectGameNames, readerDictionary, readerRewards } from '../guide/names'
+import { confirmReferences } from '../guide/references'
 import type { Locale, ReaderScope, Site } from '../guide/sites'
 import type { SelectionPort } from './broker'
 import { gameDetail } from './details'
@@ -48,6 +49,9 @@ type Task = Partial<Retry> & {
 }
 type Result = { text: string; issues: Issue[] }
 const taskChars = ({ block }: Task) => block.source.length + (block.context?.text.length ?? 0)
+// v12 及以前只把简称放在语境中，模式术语也尚未进入词表。
+const previousTerms = (terms: PreparedBlock['terms']) =>
+  terms.filter((t) => !t.entryId.startsWith('kw:mode-') && !t.entryId.startsWith('ref:'))
 // 单批诊断只带计数与相对毫秒数，缺失值不推算，不收集正文、地址或请求头。
 export interface BatchTiming {
   count: number
@@ -884,14 +888,6 @@ export function runQuick(
             )
           : []
         const subject = typeof reading === 'string' ? reading : reading?.subject
-        const refs =
-          typeof reading === 'object'
-            ? reading.references.flatMap(([short, name]) => {
-                const zh = d.names(name.toLowerCase())
-                return zh ? [`${short} 指 ${name}（${zh}）`] : []
-              })
-            : []
-        const topic = [subject, ...refs].filter(Boolean).join('，') || undefined
         const block = prepareBlock(
           {
             id,
@@ -904,6 +900,10 @@ export function runQuick(
         )
         if (subject) block.topic = subject
         protectGameNames(block)
+        const beforeReferences = block.terms
+        const refs =
+          typeof reading === 'object' ? confirmReferences(block, reading.references, d.matcher) : []
+        const topic = [subject, ...refs].filter(Boolean).join('，') || undefined
         // 与代码、检索式或链接重叠时，只有完整独立的奖励才可以替换。
         for (const { start, end, zh } of rewards) {
           const i = block.protectedRanges.findIndex(([a, b]) => a === start && b === end)
@@ -971,14 +971,17 @@ export function runQuick(
           inline === true && verbatim.length > 1 && !/〚[+-]\d+〛/.test(text)
             ? 'inline-fixed'
             : block.context?.fingerprint
-        // 只为保护范围改变的段落补查旧键。简称语境不同的段落不能互借旧译文。
         const legacy: Promise<string>[] = []
-        if (!force && !retranslate && !refs.length) {
-          let prior = block
+        if (!force && !retranslate) {
+          let prior = { ...block, terms: previousTerms(beforeReferences) }
+          prior.terms = confirmSkills(prior, skills)
+          legacy.push(hashFor(prior, 'guide-v12'))
+          // 更早的版本没有简称语境，不能让不同指代的段落互借旧译文。
           if (
-            rewards.length ||
-            block.terms.some((t) => t.entryId.startsWith('item:')) ||
-            block.tokens.some((s) => /\b(?:AND|OR|NOT)\b|^[A-Z]{2}\//.test(s))
+            !refs.length &&
+            (rewards.length ||
+              block.terms.some((t) => t.entryId.startsWith('item:')) ||
+              block.tokens.some((s) => /\b(?:AND|OR|NOT)\b|^[A-Z]{2}\//.test(s)))
           ) {
             prior = prepareBlock(
               { id, text, kind: 'paragraph', verbatim },
@@ -987,15 +990,17 @@ export function runQuick(
               'legacy-cache',
             )
             protectGameNames(prior)
-            prior.terms = confirmSkills(prior, skills)
+            prior.terms = previousTerms(confirmSkills(prior, skills))
             if (
               prior.protectedText !== block.protectedText ||
               prior.tokens.length !== block.tokens.length
             )
               legacy.push(hashFor(prior, 'guide-v12'))
           }
-          for (const v of ['guide-v11', 'guide-v10', 'guide-v9'])
-            legacy.push(hashFor(prior, v, previousFormat))
+          if (!refs.length) {
+            for (const v of ['guide-v11', 'guide-v10', 'guide-v9'])
+              legacy.push(hashFor(prior, v, previousFormat))
+          }
         }
         tasks.push(
           Promise.all([

@@ -916,6 +916,12 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 
 `data/l10n/guide/reader-names.{zh-CN,zh-TW}.json` 为 PoE 2 1.0 的 gray 人工核对表。按 PoE2DB 的 us、cn、tw 同页名称分别核对，逐项来源见文件内 sources。任务奖励、天赋章节的本地控件做全文匹配。任务表中完整的多词专名也用于攻略正文、链接与划词，不进入全局词库或 .build。Medallion 取巨人之谷场景。未确认的旧名不映射。无自动抓取，构建沿用 --no-gray 开关。
 
+### 攻略中的模式、联盟和装备稀有度（2026-12-21）
+
+两服攻略手工表 `terms.{zh-CN,zh-TW}.json` 沿用 manual 层。简中参考[国服资讯中的角色迁移规则](https://news.17173.com/content/05232026/161637727.shtml)和[赛季统计](https://news.17173.com/content/06152026/155549116.shtml)，繁中参考[台服更新公告](https://pathofexile.tw/forum/view-thread/293372/filter-account-type/staff)。不同报道对赛季和联盟的称呼有差异，攻略统一采用“专家模式、标准联盟”和「專家模式、標準聯盟」，属于项目译法。仅同段有完整联盟名且语境明确时，才将 Standard 识别为该联盟的简称。
+
+装备稀有度沿用项目既有简繁词汇，分别核对[简中说明](https://poe2db.tw/cn/Item_Rarity)和[繁中说明](https://poe2db.tw/tw/Item_Rarity)。只在换装关系明确时提示 Rare 和 Unique 的含义，不导入网页数据或向通用词表添加这两个单词。
+
 ### 攻略中的石板与分级奖励（2026-12-21）
 
 - 沿用 PoE2DB（gray）的两服攻略名称表，按 us、cn、tw 的 Overseer_Tablet 页面核对完整名称。仅以完整名称及其规则复数匹配正文和链接，关闭 gray 时不加载。

@@ -11,7 +11,10 @@ import { createMemoryStore } from '../src/guide/store/memory'
 function manualNames(locale: string) {
   const path = resolvePath(import.meta.dirname, `../../../data/l10n/guide/terms.${locale}.json`)
   return JSON.parse(readFileSync(path, 'utf8'))
-    .entries.filter((t: { en: string }) => ['Tablet', 'Totem', 'Divine Orb'].includes(t.en))
+    .entries.filter(
+      (t: { en: string; id: string }) =>
+        t.id.startsWith('kw:mode-') || ['Tablet', 'Totem', 'Divine Orb'].includes(t.en),
+    )
     .map((t: object) => ({ ...t, tier: 'manual' }))
 }
 function fixture(
@@ -271,6 +274,143 @@ it.each(['zh-CN', 'zh-TW'] as const)(
     }
   },
 )
+
+it.each([
+  ['zh-CN', '专家模式', '标准联盟', '霸主石板'],
+  ['zh-TW', '專家模式', '標準聯盟', '總督碑牌'],
+] as const)(
+  '%s 只把指代明确的名称交给本段，保留代码和普通形容词',
+  async (locale, hardcore, standard, tablet) => {
+    const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, locale)
+    try {
+      const items = [
+        {
+          id: 'a',
+          text: 'Move from Hardcore to Standard League. Keep playing in Standard.',
+          local: false,
+        },
+        { id: 'b', text: 'Use a standard route. Standard gear is fine.', local: false },
+        {
+          id: 'c',
+          text: 'Stage Overseers.',
+          local: false,
+          topic: { subject: '', references: [['Overseers', 'Overseer Tablet']] },
+        },
+        {
+          id: 'd',
+          text: 'Try `Overseers`.',
+          local: false,
+          topic: { subject: '', references: [['Overseers', 'Overseer Tablet']] },
+        },
+      ]
+      run.mockImplementation(async (input, emit) => {
+        const outputs: Record<string, string> = {
+          a: '从 Hardcore 转入 Standard League，在 Standard 继续。',
+          b: '普通装备即可。',
+          c: '备好 Overseers。',
+          d: '查看⟦0⟧。',
+        }
+        for (const [, id] of (input[1]?.content ?? '').matchAll(/<s id="([^"]+)">/g))
+          if (id) emit(`<t id="${id}">${outputs[id]}</t>`)
+        return { finishReason: 'stop', usage: null }
+      })
+      send({ type: 'sync', ids: items.map((i) => i.id), items })
+      send({ type: 'start' })
+      await wait('text', 'd')
+      const prompts = run.mock.calls.map(([ms]) => ms[1]?.content).join('\n')
+      for (const [en, zh] of [
+        ['Hardcore', hardcore],
+        ['Standard League', standard],
+        ['Standard', standard],
+        ['Overseers', tablet],
+      ]) {
+        expect(prompts.split(`- ${en} → ${zh}`)).toHaveLength(2)
+      }
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'a',
+          text: `从${hardcore}转入${standard}，在${standard}继续。`,
+        }),
+      )
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'c', text: `备好${tablet}。` }),
+      )
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'd', text: '查看`Overseers`。' }),
+      )
+    } finally {
+      close()
+    }
+  },
+)
+
+it('同段中的普通形容词与联盟简称混用时只确认完整名称', async () => {
+  const { send, close, messages, run, wait } = fixture()
+  try {
+    const text = 'In Standard League, use Standard gear when playing in Standard.'
+    run.mockImplementationOnce(async (_, emit) => {
+      emit('<t id="a">在 Standard League 中使用 Standard 装备，在 Standard 继续游戏。</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    send({ type: 'sync', ids: ['a'], items: [{ id: 'a', text, local: false }] })
+    send({ type: 'start' })
+    await wait('text', 'a')
+    const prompt = run.mock.calls[0]?.[0][1]?.content ?? ''
+    expect(prompt).toContain('Standard League → 标准联盟')
+    expect(prompt).not.toContain('Standard →')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'a',
+        text: '在标准联盟中使用 Standard 装备，在 Standard 继续游戏。',
+      }),
+    )
+  } finally {
+    close()
+  }
+})
+
+it('只复用 v12 同指代的缓存，本地修正保留的简称，不给无关小节套上旧译名', async () => {
+  const { send, close, messages, wait, store, run } = fixture()
+  try {
+    const text = 'Stage Overseers.'
+    const hash = await cacheKey({
+      text,
+      protectedText: text,
+      tokens: [],
+      game: 'poe2',
+      locale: 'zh-CN',
+      dictHash: JSON.stringify([null, [], [], null, 'Overseers 指 Overseer Tablet（霸主石板）']),
+      terms: [],
+      provider: 'native',
+      model: '',
+      params: '',
+      promptVersion: 'guide-v12',
+    })
+    await store.putCached({ hash: `mobalytics:${hash}`, text: '备好 Overseers。', issues: [] })
+    send({
+      type: 'sync',
+      ids: ['a', 'b'],
+      items: [
+        {
+          id: 'a',
+          text,
+          local: false,
+          topic: { subject: '', references: [['Overseers', 'Overseer Tablet']] },
+        },
+        { id: 'b', text, local: false },
+      ],
+    })
+    send({ type: 'start' })
+    await wait('text', 'b')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'a', origin: 'cache', text: '备好霸主石板。' }),
+    )
+    expect(run).toHaveBeenCalledOnce()
+    expect(run.mock.calls[0]?.[0][1]?.content).not.toMatch(/Overseers →|<s id="a">/)
+  } finally {
+    close()
+  }
+})
 
 it('把换装误译为镶嵌时只标待核对，再次阅读命中缓存', async () => {
   const { send, close, messages, run, wait } = fixture()

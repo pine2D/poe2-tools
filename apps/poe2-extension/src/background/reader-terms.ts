@@ -26,7 +26,7 @@ export function confirmSkills(block: PreparedBlock, skills: readonly string[] = 
 
 // 整个英文名称一起核对。链接、代码、行内控件和较长的未知专名不能拆开替换。
 const namePattern =
-  /〚[^〚〛]+〛|(?:[\w-]+\.)+[a-zA-Z]{2,}(?:[/?#][^\s，。；、]*)?|(?<![\w@#/'’-])[A-Z][\w'’-]*(?:[ \t]+(?:(?:of|the|and|at|to|in|for)\s+)?[A-Z][\w'’-]*)*(?![\w/'’-])/g
+  /〚[^〚〛]+〛|(?:[\w-]+\.)+[a-zA-Z]{2,}(?:[/?#][^\s，。；、]*)?|(?:(?<=[\u3400-\u9fff]) +)?(?<![\w@#/'’-])[A-Z][\w'’-]*(?:[ \t]+(?:(?:of|the|and|at|to|in|for)\s+)?[A-Z][\w'’-]*)*(?![\w/'’-])(?: +(?=[\u3400-\u9fff]))?/g
 
 // 仅提示较长的多句原文。短指令、缩写、链接和自然合句不单凭句号数量判断。
 function possibleOmission(source: string, text: string) {
@@ -52,6 +52,7 @@ export function reviewTerms(block: PreparedBlock, text: string, checked?: Issue[
   const raw = text
   const { source, terms } = block
   const names = new Map<string, string>()
+  const scoped = new Set<string>()
   for (const t of terms) {
     if (source.slice(t.start, t.end) !== t.en) continue
     const className =
@@ -71,24 +72,29 @@ export function reviewTerms(block: PreparedBlock, text: string, checked?: Issue[
         (t.status === 'hint' &&
           /^Supports?:\s*$/i.test(source.slice(0, t.start)) &&
           /^\s*[-–—]/.test(source.slice(t.end))))
-    if (!className && t.kind !== 'gem' && t.status !== 'candidates') continue
-    const replacement = className || skill ? t.zh : ''
+    const scopedName =
+      t.status === 'confirmed' && (t.entryId.startsWith('ref:') || t.entryId.startsWith('kw:mode-'))
+    if (scopedName) scoped.add(t.en)
+    if (!className && !scopedName && t.kind !== 'gem' && t.status !== 'candidates') continue
+    const replacement = className || skill || scopedName ? t.zh : ''
     // 同一段内有不同含义时无法从译文恢复对应关系。
     names.set(t.en, names.has(t.en) && names.get(t.en) !== replacement ? '' : replacement)
   }
   let unresolved: string | undefined
   if (names.size) {
     const protectedRanges = findVerbatim(text)
-    text = text.replace(namePattern, (name, start: number) => {
+    text = text.replace(namePattern, (match, start: number) => {
+      const name = match.trim()
       if (
         !names.has(name) ||
-        protectedRanges.some(([a, b]) => start < b && a < start + name.length)
+        protectedRanges.some(([a, b]) => start < b && a < start + match.length)
       )
-        return name
+        return match
       const zh = names.get(name)
-      if (zh) return zh
+      // 仅收紧本地纠正简称和模式名时夹在两段汉字之间的空格。
+      if (zh) return scoped.has(name) ? zh : match.replace(name, () => zh)
       unresolved ??= name
-      return name
+      return match
     })
     // 译成了其他中文或被省略时也要能核对，不能靠猜测改写中文句子。
     for (const [name, zh] of names) if (zh && !text.includes(zh)) unresolved ??= name

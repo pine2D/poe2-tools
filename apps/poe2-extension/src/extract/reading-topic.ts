@@ -1,4 +1,5 @@
 import { equipmentTopic } from '@poe2-tools/guide-core'
+import { references } from '../guide/references'
 import type { Part } from './native'
 import { headingLevel } from './visibility'
 
@@ -13,21 +14,6 @@ interface Section {
   names: Map<string, 'known' | 'conflict' | [Part, string][]>
 }
 
-const references = [
-  {
-    short: /\bstones?\b/i,
-    full: /\bwaystones?\b/i,
-    conflict:
-      /\b(?:(?!waystones?\b)[a-z]+stones?|(?:soul|skill|spirit|precious|support) stones?|stone (?:tablets?|golems?))\b/i,
-    name: 'Waystone',
-  },
-  {
-    short: /\boverseers?\b(?!\s+tablets?\b)/i,
-    full: /\boverseer tablets?\b/i,
-    conflict: /\b(?:kill|defeat|fight|boss|monsters?)\b/i,
-    name: 'Overseer Tablet',
-  },
-]
 export type ReadingTopic = string | { subject: string; references: [string, string][] }
 
 function topicFor(text: string, section: Section) {

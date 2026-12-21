@@ -3,7 +3,7 @@ import { acceptCachedTranslation, acceptTranslation } from './accept'
 import { CHECK_VERSION, checkTranslation } from './check'
 import { createMatcher } from './matcher'
 import { prepareBlock } from './prepare'
-import { PROMPT_VERSION, SYSTEM_PROMPT } from './prompt'
+import { buildMessages, PROMPT_VERSION, SYSTEM_PROMPT } from './prompt'
 
 const matcher = createMatcher({
   schemaVersion: 1,
@@ -20,9 +20,95 @@ const check = (source: string, output: string, extra?: { entities?: [number, num
   checkTranslation(prepare(source, extra), output, { missing: [], duplicated: [] }, 'stop')
 
 describe('攻略提示词与语义定向护栏', () => {
-  it('提示词版本为 guide-v12，检查规则为 guide-check-v6', () => {
-    expect(PROMPT_VERSION).toBe('guide-v12')
-    expect(CHECK_VERSION).toBe('guide-check-v6')
+  it('提示词和译后核对各自更新版本', () => {
+    expect(PROMPT_VERSION).toBe('guide-v13')
+    expect(CHECK_VERSION).toBe('guide-check-v7')
+  })
+  it.each([
+    ['zh-CN', '稀有', '传奇'],
+    ['zh-TW', '稀有', '傳奇'],
+  ] as const)('%s 仅为明确的换装路线说明前后稀有度', (locale, rare, unique) => {
+    const block = prepare('Wear a rare helmet until you can slot in a unique one.')
+    const other = { ...prepare('Rare monsters have unique attacks.'), id: 'g2' }
+    const prompt = buildMessages([block, other], 'end', locale)[1]?.content ?? ''
+    expect(prompt.split('段号 g2')[0]).toContain(`Rare → ${rare}`)
+    expect(prompt.split('段号 g2')[0]).toContain(`Unique → ${unique}`)
+    expect(prompt.split('段号 g2')[1]).not.toMatch(/Rare →|Unique →/)
+    expect(SYSTEM_PROMPT).toContain('叠满')
+  })
+  it.each([
+    'Do not replace a rare helmet with a unique one.',
+    'Never swap a unique ring for a rare ring.',
+    'You should not replace a rare ring with a unique ring.',
+    'Should I replace a rare ring with a unique ring?',
+    'Avoid replacing a rare ring with a unique ring.',
+  ])('不为否定或不确定操作添加换装路线 %s', (source) => {
+    expect(buildMessages([prepare(source)], 'end')[1]?.content).not.toContain('换装顺序')
+    expect(check(source, '请保留原来的稀有装备。')).toEqual([])
+  })
+  it.each([
+    [
+      'Run a Rare Body Armor until you can slot in one of the Unique Ones.',
+      '先穿稀有胸甲，再换上稀有装。',
+      '换上暗金胸甲前，先穿稀有胸甲。',
+    ],
+    [
+      'Replace a unique helmet with a rare helmet.',
+      '用稀有头盔过渡，再换上传奇头盔。',
+      '先戴傳奇頭盔，之後換上稀有頭盔。',
+    ],
+    [
+      'Use a rare ring until you can equip a unique one.',
+      '先戴传奇戒指，再换上稀有戒指。',
+      '先用稀有戒指，再换上传奇戒指。',
+    ],
+  ])('稀有度缺失或换装目标相反时保留译文并提示 %s', (source, bad, good) => {
+    const block = prepare(source)
+    const issues = expect.arrayContaining([
+      expect.objectContaining({ detail: expect.stringContaining('稀有度') }),
+    ])
+    expect(acceptTranslation(block, bad, 'stop')).toMatchObject({ accepted: true, issues })
+    expect(acceptCachedTranslation(block, bad, [])).toMatchObject({ accepted: true, issues })
+    expect(check(source, good)).toEqual([])
+  })
+  it.each([
+    [
+      'Use the skill to get Frenzy Charges, then attack to maximize DPS.',
+      '先用技能叠满狂怒球，再攻击以最大化输出。',
+      '叠满',
+    ],
+    ['Gain Power Charges.', '將暴擊球疊滿。', '叠满'],
+    ['Pick up the shards.', '拾取全部碎片。', '全部'],
+    ['Equip the boots.', '必须穿上靴子。', '必须'],
+    ['Get 3 charges.', '获得至少 3 个球。', '至少'],
+    ['Use the skill on bosses.', '僅限對頭目使用此技能。', '仅限'],
+  ])('新增了原句没有的限制时只提示核对 %s', (source, bad, condition) => {
+    const block = prepare(source)
+    const issues = expect.arrayContaining([
+      expect.objectContaining({ detail: expect.stringContaining(condition) }),
+    ])
+    expect(acceptTranslation(block, bad.replace('3', '⟦0⟧'), 'stop')).toMatchObject({
+      accepted: true,
+      issues,
+    })
+    expect(acceptCachedTranslation(block, bad, [])).toMatchObject({ accepted: true, issues })
+  })
+  it.each([
+    ['Use a rare ring or a unique one.', '稀有或暗金戒指均可。'],
+    ['Replace rare monsters with unique bosses.', '将稀有怪替换成首领。'],
+    ['Gain maximum Frenzy Charges.', '叠满狂怒球。'],
+    ['Use the skill until your charges are full.', '使用技能直到球叠满。'],
+    ['Collect every shard.', '收集全部碎片。'],
+    ['You need to equip the boots.', '必须穿上靴子。'],
+    ['Get 3+ charges.', '至少获得 3 个球。'],
+    ['Get at least 3 charges.', '至少获得 3 个球。'],
+    ['Use it on bosses only.', '仅限首领战使用。'],
+    ['Use it to get charges.', '只需用它获得球，无需叠满。'],
+    ['Use the skill to get charges.', '使用技能获得球，叠加越多越好。'],
+    ['Use `全部` as your filter.', '用 `全部` 作为筛选词。'],
+    ['This is a unique choice for a rare encounter.', '这是一次罕见遭遇中的独特选择。'],
+  ])('条件有依据、否定或对象不清时不提示 %s', (source, good) => {
+    expect(check(source, good)).toEqual([])
   })
   it.each([
     [

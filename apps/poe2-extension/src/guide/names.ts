@@ -5,6 +5,7 @@ import {
   type PreparedBlock,
   protect,
 } from '@poe2-tools/guide-core'
+import { confirmLeague } from './references'
 
 // 只借用任务表和物品表的完整多词专名，不把单词和悬停说明扩散到正文。
 export function readerDictionary(dict: GuideDictionary): GuideDictionary {
@@ -51,6 +52,7 @@ export const equippedNames =
 
 // 用原有占位符和本服还原表固定名称，写回、缓存与划词共用同一份保护内容。
 export function protectGameNames(b: PreparedBlock) {
+  confirmLeague(b)
   const ranges = [...b.protectedRanges]
   const values = new Map(ranges.map(([start], i) => [start, (b.restoreTokens ?? b.tokens)[i]]))
   const add = (start: number, end: number, zh?: string) => {

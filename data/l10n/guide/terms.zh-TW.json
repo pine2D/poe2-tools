@@ -1,13 +1,43 @@
 {
   "_meta": {
     "tier": "manual",
-    "source": "按本服交易站词缀、静态通货、天赋、宝石与 Keywords 人工审校，攻略俗语为项目译法。",
+    "source": "按本服交易站词缀、静态通货、天赋、宝石与 Keywords 人工审校。攻略俗语、模式与联盟名称为项目译法，依据见 docs/data-sources.md。",
     "gameVersion": "1.0",
-    "reviewedAt": "2026-12-16",
+    "reviewedAt": "2026-12-21",
     "locale": "zh-TW"
   },
   "exclude": ["Reduced Attribute Requirements"],
   "entries": [
+    {
+      "id": "kw:mode-hardcore",
+      "en": "Hardcore",
+      "zh": "專家模式",
+      "kind": "keyword"
+    },
+    {
+      "id": "kw:mode-hardcore-mode",
+      "en": "Hardcore Mode",
+      "zh": "專家模式",
+      "kind": "keyword"
+    },
+    {
+      "id": "kw:mode-standard-mode",
+      "en": "Standard Mode",
+      "zh": "標準模式",
+      "kind": "keyword"
+    },
+    {
+      "id": "kw:mode-standard-league",
+      "en": "Standard League",
+      "zh": "標準聯盟",
+      "kind": "keyword"
+    },
+    {
+      "id": "kw:mode-hardcore-league",
+      "en": "Hardcore League",
+      "zh": "專家聯盟",
+      "kind": "keyword"
+    },
     {
       "id": "kw:life",
       "en": "Life",

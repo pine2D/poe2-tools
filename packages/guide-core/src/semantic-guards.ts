@@ -83,6 +83,98 @@ function conflictingAction(block: PreparedBlock, output: string) {
   }
 }
 
+// 只认同类装备之间有明确方向的替换。one/ones 承接前面的装备，不能把怪物或词缀当装备。
+const swapPair =
+  /\b(rare|unique)\s+((?:body )?armou?r|helmets?|boots|gloves|rings?|amulets?|belts?|shields?|weapons?|gear|chests?)\b([^.!?;\n]{1,100}?)\b(rare|unique)\s+(ones?|\2)\b/i
+export function equipmentChange(block: PreparedBlock) {
+  const source = block.protectedText
+  const pair = swapPair.exec(source)
+  if (!pair || equipmentTopic(source) === '插槽镶嵌') return
+  // 比较、否定和询问不构成换装建议，不能反过来给出肯定的先后顺序。
+  if (
+    /\b(?:not|never|avoid|without|instead of|rather than|whether|unless)\b|n['’]t\b|\?/i.test(
+      source,
+    )
+  )
+    return
+  const from = pair[1]?.toLowerCase()
+  const between = pair[3] ?? ''
+  if (from === pair[4]?.toLowerCase()) return
+  const replacing =
+    /\b(?:replace|swap|upgrade|switch)(?:\s+from)?(?:\s+(?:an?|the|your))?\s*$/i.test(
+      source.slice(0, pair.index),
+    )
+  if (
+    !/\buntil\b.{0,60}\b(?:slot in|equip|wear|use|put on|swap to|switch to|upgrade to)\b/i.test(
+      between,
+    ) &&
+    !(replacing && /\b(?:with|for|to)\b/i.test(between))
+  )
+    return
+  return from === 'rare' ? 'toUnique' : 'toRare'
+}
+
+function changedRarity(block: PreparedBlock, output: string) {
+  const direction = equipmentChange(block)
+  if (!direction) return false
+  const rare = /稀有|[黄黃][装裝]/
+  const unique = /[传傳]奇|暗金|[独獨]特/
+  if (!rare.test(output) || !unique.test(output)) return true
+  // 中文可以把目标提前，只核对“换上”明确指向的对象，不按两词出现次序判断。
+  const goals = [
+    ...output.matchAll(
+      /(?:[换換][成上為为]|改用|升[级級][为為成到])\s*(?:一件|一枚|一[双雙])?(稀有|[黄黃][装裝]|[传傳]奇|暗金|[独獨]特)/g,
+    ),
+  ]
+  return goals.length === 1 && !(direction === 'toUnique' ? unique : rare).test(goals[0]?.[1] ?? '')
+}
+
+// 仅核对操作句中凭空增加的强限制。原文已有对应条件或表意不清时，宁可不提示。
+const restrictions: readonly [RegExp, RegExp, string][] = [
+  [/[叠疊][满滿]/, /\b(?:full(?:y)?|max(?:imum)?|cap(?:ped)?|fill|all)\b/i, '叠满'],
+  [/全部/, /\b(?:all|every(?:thing|one)?|each|entire|both|remaining|rest)\b/i, '全部'],
+  [
+    /必[须須]/,
+    /\b(?:must|need\w*|require\w*|mandatory|essential|always|ensure|have to|make sure|only)\b/i,
+    '必须',
+  ],
+  [
+    /至少/,
+    /\b(?:at least|minimum|min|no (?:less|fewer) than|or (?:more|higher|above)|at or above)\b|>=|≥/i,
+    '至少',
+  ],
+  [
+    /[仅僅]限|只能/,
+    /\b(?:only|just|solely|exclusively|limited to|restricted to|except)\b/i,
+    '仅限',
+  ],
+]
+
+function addedRestriction(block: PreparedBlock, output: string) {
+  const source = block.protectedText
+  if (
+    !/\b(?:use|gain|get|build|generate|collect|pick up|take|equip|wear|socket|assign|cast|kill|defeat|spend|place|keep|attack)\b/i.test(
+      source,
+    )
+  )
+    return
+  // 恢复后的代码、检索词、链接和本地名称不属于译者增加的条件。
+  for (const token of block.restoreTokens ?? block.tokens)
+    if (/[\u3400-\u9fff]/.test(token)) output = output.replace(token, ' ')
+  for (const [constraint, evidence, label] of restrictions) {
+    const hit = constraint.exec(output)
+    if (!hit || evidence.test(source)) continue
+    if (
+      /(?:不|无|無|无需|無須|不必|不用|不需要|不需|不要|不能|未|没|沒|避免|并非|並非)\s*$/.test(
+        output.slice(0, hit.index),
+      )
+    )
+      continue
+    if (label === '至少' && block.tokens.some((v) => /\d\+$/.test(v))) continue
+    return label
+  }
+}
+
 /** 原文包含怪群/稀有怪密度短语，但译文丢失密度语义（常见于与“稀有度”混淆）。 */
 export function hasMissingDensity(block: PreparedBlock, output: string): boolean {
   return DENSITY_PHRASE.test(block.protectedText) && !DENSITY_ZH.test(output)
@@ -108,6 +200,11 @@ export function semanticGuardIssues(block: PreparedBlock, output: string): Issue
   const conflict = conflictingAction(block, output)
   if (conflict)
     issues.push({ kind: 'term-missing', detail: `原文涉及${conflict}，请核对译文中的操作` })
+  if (changedRarity(block, output))
+    issues.push({ kind: 'term-missing', detail: '请核对更换前后的装备稀有度' })
+  const restriction = addedRestriction(block, output)
+  if (restriction)
+    issues.push({ kind: 'term-missing', detail: `请核对原文是否有“${restriction}”的要求` })
   if (hasMissingDensity(block, output)) {
     issues.push({
       kind: 'term-missing',
