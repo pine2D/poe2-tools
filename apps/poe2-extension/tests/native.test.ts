@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { Pool } from '../src/background/pool'
-import { scanPage } from '../src/extract/native'
+import { Paragraph, scanPage } from '../src/extract/native'
 import { originalSelection } from '../src/extract/original'
 import { guideSite } from '../src/guide/sites'
 
@@ -256,7 +256,7 @@ it('保留行内控件，整句翻译后可重扫、还原，拒绝缺标和阶�
   expect(group.write('旧译〚Gem Enthusiast〛')).toBe(false)
 })
 
-it('两件装备的链接保持原位，拒绝换序，原站追加文字后仍能还原', () => {
+it('两个普通链接可移动，恢复点击目标、原节点和后来追加的文字', () => {
   document.body.innerHTML =
     '<main><section><h2>Equipment</h2><p>Replace <a href="#a">Alpha</a> with <a href="#b">Beta</a></p></section></main>'
   const p = document.querySelector('p')
@@ -271,15 +271,65 @@ it('两件装备的链接保持原位，拒绝换序，原站追加文字后仍�
   }
   const group = scanPage(document, 'mobalytics', new Map()).find((x) => !x.local)
   if (!group) throw Error('未找到正文')
-  expect(group.write('用〚Beta〛替换〚Alpha〛。')).toBe(false)
+  expect(group.write('用〚Beta〛替换〚Alpha〛。')).toBe(true)
+  expect(p.textContent).toBe('用Beta替换Alpha。')
+  expect(p.querySelectorAll('a')[1]).toBe(link)
   expect(group.write('把〚Alpha〛替换成〚Beta〛。')).toBe(true)
   expect(p.textContent).toBe('把Alpha替换成Beta。')
   expect(p.querySelectorAll('a')[0]).toBe(link)
   link.click()
   expect(clicked).toBe(true)
+  expect(group.write('用〚Beta〛替换〚Alpha〛。')).toBe(true)
   p.append(' Use a staff.')
   group.restore()
   expect(p.innerHTML).toBe(`${before} Use a staff.`)
+})
+
+it.each(['data-tooltip', 'data-lexical-text', 'role="button"'])(
+  '交互节点 %s 不参与链接换序',
+  (attr) => {
+    document.body.innerHTML = `<main><section><h2>Equipment</h2><p>Try <a ${attr} href="#a">Alpha</a> and <a href="#b">Beta</a>.</p></section></main>`
+    const p = document.querySelector('p')
+    if (!p) throw Error('未找到交互段落')
+    const html = p.innerHTML
+    const group = scanPage(document, 'mobalytics', new Map()).find((x) => !x.local)
+    if (group instanceof Paragraph) expect(group.write('先用〚Beta〛再用〚Alpha〛。')).toBe(false)
+    expect(p.innerHTML).toBe(html)
+  },
+)
+
+it.each(['原文顺序', '译文顺序', '只改文字'])('宿主复用链接重写指令时保留新顺序，%s', (mode) => {
+  document.body.innerHTML =
+    '<main><section><h2>Equipment</h2><p>Replace <a href="#a">Alpha</a> with <a href="#b">Beta</a>.</p></section></main>'
+  const p = document.querySelector('p')
+  const [a, b] = document.querySelectorAll('p a')
+  if (!p || !a || !b) throw Error('未找到指令链接')
+  const parts = scanPage(document, 'mobalytics', new Map())
+  const group = parts.find((item) => item instanceof Paragraph)
+  expect(group?.write('用〚Beta〛替换〚Alpha〛。')).toBe(true)
+  if (mode === '只改文字') {
+    const [first, , middle, , last] = p.childNodes
+    if (!first || !middle || !last) throw Error('指令文字不完整')
+    first.textContent = 'New '
+    middle.textContent = ' instead of '
+    last.textContent = '!'
+  } else {
+    const same = mode === '译文顺序'
+    p.replaceChildren('New ', same ? b : a, ' instead of ', same ? a : b)
+  }
+  const next = p.innerHTML
+  scanPage(document, 'mobalytics', new Map(parts.map((t) => [t.node, t])))
+  expect(p.innerHTML).toBe(next)
+})
+
+it('同名不同目标的链接维持原顺序，不能挪动到另一操作', () => {
+  document.body.innerHTML =
+    '<main><section><h2>Equipment</h2><p>Use <a href="#a">Blue</a> with <a href="#b">Red</a>, then <a href="#c">Blue</a>.</p></section></main>'
+  const group = scanPage(document, 'mobalytics', new Map()).find(
+    (item) => item instanceof Paragraph,
+  )
+  expect(group?.fixed).toBe(true)
+  expect(group?.write('先用〚Blue〛和〚Blue〛，再用〚Red〛。')).toBe(false)
 })
 
 it('两服动态按钮和属性保留原数值', async () => {

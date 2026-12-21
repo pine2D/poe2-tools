@@ -543,6 +543,12 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       return
     }
     const changed = next.size !== entries.size || fresh.length > 0
+    // 上限提示出现后、后台收到同步前，旧按钮也不能再确认已变化的范围。
+    const expanded = !targetKeys && fresh.some((e) => !e.local)
+    if (expanded && ticket !== undefined) {
+      ticket = undefined
+      message = ''
+    }
     entries = next
     byId.clear()
     for (const e of entries.values()) {
@@ -597,6 +603,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       post({ type: 'start' })
     }
     update()
+    return expanded
   }
   let settling = false
   let delay = 0,
@@ -851,6 +858,8 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       }
       if (m.type === 'ask') {
         if (!active || original || !Number.isSafeInteger(m.ticket)) return
+        // 页面可能还有一轮合并扫描待执行，先核对新挂载的正文再展示费用。
+        if (scan() || !active || localOnly) return
         ticket = m.ticket
         offer = {
           ticket,

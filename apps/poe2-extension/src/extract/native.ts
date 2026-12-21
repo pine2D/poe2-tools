@@ -146,30 +146,82 @@ export class Part {
     this.written = null
   }
 }
-// 多层强调只接收通向同一个文本节点的单支结构。重扫时也要核对新增的控件和隐藏层。
+// 只有一个文字分支时，异步挂载的空图标不改变整句的边界。其他文字和控件仍要分开。
 const inlineStyle = 'span,strong,b,i,em,mark'
-function styleLeaf(wrapper: Element, text: Text) {
+function styleLeaf(wrapper: Element): Text | undefined {
   let el = wrapper
-  while (el.childNodes.length === 1) {
-    if (el.firstChild === text) return true
-    const next = el.firstElementChild
+  for (;;) {
     if (
-      !next?.matches(inlineStyle) ||
-      excluded(next, ignore) ||
-      next.matches('[data-tooltip],[data-item],[data-gem]')
+      !el.matches(inlineStyle) ||
+      excluded(el, ignore) ||
+      el.matches('[data-tooltip],[data-item],[data-gem],[role],[tabindex]')
     )
-      return false
+      return
+    let next: ChildNode | undefined
+    for (const child of el.childNodes) {
+      if (
+        child instanceof Element &&
+        child.tagName === 'SPAN' &&
+        !child.hasChildNodes() &&
+        !child.matches(
+          '[role],[tabindex],[data-tooltip],[data-item],[data-gem],[data-lexical-decorator]',
+        )
+      )
+        continue
+      if (next) return
+      next = child
+    }
+    if (next instanceof Text) return next
+    if (!(next instanceof Element)) return
     el = next
   }
-  return false
 }
 
-// 原链接、强调和图标必须留在原位。宿主随时可能插入新节点，重排后无法可靠还原。
+// 只移动由裸文字和普通链接组成的段落。同名链接恢复后只剩名称，目标不同就不能换位。
+function movableLinks(host: Element, source: ChildNode[], links: Map<Element, Part>) {
+  if (links.size < 2 || host.closest('[data-lexical-editor],[contenteditable]')) return false
+  const targets = new Map<string, string>()
+  for (const n of source) {
+    if (n.nodeType === 3) continue
+    const link = links.get(n as Element)
+    if (
+      !link ||
+      !(n instanceof HTMLAnchorElement) ||
+      n.childNodes.length !== 1 ||
+      n.firstChild !== link.node ||
+      !n.getAttribute('href') ||
+      n.getAttributeNames().some((k) => !['href', 'class', 'title', 'rel', 'target'].includes(k))
+    )
+      return false
+    const target = targets.get(link.text)
+    if (target !== undefined && target !== n.href) return false
+    targets.set(link.text, n.href)
+  }
+  return true
+}
+
+// 临时标记只占原链接的位置，不清空段落，不重建节点，也不把已被宿主移走的节点拉回来。
+function placeLinks(host: Element, from: Element[], to: Element[]) {
+  if (from.some((el) => el.parentNode !== host)) return
+  const slots = from.map((el, i) => {
+    if (el === to[i]) return undefined
+    const slot = host.ownerDocument.createTextNode('')
+    el.replaceWith(slot)
+    return slot
+  })
+  for (const [i, el] of to.entries()) slots[i]?.replaceWith(el)
+}
+
 export class Paragraph extends Part {
   private output = new Map<Text, string>()
   private order: ChildNode[]
+  private readonly movable: boolean
+  private moved?: Element[] | undefined
   get fixed() {
-    return this.portals.size > 0 || this.breaks.length > 0 || this.links.size + this.styles.size > 1
+    return (
+      !this.movable &&
+      (this.portals.size > 0 || this.breaks.length > 0 || this.links.size + this.styles.size > 1)
+    )
   }
   private breaks: Element[]
   private portals = new Map<Element, Element>()
@@ -183,6 +235,7 @@ export class Paragraph extends Part {
     first: Text,
   ) {
     super(first, false, text)
+    this.movable = movableLinks(host, source, links)
     this.breaks = Array.from(host.querySelectorAll(`:scope > ${innerBreak}`))
     this.order = source
     for (const el of links.keys()) {
@@ -210,7 +263,8 @@ export class Paragraph extends Part {
       [...this.host.children].every((e) => !excluded(e, ignore)) &&
       this.host.childNodes.length === this.order.length &&
       this.order.every((n, i) => this.host.childNodes[i] === n) &&
-      [...this.styles].every(([wrapper, text]) => styleLeaf(wrapper, text)) &&
+      (!this.movable || movableLinks(this.host, this.source, this.links)) &&
+      [...this.styles].every(([wrapper, text]) => styleLeaf(wrapper) === text) &&
       [...this.prose].every(
         ([n, t]) => this.host.contains(n) && n.data === (this.output.get(n) ?? t),
       ) &&
@@ -278,7 +332,7 @@ export class Paragraph extends Part {
         this.styles.has(n as Element) ||
         this.breaks.includes(n as Element)
       ) {
-        if (anchors[gap] !== n) return false
+        if (!this.movable && anchors[gap] !== n) return false
         gap++
         continue
       }
@@ -289,6 +343,13 @@ export class Paragraph extends Part {
       }
     }
     this.restore()
+    if (this.movable) {
+      const original = [...this.links.keys()]
+      if (anchors.some((a, i) => a !== original[i])) {
+        placeLinks(this.host, original, anchors)
+        this.moved = anchors
+      }
+    }
     for (const n of this.prose.keys()) this.output.set(n, '')
     for (const [el, node] of this.styles) this.output.set(node, styled.get(el) ?? '')
     for (let i = 0; i <= anchors.length; i++) {
@@ -328,6 +389,26 @@ export class Paragraph extends Part {
   }
   override restore() {
     if (this.written === null) return
+    if (this.moved) {
+      // 宿主可能原地改写整段，也可能只在段尾追加文字。只还原连续且仍保留译文的原节点。
+      const start = Array.from(this.host.childNodes).findIndex((child) => child === this.order[0])
+      if (
+        start >= 0 &&
+        this.order.every((n, i) => this.host.childNodes[start + i] === n) &&
+        [...this.output].every(([n, t]) => n.data === t) &&
+        [...this.links].every(([el, p]) => el.firstChild === p.node && p.valid())
+      )
+        placeLinks(this.host, this.moved, [...this.links.keys()])
+      this.moved = undefined
+    }
+    // 原站加图标时可能把当前译文复制到新文字节点。只在原容器、唯一文字且内容吻合时撤回。
+    for (const [wrapper, previous] of this.styles) {
+      if (wrapper.parentElement !== this.host || wrapper.contains(previous)) continue
+      const leaf = styleLeaf(wrapper)
+      const original = this.prose.get(previous)
+      if (leaf && original !== undefined && leaf.data === this.output.get(previous))
+        leaf.data = original
+    }
     for (const [n, t] of this.output) {
       if (n.data !== t) continue
       const original = this.prose.get(n)
@@ -382,7 +463,7 @@ function paragraphParts(host: Element, known: Map<Text, Part>, site: Site) {
       // 任务行用独立的 span 标记角色和奖励，保留这些标记并给出完整句子。
       const emphasis =
         node && el && (el.children.length || !el.matches('span') || host.matches('.step-content'))
-      if (el && (el.children.length || emphasis) && (!node || !styleLeaf(el, node))) return
+      if (el && (el.children.length || emphasis) && (!node || styleLeaf(el) !== node)) return
       for (const n of nodes) {
         const old = known.get(n)
         // 已失效的整段在重新取文前恢复过各个节点。不能把带占位符的整段当成首句再拼一次。

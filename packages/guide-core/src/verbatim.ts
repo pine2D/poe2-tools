@@ -21,10 +21,20 @@ const PATTERNS: readonly RegExp[] = [
 
 export function findVerbatim(text: string): Range[] {
   const found: Range[] = []
+  // 仓库搜索常用普通引号和独立的布尔运算符；不要把一般叙述里的 OR 或数值百分号拆出来。
+  const search =
+    /\bstash\b/i.test(text) &&
+    /\b(?:AND|OR|NOT)\b/.test(text) &&
+    (/\b(?:search|filter|regex)\b/i.test(text) || /%\s+stash\s+(?:AND|OR|NOT)\b/.test(text))
   for (const match of text.matchAll(QUOTED)) {
-    if (!STRONG_REGEX.test(match[0].slice(1, -1))) continue
+    if (!STRONG_REGEX.test(match[0].slice(1, -1)) && (!search || /[〚〛]/.test(match[0]))) continue
     const start = match.index ?? 0
     found.push([start, start + match[0].length])
+  }
+  if (search) {
+    for (const match of text.matchAll(/\b(?:AND|OR|NOT)\b|(?<!\d)%/g)) {
+      found.push([match.index, match.index + match[0].length])
+    }
   }
   for (const re of PATTERNS) {
     for (const match of text.matchAll(re)) {

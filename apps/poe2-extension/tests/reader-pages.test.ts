@@ -419,6 +419,129 @@ it('用量预估包含主题和行内实体，装备、武器组和插槽分别�
   }
 })
 
+it('嵌套列表无法合句时就地翻译连接词，不把它们单独送译', async () => {
+  const row =
+    '<li>Pick <strong>Rings</strong> and <strong>Belts</strong> or <strong>Gloves</strong>.<ul><li>Keep your gear.</li></ul></li>'
+  const r = reader('maxroll', maxroll(`<ul>${row}</ul>`))
+  try {
+    await vi.waitFor(() => expect(document.querySelector('li li')?.textContent).toBe('继续向前。'))
+    const prompts = r.bodies.map((body) => JSON.parse(body).messages[1].content).join('')
+    expect(prompts).not.toMatch(/<s id="[^"]+">(?:and|or)<\/s>/)
+    expect(document.querySelector('li')?.textContent).toContain('戒指 和 腰带 或 手套')
+    r.command('toggle')
+    expect(document.querySelector('li')?.outerHTML).toBe(row)
+  } finally {
+    r.close()
+  }
+})
+
+it.each([true, false])('图标在请求中或写回后挂载都复用整句，等待响应 %s', async (waiting) => {
+  let release!: () => void
+  const hold = new Promise<void>((ok) => {
+    release = ok
+  })
+  const line = (icon: boolean) => {
+    const item = (s: string) =>
+      `<span><span class="item">${icon ? `<span><span class="icon"></span><span>${s}</span></span>` : s}</span></span>`
+    return `Learn about ${item('Blue')} and ${item('Red')} properly.`
+  }
+  const r = reader('maxroll', maxroll(`<ul><li>${line(false)}</li></ul>`), hold, (prompt) => {
+    const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+    return replayFrames([`<t id="${id}">了解⟦0⟧蓝色⟦1⟧和⟦2⟧红色⟦3⟧。</t>`])
+  })
+  try {
+    const li = document.querySelector('li')
+    if (!li) throw Error('未找到列表项')
+    await vi.waitFor(() => expect(r.bodies).toHaveLength(1))
+    if (!waiting) {
+      release()
+      await vi.waitFor(() => expect(li.textContent).toBe('了解蓝色和红色。'))
+    }
+    li.innerHTML = line(true)
+    const icon = li.querySelector('.icon')
+    await new Promise((ok) => setTimeout(ok, 300))
+    release()
+    await vi.waitFor(() => expect(li.textContent).toBe('了解蓝色和红色。'))
+    expect(r.bodies).toHaveLength(1)
+    expect(r.popup()).toMatchObject({ total: 1, done: 1 })
+    r.command('toggle')
+    expect(li.innerHTML).toBe(line(true))
+    expect(li.querySelector('.icon')).toBe(icon)
+  } finally {
+    release()
+    r.close()
+  }
+})
+
+it('宿主包装层复制已显示的中文时只重绑相同文字，原文恢复到新节点', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll('<ul><li>Use <span><span class="item">Blue</span></span> properly.</li></ul>'),
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">使用⟦0⟧蓝色⟦1⟧。</t>`])
+    },
+  )
+  try {
+    const li = document.querySelector('li')
+    const item = li?.querySelector('.item')
+    if (!li || !item) throw Error('未找到物品')
+    await vi.waitFor(() => expect(li.textContent).toBe('使用蓝色。'))
+    item.innerHTML = `<span><span class="icon"></span><span class="name">${item.textContent}</span></span>`
+    const leaf = item.querySelector('.name')
+    if (!leaf) throw Error('未找到物品名称')
+    await new Promise((ok) => setTimeout(ok, 350))
+    expect(r.bodies).toHaveLength(1)
+    expect(li.textContent).toBe('使用蓝色。')
+    r.command('toggle')
+    expect(leaf.textContent).toBe('Blue')
+    expect(li.textContent).toBe('Use Blue properly.')
+    r.command('toggle')
+    expect(leaf.textContent).toBe('蓝色')
+    item.innerHTML = '<span><span></span><span>Red</span></span>'
+    // 切回原文会停止跟随。真正换文后应保留新原文，待主动开始再发。
+    await vi.waitFor(() => expect(li.textContent).toBe('Use Red properly.'))
+    expect(r.bodies).toHaveLength(1)
+    expect(r.popup('start', r.popup().plans?.start?.stamp).ok).toBe(true)
+    await vi.waitFor(() => expect(r.bodies).toHaveLength(2))
+    expect(r.bodies[1]).toContain('Red')
+    r.command('toggle')
+    expect(li.textContent).toBe('Use Red properly.')
+  } finally {
+    r.close()
+  }
+})
+
+it('等待确认时挂载的正文进入新清单，旧按钮不能授权新增内容', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Keep the first item.</p>'),
+    undefined,
+    undefined,
+    'test',
+    { charLimit: 1 },
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().offer?.count).toBe(1))
+    const old = r.popup().offer
+    document
+      .querySelector('#main-article')
+      ?.insertAdjacentHTML('beforeend', '<p>Read the second step.</p>')
+    expect(r.popup('approve', old?.stamp).ok).toBe(false)
+    await vi.waitFor(() => expect(r.popup().offer?.count).toBe(2))
+    const updated = r.popup().offer
+    expect(updated?.stamp).not.toBe(old?.stamp)
+    expect(updated?.chars).toBe('Keep the first item.Read the second step.'.length)
+    expect(r.bodies).toHaveLength(0)
+    expect(r.popup('approve', updated?.stamp).ok).toBe(true)
+    await vi.waitFor(() => expect(r.popup()).toMatchObject({ done: 2, settled: true }))
+    expect(r.bodies).toHaveLength(1)
+  } finally {
+    r.close()
+  }
+})
+
 it('嵌套强调与数值属于同一句，恢复原文不替换强调节点', async () => {
   const html = '<li><span><strong><mark>Magic</mark></strong></span> items have 2 modifiers.</li>'
   const r = reader('maxroll', maxroll(`<ul>${html}</ul>`), undefined, (prompt) => {
@@ -1332,7 +1455,10 @@ it.each([
   ['数组残缺', false],
 ] as const)('五个链接倒装后只补译该段，恢复顺序才写回，%s', async (mode, correct) => {
   const source = 'Use A, then B, then A. Press C before B.'
-  const links = source.replace(/\b[ABC]\b/g, (name) => `<a href="#${name}">${name}</a>`)
+  const links = source.replace(
+    /\b[ABC]\b/g,
+    (name) => `<a data-tooltip href="#${name}">${name}</a>`,
+  )
   let calls = 0
   const r = reader(
     'mobalytics',
@@ -1395,7 +1521,68 @@ it.each([
   }
 })
 
-it('原页请求固定两个链接的顺序，拒绝换序结果，网页追加后不颠倒原文', async () => {
+it('五个普通链接按译文移动，重复名称按出现次序保留事件和原文', async () => {
+  const fragment = 'Use A, then B, then A. Press C before B.'.replace(
+    /\b[ABC]\b/g,
+    (name) => `<a href="#${name}">${name}</a>`,
+  )
+  const r = reader(
+    'mobalytics',
+    `<main><section><h2>Build Overview</h2><p>${fragment}</p></section></main>`,
+    undefined,
+    (prompt) => {
+      const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+      return replayFrames([`<t id="${id}">用⟦0⟧，再用⟦1⟧和⟦2⟧。用⟦4⟧前先按⟦3⟧。</t>`])
+    },
+  )
+  try {
+    const p = document.querySelector('p')
+    if (!p) throw Error('未找到链接段落')
+    const old = [...p.querySelectorAll('a')]
+    const click = vi.fn((event: Event) => event.preventDefault())
+    old[4]?.addEventListener('click', click)
+    await vi.waitFor(() => expect(p.textContent).toBe('用A，再用B和A。用B前先按C。'))
+    expect(p.querySelectorAll('a')[3]).toBe(old[4])
+    p.querySelectorAll('a')[3]?.click()
+    expect(click).toHaveBeenCalledOnce()
+    r.command('toggle')
+    expect(p.innerHTML).toBe(fragment)
+    for (const [i, a] of old.entries()) expect(p.querySelectorAll('a')[i]).toBe(a)
+    r.command('toggle')
+    expect(p.querySelectorAll('a')[3]).toBe(old[4])
+    expect(r.bodies).toHaveLength(1)
+  } finally {
+    r.close()
+  }
+})
+
+it('模型伪造修饰标签和越界编号时只按原文补出错段一次', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll('<p>Keep your gear.</p><p>Increase life.</p>'),
+    undefined,
+    (prompt) =>
+      replayFrames(
+        [...prompt.matchAll(/<s id="([^"]+)">([^<]*)<\/s>/g)].map(
+          ([, id, source]) =>
+            `<t id="${id}">${source?.startsWith('Keep') ? '保留装备。' : r.bodies.length === 1 ? '<m zh="生命">⟦9⟧</m>' : '提高生命。'}</t>`,
+        ),
+      ),
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().done).toBe(2))
+    expect(r.bodies).toHaveLength(2)
+    const retry = JSON.parse(r.bodies[1] ?? '{}').messages
+    expect(retry[1].content).not.toContain('Keep your gear.')
+    expect(retry[1].content).toContain('Increase life.')
+    expect(retry[0].content).toContain('不得新增编号')
+    expect(document.querySelector('#main-article')?.textContent).toBe('保留装备。提高生命。')
+  } finally {
+    r.close()
+  }
+})
+
+it('普通链接可随译文换序，不补发，网页追加后仍还原原文', async () => {
   const r = reader(
     'maxroll',
     maxroll('<p>Use <a href="#a">Fireball</a> instead of <a href="#b">Comet</a>.</p>'),
@@ -1411,9 +1598,11 @@ it('原页请求固定两个链接的顺序，拒绝换序结果，网页追加�
   )
   try {
     await vi.waitFor(() => expect(r.bodies.length).toBeGreaterThan(0))
-    expect(r.bodies[0]).toContain('行内链接位置固定')
-    await vi.waitFor(() => expect(r.command('status')).toMatchObject({ failed: 1 }))
+    expect(r.bodies[0]).not.toContain('行内链接位置固定')
     const p = document.querySelector('#main-article p')
+    await vi.waitFor(() => expect(p?.textContent).toBe('把Comet换成Fireball。'))
+    expect(r.bodies).toHaveLength(1)
+    expect(p?.querySelector('a')?.getAttribute('href')).toBe('#b')
     p?.append(' Use a staff.')
     await vi.waitFor(() => expect(r.bodies.some((b) => b.includes('Use a staff.'))).toBe(true))
     r.command('toggle')

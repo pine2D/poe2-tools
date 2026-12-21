@@ -4,6 +4,16 @@ import { findVerbatim, protect, restore } from './verbatim'
 const pieces = (text: string) => findVerbatim(text).map(([a, b]) => text.slice(a, b))
 
 describe('findVerbatim', () => {
+  it('仓库搜索保护查询、运算符和独立百分号，普通叙述仍可翻译', () => {
+    expect(pieces('Search your stash for "red AND blue" OR "white".')).toEqual([
+      '"red AND blue"',
+      'OR',
+      '"white"',
+    ])
+    expect(pieces('Check the map pool (no % stash AND) before a block.')).toEqual(['%', 'AND'])
+    expect(pieces('Stash a helmet AND use 25% more armour.')).toEqual([])
+    expect(pieces('Speak to "Red" OR "Blue".')).toEqual([])
+  })
   it('识别正则、反引号代码、网址与长编码', () => {
     const text =
       'REGEX: "\\d+% i.+mov|res" then `ctrl+f` see https://example.com/a?b=1 code eNrtXVtz2zgSfsfvAAAAAAAAAAAAAAAAAAAAAAAAAAAA end'

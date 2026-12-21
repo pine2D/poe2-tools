@@ -725,7 +725,7 @@ it('先本地替换，开始后当前屏优先，超过累计限额等待同意�
     close()
   }
 })
-it('追加确认绑定当时的段落，重排不换内容，新增段和迟到的旧确认不能共享额度', async () => {
+it('确认前新增正文更新清单，按照旧范围确认和迟到的确认都不能发出请求', async () => {
   const save = vi.fn()
   const { send, close, messages, run, wait } = fixture(5000, false, undefined, {
     initial: 4995,
@@ -751,19 +751,18 @@ it('追加确认绑定当时的段落，重排不换内容，新增段和迟到�
     })
     send({ type: 'rank', ids: ['new', ...ids], foreground: true })
     send({ type: 'approve', ticket: asks()[0].ticket })
-    await wait('text', 'x2')
     await vi.waitFor(() => expect(asks()).toHaveLength(2))
-    expect(run).toHaveBeenCalledTimes(1)
-    expect(run.mock.calls[0]?.[0][1]?.content).not.toContain('Another chapter')
-    expect(asks()[1]).toMatchObject({ used: 5079, chars: 16, count: 1 })
-    expect(save.mock.calls).toEqual([[5079]])
+    expect(asks()[1]).toMatchObject({ used: 4995, chars: 100, count: 4 })
+    expect(save).not.toHaveBeenCalled()
     send({ type: 'approve', ticket: asks()[0].ticket })
     send({ type: 'approve' })
     await new Promise((r) => setTimeout(r, 20))
-    expect(run).toHaveBeenCalledTimes(1)
+    expect(run).not.toHaveBeenCalled()
     send({ type: 'approve', ticket: asks()[1].ticket })
     await wait('text', 'new')
-    expect(save.mock.calls).toEqual([[5079], [5095]])
+    await wait('text', 'x2')
+    expect(save.mock.calls.at(-1)).toEqual([5095])
+    expect(asks()).toHaveLength(2)
   } finally {
     close()
   }
@@ -1946,7 +1945,59 @@ it('同一行内正文分主题查缓存，重新打开时只读取该主题的�
   }
 })
 
-it.each(['guide-v9', 'guide-v10'])(
+it.each([
+  [
+    'inline-fixed',
+    'Check the pool of 〚Blue〛 and 〚Red〛.',
+    'Check the pool of ⟦0⟧ and ⟦1⟧.',
+    ['〚Blue〛', '〚Red〛'],
+    '查看〚Blue〛和〚Red〛的库存。',
+  ],
+  [
+    'inline-v1',
+    'Check the pool of 〚+0〛gear〚-0〛.',
+    'Check the pool of ⟦0⟧gear⟦1⟧.',
+    ['〚+0〛', '〚-0〛'],
+    '查看〚+0〛装备〚-0〛的库存。',
+  ],
+] as const)(
+  '复用 v11 的 %s 小节缓存，包含旧版固定的普通链接和单个强调',
+  async (format, text, protectedText, tokens, output) => {
+    const { send, close, messages, wait, store, run } = fixture()
+    try {
+      const topic = '物资库存'
+      const hash = await cacheKey({
+        text,
+        protectedText,
+        tokens: [...tokens],
+        game: 'poe2',
+        locale: 'zh-CN',
+        dictHash: JSON.stringify([format, [], [], null, topic]),
+        terms: [],
+        provider: 'native',
+        model: '',
+        params: '',
+        promptVersion: 'guide-v11',
+      })
+      await store.putCached({ hash: `mobalytics:${hash}`, text: output, issues: [] })
+      send({
+        type: 'sync',
+        ids: ['line'],
+        items: [{ id: 'line', text, local: false, inline: true, topic }],
+      })
+      send({ type: 'start' })
+      await wait('text', 'line')
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'line', origin: 'cache', text: output }),
+      )
+      expect(run).not.toHaveBeenCalled()
+    } finally {
+      close()
+    }
+  },
+)
+
+it.each(['guide-v9', 'guide-v10', 'guide-v11'])(
   '普通阅读复用合格 %s 译文，主动重译优先使用新结果',
   async (promptVersion) => {
     const { send, close, messages, wait, store, run } = fixture()

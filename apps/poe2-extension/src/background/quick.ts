@@ -662,6 +662,9 @@ export function runQuick(
         messages[0].content +=
           '\n正文中每个编号占位符逐字复制一次，保留其前后的文字位置。例如「⟦0⟧Example⟦1⟧」译成「⟦0⟧示例⟦1⟧」。段内只写纯文本和原有占位符，勿添加尖括号或标签。'
       if (messages[0]) messages[0].content += fixedOrderHint(batch)
+      if (messages[0] && batch.some((t) => t.retryLimit && !t.rejectedEffort))
+        messages[0].content +=
+          '\n补译时逐段核对原句，段内只写译文和该段已有的编号占位符，不得新增编号、复制修饰词标签或添加标记。'
       let last = 0
       const result = await service.runner.run(
         messages,
@@ -799,6 +802,11 @@ export function runQuick(
         retranslate,
       } of items) {
         if (!current.has(id)) continue
+        // 混合列表等无法合句时，就地处理相邻片段间的小写连接词。大写搜索运算符不在此列。
+        if (!only && !inline && context && (text === 'and' || text === 'or')) {
+          emit(id, { type: 'text', text: text === 'and' ? '和' : '或', origin: 'dictionary' })
+          continue
+        }
         // 仅在标题或天赋链接已经确认含义时，兼容攻略作者的异拼。
         const choice =
           site === 'mobalytics' &&
@@ -898,7 +906,11 @@ export function runQuick(
           }
         const original = block.terms
         block.terms = confirmSkills(block, skills)
-        const hashFor = (terms: PreparedBlock['terms'], promptVersion: string = PROMPT_VERSION) =>
+        const hashFor = (
+          terms: PreparedBlock['terms'],
+          promptVersion: string = PROMPT_VERSION,
+          fingerprint = block.context?.fingerprint,
+        ) =>
           cacheKey({
             text,
             protectedText: block.protectedText,
@@ -906,11 +918,13 @@ export function runQuick(
             game: 'poe2',
             locale,
             dictHash: JSON.stringify([
-              block.context?.fingerprint || undefined,
+              fingerprint || undefined,
               block.modifiers,
               block.abbreviations,
               block.restoreTokens,
-              ...(topic && promptVersion === PROMPT_VERSION ? [topic] : []),
+              ...(topic && promptVersion !== 'guide-v10' && promptVersion !== 'guide-v9'
+                ? [topic]
+                : []),
             ]),
             terms,
             provider: 'native',
@@ -918,15 +932,22 @@ export function runQuick(
             params: '',
             promptVersion,
           }).then((key) => `${site}:${key}`)
-        // 新请求按确认后的术语隔离。旧版本仅缺句首证据的同段缓存仍可读，按当前词库复核。
+        // 旧版多链接段只允许原序。仍用原键读取，并按当前结构重新验收。
+        const previousFormat =
+          inline === true && verbatim.length > 1 && !/〚[+-]\d+〛/.test(text)
+            ? 'inline-fixed'
+            : block.context?.fingerprint
         tasks.push(
           Promise.all([
             hashFor(block.terms),
             !force && !retranslate && original !== block.terms ? hashFor(original) : undefined,
-            // 旧版没有小节提示。只查旧版的原始键，不跨用新版不同语境的译文。
             force || retranslate
               ? []
-              : Promise.all(['guide-v10', 'guide-v9'].map((v) => hashFor(block.terms, v))),
+              : Promise.all(
+                  ['guide-v11', 'guide-v10', 'guide-v9'].map((v) =>
+                    hashFor(block.terms, v, previousFormat),
+                  ),
+                ),
           ]).then(([hash, previousHash, legacyHashes]) => ({
             block,
             hash,
@@ -1037,6 +1058,9 @@ export function runQuick(
     }
     if (m.type === 'sync') {
       current = new Set(m.ids)
+      // 确认前按当前待译正文重算，等新增段查完缓存再提示。已确认的范围绝不扩张。
+      if (offer && !offer.approved && m.items.some((e) => !e.local && (!only || only.has(e.id))))
+        withdraw()
       for (const id of pending.keys()) if (!current.has(id)) removePending(id)
       // 切阶段时先移除上一阶段的待译项，再判断是否需要优先翻译新首屏。
       if (!inflight && (m.force || (!pending.size && !preparing && m.items.some((e) => !e.local))))

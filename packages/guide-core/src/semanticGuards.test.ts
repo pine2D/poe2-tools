@@ -20,9 +20,13 @@ const check = (source: string, output: string, extra?: { entities?: [number, num
   checkTranslation(prepare(source, extra), output, { missing: [], duplicated: [] }, 'stop')
 
 describe('攻略提示词与语义定向护栏', () => {
-  it('提示词版本为 guide-v11，检查规则为 guide-check-v5', () => {
-    expect(PROMPT_VERSION).toBe('guide-v11')
+  it('提示词版本为 guide-v12，检查规则为 guide-check-v5', () => {
+    expect(PROMPT_VERSION).toBe('guide-v12')
     expect(CHECK_VERSION).toBe('guide-check-v5')
+  })
+  it('刷图批次、格挡和仓库检索应按原句区分', () => {
+    expect(SYSTEM_PROMPT).toContain('一轮刷图')
+    expect(SYSTEM_PROMPT).toContain('格挡')
   })
 
   it('系统提示词覆盖六类定向语义约束而不牺牲普通属性词翻译', () => {
