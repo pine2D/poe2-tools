@@ -731,7 +731,7 @@ export function inspectAltarItem(
     runes,
   )
 
-  // 用构建期由 catalog.json 投影出的签名表校验全部多行词缀组（显式混合词缀 + 基底多行固有）：
+  // 用现役装备签名表校验全部多行词缀组（显式混合词缀 + 基底多行固有）：
   // 真实复合词缀（如 Squire's / Oyster's / Imbued）与合法多行固有照常放行，缺组头拼接严格阻断。
   const unverifiedMultiLineMods: AltarAffixView[] = []
   for (const mod of [...prefixes, ...suffixes]) {

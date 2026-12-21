@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { parsePobBaseEntries, parsePobBaseFile, parsePobModFile } from './restrictedLua'
 
+it('识别基底可丢弃冲突的武器面板，仍拒绝重复标签和任何代码', () => {
+  const wrap = (fields: string) =>
+    `return function(itemBases) itemBases["id"] = { name = "Bow", ${fields} } end`
+  const source = wrap('weapon = { LightningMax = 1, LightningMax = 2 }')
+  expect(() => parsePobBaseEntries(source)).toThrow(/重复/)
+  const read = (text: string) => parsePobBaseEntries(text, { omitWeaponStats: true })
+  expect(read(source)).toEqual([{ name: 'id', value: { name: 'Bow' } }])
+  expect(() => read(wrap('tags = { twohand = true, twohand = false }'))).toThrow(/重复/)
+  expect(() => read(wrap('weapon = { damage = run() }'))).toThrow()
+})
+
 describe('parsePobModFile', () => {
   it('解析混合表、数字键、注释和字符串转义', () => {
     const parsed = parsePobModFile(String.raw`

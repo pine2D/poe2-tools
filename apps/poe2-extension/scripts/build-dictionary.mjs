@@ -190,9 +190,9 @@ export async function buildDictionary(
     source: affixes.data._meta.source,
     version: affixes.data._meta.gameVersion,
   })
-  // 旧制作目录只核验人工前后缀的身份，不提供静态物品名称。
+  // 只核验手工译名对应的当前词缀身份，装备索引不打入扩展。
   const modifiers = affixes.data.entries.length
-    ? (await read('data/craft/catalog.json')).data.modifiers
+    ? (await read('data/equipment/signatures.json')).data.affixes
     : []
   for (const entry of affixes.data.entries) {
     const source = modifiers?.find((mod) => mod.id === entry.id)

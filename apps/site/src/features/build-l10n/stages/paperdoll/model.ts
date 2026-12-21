@@ -10,7 +10,10 @@ import {
   type PreviewSkill,
   type PreviewSlot,
 } from '@poe2-tools/build-core'
-import { isTwoHandNoOffhandBase } from '../../../item-altar/catalogSignatures'
+import {
+  isTwoHandNoOffhandBase,
+  isTwoHandNoOffhandUnique,
+} from '../../../item-altar/catalogSignatures'
 import { additionalTextAt, type FieldWithRows } from '../../preview/fields'
 import type { MissEntry } from '../../preview/locate'
 import { spanText } from '../../preview/markup'
@@ -29,7 +32,6 @@ import {
 } from '../stages'
 import { areaForInventoryId, type SlotArea } from './silhouettes'
 import { buildSlices, type InactiveSupportRef, parseLevelInterval } from './slices'
-import { isTwoHandNoOffhandUnique } from './twoHandUniques'
 
 export { type InactiveSupportRef, parseLevelInterval }
 
@@ -724,6 +726,18 @@ export function buildPaperdollModel(
       })
     }
   }
+  // 整套构筑都没写副手时也要给第二套双手武器留出占用位置。若没有双手武器，仍隐藏这个空槽。
+  const pendingOffhand = extMap.has('Weapon2#0') && !extMap.has('Offhand2#0')
+  if (pendingOffhand) {
+    extMap.set('Offhand2#0', {
+      key: 'Offhand2#0',
+      label: '副手2',
+      inventoryId: 'Offhand2',
+      slotX: 0,
+      dupIndex: 0,
+      area: areaForInventoryId('Offhand2'),
+    })
+  }
   const extendedSlots = [...extMap.values()].sort(
     (a, b) =>
       rankInventory(a.inventoryId) - rankInventory(b.inventoryId) ||
@@ -1321,7 +1335,10 @@ export function buildPaperdollModel(
 
   return {
     stages: stageViews,
-    extendedSlots,
+    extendedSlots:
+      pendingOffhand && !stageViews.some((stage) => stage.slots.get('Offhand2#0')?.twoHandGhost)
+        ? extendedSlots.filter((slot) => slot.key !== 'Offhand2#0')
+        : extendedSlots,
     hasDescription,
     isSingleFileInterval,
     totalMisses,

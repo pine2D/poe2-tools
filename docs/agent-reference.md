@@ -57,7 +57,8 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
   `scripts/build.mjs` 构建 `dist/`，包含弹窗、设置页、页面脚本、后台、词典、两服攻略词库与词缀、字体及许可。仅 CoE 可读取公开给它的词典与注入字体。`scripts/check.mjs` 校验清单和产物，`scripts/generate-icons.mjs` 手动生成图标，`scripts/package.mjs` 打包到 `artifacts/`（不入库）。扩展版本以该目录的 `package.json` 为准，须与 `manifest.json` 一致。发布记录 `release.json` 入库。
 - `packages/l10n-core/`：扩展的术语匹配核心，纯 TypeScript、无 DOM、无 Chrome API；扩展运行时与打包校验共用。
 - `packages/guide-core/`：攻略翻译核心，纯 TypeScript、无 DOM：文档契约、正文术语识别、修饰词、占位保护、提示词、流式拆分、译后核对、缓存键。
-- `data/l10n/`：扩展专用数据——`coe-beta/ui.zh-CN.json`（manual 界面译文）、`aliases.zh-CN.json`（manual 别名）、`coe-beta/tablets.zh-CN.json`（gray 石板名）；构建扩展时与 `data/dict/zh-CN/items.json`、独立 `data/l10n/stats/` 两服原始词缀及 `data/craft/catalog.json`（名称对照）一起裁剪进 `assets/dictionary.json`。`guide/terms.zh-CN.json`（manual 攻略术语表）、`guide/abbreviations.zh-CN.json`（manual 简称表）与 `data/dict/zh-CN/gems.json`、`passives.json`、`items.json`、`data/dict/_overrides/ascendancies.json`、`classes.json` 一起生成 `assets/guide-dictionary.json`。
+- `data/equipment/signatures.json` 存放首页多行词缀与 Serle 校验、配装盘双手基底与传奇名称，以及扩展手工前后缀的身份。更新双服物品词典后用 `pnpm dict:equipment` 重新核对来源，再用 `pnpm dict:format` 格式化。旧版 `data/craft/catalog.json` 只服务归档工坊。
+- `data/l10n/`：扩展专用数据——`coe-beta/ui.zh-CN.json`（manual 界面译文）、`aliases.zh-CN.json`（manual 别名）、`coe-beta/tablets.zh-CN.json`（gray 石板名）；构建扩展时与 `data/dict/zh-CN/items.json`和独立 `data/l10n/stats/` 两服原始词缀一起裁剪进 `assets/dictionary.json`。`guide/terms.zh-CN.json`（manual 攻略术语表）、`guide/abbreviations.zh-CN.json`（manual 简称表）与 `data/dict/zh-CN/gems.json`、`passives.json`、`items.json`、`data/dict/_overrides/ascendancies.json`、`classes.json` 一起生成 `assets/guide-dictionary.json`。
 - `data/dict/<locale>/`：生成的词典，入库并标注 generated；按表分文件（`stats.json`、`passives.json`、
   `gems.json`、`items.json`、`ascendancies.json`、`classes.json`、`inventories.json`），来源等级记在每张表的
   `_meta.tier`，灰区表可整体删除而不影响 primary 表；`meta.json` 记录各服版本、来源哈希、审计计数与覆盖率

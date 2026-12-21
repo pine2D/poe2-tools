@@ -157,7 +157,10 @@ class Parser {
   private token: Token
   private readonly lexer: Lexer
 
-  constructor(lexer: Lexer) {
+  constructor(
+    lexer: Lexer,
+    private readonly omitWeaponStats = false,
+  ) {
     this.lexer = lexer
     this.token = lexer.next()
   }
@@ -211,7 +214,7 @@ class Parser {
     throw this.error('此处需要字面量值', this.token)
   }
 
-  private parseTable(depth: number): LuaTable {
+  private parseTable(depth: number, discard = false): LuaTable {
     if (depth > MAX_DEPTH) throw this.error(`表嵌套深度超过 ${MAX_DEPTH}`, this.token)
     this.expectSymbol('{')
     const result = newTable()
@@ -245,7 +248,11 @@ class Parser {
         if (this.isSymbol('=')) {
           key = identifier.value
           this.advance()
-          value = this.parseValue(depth + 1)
+          // 1.0 的武器面板存在互相矛盾的重复数值。识别索引只校验这张表的语法，不读取任何面板值。
+          value =
+            this.omitWeaponStats && depth === 1 && key === 'weapon'
+              ? this.parseTable(depth + 1, true)
+              : this.parseValue(depth + 1)
         } else {
           key = String(implicitIndex++)
           if (identifier.value === 'true') value = true
@@ -257,7 +264,8 @@ class Parser {
         key = String(implicitIndex++)
         value = this.parseValue(depth + 1)
       }
-      addField(result, key, value, this.token.position)
+      if (!discard && !(this.omitWeaponStats && depth === 1 && key === 'weapon'))
+        addField(result, key, value, this.token.position)
 
       if (this.isSymbol(',') || this.isSymbol(';')) this.advance()
       else if (!this.isSymbol('}')) throw this.error('表字段之间缺少逗号或分号', this.token)
@@ -327,6 +335,9 @@ export function parsePobBaseFile(source: string): Record<string, LuaTable> {
   return result
 }
 
-export function parsePobBaseEntries(source: string): LuaBaseEntry[] {
-  return new Parser(new Lexer(source)).parseBaseEntries()
+export function parsePobBaseEntries(
+  source: string,
+  options?: { omitWeaponStats?: boolean },
+): LuaBaseEntry[] {
+  return new Parser(new Lexer(source), options?.omitWeaponStats).parseBaseEntries()
 }

@@ -9,6 +9,15 @@ export const SERLE_LINE = '+1 Suffix Modifier allowed'
 
 /** 可见侧别与隐藏总量声明必须来自同一条精确目录记录。 */
 export function isSerleRune(augment: CatalogAugment, effective = false): boolean {
+  return matchesSerleDeclaration(augment, 19, effective)
+}
+
+/** 版本间显示顺序发生变化，旧工坊仍只认原快照的顺序。 */
+export function matchesSerleDeclaration(
+  augment: CatalogAugment,
+  order: number,
+  effective = false,
+): boolean {
   return (
     augment.name === SERLE_NAME &&
     ['weapon', 'armour', 'caster'].includes(augment.category) &&
@@ -25,7 +34,7 @@ export function isSerleRune(augment: CatalogAugment, effective = false): boolean
       ? isSerleCapacityLine(augment.lines[0] ?? '')
       : augment.lines[0] === SERLE_LINE) &&
     augment.statOrder.length === 1 &&
-    augment.statOrder[0] === 19 &&
+    augment.statOrder[0] === order &&
     Object.keys(augment.tradeHashes).length === 2 &&
     augment.tradeHashes['718638445']?.length === 1 &&
     augment.tradeHashes['718638445']?.[0] === SERLE_LINE &&

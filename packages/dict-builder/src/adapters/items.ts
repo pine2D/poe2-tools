@@ -38,7 +38,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-export function parseTrade2Items(raw: unknown): Trade2ItemNames {
+export function parseTrade2Items(
+  raw: unknown,
+  onUnique?: (name: string, base: string) => void,
+): Trade2ItemNames {
   if (!isRecord(raw) || !Array.isArray(raw.result))
     throw new Error('trade2 items 形态不对：缺少 result 数组')
   const bases = new Set<string>()
@@ -57,8 +60,10 @@ export function parseTrade2Items(raw: unknown): Trade2ItemNames {
         flags.unique === true &&
         typeof entry.name === 'string' &&
         entry.name !== ''
-      )
+      ) {
         uniques.add(entry.name)
+        onUnique?.(entry.name, entry.type)
+      }
     }
   }
   return { bases: [...bases].sort(), uniques: [...uniques].sort() }

@@ -298,6 +298,9 @@ describe('I 键角色配装槽位盘（M4）', () => {
 
       const extGrid = screen.getByRole('group', { name: '扩展装备槽位' })
       expect(extGrid.querySelector('[data-slot-id="Weapon2#0"]')).not.toBeNull()
+      const secondary = extGrid.querySelector<HTMLButtonElement>('[data-slot-id="Offhand2#0"]')
+      expect(secondary?.disabled).toBe(true)
+      expect(secondary?.textContent).toContain('双手')
       expect(extGrid.querySelector('[data-slot-id="Flask1#0"]')).not.toBeNull()
       expect(extGrid.querySelector('[data-slot-id="Flask1#1"]')).not.toBeNull()
       expect(extGrid.querySelector('[data-slot-id="Charm1#2"]')).not.toBeNull()

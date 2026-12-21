@@ -867,6 +867,8 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 ### 1.0 章节名称与装备校验（2026-12-21）
 
 - 攻略名称沿用 PoE2DB 列表页（gray），补充 `/{us,cn,tw}/Act_5`、`Act_6`，复核 `/{us,cn}/Notable`。按同一链接类型和路径对齐英文与各服原名，排除歧义和占位内容。沿用日缓存、串行限速、项目 User-Agent 与 `DICT_ENABLE_POE2DB` 开关。没有采用 WeGame 数据。
+- 首页、构筑与扩展手工词缀身份核对使用已登记的 PoB2 0.27.0 固定提交 `fe64d19f40608af7595d4a737441c7651aa33e2f`（primary，1.0）。只读 `src/Data/Bases/*.lua`、`src/Data/` 下的 `ModItem.lua`、`ModFlask.lua`、`ModJewel.lua`、`ModVeiled.lua` 和 `ModRunes.lua` 的静态数据，不执行 Lua。只生成识别所需的基底和词缀索引，不用于推断掉落、概率或制作资格。沿用 PoB2 的 MIT 声明和 GGG 游戏数据权利说明。归档工坊仍保留独立的 0.5.5 快照。
+- 只填传奇名称的装备使用同次双服词典保存的 GGG `trade2-en-items` 快照（primary），按所有同名传奇的基底交叉核对。只要有一种基底未确认占用副手，就不推断占用。补齐数据后运行 `pnpm dict:equipment` 和 `pnpm dict:format`。已有缓存时可用 `pnpm dict:equipment --offline`。索引绑定交易站快照及 PoB2 的 33 个文件，按路径和各文件的 SHA-256 依次复核。上游同一把弩的 `LightningMax` 有两个数值，识别时丢弃所有武器面板数值，保留名称、类别、标签和固有属性。旧工坊的严格解析不变。
 - 网站词缀过滤 DNT 等占位项，宝石只在英文和译名均标出等阶时检查是否一致。台服 `Remnant Potency III` 暂留英文。扩展的原始词缀表独立更新，仍保留审核记录。
 
 ### 1.0 攻略汉化词库（2026-12-15）

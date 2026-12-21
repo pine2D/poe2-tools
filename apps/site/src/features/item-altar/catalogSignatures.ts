@@ -1,12 +1,15 @@
-// 首页轻量校验索引查询器：使用构建期由 data/craft/catalog.json 投影出的静态签名表，
-// 零运行时全量目录加载，精确放行游戏内真实复合词缀与多行固有，严格阻断漏组头拼接与越界 Serle 基底。
-import rawSignatures from './catalogSignatures.json'
+// 页面只加载识别所需的 1.0 静态索引，工坊目录独立归档。
+import { normalizeSignatureLine, pluralItemClass } from '@poe2-tools/item-core/equipment'
+import rawSignatures from '../../../../../data/equipment/signatures.json'
+
+export { normalizeSignatureLine }
 
 interface AltarSignaturesData {
   explicitMulti: Readonly<Record<string, readonly string[]>>
   implicitMulti: readonly string[]
   serleBases: Readonly<Record<string, readonly string[]>>
   twoHandNoOffhandBases: readonly string[]
+  twoHandNoOffhandUniques: readonly string[]
 }
 
 const signatures = rawSignatures as AltarSignaturesData
@@ -16,25 +19,10 @@ const EXPLICIT_MULTI = new Map<string, ReadonlySet<string>>(
 )
 const IMPLICIT_MULTI = new Set<string>(signatures.implicitMulti)
 const TWO_HAND_NO_OFFHAND = new Set<string>(signatures.twoHandNoOffhandBases)
+const TWO_HAND_UNIQUES = new Set<string>(signatures.twoHandNoOffhandUniques)
 const SERLE_BASE_TO_CLASS = new Map<string, string>()
 for (const [cls, bases] of Object.entries(signatures.serleBases)) {
   for (const base of bases) SERLE_BASE_TO_CLASS.set(base, cls)
-}
-
-/** 归一化英文词缀行以匹配目录模板（与 scripts/build-altar-signatures.ts 保持同构）。 */
-export function normalizeSignatureLine(line: string): string {
-  return line
-    .replace(/\s*—\s*Unscalable Value$/i, '')
-    .replace(/(?:\s*\((?:crafted|desecrated|fractured|rune|implicit|enchant|scourge)\))+$/gi, '')
-    .replace(
-      /[+-]?\d+(?:\.\d+)?(?:\s*\([^)]*\))?|\(\s*[+-]?\d+(?:\.\d+)?\s*[-–—]\s*[+-]?\d+(?:\.\d+)?\s*\)/g,
-      '#',
-    )
-    .replace(/[+-]#/g, '#')
-    .replace(/\bcharm slots?\b/gi, 'charm slot')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase()
 }
 
 /**
@@ -73,37 +61,16 @@ export function isVerifiedMultiLineImplicit(
   return IMPLICIT_MULTI.has(`${baseEn}|${normalized.join('\n')}`)
 }
 
-const SINGULAR_TO_PLURAL_CLASS: Readonly<Record<string, string>> = {
-  'Body Armour': 'Body Armours',
-  Bow: 'Bows',
-  Buckler: 'Bucklers',
-  Claw: 'Claws',
-  Crossbow: 'Crossbows',
-  Dagger: 'Daggers',
-  Flail: 'Flails',
-  Focus: 'Foci',
-  Helmet: 'Helmets',
-  'One Hand Axe': 'One Hand Axes',
-  'One Hand Mace': 'One Hand Maces',
-  'One Hand Sword': 'One Hand Swords',
-  Quarterstaff: 'Quarterstaves',
-  Shield: 'Shields',
-  Spear: 'Spears',
-  Staff: 'Staves',
-  Talisman: 'Talismans',
-  'Two Hand Axe': 'Two Hand Axes',
-  'Two Hand Mace': 'Two Hand Maces',
-  'Two Hand Sword': 'Two Hand Swords',
-  Wand: 'Wands',
-}
-
-/** 按 item-core serleCapacity 核验该基底与当前物品类别是否同时满足 Serle 符文增容条件。 */
+/** 按当前符文声明与装备类别核验该基底与当前物品类别是否同时满足 Serle 符文增容条件。 */
 export function isVerifiedSerleBase(baseEn: string | null, classEn: string): boolean {
   if (baseEn === null) return false
   const expectedClass = SERLE_BASE_TO_CLASS.get(baseEn)
   if (expectedClass === undefined) return false
-  const normalizedClass = SINGULAR_TO_PLURAL_CLASS[classEn] ?? classEn
-  return normalizedClass === expectedClass
+  return pluralItemClass(classEn) === expectedClass
+}
+
+export function isTwoHandNoOffhandUnique(name: string | null): boolean {
+  return name !== null && TWO_HAND_UNIQUES.has(name.trim())
 }
 
 /** 判定英文基底名是否属于占用主副手（且不可配箭袋）的双手武器基底。 */

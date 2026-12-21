@@ -254,6 +254,7 @@ export {
   requiresDestructionRuneProjectVersion,
 } from './destructionRuneProjectVersion'
 export { matchesTargetInterval, projectCraftTargetValues } from './effectiveTargetValues'
+export { normalizeSignatureLine, pluralItemClass } from './equipmentSignature'
 export type { EssenceAdviceStep } from './essenceAdvice'
 export { analyzeEssenceTargets } from './essenceAdvice'
 export type { PreparedEssenceCraft } from './essenceCraft'
@@ -538,7 +539,7 @@ export {
 } from './sceptreAugmentProjectVersion'
 export { isSceptreAugment, isSupportedSceptreBase, SCEPTRE_AUGMENT_NAMES } from './sceptreAugments'
 export { requiresSerleProjectVersion, SERLE_RULES_VERSION } from './serleProjectVersion'
-export { isSerleRune, serleCapacity } from './serleRune'
+export { isSerleRune, matchesSerleDeclaration, SERLE_NAME, serleCapacity } from './serleRune'
 export {
   estimateSkillLevelContributions,
   type SkillLevelContribution,

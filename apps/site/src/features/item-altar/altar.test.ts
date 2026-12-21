@@ -1,11 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import type { DictBundle } from '@poe2-tools/build-core'
-import { parseCraftCatalog } from '@poe2-tools/item-core'
 import { describe, expect, it } from 'vitest'
-import { buildAltarSignatures } from '../../../scripts/build-altar-signatures'
 import { fsPathFromMetaUrl } from '../../shared/testing/fsPath'
-import catalogSignatures from './catalogSignatures.json'
+import {
+  isTwoHandNoOffhandBase,
+  isTwoHandNoOffhandUnique,
+  isVerifiedHybridExplicit,
+  isVerifiedMultiLineImplicit,
+  isVerifiedSerleBase,
+} from './catalogSignatures'
 import { classifyPastedText, isEditableTarget } from './clipboard'
 import {
   computeRollSummaries,
@@ -30,6 +34,68 @@ const realBundle: DictBundle = {
   inventories: JSON.parse(readFileSync(`${root}/inventories.json`, 'utf8')),
 }
 const realDict = itemDictionaryFromBundle(realBundle)
+
+it('1.0 配装盘只给占用副手的双手主武显示虚影', () => {
+  expect(isTwoHandNoOffhandUnique('Shiversting')).toBe(true)
+  expect(isTwoHandNoOffhandUnique("Ervig's Cane")).toBe(true)
+  expect(isTwoHandNoOffhandUnique('INCOMPLETE')).toBe(false)
+  for (const name of [
+    'Druidic Staff',
+    'Pious Quarterstaff',
+    'Infernal Crossbow',
+    'Bastard Sword',
+    'Runeforged Sturdy Crossbow',
+  ])
+    expect(isTwoHandNoOffhandBase(name), name).toBe(true)
+  for (const name of ['Crude Bow', 'Basket Trap', 'Fishing Rod', 'Sapphire Ring', null])
+    expect(isTwoHandNoOffhandBase(name), name ?? '').toBe(false)
+})
+
+it('1.0 首页校验精确匹配词缀名、同名基底的整组固有属性和符文类别', () => {
+  const spell = ['10% more Spell Damage', '+18 to maximum Mana']
+  expect(isVerifiedHybridExplicit('prefix', spell, "Caster's", true)).toBe(true)
+  expect(isVerifiedHybridExplicit('prefix', spell, 'Healthy', true)).toBe(false)
+  expect(isVerifiedHybridExplicit('suffix', spell, null, false)).toBe(false)
+  const sword = 'Runemastered Vampiric Longsword'
+  const leech = 'Leeches 10% of Physical Damage as Life'
+  const ice = 'Cold Damage also Contributes to Bleeding Magnitude'
+  const sand = 'Your Sand Disks deal 30% more Damage against Frozen enemies'
+  expect(isVerifiedMultiLineImplicit(sword, [leech, ice, 'Fangs of Agnar inflicts Bleeding'])).toBe(
+    true,
+  )
+  expect(isVerifiedMultiLineImplicit(sword, [leech, sand])).toBe(true)
+  expect(isVerifiedMultiLineImplicit(sword, [leech, ice, sand])).toBe(false)
+  expect(
+    isVerifiedMultiLineImplicit('Dusk Ring', [
+      '+1 Prefix Modifier allowed',
+      '-1 Suffix Modifier allowed',
+    ]),
+  ).toBe(true)
+  const reverse = ['-1 Prefix Modifier allowed', '+1 Suffix Modifier allowed']
+  expect(
+    isVerifiedMultiLineImplicit('Absent Amulet', [
+      '-1 Prefix Modifier allowed',
+      '-1 Suffix Modifier allowed',
+    ]),
+  ).toBe(true)
+  expect(isVerifiedMultiLineImplicit('Gloam Ring', reverse)).toBe(true)
+  expect(isVerifiedMultiLineImplicit('Dusk Ring', reverse)).toBe(false)
+  expect(
+    isVerifiedMultiLineImplicit('Gloam Ring', [
+      '+1 Prefix Modifier allowed',
+      '-1 Suffix Modifier allowed',
+    ]),
+  ).toBe(false)
+  expect(
+    isVerifiedMultiLineImplicit('Dusk Ring', [
+      '+3 Prefix Modifier allowed',
+      '-1 Suffix Modifier allowed',
+    ]),
+  ).toBe(false)
+  expect(isVerifiedSerleBase('Infernal Crossbow', 'Crossbows')).toBe(true)
+  expect(isVerifiedSerleBase('Infernal Crossbow', 'Bows')).toBe(false)
+  expect(isVerifiedSerleBase('Dusk Ring', 'Rings')).toBe(false)
+})
 
 describe('首页粘贴严格分流（DESIGN §6.1）', () => {
   it('识别含槽位与无槽位的合法 .build，不依赖 inventory_slots 子串', () => {
@@ -828,18 +894,7 @@ describe('内置样本与真实词典、三态通货规则引擎', () => {
     }
   })
 
-  it('R3 回归全覆盖与目录签名同步：真混合词缀放行、固有吸纳无头行拦截、Serle 基底/畸形行/普通药剂全拦截、台服括号不误判均伤', () => {
-    // 同步门禁：catalogSignatures.json 必须与 data/craft/catalog.json 投影完全一致
-    const catalogPath = resolve(
-      dirname(fsPathFromMetaUrl(import.meta.url)),
-      '../../../../../data/craft/catalog.json',
-    )
-    const catalog = parseCraftCatalog(JSON.parse(readFileSync(catalogPath, 'utf8')))
-    expect(catalog).not.toBeNull()
-    if (catalog) {
-      expect(catalogSignatures).toEqual(buildAltarSignatures(catalog))
-    }
-
+  it('R3 回归：真混合词缀放行、固有吸纳无头行拦截、Serle 基底/畸形行/普通药剂全拦截、台服括号不误判均伤', () => {
     // 真实复合词缀（Squire's Crude Bow）正常可操作且 4 词缀 1/4
     const squireBow = [
       'Item Class: Bows',
