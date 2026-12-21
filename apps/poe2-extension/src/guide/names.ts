@@ -60,6 +60,7 @@ export function protectGameNames(b: PreparedBlock, locale?: Locale) {
     if (ranges.some(([a, z]) => start < z && a < end)) return
     ranges.push([start, end])
     values.set(start, zh ?? b.source.slice(start, end))
+    return true
   }
   const previous = ranges.length
   // 装备说明常省略 Damage。只认完整短语的边界，不截断后面的异常状态、击中或完整天赋名。
@@ -72,7 +73,12 @@ export function protectGameNames(b: PreparedBlock, locale?: Locale) {
         b.terms.some((t) => t.start < end && m.index < t.end && (t.start < m.index || t.end > end))
       )
         continue
-      add(m.index, end, locale === 'zh-TW' ? '護甲套用至元素傷害' : '护甲适用于元素伤害')
+      const zh = locale === 'zh-TW' ? '護甲套用至元素傷害' : '护甲适用于元素伤害'
+      if (add(m.index, end, zh)) {
+        // 复用词缀说明，排序后与实际占位编号对齐。手工简写没有对应的单条词缀 ID。
+        b.statEvidence ??= []
+        b.statEvidence.push({ start: m.index, end, en: m[0], zh, token: -1, evidence: [] })
+      }
     }
   }
   // 装配动作后的多词名称必须整项命中。只命中其中一个词不能拆译。

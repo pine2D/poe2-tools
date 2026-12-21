@@ -21,8 +21,17 @@ const check = (source: string, output: string, extra?: { entities?: [number, num
 
 describe('攻略提示词与语义定向护栏', () => {
   it('提示词和译后核对各自更新版本', () => {
-    expect(PROMPT_VERSION).toBe('guide-v14')
+    expect(PROMPT_VERSION).toBe('guide-v15')
     expect(CHECK_VERSION).toBe('guide-check-v7')
+  })
+  it.each([
+    ['zh-CN', '3 个狂怒球'],
+    ['zh-TW', '3 顆狂怒球'],
+  ] as const)('%s 区分自然量词、数值单位与属性效果', (locale, wording) => {
+    const prompt = buildMessages([prepare('Gain 3 Frenzy Charges.')], 'sep', locale)[0]?.content
+    expect(prompt).toContain(wording)
+    expect(prompt).toContain('百分比')
+    expect(prompt).toContain('属性效果')
   })
   it.each([
     ['zh-CN', '稀有', '传奇'],

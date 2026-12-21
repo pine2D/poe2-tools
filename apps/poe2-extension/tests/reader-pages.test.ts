@@ -324,6 +324,62 @@ it('任务行可同时保护同名技能、词库中的人物、多个尾部徽�
   }
 })
 
+it('不同人物只共用纯动作，保留自己的名字、译名与奖励，条件和动作不同分别发送', async () => {
+  const rows = [
+    ['Talk to', 'Rian', '', 'Uncut Skill Gem Lv5'],
+    ['Talk to', 'The Archivist', '', 'Skill Gem'],
+    ['Talk to', 'Mila', '', 'Badge'],
+    ['Talk to', 'Mila', ' in town.', 'Badge'],
+    ['Speak with', 'Rian', '', 'Badge'],
+  ]
+    .map(
+      ([action, name, extra, reward]) =>
+        `<div class="step"><div class="step-content">${action} <span class="npc">${name}</span>${extra} <span class="reward-tag">${reward}</span></div></div>`,
+    )
+    .join('')
+  const r = reader(
+    'domistae',
+    `<div class="index-container">${rows}</div>`,
+    undefined,
+    (prompt) =>
+      replayFrames(
+        [...prompt.matchAll(/<s id="([^"]+)">([^<]+)<\/s>/g)].map(
+          ([, id, src]) =>
+            `<t id="${id}">${src?.includes('town') ? '在镇上' : ''}与⟦0⟧${src?.startsWith('Speak') ? '对话' : '交谈'}</t>`,
+        ),
+      ),
+    'test',
+    { auto: false },
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().plans?.start?.count).toBe(3))
+    const plan = r.popup().plans?.start
+    expect(r.popup('start', plan?.stamp).ok).toBe(true)
+    await vi.waitFor(() => expect(r.popup().done).toBe(5))
+    expect(r.popup().used).toBe(plan?.chars)
+    expect(r.popup().plans?.force?.count).toBe(3)
+    const sent = r.bodies.map((b) => JSON.parse(b).messages[1].content).join('\n')
+    expect(sent.match(/>Talk to ⟦0⟧<\/s>/g)).toHaveLength(1)
+    expect(sent.match(/<s id=/g)).toHaveLength(3)
+    expect(sent).not.toMatch(/Rian|Mila|Archivist|Badge|Skill Gem/)
+    const visible = () => [...document.querySelectorAll('.step-content')].map((n) => n.textContent)
+    const expected = [
+      '与Rian交谈 未切割的技能宝石（等级 5）',
+      '与档案管理员交谈 技能宝石',
+      '与Mila交谈 Badge',
+      '在镇上与Mila交谈 Badge',
+      '与Rian对话 Badge',
+    ]
+    expect(visible()).toEqual(expected)
+    r.command('toggle')
+    expect(document.querySelector('.index-container')?.innerHTML).toBe(rows)
+    r.command('toggle')
+    expect(visible()).toEqual(expected)
+  } finally {
+    r.close()
+  }
+})
+
 it('任务中间的奖励和普通强调仍留在句中，不能把任务目标拆出去', async () => {
   const row =
     '<div class="step-content">Give <span class="reward-tag">a letter</span> to <span class="npc">Mila</span> in <strong>town</strong>.</div>'

@@ -25,7 +25,7 @@ import { gameDetail } from './details'
 import { labels, mobLabel } from './labels'
 import { pool } from './pool'
 import { confirmSkills, reviewTerms } from './reader-terms'
-import { fixedName, taskLine } from './task-line'
+import { fixedName, personSlot, taskLine } from './task-line'
 
 type Deps = Omit<ControllerDeps, 'extract' | 'view'>
 type Input = {
@@ -43,9 +43,10 @@ type Input = {
 }
 // 有 retryLimit 表示已用掉一次自动补发机会，同时限制补发的批量。
 type Retry = { retryLimit: number; repairLinks?: boolean; rejectedEffort?: boolean }
-type ReaderBlock = PreparedBlock & { suffix?: string }
+type ReaderBlock = PreparedBlock & { suffix?: string; person?: string }
 type Task = Partial<Retry> & {
   block: ReaderBlock
+  original: ReaderBlock
   prior?: PreparedBlock | undefined
   restoreCached?: ((s: string) => string) | undefined
   hash: string
@@ -54,7 +55,10 @@ type Task = Partial<Retry> & {
   legacyHashes: string[]
 }
 type Result = { text: string; issues: Issue[] }
-const taskChars = ({ block }: Task) => block.source.length + (block.context?.text.length ?? 0)
+const taskChars = ({ block }: Task) =>
+  block.person
+    ? block.protectedText.length
+    : block.source.length + (block.context?.text.length ?? 0)
 // v12 及以前只把简称放在语境中，模式术语也尚未进入词表。
 const previousTerms = (terms: PreparedBlock['terms']) =>
   terms.filter((t) => !t.entryId.startsWith('kw:mode-') && !t.entryId.startsWith('ref:'))
@@ -239,7 +243,9 @@ export function runQuick(
     origin: 'cache' | 'engine',
     issues?: Issue[],
   ) => {
-    const result = reviewTerms(block, text, issues)
+    const result = reviewTerms(block, text, locale, issues)
+    const person = block.person
+    if (person) result.text = result.text.replace(personSlot, () => person)
     if (block.suffix) result.text += block.suffix
     emit(block.id, { type: 'text', origin, ...result })
   }
@@ -995,6 +1001,27 @@ export function runQuick(
           }
         const original = block.terms
         block.terms = confirmSkills(block, skills)
+        // 只缓存不带姓名的动作。角色仍在各自的段落中，写回时才取用。
+        const person = line?.person
+        const outgoing: ReaderBlock =
+          person &&
+          !context &&
+          !topic &&
+          block.context?.text === '[]' &&
+          block.tokens.length === 1 &&
+          block.restoreTokens?.[0] === person.zh &&
+          !block.terms.length &&
+          !block.modifiers.length &&
+          !block.abbreviations.length
+            ? {
+                ...block,
+                person: person.zh,
+                source: block.protectedText.replace('⟦0⟧', personSlot),
+                tokens: [personSlot],
+                restoreTokens: [personSlot],
+                protectedRanges: [[person.start, person.start + personSlot.length]],
+              }
+            : block
         const hashFor = (
           prepared: PreparedBlock,
           promptVersion: string = PROMPT_VERSION,
@@ -1029,6 +1056,8 @@ export function runQuick(
         const legacy: Promise<string>[] = []
         let priorBlock: PreparedBlock | undefined
         if (!force && !retranslate) {
+          // v14 已分离奖励，缓存中仍有本行的真实人物，不能当作可跨人物复用的动作。
+          legacy.push(hashFor(block, 'guide-v14'))
           // 任务标签和简写属性原先是普通正文。先按原范围验收旧缓存，再按新角色还原。
           const old =
             line || /\barmou?r applies to elemental\b/i.test(text)
@@ -1076,13 +1105,14 @@ export function runQuick(
         }
         tasks.push(
           Promise.all([
-            hashFor(block),
+            hashFor(outgoing),
             !force && !retranslate && original !== block.terms
               ? hashFor({ ...block, terms: original })
               : undefined,
             Promise.all(legacy),
           ]).then(([hash, previousHash, legacyHashes]) => ({
-            block,
+            block: outgoing,
+            original: block,
             prior: priorBlock,
             restoreCached: line?.restoreCached,
             hash,
@@ -1125,9 +1155,13 @@ export function runQuick(
             }
             hit = await d.store.getCached(t.previousHash).catch(() => null)
           }
-          for (const legacy of t.legacyHashes) {
+          let display = t.block
+          for (const [index, legacy] of t.legacyHashes.entries()) {
             if (hit) break
             hit = await lookup(legacy)
+            if (!hit) continue
+            display = t.original
+            if (index === 0) break
             if (hit && t.prior) {
               const prior = validInline(t.prior, hit.text)
                 ? acceptCachedTranslation(t.prior, hit.text, hit.issues)
@@ -1146,17 +1180,17 @@ export function runQuick(
           }
           if (closed || epoch !== gen || !current.has(t.block.id)) return
           const checked =
-            hit && validInline(t.block, hit.text)
-              ? acceptCachedTranslation(t.block, hit.text, hit.issues)
+            hit && validInline(display, hit.text)
+              ? acceptCachedTranslation(display, hit.text, hit.issues)
               : null
-          if (checked?.accepted) deliver(t.block, checked.text, 'cache', checked.issues)
+          if (checked?.accepted) deliver(display, checked.text, 'cache', checked.issues)
           else {
             removePending(t.block.id)
             pending.set(t.block.id, t)
           }
         }),
       )
-      // 链接占位符和段落语境由后台生成。确认前只回传字数，缓存命中后的重译也沿用。
+      // 预估和实际发送按同一组去重。只回传字数和任务分组，不传姓名或译文。
       if (
         !closed &&
         epoch === gen &&
@@ -1164,7 +1198,13 @@ export function runQuick(
       )
         send({
           type: 'estimates',
-          sizes: work.filter((t) => t.block.context).map((t) => [t.block.id, taskChars(t)]),
+          sizes: work
+            .filter((t) => t.block.context || t.block.suffix)
+            .map((t) => [
+              t.block.id,
+              taskChars(t),
+              t.block.person || t.block.suffix ? t.hash : undefined,
+            ]),
         })
       schedule()
     }

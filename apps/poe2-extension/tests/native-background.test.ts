@@ -13,7 +13,9 @@ function manualNames(locale: string) {
   return JSON.parse(readFileSync(path, 'utf8'))
     .entries.filter(
       (t: { en: string; id: string }) =>
-        t.id.startsWith('kw:mode-') || ['Tablet', 'Totem', 'Divine Orb'].includes(t.en),
+        t.id.startsWith('kw:mode-') ||
+        /-charge$/.test(t.id) ||
+        ['Tablet', 'Totem', 'Divine Orb'].includes(t.en),
     )
     .map((t: object) => ({ ...t, tier: 'manual' }))
 }
@@ -406,6 +408,10 @@ it.each([
       const inputs = run.mock.calls.map(([ms]) => ms[1]?.content).join('\n')
       expect(inputs).toContain('Look for Life or ⟦0⟧ on the chest.')
       expect(inputs).toContain('Get ⟦0⟧.')
+      expect(inputs.match(/<quoted-stat /g)).toHaveLength(2)
+      expect(inputs).toContain(
+        `<quoted-stat for="a" token="⟦0⟧">{"en":"Armor Applies to Elemental","zh":"${armor}"}</quoted-stat>`,
+      )
       expect(inputs).toContain('Armor applies to elemental ailments.')
       expect(inputs).toContain('Armour applies to Elemental Damage and Deflection.')
       for (const id of ['a', 'b'])
@@ -420,6 +426,90 @@ it.each([
     }
   },
 )
+
+it.each([
+  ['zh-CN', '个', '护甲适用于元素伤害', '暴击球'],
+  ['zh-TW', '顆', '護甲套用至元素傷害', '暴擊球'],
+] as const)(
+  '%s 属性和计数按本服还原，原样保留代码和非计数内容',
+  async (locale, unit, armor, power) => {
+    const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, locale)
+    try {
+      const rows = [
+        [
+          'Look for AR/EV or Armor Applies to Elemental on the chest.',
+          '看 ⟦0⟧ 或 ⟦1⟧ 的效果。',
+          `看 AR/EV 或${armor}的效果。`,
+        ],
+        ['Get 3 Frenzy Charges.', '获得 ⟦0⟧ 狂怒球。', `获得 3 ${unit}狂怒球。`],
+        [
+          'Spend 2 Frenzy Charges, then regain 2 Frenzy Charges.',
+          '消耗⟦0⟧狂怒球，再获得⟦1⟧狂怒球。',
+          `消耗2${unit}狂怒球，再获得2${unit}狂怒球。`,
+        ],
+        ['Keep 2 Power Charges.', `保留⟦0⟧${power}。`, `保留2${unit}${power}。`],
+        ['Get 3% more Frenzy Charges.', '多出 ⟦0⟧ 狂怒球。', '多出 3% 狂怒球。'],
+        ['Get 2–3 Frenzy Charges.', '获得 ⟦0⟧ 狂怒球。', '获得 2–3 狂怒球。'],
+        ['Get 3+ Frenzy Charges.', '获得 ⟦0⟧ 狂怒球。', '获得 3+ 狂怒球。'],
+        ['Count 3 attacks before gaining Frenzy Charges.', '计数 ⟦0⟧ 狂怒球。', '计数 3 狂怒球。'],
+        ['Gain 3 Frenzy Charges.', `已有 ⟦0⟧ ${unit}狂怒球。`, `已有 3 ${unit}狂怒球。`],
+        [
+          'Check `3 Frenzy Charges` and `这 护甲适用于元素伤害 的`.',
+          '检查 ⟦0⟧ 和 ⟦1⟧。',
+          '检查 `3 Frenzy Charges` 和 `这 护甲适用于元素伤害 的`。',
+        ],
+      ] as const
+      run.mockImplementation(async (input, emit) => {
+        for (const [, id] of (input[1]?.content ?? '').matchAll(/<s id="b(\d+)">/g))
+          emit(`<t id="b${id}">${rows[Number(id)]?.[1]}</t>`)
+        return { finishReason: 'stop', usage: null }
+      })
+      for (const prefix of ['b', 'c']) {
+        const items = rows.map(([text], i) => ({ id: `${prefix}${i}`, text, local: false }))
+        send({ type: 'sync', ids: items.map((item) => item.id), items })
+        if (prefix === 'b') send({ type: 'start' })
+        for (const [i, item] of items.entries()) {
+          await wait('text', item.id)
+          expect(messages).toHaveBeenCalledWith(
+            expect.objectContaining({
+              id: item.id,
+              text: rows[i]?.[2],
+              origin: prefix === 'b' ? 'engine' : 'cache',
+            }),
+          )
+        }
+      }
+      const content = run.mock.calls.map(([input]) => input[1]?.content).join('\n')
+      expect(content).toContain('<quoted-stat for="b0" token="⟦1⟧">')
+      expect(content).not.toContain('3 Frenzy Charges`')
+    } finally {
+      close()
+    }
+  },
+)
+
+it('同文链接、检索式与正文并存时只整理正文的空格和量词', async () => {
+  const { send, wait, messages, run, close } = fixture()
+  try {
+    const link = '〚3狂怒球 或 护甲适用于元素伤害 的装备〛'
+    const text = `Get 3 Frenzy Charges or Armor Applies to Elemental. See ${link} and \`3狂怒球\`.`
+    run.mockImplementation(async (_, emit) => {
+      emit('<t id="a">获得⟦0⟧狂怒球或 ⟦1⟧ 的效果，参阅⟦2⟧和⟦3⟧。</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    send({ type: 'sync', ids: ['a'], items: [{ id: 'a', text, local: false, inline: 'fixed' }] })
+    send({ type: 'start' })
+    await wait('text', 'a')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'a',
+        text: `获得3个狂怒球或护甲适用于元素伤害的效果，参阅${link}和\`3狂怒球\`。`,
+      }),
+    )
+  } finally {
+    close()
+  }
+})
 
 it('旧任务缓存先通过原有格式检查，再把动作移到徽标前并恢复 NPC 原名', async () => {
   const { send, wait, store, messages, run, close } = fixture(
@@ -523,6 +613,17 @@ it('同一条任务重复出现时，缓存只复用动作，两个不同的奖�
         text: '與〚+0〛Rian〚-0〛交談 〚+1〛Another Badge〚-1〛',
       }),
     )
+    const next = item('c', 'Skill Gem')
+    next.text = next.text.replace('Rian', 'Mila')
+    send({ type: 'sync', ids: ['c'], items: [next] })
+    await wait('text', 'c')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'c',
+        origin: 'cache',
+        text: '與〚+0〛Mila〚-0〛交談 〚+1〛技能寶石〚-1〛',
+      }),
+    )
     expect(run).toHaveBeenCalledOnce()
   } finally {
     close()
@@ -555,7 +656,8 @@ it.each([0, 4999])('同批不同奖励的两步只发送和计算一次动作（
     })
     send({ type: 'sync', ids: ['b0', 'b1'], items })
     send({ type: 'start' })
-    const chars = 'Talk to 〚+0〛Rian〚-0〛'.length + '[]'.length
+    // 纯动作只送一个人名占位，不再按未外发的姓名、样式标记或空语境计算。
+    const chars = 'Talk to ⟦0⟧'.length
     if (initial) {
       await vi.waitFor(() =>
         expect(messages).toHaveBeenCalledWith(
@@ -2589,7 +2691,7 @@ it('缓存核对完整名称，保留专名、网址、代码和行内控件，�
     expect(messages).toHaveBeenCalledWith(
       expect.objectContaining({
         id: '0',
-        text: `使用 旋风斩 和 充能挥砍，保留 Cyclone Pro、Cyclone-X、MyCyclone、${literal}`,
+        text: `使用旋风斩和充能挥砍，保留 Cyclone Pro、Cyclone-X、MyCyclone、${literal}`,
       }),
     )
     expect(messages).toHaveBeenCalledWith(
@@ -2625,7 +2727,7 @@ it('缓存批量命中时保留已还原的职业与技能，仍能划词回查�
       expect.objectContaining({
         id: 'a',
         origin: 'cache',
-        text: '决斗者 使用旋风斩。',
+        text: '决斗者使用旋风斩。',
         terms: [
           ['决斗者', 'Duelist'],
           ['旋风斩', 'Cyclone'],
@@ -2976,7 +3078,7 @@ it('正文根据紧邻的技能和辅助标签修复留英文的职业与技能�
     send({ type: 'sync', items, ids: items.map((t) => t.id) })
     await wait('text', '0')
     for (const [id, text] of [
-      ['0', '推荐 决斗者 旋风斩。'],
+      ['0', '推荐决斗者旋风斩。'],
       ['1', '辅助：旋风斩 - 〚Momentum〛，https://example.org/Cyclone'],
       ['2', 'Duelist Mystery Alliance'],
     ])

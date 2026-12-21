@@ -56,6 +56,7 @@ interface Row {
   text: string
   context?: string | undefined
   estimatedChars?: number
+  estimateGroup?: string | undefined
   value?: string
   origin?: string
   skip?: boolean
@@ -76,14 +77,21 @@ export function popupPlans(
 ) {
   const plans: NonNullable<PopupState['plans']> = {}
   const ids: Partial<Record<Scope, string[]>> = {}
+  const groups: Partial<Record<Scope, Set<string>>> = {}
   const add = (name: Scope, row: Row) => {
     plans[name] ??= { count: 0, chars: 0, stamp: '' }
     const item = plans[name]
     if (name === 'retry') item.approved = (item.approved ?? true) && !!row.sent
-    item.count++
-    item.chars += estimatedChars(row)
     ids[name] ??= []
     ids[name].push(row.id)
+    // 所有位置仍参与确认和目标选择，只有预计发送量按动作合并。
+    if (row.estimateGroup) {
+      groups[name] ??= new Set<string>()
+      if (groups[name].has(row.estimateGroup)) return
+      groups[name].add(row.estimateGroup)
+    }
+    item.count++
+    item.chars += estimatedChars(row)
   }
   for (const [key, row] of rows) {
     if (row.skip || row.local || row.origin === 'dictionary') continue

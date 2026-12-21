@@ -16,6 +16,7 @@ declare const chrome: {
 }
 interface Entry {
   estimatedChars?: number
+  estimateGroup?: string | undefined
   sent?: boolean
   id: string
   text: string
@@ -794,7 +795,7 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
         type: string
         only?: string[]
         ids?: string[]
-        sizes: [string, number][]
+        sizes: [string, number, string?][]
         unsent?: string[]
         id: string
         terms?: [string, string][]
@@ -852,9 +853,11 @@ export function startQuick(site: Site, allowAuto = true, initialOriginal = false
       }
       if (m.type === 'working') return post({ type: 'ack' })
       if (m.type === 'estimates') {
-        for (const [id, chars] of m.sizes) {
+        for (const [id, chars, group] of m.sizes) {
           const e = byId.get(id)
-          if (e) e.estimatedChars = chars
+          if (!e) continue
+          e.estimatedChars = chars
+          e.estimateGroup = group
         }
         afterWake()
         update()

@@ -1,6 +1,9 @@
 import type { Paragraph } from '../extract/native'
 
 const style = /〚\+(\d+)〛([^〚〛]+)〚-\1〛/g
+const targets =
+  /^(?:(?:talk|speak) (?:to|with)|return to|kill|defeat)\s+〚〛(?:\s*(?:,|and|&)\s*〚〛)*$/i
+export const personSlot = '〚npc〛'
 export const fixedName = /^〚\+(\d+)〛[^〚〛]+〚-\1〛$/
 const markedText = (id: string, name: string) => `〚+${id}〛${name}〚-${id}〛`
 
@@ -34,11 +37,8 @@ export function taskLine(
   }
   const text = source.slice(0, end).trimEnd()
   // 没有句末标点时，只接受一个动作加完整的目标列表。复合任务的后一个动作可能仍需宾语。
-  const complete =
-    /[.!?]$/.test(text) ||
-    /^(?:(?:talk|speak) (?:to|with)|return to|kill|defeat)\s+〚〛(?:\s*(?:,|and|&)\s*〚〛)*$/i.test(
-      text.replace(style, '〚〛'),
-    )
+  const shape = text.replace(style, '〚〛')
+  const complete = /[.!?]$/.test(text) || targets.test(shape)
   if (!complete) badges.clear()
   const instruction = badges.size ? text : source
   const suffix = source
@@ -53,5 +53,8 @@ export function taskLine(
       })
       .trimEnd()
   }
-  return { instruction, suffix, people, restoreCached }
+  // 仅一个动作、一个已标明的人物，不能把其他句子的称谓或条件带到这行。
+  const person =
+    people.length === 1 && targets.test(shape.replace(/\.$/, '')) ? people[0] : undefined
+  return { instruction, suffix, people, person, restoreCached }
 }

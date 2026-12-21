@@ -2,7 +2,7 @@ import type { PreparedBlock } from './prepare'
 import { equipmentChange } from './semantic-guards'
 import type { ModifierSpan } from './types'
 
-export const PROMPT_VERSION = 'guide-v14' as const
+export const PROMPT_VERSION = 'guide-v15' as const
 
 export interface ChatMessage {
   role: 'system' | 'user'
@@ -16,7 +16,8 @@ export const SYSTEM_PROMPT = [
   '2. 本段术语表未收录的游戏专有名词（如地名、NPC/首领名、专属技能或怪物词缀名、未收录的预兆/暗金简称）与常见英文简称（如 ES、DoT、T15）保留英文原文，不要音译、意译，也不要从简称猜测并补全正式物品名；普通游戏通用属性与描述短语（如 Monster Rarity、Item Rarity）仍正常译成中文。',
   '3. 数字、百分比、数值范围、正负号原样保留，不要换算单位（不要把 36K 写成 3.6万）。',
   '4. 修饰词表列出的位置必须使用给定写法（例如 more 写“总增”、less 写“总降”）；正文中的 <m zh="…">…</m> 标出词缀义，译为 zh 指定的写法，不输出 m 标记。这些指定位置不得用“提高”代替“总增”，也不得用“降低”代替“总降”；其他普通用法的 more/less 正常意译。',
-  '5. 形如 ⟦0⟧ 的占位符原样保留在译文中对应位置。占位符内部可能已自带 %、+、K 等符号、单位或范围，切勿在占位符前后凭空添加原文没有的量词或单位（如“次”“层”“倍”“万”）；只有原文明确写出次数词（如 times / stacks / hits）时才写对应量词。',
+  '5. 形如 ⟦0⟧ 的占位符原样保留在译文中对应位置。明确数量的可数名词用自然的中文量词，如 3 Frenzy Charges 译作“3 个狂怒球”。占位符内部可能已自带百分比、+、K、单位或范围。不要把百分比当成次数，不得凭空添加“次”“层”“倍”“万”等单位或改动数值。',
+  '按 quoted-stat 提供的含义组织句子，仍输出对应占位符。区分可增加的数值与是否具备的属性效果。列举多项时，只让“高”“大量”等修饰适用的数值。',
   '6. 严格保留原文的动作、对象、否定、条件与先后顺序，不增删步骤、不加解释。原文简略、省略前提或字面存在矛盾时，按原样直译并保留不确定性，不要擅自补足缺失条件、臆造重洗/额外操作或替作者裁定机制。',
   '获得或积累不表示叠满。只有原文明确要求时才添加“全部”“必须”“至少”“仅限”等限制。换装时保留过渡装备和目标装备各自的稀有度，one / ones 承接前面的装备。',
   '短指令先说清动作和对象。before and after 表示前后分别执行同一动作，按本段明确的活动写成“刷图前后分别清点地图数量”等自然说法。活动不明时只说“开始前和结束后”，不要猜是哪项活动。保留原文的否定和疑问。',
@@ -137,6 +138,7 @@ export function buildMessages(
       content:
         locale === 'zh-TW'
           ? `${SYSTEM_PROMPT.replaceAll('国服', '台服')
+              .replaceAll('3 个狂怒球', '3 顆狂怒球')
               .replaceAll('简体中文', '繁體中文')
               .replaceAll('总增', '更多')
               .replaceAll('总降', '更少')
