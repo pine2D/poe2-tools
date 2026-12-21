@@ -319,6 +319,14 @@ export class Paragraph extends Part {
       }
       const found = [...remaining].find(([, p]) => p.text === chunks[i])
       if (!found) return false
+      // 仅整理译文与本地已译链接之间的空格。英文、数字、样式边界和链接自身的文本保持原样。
+      const link = found[1].written
+      if (link && found[0].matches('a')) {
+        if (/^[\u3400-\u9fff]/.test(link))
+          chunks[i - 1] = (chunks[i - 1] ?? '').replace(/(?<=[\u3400-\u9fff]) +$/, '')
+        if (/[\u3400-\u9fff]$/.test(link))
+          chunks[i + 1] = (chunks[i + 1] ?? '').replace(/^ +(?=[\u3400-\u9fff])/, '')
+      }
       anchors.push(found[0])
       remaining.delete(found[0])
     }
@@ -505,7 +513,8 @@ function paragraphParts(host: Element, known: Map<Text, Part>, site: Site) {
     return [new Part(first, false), link]
   }
   for (const n of prose.keys()) known.get(n)?.restore()
-  return [new Paragraph(host, source, prose, links, styles, text, first), ...links.values()]
+  // 先写回本地链接，整句排版才能按实际可见的链接文字判断两侧间距。
+  return [...links.values(), new Paragraph(host, source, prose, links, styles, text, first)]
 }
 
 export function scanPage(
@@ -614,7 +623,7 @@ export function scanPage(
           el.querySelector(':scope > [data-lexical-decorator]')))
     ) {
       const group = groups.get(el)
-      const line = group ? [group, ...group.links.values()] : paragraphParts(el, known, site)
+      const line = group ? [...group.links.values(), group] : paragraphParts(el, known, site)
       if (line) {
         parts.push(...line)
         return

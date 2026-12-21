@@ -40,6 +40,7 @@ export interface PreparedBlock {
   abbreviations: AbbrSpan[]
   route?: BlockRoute
   context?: BlockContext
+  topic?: string
   processing?: ProcessingIdentity
   statEvidence?: QuotedStat[]
   restoreTokens?: string[]
@@ -61,6 +62,7 @@ export function prepareBlock(
   block: GuideBlock,
   matcher: Matcher,
   resolveStat?: StatResolver,
+  protection: 'current' | 'legacy-cache' = 'current',
 ): PreparedBlock {
   const ctx = { entities: block.entities ?? [], emphasis: block.emphasis ?? [] }
   const found = matcher.find(block.text, ctx)
@@ -77,7 +79,11 @@ export function prepareBlock(
           (t.end === name.length || /^'(?:s)?$/.test(normalizeName(name.slice(t.end)))),
       )
   })
-  const verbatim = mergeRanges([...findVerbatim(block.text), ...unknown, ...(block.verbatim ?? [])])
+  const verbatim = mergeRanges([
+    ...findVerbatim(block.text, protection),
+    ...unknown,
+    ...(block.verbatim ?? []),
+  ])
   const quotes = resolveStat
     ? quotedStats(block.text, resolveStat, [...verbatim, ...ctx.entities])
     : []

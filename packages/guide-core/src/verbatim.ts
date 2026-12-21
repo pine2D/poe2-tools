@@ -1,9 +1,10 @@
 import type { Range } from './types'
 
-// 双引号在同一行内从左到右两两配对；只有带强正则特征的引号串才逐字保留。
+// 双引号在同一行内从左到右两两配对；仓库检索以外只保留带强正则特征的引号串。
 const QUOTED = /"[^"\n]*"/g
 // 强特征：| \ ^ $ .* .+ […]；单独的 + ( ) 常见于词缀文本，不算。
 const STRONG_REGEX = /[|\\^$]|\.[*+]|\[[^\]]*\]/
+const STASH_FRAGMENT = /(?:\bno[ \t]+)?(?<!\d)%[ \t]+stash[ \t]+(?:AND|OR|NOT)\b/g
 
 // 需要逐字保留的片段：游戏内搜索正则（见 QUOTED）、代码、网址、PoB 之类的长编码。
 const PATTERNS: readonly RegExp[] = [
@@ -19,19 +20,56 @@ const PATTERNS: readonly RegExp[] = [
   /&(?:amp;)*(?:lt|#0*60|#x0*3c);\/?(?:[stm]|context|quoted-stat)(?=[\s/&]|$)[^\n]*?(?:&(?:amp;)*(?:gt|#0*62|#x0*3e);|$)/gi,
 ]
 
-export function findVerbatim(text: string): Range[] {
+// 连续且括号配对的查询共同占位。普通叙述、行内链接和换行都切断查询。
+function searchRanges(text: string, found: Range[]) {
+  let group: { start: number; depth: number; needsValue: boolean } | undefined
+  let end = 0
+  for (const m of text.matchAll(/"[^"\n]*"|\b(?:AND|OR|NOT)\b|[()]/g)) {
+    const token = m[0]
+    if (/[〚〛]/.test(token)) {
+      group = undefined
+      continue
+    }
+    const quoted = token.startsWith('"')
+    const operand = quoted || token === '(' || token === 'NOT'
+    if (group && (operand !== group.needsValue || /[^ \t]/.test(text.slice(end, m.index))))
+      group = undefined
+    if (!group && !operand) continue
+    group ??= { start: m.index, depth: 0, needsValue: true }
+    if (token === '(') group.depth++
+    if (token === ')' && --group.depth < 0) {
+      group = undefined
+      continue
+    }
+    end = m.index + token.length
+    group.needsValue = !quoted && token !== ')'
+    if (!group.depth && !group.needsValue) found.push([group.start, end])
+  }
+}
+
+// 旧边界只用于查找已保存的译文。发送和验收一律按当前完整边界处理。
+export function findVerbatim(text: string, mode: 'current' | 'legacy-cache' = 'current'): Range[] {
   const found: Range[] = []
+  if (mode === 'current') {
+    // 防御组合按原缩写保留，避免把闪避与偏转混为一谈。
+    for (const m of text.matchAll(/\b(?:AR|EV|ES)(?:\/(?:AR|EV|ES))+\b/g))
+      found.push([m.index, m.index + m[0].length])
+  }
   // 仓库搜索常用普通引号和独立的布尔运算符；不要把一般叙述里的 OR 或数值百分号拆出来。
+  const fragments = [...text.matchAll(STASH_FRAGMENT)]
   const search =
     /\bstash\b/i.test(text) &&
     /\b(?:AND|OR|NOT)\b/.test(text) &&
-    (/\b(?:search|filter|regex)\b/i.test(text) || /%\s+stash\s+(?:AND|OR|NOT)\b/.test(text))
+    (/\b(?:search|filter|regex)\b/i.test(text) || fragments.length > 0)
   for (const match of text.matchAll(QUOTED)) {
-    if (!STRONG_REGEX.test(match[0].slice(1, -1)) && (!search || /[〚〛]/.test(match[0]))) continue
-    const start = match.index ?? 0
-    found.push([start, start + match[0].length])
+    if (/[〚〛]/.test(match[0]) || (!search && !STRONG_REGEX.test(match[0]))) continue
+    found.push([match.index, match.index + match[0].length])
   }
   if (search) {
+    if (mode === 'current') {
+      searchRanges(text, found)
+      for (const m of fragments) found.push([m.index, m.index + m[0].length])
+    }
     for (const match of text.matchAll(/\b(?:AND|OR|NOT)\b|(?<!\d)%/g)) {
       found.push([match.index, match.index + match[0].length])
     }

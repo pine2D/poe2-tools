@@ -92,7 +92,17 @@ function reader(
         schemaVersion: 1,
         locale: 'zh-CN',
         hash: 'test',
-        entries: [],
+        readerNames: [['item:Overseer Tablet', '霸主石板']],
+        entries: [
+          {
+            id: 'kw:waystone',
+            en: 'Waystone',
+            zh: '引路石',
+            kind: 'keyword',
+            tier: 'manual',
+            matchWithoutContext: true,
+          },
+        ],
         abbreviations: [],
       }),
       prefs: async () => ({ ...DEFAULT_PREFS, charLimit }),
@@ -330,6 +340,77 @@ it('任务指令丢失动作时保留奖励和译文，只提示核对，不补�
     expect(document.querySelector('.reward-tag')?.textContent).toBe('技能宝石')
     r.command('toggle')
     expect(document.querySelector('.step-content')?.outerHTML).toBe(row)
+  } finally {
+    r.close()
+  }
+})
+
+it('正文简称只引用本句、本节可确认的完整术语，不转发旁文或猜测冲突指代', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll(`
+    <section><h2>Waystone supply</h2><p>Keep these stones.</p>
+      <p>Prefer stones with waystone drop chance (no % stash AND). Count the pool.</p>
+      <p>Store the soul stones.</p><p>Check the stones.</p>
+      <p>Do this carefully.</p><p>Use the stones.</p></section>
+    <section><h2>Other notes</h2><p hidden>Excluded Waystone notes</p><p>Keep these stones.</p></section>
+    <section><p>Save extra Waystones for tomorrow.</p><p>Sort the stones.</p>
+      <p>Compare gemstones and waystones before using the stones.</p></section>
+    <section><p>Store the stones.</p><p>Pick up soul stones.</p><p>Collect more Waystones.</p></section>`),
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().settled).toBe(true))
+    const prompts = r.bodies.map((b) => JSON.parse(b).messages[1].content).join('\n')
+    expect(prompts.match(/>Keep these stones\.<\/s>/g)).toHaveLength(2)
+    expect(prompts.match(/stones 指 Waystone（引路石）/g)).toHaveLength(3)
+    expect(prompts).toMatch(
+      /物资库存.*stones 指 Waystone（引路石）.*<\/context>\n<s [^>]+>Prefer stones with waystone drop chance \(⟦0⟧\)/,
+    )
+    expect(prompts).toMatch(/stones 指 Waystone（引路石）.*<\/context>\n<s [^>]+>Sort the stones\./)
+    expect(prompts).not.toMatch(/Excluded|<context[^>]*>.*(?:Waystone supply|for tomorrow)/)
+  } finally {
+    r.close()
+  }
+})
+
+it('后文链接可确认本节指代，另一标题下的同名简称保持独立', async () => {
+  const r = reader(
+    'maxroll',
+    maxroll(
+      '<h2>Maps</h2><p>Stage Overseers.</p><p>Use <a href="#o">Overseer tablets</a> today.</p><h2>Other notes</h2><p>Stage Overseers.</p>',
+    ),
+  )
+  try {
+    await vi.waitFor(() => expect(r.popup().settled).toBe(true))
+    const prompts = r.bodies.map((b) => JSON.parse(b).messages[1].content).join('\n')
+    expect(prompts.match(/>Stage Overseers\.<\/s>/g)).toHaveLength(2)
+    expect(prompts.match(/Overseers 指 Overseer Tablet（霸主石板）/g)).toHaveLength(1)
+    expect(document.querySelector('a')?.textContent).toBe('霸主石板')
+    expect(prompts).not.toContain('today.</context>')
+  } finally {
+    r.close()
+  }
+})
+
+it('只收紧中文与中文行内链接间的空格，保留英文、数字、链接节点和原文', async () => {
+  const line =
+    '<p>Use <a href="#r">Rings</a> to gain <a href="#n">New Item</a> and <a href="#b">Belts</a> for damage. 2 <a href="#g">Gloves</a> help.</p>'
+  const r = reader('maxroll', maxroll(line), undefined, (prompt) => {
+    const id = prompt.match(/<s id="([^"]+)">/)?.[1]
+    return replayFrames([`<t id="${id}">使用 ⟦0⟧ 获得 ⟦1⟧ 和 ⟦2⟧ DPS 加成。⟦3⟧ ⟦4⟧ 有用。</t>`])
+  })
+  const p = document.querySelector('#main-article p')
+  const link = p?.querySelector('a')
+  try {
+    await vi.waitFor(() => expect(r.popup().settled).toBe(true))
+    for (let i = 0; i < 2; i++) {
+      expect(p?.textContent).toBe('使用戒指获得 New Item 和腰带 DPS 加成。2 手套有用。')
+      expect(p?.querySelector('a')).toBe(link)
+      r.command('toggle')
+      expect(p?.outerHTML).toBe(line)
+      r.command('toggle')
+    }
+    expect(r.bodies).toHaveLength(1)
   } finally {
     r.close()
   }

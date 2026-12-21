@@ -6,15 +6,17 @@ import {
   createMatcher,
   createTagSplitter,
   type Issue,
+  type Matcher,
   PROMPT_VERSION,
   type PreparedBlock,
   prepareBlock,
   type StatResult,
 } from '@poe2-tools/guide-core'
+import type { ReadingTopic } from '../extract/reading-topic'
 import type { ControllerDeps, EngineHandle } from '../guide/controller'
 import { EngineError } from '../guide/engines/openai'
 import { MAX_RETRY_WAIT_MS } from '../guide/engines/retry'
-import { protectGameNames, readerDictionary } from '../guide/names'
+import { protectGameNames, readerDictionary, readerRewards } from '../guide/names'
 import type { Locale, ReaderScope, Site } from '../guide/sites'
 import type { SelectionPort } from './broker'
 import { gameDetail } from './details'
@@ -33,7 +35,7 @@ type Input = {
   local: boolean
   inline?: boolean | 'fixed'
   context?: string
-  topic?: string
+  topic?: ReadingTopic
 }
 // 有 retryLimit 表示已用掉一次自动补发机会，同时限制补发的批量。
 type Retry = { retryLimit: number; repairLinks?: boolean; rejectedEffort?: boolean }
@@ -239,6 +241,7 @@ export function runQuick(
     for (const e of dict.entries) {
       const key = e.en.toLowerCase()
       add(names, key, e.zh)
+      if (e.id.startsWith('item:')) add(names, `${key}s`, e.zh)
       if (e.kind === 'passive') add(passives, key, e.zh)
       if (e.kind === 'ascendancy') add(ascendancies, key, e.zh)
       if (e.kind === 'base' || e.kind === 'unique') add(equipmentNames, key, e.zh)
@@ -260,9 +263,16 @@ export function runQuick(
         const key = `${scope}:Stance Breaker`
         if (!readerNames.has(key)) readerNames.set(key, sword.zh)
       }
+    const matcher = createMatcher(dict)
+    const legacyMatcher: Matcher = {
+      ...matcher,
+      find: (text, ctx) => matcher.find(text, { ...ctx, excludeIdPrefix: 'item:' }),
+    }
     return {
       ...d,
-      matcher: createMatcher(dict),
+      matcher,
+      legacyMatcher,
+      rewards: readerRewards(dict),
       details: withApostrophes(new Map(dict.details)),
       readerNames: withApostrophes(readerNames),
       names: withApostrophes(names),
@@ -794,7 +804,7 @@ export function runQuick(
         text,
         local: only,
         context,
-        topic,
+        topic: reading,
         inline,
         gem,
         scope,
@@ -829,7 +839,9 @@ export function runQuick(
           emit(id, title ? { type: 'text', text: title, origin: 'dictionary' } : { type: 'skip' })
           continue
         }
+        const rewards = d.rewards(text)
         const term =
+          (rewards[0]?.start === 0 && rewards[0].end === text.length && rewards[0].zh) ||
           (choice && `〚Traditions of Combat〛 - ${choice}`) ||
           (site === 'mobalytics' &&
             scope === 'ascendancy' &&
@@ -871,12 +883,34 @@ export function runQuick(
               (m) => [m.index, m.index + m[0].length] as const,
             )
           : []
+        const subject = typeof reading === 'string' ? reading : reading?.subject
+        const refs =
+          typeof reading === 'object'
+            ? reading.references.flatMap(([short, name]) => {
+                const zh = d.names(name.toLowerCase())
+                return zh ? [`${short} 指 ${name}（${zh}）`] : []
+              })
+            : []
+        const topic = [subject, ...refs].filter(Boolean).join('，') || undefined
         const block = prepareBlock(
-          { id, text, kind: 'paragraph', verbatim },
+          {
+            id,
+            text,
+            kind: 'paragraph',
+            verbatim: [...verbatim, ...rewards.map(({ start, end }) => [start, end] as const)],
+          },
           d.matcher,
           d.stats.resolve,
         )
+        if (subject) block.topic = subject
         protectGameNames(block)
+        // 与代码、检索式或链接重叠时，只有完整独立的奖励才可以替换。
+        for (const { start, end, zh } of rewards) {
+          const i = block.protectedRanges.findIndex(([a, b]) => a === start && b === end)
+          if (i < 0) continue
+          block.restoreTokens ??= [...block.tokens]
+          block.restoreTokens[i] = zh
+        }
         // 只剩一个受保护的原名（例如没有本服译名的完整阶级），无需付费翻译。
         if (block.protectedText === '⟦0⟧' && block.restoreTokens?.[0] === text) {
           emit(id, { type: 'skip' })
@@ -907,26 +941,26 @@ export function runQuick(
         const original = block.terms
         block.terms = confirmSkills(block, skills)
         const hashFor = (
-          terms: PreparedBlock['terms'],
+          prepared: PreparedBlock,
           promptVersion: string = PROMPT_VERSION,
           fingerprint = block.context?.fingerprint,
         ) =>
           cacheKey({
             text,
-            protectedText: block.protectedText,
-            tokens: block.tokens,
+            protectedText: prepared.protectedText,
+            tokens: prepared.tokens,
             game: 'poe2',
             locale,
             dictHash: JSON.stringify([
               fingerprint || undefined,
-              block.modifiers,
-              block.abbreviations,
-              block.restoreTokens,
+              prepared.modifiers,
+              prepared.abbreviations,
+              prepared.restoreTokens,
               ...(topic && promptVersion !== 'guide-v10' && promptVersion !== 'guide-v9'
                 ? [topic]
                 : []),
             ]),
-            terms,
+            terms: prepared.terms,
             provider: 'native',
             model: '',
             params: '',
@@ -937,17 +971,39 @@ export function runQuick(
           inline === true && verbatim.length > 1 && !/〚[+-]\d+〛/.test(text)
             ? 'inline-fixed'
             : block.context?.fingerprint
+        // 只为保护范围改变的段落补查旧键。简称语境不同的段落不能互借旧译文。
+        const legacy: Promise<string>[] = []
+        if (!force && !retranslate && !refs.length) {
+          let prior = block
+          if (
+            rewards.length ||
+            block.terms.some((t) => t.entryId.startsWith('item:')) ||
+            block.tokens.some((s) => /\b(?:AND|OR|NOT)\b|^[A-Z]{2}\//.test(s))
+          ) {
+            prior = prepareBlock(
+              { id, text, kind: 'paragraph', verbatim },
+              d.legacyMatcher,
+              d.stats.resolve,
+              'legacy-cache',
+            )
+            protectGameNames(prior)
+            prior.terms = confirmSkills(prior, skills)
+            if (
+              prior.protectedText !== block.protectedText ||
+              prior.tokens.length !== block.tokens.length
+            )
+              legacy.push(hashFor(prior, 'guide-v12'))
+          }
+          for (const v of ['guide-v11', 'guide-v10', 'guide-v9'])
+            legacy.push(hashFor(prior, v, previousFormat))
+        }
         tasks.push(
           Promise.all([
-            hashFor(block.terms),
-            !force && !retranslate && original !== block.terms ? hashFor(original) : undefined,
-            force || retranslate
-              ? []
-              : Promise.all(
-                  ['guide-v11', 'guide-v10', 'guide-v9'].map((v) =>
-                    hashFor(block.terms, v, previousFormat),
-                  ),
-                ),
+            hashFor(block),
+            !force && !retranslate && original !== block.terms
+              ? hashFor({ ...block, terms: original })
+              : undefined,
+            Promise.all(legacy),
           ]).then(([hash, previousHash, legacyHashes]) => ({
             block,
             hash,

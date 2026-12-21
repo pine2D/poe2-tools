@@ -44,6 +44,45 @@ function missingAction(source: string, output: string) {
   }
 }
 
+// 阅读提示和交付核对共用同一组对象线索。出现插槽、符文等时，不能只看到装备就判成换装。
+export function equipmentTopic(text: string) {
+  if (/\b(?:sockets?|socketing|gems?|runes?|soul cores?)\b/i.test(text)) return '插槽镶嵌'
+  if (/\bweapon sets?\b/i.test(text)) return '武器组配置'
+  if (
+    /\b(?:gear|equipment|weapons?|armou?r|helmets?|boots|gloves|rings?|amulets?|belts?|shields?)\b/i.test(
+      text,
+    )
+  )
+    return '更换装备'
+  return ''
+}
+
+function conflictingAction(block: PreparedBlock, output: string) {
+  const source = block.source.replace(/〚[+-]\d+〛/g, '')
+  const topic = equipmentTopic(source) || block.topic
+  // 只有明确译成另一种操作才提醒。混合指令、装备属性和仅仅未使用某个动词都不作判断。
+  const equip = /\b(?:equip|swap in|switch to|put on|wear)\b/i.test(source)
+  const slot = /\bslot in\b/i.test(source)
+  const wear = /[换換]上|穿戴|穿上/.test(output)
+  const socket = /[镶鑲]嵌|嵌入/.test(output)
+  const assign = /(?:配置|分配|[绑綁]定).{0,10}武器[组組]/.test(output)
+  if (topic === '插槽镶嵌') {
+    if (
+      !equip &&
+      /\bsocket (?:an? |the |your )?(?:rune|gem|soul core)s?\b/i.test(source) &&
+      wear &&
+      !/[镶鑲嵌]|插入/.test(output)
+    )
+      return topic
+    return
+  }
+  if (topic === '更换装备' && (equip || slot) && (socket || assign)) return topic
+  if (topic === '武器组配置') {
+    if (socket && (equip || slot || /\b(?:assign|bind|use|on)\b/i.test(source))) return topic
+    if (!equip && /\b(?:assign|bind)\b/i.test(source) && wear && !assign) return topic
+  }
+}
+
 /** 原文包含怪群/稀有怪密度短语，但译文丢失密度语义（常见于与“稀有度”混淆）。 */
 export function hasMissingDensity(block: PreparedBlock, output: string): boolean {
   return DENSITY_PHRASE.test(block.protectedText) && !DENSITY_ZH.test(output)
@@ -66,6 +105,9 @@ export function semanticGuardIssues(block: PreparedBlock, output: string): Issue
   const action = missingAction(block.source, output)
   if (action)
     issues.push({ kind: 'term-missing', detail: `可能漏译了“${action}”的动作，请核对原文` })
+  const conflict = conflictingAction(block, output)
+  if (conflict)
+    issues.push({ kind: 'term-missing', detail: `原文涉及${conflict}，请核对译文中的操作` })
   if (hasMissingDensity(block, output)) {
     issues.push({
       kind: 'term-missing',

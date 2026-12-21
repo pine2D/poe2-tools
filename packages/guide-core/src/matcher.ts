@@ -6,6 +6,7 @@ import type { AbbrSpan, GuideDictionary, GuideEntry, Range, TermSpan, TermStatus
 export interface MatchContext {
   entities?: readonly Range[]
   emphasis?: readonly Range[]
+  excludeIdPrefix?: string
 }
 
 export interface Matcher {
@@ -70,7 +71,7 @@ export function createMatcher(dict: GuideDictionary): Matcher {
   }
 
   // 先按原样查；查不到且末词带所有格 's 时，去掉后缀再查，命中范围不含后缀
-  const lookup = (text: string, start: number, end: number) => {
+  const lookupAll = (text: string, start: number, end: number) => {
     const key = normalizeName(text.slice(start, end))
     const list = index.get(key)
     if (list) return { list, end }
@@ -173,6 +174,16 @@ export function createMatcher(dict: GuideDictionary): Matcher {
 
   return {
     find(text, ctx) {
+      // 查旧译文时在同一索引里忽略后加的整词。继续查短词，保留当时的词条和优先级。
+      const prefix = ctx?.excludeIdPrefix
+      const lookup = !prefix
+        ? lookupAll
+        : (text: string, start: number, end: number) => {
+            const hit = lookupAll(text, start, end)
+            if (!hit) return null
+            const list = hit.list.filter(({ entry }) => !entry.id.startsWith(prefix))
+            return list.length ? { list, end: hit.end } : null
+          }
       const ws = words(text)
       const spans: TermSpan[] = []
       let i = 0

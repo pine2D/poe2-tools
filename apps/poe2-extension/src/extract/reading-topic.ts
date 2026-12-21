@@ -1,18 +1,34 @@
+import { equipmentTopic } from '@poe2-tools/guide-core'
 import type { Part } from './native'
 import { headingLevel } from './visibility'
 
-// 只取已通过正文扫描的原文。向后台传固定类别，不附带邻段、标题或网址。
-const gear =
-  /\b(?:gear|equipment|weapons?|armou?r|helmets?|boots|gloves|rings?|amulets?|belts?|shields?)\b/i
+// 只取已通过正文扫描的原文。向后台传固定类别和术语，不附带邻段、标题或网址。
 const weaponSet = /\bweapon sets?\b/i
-const socket = /\bsockets?\b/i
 const supplies = /\b(?:waystones?|stockpile|inventory|supplies|restock|refill)\b/i
 const modifiers = /\b(?:affix(?:es)?|modifiers?|mods?|prefix(?:es)?|suffix(?:es)?)\b/i
 
 interface Section {
   headings: string[]
   previous: string
+  names: Map<string, 'known' | 'conflict' | [Part, string][]>
 }
+
+const references = [
+  {
+    short: /\bstones?\b/i,
+    full: /\bwaystones?\b/i,
+    conflict:
+      /\b(?:(?!waystones?\b)[a-z]+stones?|(?:soul|skill|spirit|precious|support) stones?|stone (?:tablets?|golems?))\b/i,
+    name: 'Waystone',
+  },
+  {
+    short: /\boverseers?\b(?!\s+tablets?\b)/i,
+    full: /\boverseer tablets?\b/i,
+    conflict: /\b(?:kill|defeat|fight|boss|monsters?)\b/i,
+    name: 'Overseer Tablet',
+  },
+]
+export type ReadingTopic = string | { subject: string; references: [string, string][] }
 
 function topicFor(text: string, section: Section) {
   // 原句优先，其次是最近的相关标题，最后才看相邻正文。线索冲突时不猜。
@@ -37,29 +53,33 @@ function topicFor(text: string, section: Section) {
     (/\b(?:search|filter|regex)\b/i.test(text) || /\b(?:AND|OR|NOT)\b/.test(text))
   )
     return '仓库搜索'
-  if (/\bslot in\b/i.test(text)) {
-    const clue = evidence((s) => socket.test(s) || gear.test(s))
-    if (socket.test(clue)) return '插槽镶嵌'
-    if (weaponSet.test(clue)) return '武器组配置'
-    if (gear.test(clue)) return '更换装备'
-  }
+  if (/\bslot in\b/i.test(text)) return equipmentTopic(evidence((s) => !!equipmentTopic(s)))
   return weaponSet.test(text) ? '武器组配置' : ''
 }
 
 export function readingTopics(parts: readonly Part[]) {
-  const topics = new Map<Part, string>()
-  if (!parts.some((p) => !p.local && /\b(?:pool|slot in|weapon sets?|stash)\b/i.test(p.text)))
+  const topics = new Map<Part, ReadingTopic>()
+  if (
+    !parts.some(
+      (p) => !p.local && /\b(?:pool|slot in|weapon sets?|stash|stones?|overseers?)\b/i.test(p.text),
+    )
+  )
     return topics
+  function refer(part: Part, word: string, name: string) {
+    const topic = topics.get(part)
+    if (typeof topic === 'object') topic.references.push([word, name])
+    else topics.set(part, { subject: topic ?? '', references: [[word, name]] })
+  }
   // 章节各自保存标题层级。子标题可继承上级，退出嵌套章节时恢复外层，避免重排已译段。
   const sections = new Map<Element | null, Section>()
   for (const part of parts) {
     if (part.local) continue
     const el = part.node.parentElement
     if (!el) continue
-    const group = el.closest('section,article,details,[role=tabpanel],.step,tr')
+    const group = el.closest('section,article,details,[role=tabpanel],.step,.session-socket,tr')
     let state = sections.get(group)
     if (!state) {
-      state = { headings: [], previous: '' }
+      state = { headings: [], previous: '', names: new Map() }
       sections.set(group, state)
     }
     const text = part.english
@@ -69,10 +89,36 @@ export function readingTopics(parts: readonly Part[]) {
       state.headings.length = level
       state.headings[level - 1] = text
       state.previous = ''
+      state.names.clear()
+      for (const title of state.headings) {
+        if (!title) continue
+        for (const { name, full, conflict } of references) {
+          if (conflict.test(title)) state.names.set(name, 'conflict')
+          else if (full.test(title)) state.names.set(name, 'known')
+        }
+      }
       continue
     }
-    const topic = topicFor(text, state)
-    if (topic) topics.set(part, topic)
+    const subject = topicFor(text, state)
+    if (subject) topics.set(part, subject)
+    for (const { short, full, conflict, name } of references) {
+      // 同节的完整链接可能出现在指令之后。遇到冲突就结束该词的指代，不再向前或向后借用。
+      if (conflict.test(text)) {
+        state.names.set(name, 'conflict')
+        continue
+      }
+      const previous = state.names.get(name)
+      if (full.test(text)) {
+        if (Array.isArray(previous)) for (const [p, word] of previous) refer(p, word, name)
+        state.names.set(name, 'known')
+      }
+      const word = short.exec(text)?.[0]
+      if (!word) continue
+      const evidence = state.names.get(name)
+      if (evidence === 'known') refer(part, word, name)
+      else if (Array.isArray(evidence)) evidence.push([part, word])
+      else if (!evidence) state.names.set(name, [[part, word]])
+    }
     state.previous = text
   }
   return topics

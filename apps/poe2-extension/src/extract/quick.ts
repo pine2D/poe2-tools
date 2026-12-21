@@ -6,7 +6,7 @@ import { orb, type Position } from './orb'
 import { originalSelection } from './original'
 import { estimatedChars, offerText, type PopupState, popupPlans, type Scope } from './popup-state'
 import { type Phase, readingState, reviewReason, unknownName, waitLabel } from './reader-state'
-import { readingTopics } from './reading-topic'
+import { type ReadingTopic, readingTopics } from './reading-topic'
 
 declare const chrome: {
   runtime: { connect(o: { name: string }): SelectionPort; sendMessage(m: object): Promise<unknown> }
@@ -38,7 +38,7 @@ interface Entry {
   skip?: boolean
   inline: boolean | 'fixed'
   context?: string
-  topic: string
+  topic: ReadingTopic
 }
 export function startQuick(site: Site, allowAuto = true, initialOriginal = false) {
   const timing = {

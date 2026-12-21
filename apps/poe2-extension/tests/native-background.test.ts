@@ -54,6 +54,7 @@ function fixture(
         schemaVersion: 1,
         locale,
         readerNames: [
+          ['item:Overseer Tablet', locale === 'zh-CN' ? '霸主石板' : '總督碑牌'],
           ['quest:Medallion', '浮雕纹饰'],
           ['quest:The Azak Bog', locale === 'zh-CN' ? '阿扎卡泥沼' : '阿札克泥沼'],
           ['passive:Vaal Artefacts', '瓦尔神器'],
@@ -64,6 +65,10 @@ function fixture(
           ['passive:Conflicted', '同名升华'],
         ],
         details: [
+          [
+            'Uncut Skill Gem (Level 5)',
+            locale === 'zh-CN' ? '未切割的技能宝石（等级 5）' : '未切割的技能寶石（等級 5）',
+          ],
           ['Channel the skill.', '持续吟唱该技能。'],
           ['Support, Lineage, Physical', '辅助、血统、物理'],
           ['Brutality I\nHit hard.', '重击。'],
@@ -213,6 +218,81 @@ it('台服标题与链接只查完整名称，缺阶无请求，多词地名在�
       expect.objectContaining({ id: 'place', text: '阿札克泥沼', origin: 'dictionary' }),
     )
     expect(run).not.toHaveBeenCalled()
+  } finally {
+    close()
+  }
+})
+
+it.each(['zh-CN', 'zh-TW'] as const)(
+  '%s 完整的石板和带等级奖励优先于通用词，链接与独立奖励在本地处理',
+  async (locale) => {
+    const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, locale)
+    const tablet = locale === 'zh-CN' ? '霸主石板' : '總督碑牌'
+    const reward = locale === 'zh-CN' ? '未切割的技能宝石（等级 5）' : '未切割的技能寶石（等級 5）'
+    const items = [
+      { id: 'link', local: true, text: 'Overseer tablets' },
+      { id: 'reward', local: true, text: 'Uncut Skill Gem Lv5' },
+      { id: 'only', local: false, text: 'Uncut Skill Gem Level 5' },
+      { id: 'line', local: false, text: 'Collect Uncut Skill Gem Lv. 5 and Overseer tablets.' },
+      { id: 'ambiguous', local: true, text: 'Uncut Skill Gem Lv5-10' },
+      { id: 'unknown', local: true, text: 'Uncut Skill Gem Lv99' },
+    ]
+    try {
+      run.mockImplementation(async (_, emit) => {
+        emit('<t id="line">领取⟦0⟧及⟦1⟧。</t>')
+        return { finishReason: 'stop', usage: null }
+      })
+      send({ type: 'sync', ids: items.map((i) => i.id), items })
+      send({ type: 'start' })
+      await wait('text', 'line')
+      for (const [id, text] of [
+        ['link', tablet],
+        ['reward', reward],
+        ['only', reward],
+      ])
+        expect(messages).toHaveBeenCalledWith(
+          expect.objectContaining({ id, text, origin: 'dictionary' }),
+        )
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'ambiguous', type: 'skip' }),
+      )
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'unknown', type: 'skip' }),
+      )
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'line', text: `领取${reward}及${tablet}。` }),
+      )
+      expect(run).toHaveBeenCalledOnce()
+      const prompt = run.mock.calls[0]?.[0][1]?.content ?? ''
+      expect(prompt.match(/<s id=/g)).toHaveLength(1)
+      expect(prompt).toContain('Collect ⟦0⟧ and ⟦1⟧.')
+    } finally {
+      close()
+    }
+  },
+)
+
+it('把换装误译为镶嵌时只标待核对，再次阅读命中缓存', async () => {
+  const { send, close, messages, run, wait } = fixture()
+  try {
+    run.mockImplementation(async (_, emit) => {
+      emit('<t id="a">在能够镶嵌独特装备前，先使用稀有胸甲。</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    for (const id of ['a', 'b']) {
+      const text = 'Run a Rare Body Armor until you can slot in one of the Unique Ones.'
+      send({ type: 'sync', ids: [id], items: [{ id, text, local: false, topic: '更换装备' }] })
+      if (id === 'a') send({ type: 'start' })
+      await wait('text', id)
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id,
+          origin: id === 'a' ? 'engine' : 'cache',
+          review: expect.stringContaining('操作'),
+        }),
+      )
+    }
+    expect(run).toHaveBeenCalledOnce()
   } finally {
     close()
   }
@@ -1991,6 +2071,85 @@ it.each([
         expect.objectContaining({ id: 'line', origin: 'cache', text: output }),
       )
       expect(run).not.toHaveBeenCalled()
+    } finally {
+      close()
+    }
+  },
+)
+
+it.each([
+  ['Take AR/EV gear.', 'Take AR/EV gear.', [], '选择 AR/EV 装备。', true],
+  ['Take AR/EV gear.', 'Take AR/EV gear.', [], '选择护甲和偏转装备。', false],
+  ['Use Overseer tablets.', 'Use Overseer tablets.', [], '使用霸主石板。', true],
+  ['Use Overseer tablets.', 'Use Overseer tablets.', [], '使用石板。', false],
+  [
+    'Pick Uncut Skill Gem Lv5.',
+    'Pick Uncut Skill Gem Lv5.',
+    [],
+    '领取未切割的技能宝石（等级 5）。',
+    true,
+  ],
+  [
+    'Search stash for "red" OR "blue".',
+    'Search stash for ⟦0⟧ ⟦1⟧ ⟦2⟧.',
+    ['"red"', 'OR', '"blue"'],
+    '在仓库搜索 "red" OR "blue"。',
+    true,
+  ],
+  [
+    'Search stash for "red" OR "blue".',
+    'Search stash for ⟦0⟧ ⟦1⟧ ⟦2⟧.',
+    ['"red"', 'OR', '"blue"'],
+    '在仓库搜索 "blue" OR "red"。',
+    false,
+  ],
+] as const)(
+  '新增整块保护时仅复用完整、原序的旧缓存 %s %s %s %s',
+  async (text, protectedText, tokens, output, valid) => {
+    const { send, close, messages, wait, store, run } = fixture()
+    try {
+      const hash = await cacheKey({
+        text,
+        protectedText,
+        tokens: [...tokens],
+        game: 'poe2',
+        locale: 'zh-CN',
+        dictHash: JSON.stringify([null, [], [], null]),
+        terms: text.includes('Overseer')
+          ? [
+              {
+                start: 13,
+                end: 20,
+                entryId: 'kw:tablet',
+                en: 'Tablet',
+                zh: '石板',
+                status: 'confirmed',
+                tier: 'manual',
+                kind: 'keyword',
+              },
+            ]
+          : [],
+        provider: 'native',
+        model: '',
+        params: '',
+        promptVersion: 'guide-v12',
+      })
+      await store.putCached({ hash: `mobalytics:${hash}`, text: output, issues: [] })
+      run.mockImplementation(async (_, emit) => {
+        emit('<t id="line">选择⟦0⟧。</t>')
+        return { finishReason: 'stop', usage: null }
+      })
+      send({ type: 'sync', ids: ['line'], items: [{ id: 'line', text, local: false }] })
+      send({ type: 'start' })
+      await wait('text', 'line')
+      expect(messages).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'line',
+          origin: valid ? 'cache' : 'engine',
+          ...(valid ? { text: output } : {}),
+        }),
+      )
+      expect(run).toHaveBeenCalledTimes(valid ? 0 : 1)
     } finally {
       close()
     }

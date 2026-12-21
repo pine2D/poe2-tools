@@ -65,7 +65,7 @@ describe('recheck-16 极小新账本复测脚本（全离线自造测试）', ()
       delimiterFactory: () => 'FIXED',
     })
     expect(plan.promptVersion).toBe(PROMPT_VERSION)
-    expect(plan.checkVersion).toBe('guide-check-v5')
+    expect(plan.checkVersion).toBe('guide-check-v6')
     expect(plan.jobs).toHaveLength(2)
     expect(plan.totalUpperTokens).toBeLessThanOrEqual(MAX_TOKENS)
 
@@ -83,7 +83,7 @@ describe('recheck-16 极小新账本复测脚本（全离线自造测试）', ()
     await expect(buildRecheck16Plan({ cases: tampered, dict, stats })).rejects.toThrow(/SHA-256/)
   })
 
-  it('正常结算按实耗计账，并把 guide-check-v5 护栏告警写入报告', async () => {
+  it('正常结算按实耗计账，并把 guide-check-v6 护栏告警写入报告', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'recheck-16-'))
     tempDirs.push(dir)
     const cases = [

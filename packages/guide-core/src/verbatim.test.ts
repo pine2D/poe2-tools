@@ -4,15 +4,42 @@ import { findVerbatim, protect, restore } from './verbatim'
 const pieces = (text: string) => findVerbatim(text).map(([a, b]) => text.slice(a, b))
 
 describe('findVerbatim', () => {
-  it('仓库搜索保护查询、运算符和独立百分号，普通叙述仍可翻译', () => {
+  it('仓库搜索整体保护连续条件，普通叙述仍可翻译', () => {
     expect(pieces('Search your stash for "red AND blue" OR "white".')).toEqual([
-      '"red AND blue"',
-      'OR',
-      '"white"',
+      '"red AND blue" OR "white"',
     ])
-    expect(pieces('Check the map pool (no % stash AND) before a block.')).toEqual(['%', 'AND'])
+    expect(pieces('Check the map pool (no % stash AND) before a block.')).toEqual([
+      'no % stash AND',
+    ])
+    expect(pieces('Filter stash: NOT "a" AND "b" OR NOT "c". Then keep 25% more.')).toEqual([
+      'NOT "a" AND "b" OR NOT "c"',
+    ])
+    expect(pieces('Search your stash for ("red" OR "blue") AND "white".')).toEqual([
+      '("red" OR "blue") AND "white"',
+    ])
+    expect(pieces('Filter stash: NOT ("r" OR ("x" AND "y"))\nOR "z".')).toEqual([
+      'NOT ("r" OR ("x" AND "y"))',
+      'OR',
+      '"z"',
+    ])
+    expect(pieces('Search stash for "red" AND 〚blue〛 then use "rare".')).toEqual([
+      '"red"',
+      'AND',
+      '"rare"',
+    ])
+    expect(pieces('Search stash: "a" OR "b". Then check "c" AND "d".')).toEqual([
+      '"a" OR "b"',
+      '"c" AND "d"',
+    ])
     expect(pieces('Stash a helmet AND use 25% more armour.')).toEqual([])
     expect(pieces('Speak to "Red" OR "Blue".')).toEqual([])
+  })
+  it('成对的防御缩写保留原文，普通斜线分隔词不受影响', () => {
+    expect(pieces('Get AR/EV, EV/ES or AR/ES on gear. Use one/two.')).toEqual([
+      'AR/EV',
+      'EV/ES',
+      'AR/ES',
+    ])
   })
   it('识别正则、反引号代码、网址与长编码', () => {
     const text =

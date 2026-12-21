@@ -3,8 +3,9 @@
     "locale": "zh-TW",
     "tier": "gray",
     "gameVersion": "1.0",
-    "count": 18,
+    "count": 19,
     "sources": {
+      "item:Overseer Tablet": "https://poe2db.tw/tw/Overseer_Tablet",
       "quest:Valley of the Titans": "https://poe2db.tw/tw/Valley_of_the_Titans",
       "quest:Medallion": "https://poe2db.tw/tw/Valley_of_the_Titans",
       "quest:The Venom Crypts": "https://poe2db.tw/tw/The_Venom_Crypts",
@@ -26,6 +27,7 @@
     }
   },
   "entries": [
+    ["item:Overseer Tablet", "總督碑牌"],
     ["quest:Valley of the Titans", "泰坦之谷"],
     ["quest:Medallion", "獎章"],
     ["quest:The Venom Crypts", "劇毒墓穴"],

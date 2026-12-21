@@ -6,16 +6,31 @@ import {
   protect,
 } from '@poe2-tools/guide-core'
 
-// 任务表也收录地名、人名。只借用完整的多词专名，不把单词和悬停说明扩散到正文。
+// 只借用任务表和物品表的完整多词专名，不把单词和悬停说明扩散到正文。
 export function readerDictionary(dict: GuideDictionary): GuideDictionary {
   const entries = [...dict.entries]
   for (const [key, zh] of dict.readerNames ?? []) {
-    if (!key.startsWith('quest:') || !zh) continue
-    const en = key.slice(6)
+    const item = key.startsWith('item:')
+    if ((!item && !key.startsWith('quest:')) || !zh) continue
+    const en = key.slice(key.indexOf(':') + 1)
     if (!/^[A-Z].* [A-Z]/.test(en) || !nameOnly.test(en)) continue
-    entries.push({ id: key, en, zh, kind: 'quest', tier: 'gray' })
+    entries.push({ id: key, en, zh, kind: item ? 'base' : 'quest', tier: 'gray' })
   }
   return { ...dict, entries }
+}
+
+// 先按原等级查官方完整奖励，不能用无等级名称推导译文，也不能只截取范围的第一个数字。
+const reward =
+  /\b(Uncut [a-z]+ Gem)[ \t]+(?:\(Level[ \t]+(\d+)\)|(?:Lvl?\.?|Level)[ \t]*(\d+))(?![\w+%]|[.,]\d|[ \t]*[-–—/]\s*(?:Lv|Level|\d))/gi
+export function readerRewards(dict: GuideDictionary) {
+  const names = new Map<string, string>()
+  for (const [en, zh] of dict.details ?? [])
+    if (/^Uncut \w+ Gem \(Level \d+\)$/.test(en)) names.set(normalizeName(en), zh)
+  return (text: string) =>
+    Array.from(text.matchAll(reward)).flatMap((m) => {
+      const zh = names.get(normalizeName(`${m[1]} (Level ${m[2] ?? m[3]})`))
+      return zh ? [{ start: m.index, end: m.index + m[0].length, zh }] : []
+    })
 }
 
 const gameKinds = new Set<GuideEntry['kind']>([
@@ -54,7 +69,9 @@ export function protectGameNames(b: PreparedBlock) {
   b.terms = b.terms.filter((t) => {
     if (ranges.some(([a, z]) => a <= t.start && t.end <= z)) return false
     const surface = b.source.slice(t.start, t.end)
-    if (normalizeName(surface) !== normalizeName(t.en)) return true
+    const plural =
+      t.entryId.startsWith('item:') && normalizeName(surface) === normalizeName(`${t.en}s`)
+    if (!plural && normalizeName(surface) !== normalizeName(t.en)) return true
     if (t.status === 'candidates' && nameOnly.test(surface)) add(t.start, t.end)
     if (!t.kind || !gameKinds.has(t.kind)) return true
     // 缺少该阶完整词条时不能借用无阶名称，更不能让模型重写阶数。

@@ -25,6 +25,7 @@ export {
   type StatResolver,
   type StatResult,
 } from './route'
+export { equipmentTopic } from './semantic-guards'
 export { createTagSplitter, type TagSplitter } from './tags'
 export { normalizeName, sentenceInitial, type Word, words } from './text'
 export {

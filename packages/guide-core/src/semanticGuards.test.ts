@@ -20,9 +20,60 @@ const check = (source: string, output: string, extra?: { entities?: [number, num
   checkTranslation(prepare(source, extra), output, { missing: [], duplicated: [] }, 'stop')
 
 describe('攻略提示词与语义定向护栏', () => {
-  it('提示词版本为 guide-v12，检查规则为 guide-check-v5', () => {
+  it('提示词版本为 guide-v12，检查规则为 guide-check-v6', () => {
     expect(PROMPT_VERSION).toBe('guide-v12')
-    expect(CHECK_VERSION).toBe('guide-check-v5')
+    expect(CHECK_VERSION).toBe('guide-check-v6')
+  })
+  it.each([
+    [
+      'Run a Rare Body Armor until you can slot in one of the Unique Ones.',
+      '在能够镶嵌独特装备前，先使用稀有胸甲。',
+      '先穿稀有胸甲，直到能换上传奇胸甲。',
+    ],
+    [
+      'Slot in the skill on your second weapon set.',
+      '將技能鑲嵌在第二組武器上。',
+      '把技能配置在第二組武器上。',
+    ],
+    ['Socket a rune in the helmet.', '换上一枚符文。', '把符文镶到头盔上。'],
+    ['Assign the skill to your second weapon set.', '穿上第二套装备。', '将技能分配到第二武器组。'],
+    ['Slot in a better helmet.', '把更好的头盔配置到武器组。', '换上更好的头盔。'],
+  ])('操作冲突仅提示核对，新旧译文都能阅读 %s', (source, incorrect, good) => {
+    const block = prepare(source)
+    const issues = expect.arrayContaining([
+      expect.objectContaining({ detail: expect.stringContaining('操作') }),
+    ])
+    expect(acceptTranslation(block, incorrect, 'stop')).toMatchObject({
+      accepted: true,
+      text: incorrect,
+      issues,
+    })
+    expect(acceptCachedTranslation(block, incorrect, [])).toMatchObject({
+      accepted: true,
+      text: incorrect,
+      issues,
+    })
+    expect(check(source, good)).toEqual([])
+  })
+  it.each([
+    ['Slot in a rune in your body armour.', '在胸甲中镶嵌符文。'],
+    ['Swap your helmet and socket a gem.', '换上头盔，再镶嵌宝石。'],
+    ['Slot in a better support.', '镶嵌一枚更好的辅助宝石。'],
+    ['The weapon set has two sockets.', '武器组有两个镶嵌孔。'],
+    ['Slot in one of these.', '镶嵌其中一个。'],
+  ])('涉及多种操作或对象不明时不猜 %s', (source, output) => {
+    expect(check(source, output)).toEqual([])
+  })
+  it('仓库检索片段整体还原，旧缓存不能改写条件或调换顺序', () => {
+    const block = prepare('Check your pool (no % stash AND) first.')
+    expect(block.tokens).toEqual(['no % stash AND'])
+    expect(acceptTranslation(block, '先检查库存（⟦0⟧）。', 'stop')).toMatchObject({
+      accepted: true,
+      text: '先检查库存（no % stash AND）。',
+    })
+    expect(acceptCachedTranslation(block, '先检查库存（仓库 AND 不含 %）。', [])).toMatchObject({
+      accepted: false,
+    })
   })
   it('刷图批次、格挡和仓库检索应按原句区分', () => {
     expect(SYSTEM_PROMPT).toContain('一轮刷图')
