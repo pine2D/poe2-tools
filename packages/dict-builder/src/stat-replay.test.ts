@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { buildStatCatalog } from './adapters/statCatalog'
 import { buildStatsDict } from './adapters/trade2Stats'
 import { compareStatCoverage } from './stat-replay'
 
@@ -11,6 +12,28 @@ const current = old.en.replace('#', '0.5')
 const id = 'explicit.stat_2262081212'
 const data = (text: string) => ({
   result: [{ id: 'explicit', label: 'test', entries: [{ type: 'explicit', id, text }] }],
+})
+
+it('新旧生命回复译文都有效时，固定 0.5 只用于中文输入，攻略保留可变模板', () => {
+  const text = '每 4 秒，生命再生每秒每恢复 0.5 点生命，就恢复 4 点生命'
+  const catalog = buildStatCatalog({
+    en: data(current),
+    target: data(text),
+    locale: 'zh-CN',
+    orderOverrides: {},
+    decisions: [],
+    sources: ['en', 'zh-CN'].map((locale) => ({
+      locale,
+      url: 'https://example.org/stats',
+      sha256: 'a'.repeat(64),
+      fetchedAt: '2026-12-21',
+      gameVersion: 'unknown',
+    })),
+  })
+  expect(
+    compareStatCoverage([old], catalog.entries, [current, old.en.replace('#', '17')]),
+  ).toMatchObject({ changed: [], lost: [] })
+  expect(catalog.entries).toContainEqual({ id, en: current, text, inputOnly: true })
 })
 
 it('真实译文被 DNT 占位替换会触发回退检查，补全时计为新增', () => {

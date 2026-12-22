@@ -54,7 +54,7 @@ async function fixture({ terms } = {}) {
       ['Unrelated', '无关项'],
     ],
   })
-  for (const name of ['quest-names', 'keyword-names'])
+  for (const name of ['quest-names', 'keyword-names', 'npc-names'])
     await write(`data/l10n/guide/${name}.zh-CN.json`, {
       _meta: { locale: 'zh-CN', tier: 'gray', gameVersion: '0.5.5', count: 1 },
       entries: [['Quest', '任务']],
@@ -285,6 +285,7 @@ it('详情独立于术语表，可关闭灰区源，拒绝跨版本混用', asyn
     ['quest:Medallion', '浮雕纹饰'],
     ['quest:Quest', '任务'],
     ['tooltip:Quest', '任务'],
+    ['npc:Quest', '任务'],
   ])
   expect((await buildGuideDictionary(root, out, { allowGray: false })).readerNames).toEqual([])
   expect(dict.details).toEqual([

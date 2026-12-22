@@ -34,6 +34,7 @@
   "zh-TW": "每4秒，根據每#每秒回復的生命恢復4生命",
   "replacement": {
     "id": "explicit.stat_2262081212",
-    "en": "Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration"
+    "en": "Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration",
+    "zh-CN": "每 4 秒，生命再生每秒每恢复 0.5 点生命，就恢复 4 点生命"
   }
 }

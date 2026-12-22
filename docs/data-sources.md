@@ -1,3 +1,14 @@
+# 1.0 双服扩展词典同步（2026-12-22）
+
+沿用下文已登记的交易站、RePoE 和 PoE2DB 来源及原有开关、限速、缓存约束。本批次只在构建时使用已有公开快照。
+
+- **装备词缀**。扩展的原始模板和网站的构筑词典使用同一批 12 月 21 日的交易站响应（primary），按各自的用途生成。国服 `_overrides/recovery-stat.json` 保存新旧两种生命回复写法。保留旧变量模板时，只有新模板 ID、英文和国服原文全都吻合，才把固定 0.5 的中文写法限于装备反查。正向显示仍由旧模板处理，两个固定的 4 保持不变。
+- **任务人物**。`data/l10n/guide/npc-names.*.json` 从 PoE2DB（gray）的 Act_1 至 Act_6 提取 NPCs 类链接，按本页语种和同一链接标识对齐。两服各 282 项，包含角色、称号和可交互对象。Alva、Asala 的简称按各服页面另记在 `reader-names.*.json`。只在攻略明确标为人物时查找，不向通用术语表投放。
+- **台服宝石标题**。`data/dict/_overrides/gem-titles.zh-TW.json`（manual）只匹配本服、版本、宝石 ID、英文和原始列表名。台服交易站 `skill.cloak_of_darkness` 与[技能页](https://poe2db.tw/tw/Cloak_of_Darkness)共同确认「影蔽防護」。[痕跡強度的 1.0 改版记录](https://poe2db.tw/tw/Remnant_Potency_III)明确提到「痕跡強度 III」，仅用于辨认已有构筑与攻略中的三级名称，不代表当前可获得。
+- **宝石说明**。采用与标题同日的各服 Gem 列表（gray）。`data/dict/_overrides/gem-details.json`（manual）按本服和游戏版本登记核对结果。对照双语原句，确认英文数量词和中文阿拉伯数字、破损的关键词标记、同名异图标的标题，以及台服 10 条未随英文更新的效果。台服按[主要](https://poe2db.tw/tw/Meta)和[迴旋](https://poe2db.tw/tw/Returning)等本服用语人工修订，未做繁简转换。这些修订不代表台服客户端逐字原文。
+
+说明复核的 SHA-256 输入是 `JSON.stringify([id, 英文标题, 英文说明, 本服原始标题, 本服原始说明])`，其中 `id` 为列表标识和图标组成的 JSON 数组字符串。任一项变化，原复核即失效，重新按词典标题、数字和标记规则筛选。只有明确标记 `quantities: true` 的原句允许数量词与数字对应，修订技能效果和异名时仍须核对数字。标签独立校验。同句异译只接受能由完整宝石名区分的结果。更新时用 `pnpm dict:audit` 复查新增和移除的整句，特别核对英文效果发生变化而本服译文未变的配对。
+
 # 扩展原始词缀投影（2026-10-20）
 
 `data/l10n/stats/{zh-CN,zh-TW}.json` 复用已登记的官方三服 `/api/trade2/data/stats`（primary），由 `packages/dict-builder/src/build-stat-catalog.ts` 经唯一网络模块 `cache.ts` 独立对齐英文与目标语言。使用与旧词典相同的版权与风险边界，不引入新第三方数据源。只折叠换行、剥离交易标识、合并同模板同译文；固定数字不泛化。旧 `data/dict/*/stats.json` 保持 `.build` 兼容格式。

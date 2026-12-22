@@ -10,7 +10,7 @@ export function isStatPlaceholder(en, text) {
 // 译文中的占位符顺序不适用于英文原文。
 export function guideStatEntries(entries) {
   return entries
-    .filter(({ en }) => !isStatPlaceholder(en, ''))
+    .filter(({ en, inputOnly }) => !inputOnly && !isStatPlaceholder(en, ''))
     .map((s) => (isStatPlaceholder(s.en, s.text) ? { id: s.id, en: s.en, text: s.en } : s))
 }
 

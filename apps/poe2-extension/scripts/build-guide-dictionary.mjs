@@ -190,6 +190,7 @@ export async function buildGuideDictionary(
     for (const [name, scope] of [
       ['quest-names', 'quest'],
       ['keyword-names', 'tooltip'],
+      ['npc-names', 'npc'],
     ]) {
       const pairs = []
       await addDetails(name, 'gray', gems.data._meta.gameVersion, pairs)

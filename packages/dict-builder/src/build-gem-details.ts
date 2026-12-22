@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import reviews from '../../../data/dict/_overrides/gem-details.json' with { type: 'json' }
 import { joinGemDetails, parseGemDetails } from './adapters/gemDetails'
 import { fetchCached } from './cache'
 import {
@@ -47,7 +48,12 @@ for (const locale of LOCALES) {
     [en, local].some((l) => l.source.fetchedAt.slice(0, 10) !== gems._meta.fetchedAt.slice(0, 10))
   )
     throw Error('请先核对同版本、同日的宝石名称快照')
-  const entries = joinGemDetails(en.cards, local.cards, Object.values(gems.entries))
+  const entries = joinGemDetails(
+    en.cards,
+    local.cards,
+    Object.values(gems.entries),
+    reviews._meta.gameVersion === gameVersion ? reviews.entries[locale] : undefined,
+  )
   if (entries.length < gems._meta.count * 0.5) throw Error('宝石说明匹配不足，请检查网页结构及版本')
   const _meta = {
     tier: 'gray',

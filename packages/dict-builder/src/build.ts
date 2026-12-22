@@ -323,6 +323,7 @@ async function buildGray(
       warn(`poe2db ${POE2DB_LANG[locale]} 列表页同一 slug 出现不同文本：${conflicts.join('、')}`)
     const fetchedAt = target.sources[0]?.fetchedAt ?? options.now
     const gems = buildGemsDict({
+      locale,
       gems: gray.gems.gems,
       noBaseItem: gray.gems.noBaseItem,
       en: gray.enLists.gems.names,

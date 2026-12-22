@@ -40,7 +40,7 @@ async function fixture() {
   )
   return root
 }
-it.each(['zh-CN', 'zh-TW'])('%s 攻略词缀不投放占位，另一服正常译名保留', async (locale) => {
+it.each(['zh-CN', 'zh-TW'])('%s 攻略词缀跳过无效占位并采用已补齐的配置译名', async (locale) => {
   const dir = await mkdtemp(path.join(tmpdir(), 'guide-stat-marker-'))
   roots.push(dir)
   const dict = await buildGuideStats(
@@ -51,23 +51,20 @@ it.each(['zh-CN', 'zh-TW'])('%s 攻略词缀不投放占位，另一服正常译
   expect(dict.terms.some((t) => /\bDNT\b/.test(t.zh))).toBe(false)
   const lex = createGameLexicon(dict.terms)
   expect.soft(lex.resolveStat('Has UNUSED').text).toBeNull()
-  for (const [name, tw] of [
-    ['Throne of Blades', '配置刀刃王座'],
-    ['Blademaster', null],
-    ['Perpetual Motion', '配置永動機'],
-    ['Bladekeeper', '配置護刃者'],
+  for (const [name, cn, tw] of [
+    ['Throne of Blades', '配置 剑刃王座', '配置刀刃王座'],
+    ['Blademaster', '配置 刀剑宗师', '配置刀刃宗師'],
+    ['Perpetual Motion', '配置 持久运动', '配置永動機'],
+    ['Bladekeeper', '配置 守刃者', '配置護刃者'],
   ]) {
     const r = lex.resolveStat(`Allocates ${name}`)
-    expect(r.text).toBe(locale === 'zh-CN' ? null : tw)
-    if (locale === 'zh-CN')
-      expect
-        .soft(
-          routeBlock({ id: 'b', kind: 'paragraph', text: `Allocates ${name}` }, (s) =>
-            lex.resolveStat(s),
-          ),
-        )
-        .toEqual({ kind: 'preserved', reason: 'source-untranslated' })
+    expect(r.text).toBe(locale === 'zh-CN' ? cn : tw)
   }
+  expect(dict.terms.some((t) => t.inputOnly)).toBe(false)
+  if (locale === 'zh-CN')
+    expect(lex.resolveStat('+1 to Level of all Poison Trap Skills').text).toBe(
+      '所有剧毒陷阱技能等级 +1',
+    )
 })
 
 it('独立攻略投影复用新核心，固定条件与明确未译保留', async () => {
@@ -83,6 +80,9 @@ it('独立攻略投影复用新核心，固定条件与明确未译保留', asyn
   expect(lex.resolveStat('Recover 3% of Life every 5 seconds').status).toBe('unmatched')
   expect(lex.resolveStat('Gain 3 Unknown').status).toBe('source-untranslated')
   expect(lex.resolveStat('From 17 to 31').status).toBe('source-untranslated')
+  expect(
+    routeBlock({ id: 'b', kind: 'paragraph', text: 'From 17 to 31' }, (s) => lex.resolveStat(s)),
+  ).toEqual({ kind: 'preserved', reason: 'source-untranslated' })
   expect(dict.terms.find((t) => t.sourceId === 'placeholder')?.order).toBeUndefined()
   expect(JSON.parse(await readFile(out, 'utf8'))).toEqual(dict)
 })

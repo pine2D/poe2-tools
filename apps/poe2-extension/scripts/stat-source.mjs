@@ -41,6 +41,6 @@ export function statTerm(stat, source, version, { inputOnly = false, displayChoi
     sourceId: stat.id,
     ...(stat.order ? { order: stat.order } : {}),
     ...(displayChoice && stat.preferred ? { preferred: true } : {}),
-    ...(inputOnly ? { inputOnly: true } : {}),
+    ...(inputOnly || stat.inputOnly ? { inputOnly: true } : {}),
   }
 }

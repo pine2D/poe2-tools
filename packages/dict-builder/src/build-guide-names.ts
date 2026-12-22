@@ -30,7 +30,7 @@ const outputs = new Map<
     }
   }
 >()
-for (const group of ['passive', 'quest', 'keyword'] as const) {
+for (const group of ['passive', 'quest', 'npc', 'keyword'] as const) {
   const pages =
     group === 'passive'
       ? ['Keystone', 'Notable']
@@ -41,6 +41,7 @@ for (const group of ['passive', 'quest', 'keyword'] as const) {
     const names: ReturnType<typeof parseNames> = new Map()
     const sources = []
     for (const page of pages) {
+      if (group === 'npc' && page === 'Quest') continue
       const url = `https://poe2db.tw/${lang}/${page}`
       const { body, meta } = await fetchCached(`guide-${gameVersion}-${lang}-${page}`, url, {
         cacheDir: CACHE_DIR,
@@ -50,10 +51,15 @@ for (const group of ['passive', 'quest', 'keyword'] as const) {
         ext: 'html',
         minIntervalMs: POE2DB_MIN_INTERVAL_MS,
       })
-      if (meta.url !== url || meta.sha256 !== sha256(body) || parseNames(body, group).size < 10)
+      const pageNames = parseNames(body, group, lang)
+      if (meta.url !== url || meta.sha256 !== sha256(body) || pageNames.size < 10)
         throw Error(`名称列表异常 ${url}`)
       sources.push({ url, sha256: meta.sha256 })
-      parseNames(body, group, names)
+      for (const [key, values] of pageNames) {
+        const prior = names.get(key)
+        if (prior) for (const value of values) prior.add(value)
+        else names.set(key, values)
+      }
     }
     return { names, sources }
   }

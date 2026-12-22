@@ -26,6 +26,38 @@ it('两服攻略地名包含第五、六章，且记录双语来源', () => {
   }
 })
 
+it('两服任务人物各自对齐，称号和简称只给人物标记使用', () => {
+  for (const locale of ['zh-CN', 'zh-TW']) {
+    const npc = table(`l10n/guide/npc-names.${locale}.json`)
+    const names = new Map(npc.entries)
+    const manual = new Map(table(`l10n/guide/reader-names.${locale}.json`).entries)
+    expect(names.size).toBe(npc._meta.count)
+    expect(names.get('Zarka')).toBe(locale === 'zh-CN' ? '扎卡' : '札卡')
+    expect(manual.get('npc:Alva')).toBe(locale === 'zh-CN' ? '阿尔瓦' : '艾瓦')
+    for (const name of ['Una', 'Renly', 'Finn', 'The Hooded One', 'Doryani', 'Servi', 'Oswald'])
+      expect(names.get(name), name).toMatch(/[一-龥]/)
+    expect(JSON.stringify(npc.entries)).not.toMatch(/DNT|UNUSED/)
+  }
+})
+
+it('台服宝石说明保留新版的触发条件和限制', () => {
+  const details: [string, string][] = table('l10n/guide/gem-details.zh-TW.json').entries
+  const conditions: [string, number, RegExp][] = [
+    ['Returning Projectiles cannot be copied', 2, /迴旋中的投射物無法被複製/],
+    ['Non-Returning Projectiles', 1, /未在迴旋/],
+    ['shortly after you Block a Hit', 1, /格擋.*短時間內.*鬆開/],
+    ['you or your Meta Minions', 3, /你或你的主要召喚物/],
+    ['prolong the Skill use', 1, /延長.*更大.*更多次/],
+    ['subsequent Attacks you use or Trigger', 1, /使用或觸發/],
+    ['ride into battle on the Liberator', 1, /撞上障礙物時引爆/],
+  ]
+  for (const [part, count, expected] of conditions) {
+    const matches = details.filter(([body]) => body.includes(part))
+    expect(matches, part).toHaveLength(count)
+    for (const [, text] of matches) expect(text).toMatch(expected)
+  }
+})
+
 it('国服补齐 1.0 重要天赋，网站发布的词缀没有占位文本', () => {
   const nodes = table('dict/zh-CN/passives.json').entries
   for (const id of [
@@ -41,9 +73,10 @@ it('国服补齐 1.0 重要天赋，网站发布的词缀没有占位文本', ()
     expect(JSON.stringify(table(`dict/${locale}/stats.json`).entries)).not.toMatch(
       /\bDNT\b|UNUSED Placeholder/,
     )
-  expect(table('dict/zh-TW/gems.json').entries.SupportGemInterludeThree.text).not.toBe(
-    '痕跡強度 II',
-  )
+  const tw = table('dict/zh-TW/gems.json').entries
+  expect(tw.SupportGemInterludeThree.text).toBe('痕跡強度 III')
+  expect(tw.SkillGemCloakOfDarkness.text).toBe('影蔽防護')
+  expect(tw.SkillGemShroud.text).toBe('暗影斗篷')
 })
 
 it('国服节点补名在构建后仍按 ID 区分，重复小天赋保留英文全名', () => {

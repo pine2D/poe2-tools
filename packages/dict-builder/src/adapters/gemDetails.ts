@@ -1,6 +1,8 @@
+import { sha256 } from '../util/json'
 import { unescapeHtml } from './poe2dbList'
 
 type Card = { name: string; body: string; tags: string }
+type Review = { sha256: string; title?: string; replace?: string[]; quantities?: boolean }
 const plain = (s: string) =>
   unescapeHtml(s.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ''))
     .replace(/\[[^[\]|]+\|([^[\]|]+)\]/g, '$1')
@@ -37,11 +39,12 @@ export function joinGemDetails(
   en: Map<string, Card>,
   local: Map<string, Card>,
   names: { en: string; text: string }[],
+  reviews: Readonly<Record<string, Review>> = {},
 ) {
   const allowed = new Set(names.map((n) => JSON.stringify([n.en, n.text])))
   const results = new Map<string, string>()
   const byName = new Map<string, Map<string, string>>()
-  function add(key: string, value: string, name?: string) {
+  function add(key: string, value: string, name?: string, reviewed = false) {
     if (
       !key ||
       !/[a-z]/i.test(key) ||
@@ -50,10 +53,7 @@ export function joinGemDetails(
     )
       return
     const digits = (s: string) => s.match(/\d+(?:\.\d+)?/g)?.join('|')
-    const checked = value
-      .replace(/ 1 个狂怒球/g, key.includes('a Frenzy Charge') ? '狂怒球' : ' 1 个狂怒球')
-      .replace(/ 1 次旋转挥砍/g, key.includes('a spinning slash') ? '旋转挥砍' : ' 1 次旋转挥砍')
-    if (digits(key) !== digits(checked)) return
+    if (!reviewed && digits(key) !== digits(value)) return
     results.set(key, results.has(key) && results.get(key) !== value ? '' : value)
     if (name) {
       const group = byName.get(key) ?? new Map<string, string>()
@@ -63,8 +63,18 @@ export function joinGemDetails(
   }
   for (const [id, card] of en) {
     const target = local.get(id)
-    if (!target || !allowed.has(JSON.stringify([card.name, target.name]))) continue
-    add(card.body, target.body, card.name)
+    if (!target) continue
+    // 数量词与阿拉伯数字可能对应。人工核对只对原卡片生效，不泛化为整类替换。
+    const review = reviews[card.name]
+    const verified =
+      review &&
+      review.sha256 === sha256(JSON.stringify([id, card.name, card.body, target.name, target.body]))
+        ? review
+        : undefined
+    if (!allowed.has(JSON.stringify([card.name, verified?.title ?? target.name]))) continue
+    const [from, to] = verified?.replace ?? []
+    const clean = (s: string) => (from && to !== undefined ? s.replace(from, to) : s)
+    add(clean(card.body), clean(target.body), card.name, verified?.quantities)
     if (card.tags.includes(',') && card.tags.split(',').length === target.tags.split(',').length)
       add(card.tags, target.tags.replace(/,\s*/g, '、'))
   }

@@ -87,6 +87,7 @@ export function load(locale, ref) {
     'abbreviations',
     'reader-names',
     'quest-names',
+    'npc-names',
     'keyword-names',
     'gem-details',
   ]) {

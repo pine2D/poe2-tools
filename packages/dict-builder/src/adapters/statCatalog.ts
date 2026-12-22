@@ -1,4 +1,5 @@
 import type { StatEntry } from '@poe2-tools/build-core'
+import recovery from '../../../../data/dict/_overrides/recovery-stat.json' with { type: 'json' }
 import { isStatPlaceholder, statSignature } from '../stat-signature.mjs'
 import { buildStatsDict, type StatsBuildInput } from './trade2Stats'
 
@@ -54,10 +55,18 @@ export function buildStatCatalog(
     preserveLiteralNumbers: true,
     meta: { source: 'trade2', gameVersion: 'unknown', fetchedAt },
   })
-  const entries: (StatEntry & { preferred?: boolean })[] = dict.entries
+  const entries: (StatEntry & { preferred?: boolean; inputOnly?: boolean })[] = dict.entries
+  // 旧模板已经能显示 0.5 和其他数值。新版固定值的另一种中文写法只供装备导入。
+  if (input.locale === 'zh-CN' && audit.retained?.includes(recovery.id)) {
+    const fixed = recovery.replacement
+    const match = entries.find(
+      (e) => e.id === fixed.id && e.en === fixed.en && e.text === fixed['zh-CN'],
+    )
+    if (match) match.inputOnly = true
+  }
   const groups = new Map<string, typeof entries>()
   for (const entry of entries) {
-    if (isStatPlaceholder(entry.en, entry.text)) continue
+    if (entry.inputOnly || isStatPlaceholder(entry.en, entry.text)) continue
     const key = statKey(entry.en)
     groups.set(key, [...(groups.get(key) ?? []), entry])
   }

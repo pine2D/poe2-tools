@@ -19,6 +19,19 @@ afterAll(async () => {
   if (folder) await rm(folder, { recursive: true, force: true })
 })
 
+it('生命回复固定值和旧数值都能显示，国服两种复制文本都能还原英文', () => {
+  const en = (n: string) =>
+    `Every 4 seconds, Recover 4 Life for every ${n} Life Recovery per second from Regeneration`
+  for (const n of ['0.5', '17']) {
+    const text = `每隔 4 秒，恢复中每有 ${n} 点每秒生命回复，为你回复 4 点生命`
+    expect(lexicon.resolveStat(en(n)).text).toBe(text)
+    expect(lexicon.resolveStat(text, 'toEnglish').text).toBe(en(n))
+  }
+  const fixed = '每 4 秒，生命再生每秒每恢复 0.5 点生命，就恢复 4 点生命'
+  expect(lexicon.resolveStat(fixed, 'toEnglish').text).toBe(en('0.5'))
+  expect(lexicon.resolveStat(fixed.replace('0.5', '17'), 'toEnglish').text).toBeNull()
+})
+
 it('扩展词缀来源与旧 .build 投影分离，并保留三服快照和裁决', async () => {
   for (const locale of ['zh-CN', 'zh-TW']) {
     const catalog = JSON.parse(
@@ -42,14 +55,6 @@ it('扩展词缀来源与旧 .build 投影分离，并保留三服快照和裁�
       (e: { id: string; en: string }) => !projected.has(JSON.stringify([e.id, e.en])),
     )
     expect(excluded.map((e: { id: string }) => e.id).sort()).toEqual([
-      ...(locale === 'zh-CN'
-        ? [
-            'enchant.stat_2954116742|15435',
-            'enchant.stat_2954116742|32979',
-            'enchant.stat_2954116742|53237',
-            'enchant.stat_2954116742|53600',
-          ]
-        : []),
       'explicit.stat_3614871769',
       'sanctum.sanctum_effect_16773',
       'skill.poison_coating',
@@ -72,16 +77,16 @@ it('扩展词缀来源与旧 .build 投影分离，并保留三服快照和裁�
     }).toEqual(
       locale === 'zh-CN'
         ? {
-            joined: 4491,
-            missingInTarget: 730,
+            joined: 4559,
+            missingInTarget: 700,
             groupMismatch: 0,
             placeholderMismatch: [],
-            untranslated: 2,
+            untranslated: 1,
             unresolved: 0,
           }
         : {
-            joined: 4506,
-            missingInTarget: 2453,
+            joined: 4561,
+            missingInTarget: 2409,
             groupMismatch: 0,
             placeholderMismatch: [],
             untranslated: 7,
@@ -95,16 +100,13 @@ it('简体有效模板均能生成译文，固定条件不会被当成同一模�
   const source = terms.filter(
     (term) => term.domain === 'stat' && !term.inputOnly && !term.displayOnly,
   )
-  // 简中排除六条 DNT 和一条 Has UNUSED，保留两条既有兼容词条。
-  expect(source).toHaveLength(4494 - 7)
+  // 去掉三条占位和一条仅供输入的固定值，保留两条既有兼容词条。
+  expect(source).toHaveLength(4560 - 3 - 1 + 2)
   const missing: unknown[] = []
   const overmatched: string[] = []
   for (const term of source) {
     const result = lexicon.resolveStat(term.en)
-    if (term.en === term.zh) {
-      expect(term.sourceId).toBe('explicit.stat_2321178454')
-      expect(result.status).toBe('source-untranslated')
-    } else if (result.status !== 'translated') missing.push({ en: term.en, status: result.status })
+    if (result.status !== 'translated') missing.push({ en: term.en, status: result.status })
     const changed = term.en.replace(/\d+(?:\.\d+)?/, (number) => String(Number(number) + 913))
     if (
       changed !== term.en &&
@@ -118,7 +120,7 @@ it('简体有效模板均能生成译文，固定条件不会被当成同一模�
 
 it('所有简繁原模板的正确反向候选仍在，歧义不能静默变成错误的唯一译文', () => {
   const source = terms.filter((term) => term.domain === 'stat' && !term.displayOnly)
-  expect(source).toHaveLength(9001 - 7 - 3)
+  expect(source).toHaveLength(4560 + 4562 - 3 - 3 + 2)
   const failures: unknown[] = []
   const values = [13, 29, 47, 61, 83, 97, 113, 131]
   for (const term of source) {

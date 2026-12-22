@@ -1,6 +1,23 @@
 import { expect, it } from 'vitest'
 import { alignNames, parseNames } from './guideNames'
 
+it('人物只认本站当前语种的 NPC 链接，不能把其他类别、异服或社区正文带进来', () => {
+  const a = (href: string, label: string) => `<a class="NPCs" href="${href}">${label}</a>`
+  const us = parseNames(a('/us/Una', 'Una') + a('/us/Ange', 'Ange'), 'npc', 'us')
+  const cn = parseNames(
+    a('/cn/Una', '乌娜') +
+      a('/tw/Una', '異服') +
+      a('//other/Una', '外站') +
+      '<a class="Quest" href="/cn/Ange">任务名</a>' +
+      '<h4 data-tabname="Community Wiki">Wiki</h4>' +
+      a('/cn/Ange', '非列表'),
+    'npc',
+    'cn',
+  )
+  expect(alignNames(us, cn)).toEqual([['Una', '乌娜']])
+  expect(parseNames(a('/us/Una', 'Una')).size).toBe(0)
+})
+
 it('以类别和链接标识匹配，跳过异类、冲突译名、占位和未翻译名称', () => {
   const en = parseNames(
     '<a class="Quest" href="A">Wolf</a><a class="Quest" href="B">Wolf</a><a class="NPCs" href="C">Mary</a><a class="Quest" href="D">A&amp;B</a><a class="Quest" href="E">New</a>',

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { sha256 } from '../util/json'
 import { joinGemDetails, parseGemDetails } from './gemDetails'
 
 const card = (slug: string, name: string, body: string) =>
@@ -48,7 +49,7 @@ it('同名同句仍有异译时不收录，数值不符也不能借名称通过'
     ]),
   ).toEqual([])
 })
-it('同名技能按图标区分，允许核对过的单数数量表达', () => {
+it('同名技能按图标区分，复核过的数量表达绑定双方原句、标题和图标', () => {
   const variant = (icon: string, body: string) =>
     `<img alt="${icon}" /></a></div>${card('Parry', 'Parry', body)}`
   const en = parseGemDetails(
@@ -57,10 +58,49 @@ it('同名技能按图标区分，允许核对过的单数数量表达', () => {
   const zh = parseGemDetails(
     variant('sword', '用剑招架。') + variant('shield', '使用 1 个狂怒球。'),
   )
-  expect(joinGemDetails(en, zh, [{ en: 'Parry', text: 'Parry' }])).toContainEqual([
+  const names = [{ en: 'Parry', text: 'Parry' }]
+  const id = JSON.stringify(['Parry', 'shield'])
+  const digest = sha256(
+    JSON.stringify([id, 'Parry', 'Use a Frenzy Charge.', 'Parry', '使用 1 个狂怒球。']),
+  )
+  const reviews = { Parry: { sha256: digest, quantities: true } }
+  expect(joinGemDetails(en, zh, names)).toEqual([['Parry with a sword.', '用剑招架。']])
+  expect(joinGemDetails(en, zh, names, { Parry: { sha256: digest, title: 'Parry' } })).toEqual([
+    ['Parry with a sword.', '用剑招架。'],
+  ])
+  expect(joinGemDetails(en, zh, names, reviews)).toContainEqual([
     'Use a Frenzy Charge.',
     '使用 1 个狂怒球。',
   ])
+  expect(
+    joinGemDetails(en, parseGemDetails(variant('shield', '使用 2 个狂怒球。')), names, reviews),
+  ).toEqual([])
+  expect(
+    joinGemDetails(
+      parseGemDetails(variant('shield', 'Use two Frenzy Charges.')),
+      zh,
+      names,
+      reviews,
+    ),
+  ).toEqual([])
+})
+
+it('修复说明的残缺标记必须和本服词典标题及原始卡片同时吻合', () => {
+  const en = parseGemDetails(card('A', 'Crater', 'Strike.'))
+  const zh = parseGemDetails(card('A', '舊標題', '[Strike|打擊。'))
+  const sha = sha256(
+    JSON.stringify([JSON.stringify(['A', null]), 'Crater', 'Strike.', '舊標題', '[Strike|打擊。']),
+  )
+  const reviews = { Crater: { sha256: sha, title: '新標題', replace: ['[Strike|', ''] } }
+  expect(joinGemDetails(en, zh, [{ en: 'Crater', text: '新標題' }], reviews)).toEqual([
+    ['Strike.', '打擊。'],
+  ])
+  expect(joinGemDetails(en, zh, [{ en: 'Crater', text: '其他' }], reviews)).toEqual([])
+  expect(
+    joinGemDetails(en, zh, [{ en: 'Crater', text: '新標題' }], {
+      Crater: { sha256: sha, title: '新標題' },
+    }),
+  ).toEqual([])
 })
 
 it('未闭合的游戏关键词不进入详情表', () => {

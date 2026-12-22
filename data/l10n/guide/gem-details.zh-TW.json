@@ -6,16 +6,16 @@
     "sources": [
       {
         "url": "https://poe2db.tw/us/Gem",
-        "sha256": "87e4ace2375767720c18df22cce0806dc84283934dec7bfef4a8d16ffffe448e",
-        "fetchedAt": "2026-12-15T13:46:54.286Z"
+        "sha256": "1920e6a07c2e61149c429320b1302c8e093e4128816ed354c7ca825bc3033b21",
+        "fetchedAt": "2026-12-21T14:08:54.484Z"
       },
       {
         "url": "https://poe2db.tw/tw/Gem",
-        "sha256": "26bc78a1211a22e96fd5d8b9621f815a1a5e299dc8b3c6e5d846e8963335a876",
-        "fetchedAt": "2026-12-15T13:46:57.846Z"
+        "sha256": "1631a36b21cd6b063905bad68f56ff2558f9fe130ac2ef48cb1e123e5b8cd921",
+        "fetchedAt": "2026-12-21T14:10:58.944Z"
       }
     ],
-    "count": 1866
+    "count": 1879
   },
   "entries": [
     [
@@ -67,6 +67,10 @@
     [
       "Advance while hitting enemies around you with a series of spinning Strikes.",
       "向前旋轉打擊，揮掃周圍的敵人。"
+    ],
+    [
+      "Afflict a single enemy with a Debuff that deals Chaos damage over time. If the enemy dies while affected by Contagion, it spreads itself, Curses, and other Chaos damage over time Debuffs on the target to nearby enemies. Each Poison Spread this way is spread to one target in range, other spread Debuffs are spread to all targets. Reanimating or detonating a corpse affected by Contagion will cause the Minion or explosion to spread Contagion on hit.",
+      "使一名敵人受到混沌持續傷害的減益效果。如果該敵人在受到瘟疫影響時死亡，其會擴散目標上自身的效果、詛咒、和其他混沌持續傷害減益效果至附近的敵人身上。以此方式擴散的每個中毒會擴散至範圍內的單一目標，其他被擴散的減益效果則會擴散至所有目標。若復活或引爆受到瘟疫影響的屍體，召喚物或爆炸則會在擊中時散播瘟疫。"
     ],
     [
       "After Heavy Stunning a Rare or Unique enemy, receive the aid of the Brine King to send a massive Anchor that falls from the sky onto your target, Slamming into the ground after a short delay to deal immense damage and Crush your enemies.",
@@ -233,7 +237,6 @@
       "Attack, Melee, AoE, Lightning, Duration, Channelling, Travel",
       "攻擊、近戰、範圍效果、閃電、持續時間、引導、快行"
     ],
-    ["Attack, Melee, AoE, Physical, Channelling", "攻擊、近戰、範圍效果、物理、引導"],
     ["Attack, Melee, AoE, Physical, Duration", "攻擊、近戰、範圍效果、物理、持續時間"],
     [
       "Attack, Melee, AoE, Sustained, Conditional, Wind",
@@ -592,7 +595,6 @@
     ["Attack, Trigger, AoE, Duration, Remnant", "攻擊、觸發、範圍效果、持續時間、痕跡"],
     ["Attack, Trigger, AoE, Fire", "攻擊、觸發、範圍效果、火焰"],
     ["Attack, Trigger, AoE, Fire, Chaos, Duration", "攻擊、觸發、範圍效果、火焰、混沌、持續時間"],
-    ["Attack, Trigger, AoE, Fire, Duration", "攻擊、觸發、範圍效果、火焰、持續時間"],
     ["Attack, Trigger, AoE, Lightning, Chaining", "攻擊、觸發、範圍效果、閃電、連鎖"],
     [
       "Attack, Trigger, AoE, Lightning, Cold, Fire, Duration",
@@ -613,6 +615,10 @@
       "攻擊、觸發、近戰、範圍效果、持續時間、引導、痕跡"
     ],
     ["Attack, Trigger, Melee, AoE, Fire, Duration", "攻擊、觸發、近戰、範圍效果、火焰、持續時間"],
+    [
+      "Attack, Trigger, Melee, AoE, Sustained, Duration",
+      "攻擊、觸發、近戰、範圍效果、持續性、持續時間"
+    ],
     [
       "Attack, Trigger, Melee, Projectile, AoE, Lightning, Duration, Chaining",
       "攻擊、觸發、近戰、投射物、範圍效果、閃電、持續時間、連鎖"
@@ -942,8 +948,8 @@
       "以其他技能成功打擊敵人時累積連擊。連擊達到最大值時，使用此技能會讓長杖上的鐘巨大化，接著再將其砸落至地面。鐘落地時會對敵人造成傷害，且可以被你的技能擊中，產生一道會造成傷害的震波。對鐘施加元素異常狀態後，會使震波造成對應類型的額外傷害，且能造成擊退的擊中會增加震波的效果範圍。"
     ],
     [
-      "Build Glory by Attacking enemies. When you have maximum Glory, you may Channel to ride into battle on the Liberator's Chariot, causing significant Stun buildup, pushing through enemies and exploding when crashing into obstacles that cannot be pushed. Provides a Banner Aura while Channelling which is placed when the charge ends. The speed of this Skill is affected by movement speed insteaf of Attack speed.",
-      "透過攻擊敵人來累積榮耀。當你的榮耀達到上限時，你可以進行引導並駕馭解放者戰車衝入戰場，造成顯著的暈眩累積，推擠並穿過敵人，並在撞擊無法被推擠的障礙物時引爆。在引導期間提供鬥旗光環，並在衝鋒結束時插下。此技能的速度受移動速度而非攻擊速度影響。"
+      "Build Glory by Attacking enemies. When you have maximum Glory, you may Channel to ride into battle on the Liberator's Chariot, causing significant Stun buildup and exploding when crashing into obstacles. Provides a Banner Aura while Channelling which is placed when the charge ends. The speed of this Skill is affected by movement speed instead of Attack speed.",
+      "透過攻擊敵人來累積榮耀。當你的榮耀達到上限時，你可以進行引導並駕馭解放者戰車衝入戰場，造成顯著的暈眩累積，並在撞上障礙物時引爆。在引導期間提供鬥旗光環，並在衝鋒結束時插下。此技能的速度受移動速度而非攻擊速度影響。"
     ],
     [
       "Build Glory by Heavy Stunning enemies. When you have maximum Glory you may entreat the Ancestors to crush your enemies, manifesting a massive hammer that falls from the sky onto your target, Slamming into the ground after a short delay and dealing immense damage based on your weapon.",
@@ -1155,8 +1161,8 @@
       "凝聚你周圍的陰影以保護你免受傷害。此技能開啟期間，你所消耗的任何黑暗都將轉化為守護。"
     ],
     [
-      "Coat your weapon in frost and hurl it at the target location, enveloping it in an icy Tempest. Projectiles that touch the Tempest are copied and Trigger a burst of ice at the end of their flight. Slamming the Tempest Triggers bursts of ice under nearby enemies. Reusing this Skill recalls your weapon.",
-      "將你的武器覆上寒霜並擲向目標地點，使其被籠罩在一場寒冰風暴之中。觸及此風暴的投射物會被複製並在飛行結束時觸發一次冰霜爆發。對此風暴使用重擊會於周遭敵人腳下觸發冰霜爆發。再次使用此技能可召回你的武器。"
+      "Coat your weapon in frost and hurl it at the target location, enveloping it in an icy Tempest. Non-Returning Projectiles that touch the Tempest are copied and Trigger a burst of ice at the end of their flight. Slamming the Tempest Triggers bursts of ice under nearby enemies. Reusing this Skill recalls your weapon.",
+      "將你的武器覆上寒霜並擲向目標地點，使其被籠罩在一場寒冰風暴之中。未在迴旋的投射物觸及風暴時會被複製，並在飛行結束時觸發一次冰霜爆發。對此風暴使用重擊會於周遭敵人腳下觸發冰霜爆發。再次使用此技能可召回你的武器。"
     ],
     [
       "Conjure Abyssal spirits to Hinder a Rare Undead for a duration. If you defeat the Undead while it is Hindered, it will be captured and stored into a Soul Crystal Skill Gem. The Soul Crystal will allow a wielder of great Abyssal power to summon the bound Undead as a Reviving Companion.",
@@ -1217,6 +1223,10 @@
     [
       "Conjure surging arcane energy to restore your Mana. While active, enemies you kill affected by Elemental Ailments have a chance to spawn a Mana Remnant, and Critically Hitting a target with Elemental Ailments spawns a Mana Remnant every few seconds. Picking up a Mana Remnant grants you Mana which can Overflow maximum Mana.",
       "召喚奧術能量來回復自己的魔力。啟動時，你所擊殺的受元素異常狀態影響之敵人有一定機率生成一個魔力痕跡，對受元素異常狀態影響之目標造成暴擊則每隔數秒生成一個魔力痕跡。拾起一個魔力痕跡會賦予你魔力，可溢出最大魔力。"
+    ],
+    [
+      "Conjures a number of icy Projectiles that launch towards the target. Projectiles that Hit a Chilled or Frozen target create chunks of ice that deal additional damage on impacting the ground. Consumes a Cold Infusion if possible to cause each Projectile to lodge into the enemy then explode.",
+      "朝目標施放一定數量的寒冰投射物。投射物擊中受冰緩或冰凍的目標時，會產生冰岩，在撞擊地面時造成額外傷害。情況許可時，會消耗一道冰冷灌注，使得每一個投射物卡入敵人體內，接著爆炸。"
     ],
     [
       "Conjures a rootbound fissure that crawls forward, damaging enemies in its path. While the fissure persists, vines lash out from it and attach to nearby enemies, damaging and Slowing them.",
@@ -1295,8 +1305,8 @@
       "消耗受冰凍、感電或點燃敵人的元素能量，產生一道元素爆發並留下一道灌注痕跡。爆發會散播至受到同一異常狀態影響的其他敵人，但爆發無法進一步散播。也可對寒冰彈施放來產生更大範圍的冰冷爆發。"
     ],
     [
-      "Consumes your Frenzy Charges to teleport to enemies around you and Strike them. Killing blows Dismember enemies and increase the rest of the Skill use's effectiveness.",
-      "消耗你的狂怒球，傳送至你周圍的敵人身邊並對其發動打擊。擊殺敵人會將其肢解，並提升該次技能剩餘攻擊的效益。"
+      "Consumes your Frenzy Charges to teleport to enemies around you and Strike them. Killing blows Dismember enemies and prolong the Skill use, causing you to teleport and Strike even more times in a larger area.",
+      "消耗你的狂怒球，傳送至你周圍的敵人身邊並對其發動打擊。擊殺敵人時會將其肢解，並延長這次技能的施放時間，讓你能在更大的範圍內傳送並打擊更多次。"
     ],
     [
       "Create a Breach around you, allowing you to see nearby Flames of Chayula. You are considered to be in a Breach while this skill is active.",
@@ -1664,12 +1674,12 @@
       "發射一個本身不會擊中敵人的眼球投射物。眼球在飛行過程中會持續釋放出呈螺旋形分布、造成傷害的碎片投射物。如果眼球通過元素地面或球體，則會獲得該地表的效果，使碎片造成對應類型且更高的傷害。"
     ],
     [
-      "Fire a skyward shot that whips up a Tornado where it lands, dealing Physical damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Tornado are sucked into it, causing the Tornado to spit out a ring of copied Projectiles. Copied Projectiles cannot be copied again, even by further Tornados.",
-      "朝天空發射一支箭矢，在落地處捲起一陣龍捲風，持續造成物理傷害並阻礙身處其中的敵人。射向龍捲風的箭矢、投出長矛和十字弓弩箭會被吸入，使龍捲風朝外射出環狀的複製投射物。複製投射物無法再次被複製，即使是其他的龍捲風。"
+      "Fire a skyward shot that whips up a Tornado where it lands, dealing Physical damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Tornado are sucked into it, causing the Tornado to spit out a ring of copied Projectiles. Copied Projectiles cannot be copied again, even by further Tornados. Returning Projectiles cannot be copied.",
+      "朝天空發射一支箭矢，在落地處捲起一陣龍捲風，持續造成物理傷害並阻礙身處其中的敵人。射向龍捲風的箭矢、投出長矛和十字弓弩箭會被吸入，使龍捲風朝外射出環狀的複製投射物。複製投射物無法再次被複製，即使是其他的龍捲風也一樣。迴旋中的投射物無法被複製。"
     ],
     [
-      "Fire a skyward shot that whips up a fiery Vortex where it lands, dealing Fire damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Vortex are sucked into it, causing the Vortex to spit out a ring of copied Projectiles. Vortices last for a duration, or until they have copied a number of Projectiles. Copied Projectiles can be copied by other Vortices.",
-      "朝天射出一箭，在落點捲起一道烈焰漩渦，持續造成火焰傷害並阻礙身處其中的敵人。朝漩渦發射的箭矢、投擲的長矛與十字弓矢會被吸入其中，使漩渦朝四周噴射出一圈複製的投射物。漩渦會持續一段時間，或直到複製了一定數量的投射物為止。複製的投射物可被其他漩渦再次複製。"
+      "Fire a skyward shot that whips up a fiery Vortex where it lands, dealing Fire damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Vortex are sucked into it, causing the Vortex to spit out a ring of copied Projectiles. Vortices last for a duration, or until they have copied a number of Projectiles. Copied Projectiles can be copied by other Vortices. Returning Projectiles cannot be copied.",
+      "朝天射出一箭，在落點捲起一道烈焰漩渦，持續造成火焰傷害並阻礙身處其中的敵人。朝漩渦發射的箭矢、投擲的長矛與十字弓矢會被吸入其中，使漩渦朝四周噴射出一圈複製的投射物。漩渦會持續一段時間，或直到複製了一定數量的投射物為止。複製的投射物可被其他漩渦再次複製。迴旋中的投射物無法被複製。"
     ],
     [
       "Fire a slow-moving Piercing Projectile that is effective at Chilling enemies and explodes on colliding with terrain.",
@@ -2145,6 +2155,14 @@
       "施展一次寒冰刺擊，對已經失衡的敵人造成額外效果。擊中受招架的目標時會消耗減益效果，引發寒冰爆炸並留下冰緩地面。"
     ],
     [
+      "Place a Sigil on the ground, providing a powerful Buff to you and Allies standing in it which grants Life Regeneration and amplifies Armour, Evasion and Energy Shield. The Buff becomes more powerful the more mana you spend while standing in the Sigil.",
+      "放置 1 個咒符於地面，給予在範圍內的你和友方強大的增益效果，提供生命回復和增幅護甲、閃避、和能量護盾。當你站在咒符範圍內時，消耗越多的魔力，增益效果就會變得越強大。"
+    ],
+    [
+      "Place a Sigil on the ground, providing a powerful Spell Damage Buff to you and Allies while standing in it. The Buff becomes more powerful the more mana you spend while standing in the Sigil.",
+      "放置 1 個咒符於地面，給予在範圍內的你和友方強大的法術傷害增益效果。當你站在咒符範圍內時，消耗越多的魔力，增益效果就會變得越強大。"
+    ],
+    [
       "Plant a seed of Abyssal Energy on the enemy's heart. Dealing enough damage to the enemy, or killing it outright, causes their heart to explode, dealing Physical damage in an area.",
       "在敵人的心臟種下一顆深淵能量種子。對敵人造成足夠傷害或擊殺時會引爆其心臟，在範圍內造成物理傷害。"
     ],
@@ -2209,8 +2227,8 @@
       "從你前方的大地升起骨刺，對敵人造成傷害。範圍內的屍體與死亡的復甦召喚物會被扯出並重新組合成存在時間短暫的骨骼構裝體不死族召喚物為你而戰。較大的屍體會產生多個骨骼構裝體。"
     ],
     [
-      "Raise your Crossbow to Block all incoming Blockable hits. Releasing creates a kinetic blast, dealing Physical damage to enemies in front of you. Deals more damage based on your Heavy Stun Buildup. While your Crossbow is raised Blocking too much damage may Heavy Stun you.",
-      "舉起你的十字弓以格擋所有來襲的可格擋擊中。鬆開時會產生一道動能衝擊波，對你前方的敵人造成物理傷害。根據你的沉重暈眩累積造成更多傷害。舉起十字弓期間，格擋過多傷害可能會對你造成沉重暈眩。"
+      "Raise your Crossbow to Block all incoming Blockable hits. While your Crossbow is raised Blocked Hits build up Heavy Stun on you. Releasing shortly after you Block a Hit creates a kinetic blast, dealing Physical damage to enemies in front of you. Deals more damage based on your Heavy Stun Buildup.",
+      "舉起你的十字弓以格擋所有來襲的可格擋擊中。舉起十字弓期間，每次格擋擊中都會使你累積沉重暈眩。在格擋一次擊中後的短時間內鬆開，會產生一道動能衝擊波，對前方的敵人造成物理傷害。你的沉重暈眩累積越高，造成的傷害就越高。"
     ],
     [
       "Raise your Shield to Block all incoming Blockable hits. Release immediately after Blocking when an enemy is close to perform a Shield Bash, damaging and Stunning enemies. While your Shield is raised you cannot be Light Stunned by hits you Block, but Blocking too much damage may Heavy Stun you. You cannot Evade while your Shield is raised, but Evasion instead grants an equal chance to avoid this Heavy Stun buildup.",
@@ -2915,10 +2933,6 @@
       "召喚一個變形魂靈容器盟友，會使用插槽中巨熊、狼人、和飛龍技能的複製。"
     ],
     [
-      "Summons a Spirit of Ngamahu when you Hit enemies with Ancestrally Boosted Fire Spells. Spirits of Ngamahu seek out enemies and cast your Ancestral Flame spell.",
-      "當你使用先祖強化的火焰法術擊中敵人時，召喚一名拿馬乎之魂。拿馬乎之魂會尋找敵人並施放你的先祖怒炎法術。"
-    ],
-    [
       "Summons a mysterious undamageable Mist Raven that can be Commanded to dive at target location, crashing through an otherworldly mirror and damaging enemies in an area. The raven grants you a Frenzy Charge for each enemy it Culls.",
       "召喚一隻神秘、且不可受傷的迷霧渡鴉。被號令時將會向目標地點俯衝，在沿途粉碎一面異界之鏡，並對範圍內的敵人造成傷害。渡鴉每撲殺一名敵人即會賦予你一顆狂怒球。"
     ],
@@ -2929,6 +2943,10 @@
     [
       "Summons an ancient Reviving Azmerian Wolf that can howl, calling to spirits convening an Eternal Hunt on Command. It Maims when attacking foes, and can lunge to bite and inflict Bleeding, or howl to inspire nearby allies. Azmerian Wolf can be Buffed by Lunar Blessing.",
       "召喚一隻遠古的復甦阿茲莫里巨狼，被號令時將會嚎叫並呼喚魂靈開始永恆狩獵。其攻擊時將會癱瘓目標，且可以猛撲撕咬以施加流血，或嚎叫並啟發周遭友方。"
+    ],
+    [
+      "Summons an immortal Lightless Stalker Minion which puts enemies it Hits under the Watcher's Gaze. Killing those enemies, or Hitting them if Rare or Unique, Triggers Foul Eye to summon a temporary Minions.",
+      "召喚一個會使被擊中的敵人陷入觀察者的凝視的無敵黯光懼靈召喚物。擊殺這些敵人，或是在敵人為稀有或傳奇時擊中它們，會觸發汙穢之眼以召喚暫時的召喚物。"
     ],
     [
       "Superheat your weapon and hurl it at the target location, encapsulating it in a molten sphere. Standing near the sphere periodically grants you Redblade-Forged, which is Consumed by your Strikes to unleash a fiery flare. Slams that hit the sphere cause an eruption of lava. Reusing this Skill recalls your weapon.",
@@ -2977,6 +2995,10 @@
     [
       "Support, Attack, Trigger, AoE, Physical, Channelling, Staged",
       "輔助、攻擊、觸發、範圍效果、物理、引導、獲得疊層"
+    ],
+    [
+      "Support, Attack, Trigger, Melee, AoE, Fire, Duration",
+      "輔助、攻擊、觸發、近戰、範圍效果、火焰、持續時間"
     ],
     ["Support, Attack, Trigger, Melee, AoE, Physical", "輔助、攻擊、觸發、近戰、範圍效果、物理"],
     ["Support, Attack, Trigger, Melee, Slam, AoE", "輔助、攻擊、觸發、近戰、重擊、範圍效果"],
@@ -3790,6 +3812,10 @@
     [
       "Supports Melee Attacks you use yourself that Hit, causing them to Trigger Buried Blade on Hit. Does not support Skills which Trigger Buried Blades.",
       "輔助由你自身使用且會擊中的近戰攻擊，使其在擊中時觸發埋藏之刃。無法輔助會觸發埋藏之刃的技能。"
+    ],
+    [
+      "Supports Melee Attacks you use yourself that leap into the air, causing them to Trigger Crater when you land.",
+      "輔助會躍至空中的近戰技能，使你在落地時觸發隕坑衝擊。"
     ],
     [
       "Supports Melee Attacks you use yourself, causing them to attack faster the more Rage you have and grant Rage on Hit, but also making you lose Life based on your Rage when using them.",
@@ -4812,6 +4838,10 @@
       "輔助由自身施放的法術技能。使用被輔助的技能時，一定百分比的承受傷害會補償為魔力，而被輔助的技能的施法時間越長，百分比就越高。無法輔助引導技能。"
     ],
     [
+      "Supports Spells, causing them to cast faster for each different Spell you've cast in the last eight seconds.",
+      "輔助法術，使你過去8秒每施展一個不同法術，使其施放得更快。"
+    ],
+    [
       "Supports Storm Skills, causing them to Trigger Gale repeatedly for their duration, firing twisters that deal spell damage and gain extra damage from Elemental Ground Surfaces.",
       "輔助風暴技能，使其在持續期間內反覆觸發烈風，發射造成法術傷害的龍捲風，並從元素地面表面獲得額外傷害。"
     ],
@@ -4826,6 +4856,14 @@
     [
       "Supports Storm Skills, increasing their Limit and causing them to move quickly from the user to the target location. Cannot Support Triggered Skills.",
       "輔助風暴技能，增加其上限，並使其從使用者快速移動至目標位置。無法輔助觸發技能。"
+    ],
+    [
+      "Supports Strike Skills, causing them to steal a Modifier from Rare monsters they kill.",
+      "輔助打擊技能，使其能從擊殺的稀有怪物身上偷取 1 個詞綴。"
+    ],
+    [
+      "Supports Strike Skills, causing them to steal two Modifiers from Rare monsters they kill.",
+      "輔助打擊技能，使其能從擊殺的稀有怪物身上偷取 2 個詞綴。"
     ],
     [
       "Supports Strike Skills. Supported Skills have a chance to build additional Combo on Hit. Cannot Support Skills used by Minions.",
@@ -4964,6 +5002,10 @@
       "輔助任何會擊中目標的技能，在短暫延遲後將其造成的點燃擴散至附近的目標。"
     ],
     [
+      "Supports any Skill that Hits, allowing it to inflict an extra Poison on targets but shortening the duration of those Poisons.",
+      "輔助任何會擊中的技能，使其能在目標身上施加額外一層中毒，但會縮短中毒的持續時間。"
+    ],
+    [
       "Supports any Skill that Hits, allowing its Physical damage to Pin targets but making it unable to Stun, as well as granting Critical Hit Chance against Immobilised targets.",
       "輔助任何會擊中目標的技能，使其物理傷害可以釘身，但無法再暈眩目標，同時賦予對於受禁錮目標的暴擊率。"
     ],
@@ -4990,6 +5032,10 @@
     [
       "Supports any Skill that Hits, causing Freeze it inflicts to last longer.",
       "輔助任何會擊中目標的技能，使其造成的冰凍持續時間延長。"
+    ],
+    [
+      "Supports any Skill that Hits, causing Poison it applies to also Break target Armour. Cannot Support Skills that Consume Fully Broken Armour.",
+      "輔助任何會擊中的技能，造成中毒並且會破壞目標的護甲。無法輔助會消耗完全護甲破壞的技能。"
     ],
     [
       "Supports any Skill that Hits, causing any Pin buildup it inflicts to be stronger the closer the target is to you.",
@@ -5496,6 +5542,10 @@
       "操控一股原始且無法預測的元素之力，使你造成的隨機一種元素傷害大幅提高。受影響的元素會頻繁地改變，但同樣的元素可以被連續影響多次。"
     ],
     [
+      "Tap into the power of the Triskelion Flame to Empower the next Cascadable Spell you cast at the cost of Runic Ward. The Empowered Spell becomes centred on your location, and Cascades to six areas around you in a Triskelion pattern.",
+      "消耗符文保護並借助三曲烈焰的力量以賦能你施放的下一個可爆發法術。賦能的法術會以你的位置為中心，並以三曲的形狀同時以6個額外區域為目標爆發。"
+    ],
+    [
       "Target a location to send the closest reviving Minion moving towards it, removing Freeze and Pin from that Minion if affected, then consume that minion to create a powerful explosion dealing spell damage.",
       "指定一個位置，命令距離最近的復甦召喚物前往該處，並解除該召喚物身上的冰凍與釘身狀態，隨後犧牲該召喚物以引爆強大的法術傷害爆炸。"
     ],
@@ -5718,12 +5768,12 @@
       "啟動時，使用其他技能造成暴擊擊中並擊殺目標，或對強大目標造成暴擊擊中時，會使你獲得極地花瓣。一旦擁有足夠的極地花瓣，它們將被消耗，並在最近一個目標附近創造冰晶。"
     ],
     [
-      "While active, Fire Spells you use yourself will also manifest a Spirit of Solerai for a short time. These invulnerable Spirits seek out enemies and cast your Spiritfire Spell.",
-      "啟動期間，由你自身使用的火焰法術同時會在短時間內顯現一個索拉萊之魂。這些無敵的靈魂會搜尋敵人並施放你的靈魂之火法術。"
+      "While active, Fire Spells you or your Meta Minions use will also manifest a Spirit of Solerai for a short time. These invulnerable Spirits seek out enemies and cast your Spiritfire Spell.",
+      "啟動期間，你或你的主要召喚物使用火焰法術時，也會短暫顯現一個索拉萊之魂。這些無敵的靈魂會搜尋敵人並施放你的靈魂之火法術。"
     ],
     [
-      "While active, Fire Spells you use yourself will also summon Raging Spirits, which are short-lived flaming skulls that rush at nearby enemies and rapidly Attack them, ignoring commands. Enemies will not directly engage these Minions, and can pass through them.",
-      "啟動期間，你自己施放的火焰法術也會召喚憤怒狂靈，這種持續時間短暫的火焰骷髏會衝向附近的敵人並快速攻擊，但會無視號令。敵人不會直接與這些召喚物交戰，並可穿過他們。"
+      "While active, Fire Spells you or your Meta Minions use will also summon Raging Spirits, which are short-lived flaming skulls that rush at nearby enemies and rapidly Attack them, ignoring commands. Enemies will not directly engage these Minions, and can pass through them.",
+      "啟動期間，你或你的主要召喚物使用火焰法術時，也會召喚憤怒狂靈。這種持續時間短暫的火焰骷髏會衝向附近的敵人並快速攻擊，但會無視號令。敵人不會直接與這些召喚物交戰，並可穿過他們。"
     ],
     [
       "While active, Hitting with an Attack will spend Runic Ward to summon a Verisium Manifestation, a short-lived Temporary Minion that rapidly Attacks nearby enemies, ignoring commands. Enemies will not directly engage these Minions, and can pass through them.",
@@ -5954,6 +6004,10 @@
       "啟動時，擊殺中毒的敵人會使中毒效果擴散至附近的其他敵人，且也有機會阻礙他們。"
     ],
     [
+      "While active, manifest a Spirit of Ngamahu when you or your Meta Minions Hit enemies with Ancestrally Boosted Fire Spells. Spirits of Ngamahu seek out enemies and cast your Ancestral Flame spell.",
+      "啟動期間，當你或你的主要召喚物以受先祖強化的火焰法術擊中敵人時，會顯現一名拿馬乎之魂。拿馬乎之魂會尋找敵人並施放你的先祖怒炎法術。"
+    ],
+    [
       "While active, passively leaves afterimages of your recent past. Cast the Spell to return to the oldest afterimage, teleporting to that location and resetting your Life, Mana and Energy Shield to the values they had at the time. Removes any upcoming damage delayed by Phased Form on use.",
       "啟動時，被動地留下你最近的過往殘影。施放法術時以返回至最舊的殘影處，將你傳送到該位置並使你的生命、魔力和能量護盾重置為當時的值。在使用時移除所有由迷蹤形態延遲、且即將到來的傷害。"
     ],
@@ -5996,6 +6050,10 @@
     [
       "While active, scatters caltrops in your wake when you dodge or use a Travel Skill.",
       "技能作用期間，當你進行閃避翻滾或使用快行技能時，會在你的身後一路撒下鐵蒺藜。"
+    ],
+    [
+      "While active, store Venom while you Sprint. When your sprint ends, this skill is Triggered to unleash the stored Venom to damage and apply Necrotic Poison to enemies around you.",
+      "啟動時，在你衝刺期間儲存毒液。當你的衝刺結束時，會觸發此技能以釋放儲存的毒液，對你周圍的敵人造成傷害並施加壞死劇毒。"
     ],
     [
       "While active, stores a percentage of the Physical damage that is prevented by your Armour or other sources of damage reduction. Using this Skill releases the stored damage as a nova of spikes.",
@@ -6087,8 +6145,8 @@
       "向前旋身並進行兩次劈斬打擊。擊中一名受招架的目標會消耗該減益以造成一陣會施加流血的血肉爆炸；若使用此技能時消耗一顆狂怒球，則每個被擊中的目標都會觸發爆炸。按住技能會使你進入準備姿態；若技能消耗了受招架或消耗了一顆狂怒球，則會改為進入血腥姿態。"
     ],
     [
-      "Whisper a malediction that condemns all who hear it to a shared fate. Chaos damage dealt to one linked target causes every other linked targets to Lose Life equal to a portion the Chaos damage dealt. Also Empowers your subsequent Attacks to deal extra Chaos damage. Does not break Stealth.",
-      "低語一段詛咒，使所有聆聽者承受共同的命運。對其中一個連結目標造成的混沌傷害，會使其他所有連結目標失去等同於部分該混沌傷害的生命。此外，亦會賦能你後續的攻擊，以造成額外混沌傷害。此效果不會打破潛行。"
+      "Whisper a malediction that condemns all who hear it to a shared fate. Chaos damage dealt to one linked target causes every other linked targets to Lose Life equal to a portion the Chaos damage dealt. Also Empowers subsequent Attacks you use or Trigger to deal extra Chaos damage. Does not break Stealth.",
+      "低語一段詛咒，使所有聆聽者承受共同的命運。對其中一個連結目標造成的混沌傷害，會使其他所有連結目標失去等同於部分該混沌傷害的生命。此外，亦會賦能你後續使用或觸發的攻擊，以造成額外混沌傷害。此效果不會打破潛行。"
     ],
     [
       "You are accompanied by a Masterwork Verisium Sentry that grants you random Runic Modifiers. The Modifiers granted change randomly between areas.",

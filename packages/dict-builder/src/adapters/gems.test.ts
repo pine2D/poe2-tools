@@ -27,6 +27,29 @@ describe('parseRepoeSkillGems', () => {
 })
 
 describe('buildGemsDict', () => {
+  it('复核只适用于同服同版本、同 ID 和原始双语名，来源改名后重新走阶数核对', () => {
+    const title = (
+      locale: 'zh-TW' | 'zh-CN',
+      version = '1.0',
+      text = '痕跡強度 II',
+      id = 'SupportGemInterludeThree',
+    ) =>
+      buildGemsDict({
+        locale,
+        gems: [{ gameId: `Metadata/Items/Gem/${id}`, name: 'Remnant Potency III' }],
+        noBaseItem: 0,
+        en: new Map([['Remnant_Potency_III', 'Remnant Potency III']]),
+        target: new Map([['Remnant_Potency_III', text]]),
+        meta: { ...meta, gameVersion: version },
+      }).dict.entries[id]?.text
+    expect(title('zh-TW')).toBe('痕跡強度 III')
+    expect(title('zh-CN')).toBe('Remnant Potency III')
+    expect(title('zh-TW', '1.1')).toBe('Remnant Potency III')
+    expect(title('zh-TW', '1.0', '新名稱 III')).toBe('新名稱 III')
+    expect(title('zh-TW', '1.0', '新名稱 II')).toBe('Remnant Potency III')
+    expect(title('zh-TW', '1.0', '痕跡強度 II', 'Other')).toBe('Remnant Potency III')
+  })
+
   it('宝石两边阶数不同则显示原名，同阶无空格仍可用', () => {
     const entry = (text: string) =>
       buildGemsDict({

@@ -3,8 +3,10 @@
     "locale": "zh-CN",
     "tier": "gray",
     "gameVersion": "1.0",
-    "count": 19,
+    "count": 21,
     "sources": {
+      "npc:Alva": "https://poe2db.tw/cn/Alva",
+      "npc:Asala": "https://poe2db.tw/cn/Sekhema_Asala",
       "item:Overseer Tablet": "https://poe2db.tw/cn/Overseer_Tablet",
       "quest:Valley of the Titans": "https://poe2db.tw/cn/Valley_of_the_Titans",
       "quest:Medallion": "https://poe2db.tw/cn/Valley_of_the_Titans",
@@ -27,6 +29,8 @@
     }
   },
   "entries": [
+    ["npc:Alva", "阿尔瓦"],
+    ["npc:Asala", "艾萨拉"],
     ["item:Overseer Tablet", "霸主石板"],
     ["quest:Valley of the Titans", "巨人之谷"],
     ["quest:Medallion", "浮雕纹饰"],

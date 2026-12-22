@@ -1,6 +1,7 @@
 // 宝石中文名：repoe skill_gems.json 给 gameId → 英文显示名（primary），poe2db /{us,cn,tw}/Gem 列表页给
 // slug → 名称（gray）。键为 gameId 末段（build-core gemKey），与 .build 的 skills[].id 两种前缀都能对上。
-import { gemKey, type NamedDict, type NamedEntry } from '@poe2-tools/build-core'
+import { gemKey, type Locale, type NamedDict, type NamedEntry } from '@poe2-tools/build-core'
+import titles from '../../../../data/dict/_overrides/gem-titles.zh-TW.json' with { type: 'json' }
 import { gemRankMismatch } from '../gem-rank.mjs'
 import { type JoinAudit, lookupName, newJoinAudit } from './poe2dbList'
 
@@ -11,6 +12,7 @@ export interface RepoeGem {
 
 export interface GemsAudit extends JoinAudit {
   rankMismatch?: string[]
+  corrected?: string[]
   repoeGems: number
   // base_item 为 null 的条目（没有可见名字）
   noBaseItem: number
@@ -21,6 +23,7 @@ export interface GemsAudit extends JoinAudit {
 }
 
 export interface GemsBuildInput {
+  locale?: Locale
   gems: readonly RepoeGem[]
   noBaseItem: number
   en: ReadonlyMap<string, string>
@@ -52,6 +55,11 @@ export function parseRepoeSkillGems(raw: unknown): { gems: RepoeGem[]; noBaseIte
 
 export function buildGemsDict(input: GemsBuildInput): { dict: NamedDict; audit: GemsAudit } {
   const entries: Record<string, NamedEntry> = {}
+  const reviewed = new Map(
+    input.locale === titles._meta.locale && input.meta.gameVersion === titles._meta.gameVersion
+      ? Object.entries(titles.entries)
+      : [],
+  )
   const audit: GemsAudit = {
     ...newJoinAudit(),
     repoeGems: input.gems.length,
@@ -64,9 +72,15 @@ export function buildGemsDict(input: GemsBuildInput): { dict: NamedDict; audit: 
       audit.skippedPlaceholder += 1
       continue
     }
-    const text = lookupName(gem.name, input.en, input.target, audit)
+    let text = lookupName(gem.name, input.en, input.target, audit)
     if (text === null) continue
     const key = gemKey(gem.gameId)
+    const title = reviewed.get(key)
+    if (title && title.en === gem.name && title.original === text) {
+      text = title.text
+      audit.corrected ??= []
+      audit.corrected.push(key)
+    }
     if (entries[key] !== undefined) audit.duplicateKey += 1
     if (gemRankMismatch(gem.name, text)) {
       // 留下可读的英文名，避免预览退化为内部 ID。
@@ -77,8 +91,12 @@ export function buildGemsDict(input: GemsBuildInput): { dict: NamedDict; audit: 
       entries[key] = { en: gem.name, text }
     }
   }
+  const source = input.meta.source + (audit.corrected ? ' + _overrides/gem-titles.zh-TW.json' : '')
   return {
-    dict: { _meta: { ...input.meta, tier: 'gray', count: Object.keys(entries).length }, entries },
+    dict: {
+      _meta: { ...input.meta, source, tier: 'gray', count: Object.keys(entries).length },
+      entries,
+    },
     audit,
   }
 }

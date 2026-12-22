@@ -8,29 +8,30 @@ function add(map: Names, key: string, value: string) {
 }
 export function parseNames(
   html: string,
-  group: 'quest' | 'passive' | 'keyword' = 'quest',
-  names: Names = new Map(),
+  group: 'quest' | 'passive' | 'keyword' | 'npc' = 'quest',
+  lang?: string,
 ) {
+  const names: Names = new Map()
   const classes =
     group === 'keyword'
       ? ['strong fontinSmallCaps']
       : group === 'passive'
         ? ['PassiveSkills']
-        : [
-            'WorldAreas',
-            'NPCs',
-            'MonsterVarieties',
-            'Quest',
-            'questitem QuestItem',
-            'PassiveSkills',
-          ]
+        : group === 'npc'
+          ? ['NPCs']
+          : ['WorldAreas', 'MonsterVarieties', 'Quest', 'questitem QuestItem', 'PassiveSkills']
   // 章节表之后的社区攻略有另一套译名，不能用它覆盖或否决游戏列表。
   const wiki =
-    group === 'quest' ? html.search(/<h[1-6]\b[^>]*\bdata-tabname="Community Wiki"/i) : -1
+    group === 'quest' || group === 'npc'
+      ? html.search(/<h[1-6]\b[^>]*\bdata-tabname="Community Wiki"/i)
+      : -1
   const listing = wiki < 0 ? html : html.slice(0, wiki)
   for (const [, attrs, body] of listing.matchAll(/<a\s+([^>]+)>([^<>]+)<\/a>/g)) {
     const kind = attrs?.match(/(?:^|\s)class="([^"]+)"/)?.[1]
-    const slug = attrs?.match(/(?:^|\s)href="([^"]+)"/)?.[1]
+    const href = attrs?.match(/(?:^|\s)href="([^"]+)"/)?.[1]
+    // 人物页使用带语种的站内路径。只移除本页语种，仍拒绝跨服、站外和多段路径。
+    const slug =
+      group === 'npc' && lang && href?.startsWith(`/${lang}/`) ? href.slice(lang.length + 2) : href
     if (!kind || !classes.includes(kind) || !slug || /[/?#]/.test(slug) || !body) continue
     add(names, `${kind}:${slug}`, unescapeHtml(body).trim())
   }

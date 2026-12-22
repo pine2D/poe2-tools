@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "source": "repoe-fork/poe2 + poe2db.tw",
+    "source": "repoe-fork/poe2 + poe2db.tw + _overrides/gem-titles.zh-TW.json",
     "gameVersion": "1.0",
     "fetchedAt": "2026-12-21T14:10:58.944Z",
     "tier": "gray",
@@ -1841,7 +1841,7 @@
     },
     "SupportGemInterludeThree": {
       "en": "Remnant Potency III",
-      "text": "Remnant Potency III"
+      "text": "痕跡強度 III"
     },
     "SupportGemInterludeTwo": {
       "en": "Remnant Resonance",
@@ -2821,7 +2821,7 @@
     },
     "SkillGemCloakOfDarkness": {
       "en": "Cloak of Darkness",
-      "text": "Cloak of Darkness"
+      "text": "影蔽防護"
     },
     "SkillGemClusterTrap": {
       "en": "Cluster Trap",
