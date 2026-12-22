@@ -66,3 +66,21 @@ it('国服节点补名在构建后仍按 ID 区分，重复小天赋保留英文
     text: '攻击附加闪电伤害',
   })
 })
+
+it('普通天赋沿用同名同效果的升华译名，标题与效果有出入时保留标题含义', () => {
+  const { entries } = table('dict/zh-CN/passives.json')
+  expect(entries.slaying4?.en).toBe('Life and Mana on Kill')
+  expect(entries.slaying4).toEqual(entries.AscendancyShadow1Small2_)
+  expect(entries.projectiles49).toEqual({
+    en: 'Physical Damage and Ailment Chance',
+    text: '物理伤害和异常状态几率',
+  })
+  // placeholder2 是有名称和效果的有效节点，不能只凭 ID 判断为占位。
+  expect(entries.placeholder2).toEqual({
+    en: 'Spell and Attack Damage',
+    text: '法术伤害和攻击伤害',
+  })
+  expect(entries.Sprint7.text).toBe('疾跑时的闪避值和移动速度')
+  expect(entries.life_costs5.text).toBe('法术魔力消耗转为生命消耗')
+  expect(entries.life_costs7.text).toBe('消耗生命的法术伤害')
+})

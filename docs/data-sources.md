@@ -946,6 +946,8 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 - 从 [升华职业](https://poe2db.tw/cn/Ascendancy_class) 进入对应职业页。59 个节点由简中树图的数字编号对应到链接，再与同职业英、简中列表的同一链接核对，不按列表顺序或重复次数推断。4 个升华起点和 6 个普通节点按条目页的 ID 与 PassiveSkillsHash 人工核对。只记录标题和核对依据，构建不抓取详情页。页面标题有明显笔误或与效果相反时按国服词缀校订。
 - `passive-nodes` 中有 4 个标题经人工校订。Life Recovery Rate 去掉重复的“复”，Energy Shield if Consumed Power Charge 理顺条件语序。Shared Companion Damage 的两条效果分别提高自身和伙伴伤害，Damage as Chaos 的效果是获得额外混沌伤害，避免误写为分摊或伤害转化。
 - `data/dict/_overrides/passive-titles.zh-CN.json`（manual）补充 163 个重复小天赋标题。以 [GGG 1.0 天赋树](https://github.com/grindinggear/poe2-skilltree-export) 的英文标题、节点效果和国服 trade2 词缀为依据人工编写。只接受复核过的完整标题，保留英文身份中的空格和拼写。不会由词缀自动拼成天赋名。选用顺序为树内中文、官方配置词缀、按编号核对的标题、人工通用标题、核心与基石列表。
+- 同一人工表还补充了 57 个普通天赋的标题。每个标题对应一个待补的节点，逐项核对 1.0 英文全名、节点效果和国服 trade2 词缀。普通节点 `slaying4` 与升华节点 `AscendancyShadow1Small2_` 同名同效果，沿用已有译名。
+- 原始标题与效果描述有出入时，按标题翻译。`projectiles49` 的标题是 Physical Damage and Ailment Chance，效果却是投射物每穿透一次增加击中伤害。`auras21` 的标题是 Ally Attack Damage，效果描述未限定攻击。具体效果以游戏说明为准。
 
 ### 1.0 双服攻略核对与天赋补名（2026-12-16）
 

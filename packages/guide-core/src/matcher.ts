@@ -46,10 +46,15 @@ const isManual = (e: GuideEntry) =>
 const within = (ranges: readonly Range[] | undefined, start: number, end: number) =>
   !!ranges?.some(([a, b]) => a <= start && end <= b)
 
-// 小天赋的通用标题只在站点明确标注实体时参与正文匹配。
-// 独立控件仍查完整词库，长词（如 Fire Damage）按原规则优先。
-// Reduced Mana / Spirit 也会出现在消耗、再生和保留等属性前面。
-const entityOnlyPassives = new Set(['Damage', 'Reduced Mana', 'Reduced Spirit'])
+// 有些节点标题会截断属性短语，或在译名中补入保留效能、消耗转换等节点特有含义。
+// 正文只在站点明确标注完整实体时采用这些标题。独立控件仍查完整词库。
+const entityOnlyPassives = new Set([
+  'Damage',
+  'Reduced Mana',
+  'Reduced Spirit',
+  'Companion Reservation',
+  'Life Spell Costs',
+])
 
 export function createMatcher(dict: GuideDictionary): Matcher {
   const index = new Map<string, Hit[]>()

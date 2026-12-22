@@ -286,3 +286,25 @@ it('降低消耗和保留的描述仍匹配完整属性词，精确标注的升�
     { entryId: 'passive:spirit', zh: '精神降低' },
   ])
 })
+
+it('保留量和消耗的普通描述不套用天赋的保留效能和消耗转换译名', () => {
+  const passives = [
+    e('passive:companion', 'Companion Reservation', '伙伴技能保留效能', 'passive'),
+    e('passive:cost', 'Life Spell Costs', '法术魔力消耗转为生命消耗', 'passive'),
+  ]
+  const terms = [
+    e('kw:companion', 'Companion', '伙伴', 'keyword', 'manual'),
+    e('kw:efficiency', 'Reservation Efficiency', '保留效能', 'keyword', 'manual'),
+    e('kw:life', 'Life', '生命', 'keyword', 'manual'),
+  ]
+  const matcher = createMatcher({ ...dict, entries: [...passives, ...terms] })
+  const baseline = createMatcher({ ...dict, entries: terms })
+  for (const text of [
+    'Get reduced Companion Reservation.',
+    'Increase Companion Reservation Efficiency.',
+    'Reduce Life Spell Costs.',
+  ])
+    expect(matcher.find(text)).toEqual(baseline.find(text))
+  for (const { en, id } of passives)
+    expect(matcher.find(en, { entities: [[0, en.length]] })).toMatchObject([{ entryId: id }])
+})

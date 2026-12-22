@@ -2,7 +2,7 @@
   "locale": "zh-CN",
   "gameVersion": "1.0",
   "leagueName": "瓦尔克拉斯征服者",
-  "builtAt": "2026-12-21T16:32:45.696Z",
+  "builtAt": "2026-12-22T03:25:47.835Z",
   "sources": [
     {
       "name": "trade2-en-stats",
@@ -567,7 +567,7 @@
   ],
   "counts": {
     "stats": 4554,
-    "passives": 4785,
+    "passives": 4842,
     "gems": 1350,
     "bases": 1771,
     "uniques": 511,
@@ -615,17 +615,17 @@
     },
     "passives": {
       "repoeNodes": 5615,
-      "joined": 4785,
+      "joined": 4842,
       "missingInTree": 22,
       "idMismatch": 97,
       "emptyName": 1,
       "duplicateId": 0,
       "dntSkipped": 74,
-      "fromManual": 3351,
+      "fromManual": 3408,
       "fromList": 407,
       "fromNodes": 69,
       "fromTrade": 958,
-      "untranslated": 636
+      "untranslated": 579
     },
     "gems": {
       "candidates": 1395,
