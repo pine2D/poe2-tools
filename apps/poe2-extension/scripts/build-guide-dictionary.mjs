@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gemRankMismatch } from '../../../packages/dict-builder/src/gem-rank.mjs'
+import { localPassiveFile } from '../../../packages/dict-builder/src/local-passives.mjs'
 import { guideStaticNames, staticNames } from './static-names.mjs'
 
 // 攻略翻译用的正文术语词典。与 CoE 用的 assets/dictionary.json 分开打包，攻略页启动时可预读。
@@ -35,7 +36,7 @@ async function readJson(root, file, sources, tierOverride) {
 export async function buildGuideDictionary(
   root,
   output,
-  { allowGray = true, locale = 'zh-CN' } = {},
+  { allowGray = true, locale = 'zh-CN', local = false } = {},
 ) {
   const sources = []
   const entries = []
@@ -61,7 +62,10 @@ export async function buildGuideDictionary(
 
   // 各来源身份均保留；相同表面词的语义由正文匹配器按上下文处理。
   const gems = await gray(`data/dict/${locale}/gems.json`)
-  const passives = await gray(`data/dict/${locale}/passives.json`)
+  const passivePath =
+    (local && allowGray ? await localPassiveFile(root, locale) : null) ??
+    `data/dict/${locale}/passives.json`
+  const passives = await gray(passivePath)
   // 站点标题只有英文，没有游戏 ID。缺译节点也参与消歧，禁止删除后意外消除歧义。
   const originals = new Set()
   for (const name of ['classes', 'ascendancies']) {
@@ -149,7 +153,7 @@ export async function buildGuideDictionary(
 
   const sourceFiles = {
     gem: `data/dict/${locale}/gems.json`,
-    passive: `data/dict/${locale}/passives.json`,
+    passive: passivePath,
     base: `data/dict/${locale}/items.json`,
     unique: `data/dict/${locale}/items.json`,
     keyword: `data/l10n/guide/terms.${locale}.json`,
