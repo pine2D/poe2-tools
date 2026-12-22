@@ -853,6 +853,7 @@ it.each([
   ['mistral/mistral-small-latest', 'sse'],
   ['deepseek-flash', 'json'],
   ['gemini-4-hydrogen', 'split'],
+  ['gemini-helium', 'split'],
   ['unknown-local-model', 'sse'],
 ] as const)('Domistae 多段回放 %s，标记损坏只补发缺段，保留英文名可核对', async (model, format) => {
   const attempts = new Map<string, number>()

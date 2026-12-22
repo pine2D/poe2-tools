@@ -3,7 +3,14 @@ import { DEEPSEEK } from '../src/guide/engines/presets'
 import { DEFAULT_PREFS } from '../src/guide/prefs'
 import { guideEngine } from '../src/guide/runtime'
 import { createMemoryStore } from '../src/guide/store/memory'
-import { catalogue, configure, type Profile, siteAccess, transition } from '../src/sites/profiles'
+import {
+  catalogue,
+  configure,
+  type Profile,
+  siteAccess,
+  sources,
+  transition,
+} from '../src/sites/profiles'
 
 const previous = { ...DEEPSEEK, origin: DEEPSEEK.baseUrl, apiKey: 'old' }
 const prefs = {
@@ -22,6 +29,12 @@ const gem: Profile = {
   extraBody: '',
 }
 const active = () => catalogue(previous, [], prefs)
+it('Google 新建配置预填 Helium，已保存的主用和备用模型保留原值', () => {
+  expect(sources.gemini.model).toBe('gemini-helium')
+  const hydrogen = { ...gem, model: 'gemini-4-hydrogen' }
+  expect(catalogue(hydrogen, [], prefs).active?.model).toBe(hydrogen.model)
+  expect(catalogue(previous, [hydrogen], prefs).others[0]?.model).toBe(hydrogen.model)
+})
 it('某站暂停本地汉化时，备用服务在另一个游戏服的同站授权也应暂停，恢复默认不勾选', () => {
   const saved = {
     ...gem,

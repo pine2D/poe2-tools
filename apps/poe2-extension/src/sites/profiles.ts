@@ -15,7 +15,7 @@ export const sources = {
     name: 'Google Gemini',
     label: 'Google Gemini 官方',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
-    model: 'gemini-4-hydrogen',
+    model: 'gemini-helium',
   },
   custom: { name: '自定义接口', label: '自定义接口', baseUrl: '', model: '' },
 }

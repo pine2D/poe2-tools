@@ -171,7 +171,7 @@ describe('streamChat', () => {
         ...cfg,
         provider: 'custom',
         baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-helium',
       },
       msgs,
       {
