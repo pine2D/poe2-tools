@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { runBuild } from './build'
 import type { FetchLike } from './cache'
-import { poe2dbListUrl, trade2Url } from './config'
+import { poe2dbListUrl, SOURCES_DIR, trade2Url } from './config'
 import { fixtureBodies } from './testing/fakeBodies'
 
 const fixtures = fileURLToPath(new URL('../fixtures/', import.meta.url))
@@ -64,6 +64,7 @@ async function options(
     cacheDir,
     dictDir,
     overridesDir,
+    sourcesDir: SOURCES_DIR,
     fixtureDirs: { synthetic, local },
     fetchImpl,
     log: () => {},
@@ -83,8 +84,12 @@ describe('runBuild', () => {
       expect(stats.entries).toHaveLength(6)
       expect(stats._meta.tier).toBe('primary')
       const passives = JSON.parse(await readFile(join(dir, 'passives.json'), 'utf8'))
-      expect(passives.entries).toEqual({})
-      expect(Object.keys(passives.originals)).toEqual(['strength16', 'dexterity30_'])
+      const title = locale === 'zh-CN' ? '属性' : '能力'
+      expect(passives.entries).toEqual({
+        strength16: { en: 'Attribute', text: title },
+        dexterity30_: { en: 'Attribute', text: title },
+      })
+      expect(passives.originals).toEqual({})
       const gems = JSON.parse(await readFile(join(dir, 'gems.json'), 'utf8'))
       expect(gems._meta.tier).toBe('gray')
       expect(Object.keys(gems.entries)).toHaveLength(1)
@@ -106,7 +111,7 @@ describe('runBuild', () => {
       expect(meta.builtAt).toBe('2026-09-07T00:00:00.000Z')
       expect(meta.counts).toEqual({
         stats: 6,
-        passives: 0,
+        passives: 2,
         gems: 1,
         bases: 3,
         uniques: 0,
@@ -174,6 +179,17 @@ describe('runBuild', () => {
     })
     expect(result.ok).toBe(true)
     expect(second.calls).toEqual([])
+  })
+
+  it('缺少标题来源时保留已生成的词库，不用全英文表覆盖', async () => {
+    const opts = await options(fakeFetch(read('trade2-stats-zh-CN.json')).fetchImpl, '2026-09-07')
+    await runBuild(opts)
+    const file = join(opts.dictDir, 'zh-CN', 'passives.json')
+    const before = await readFile(file, 'utf8')
+    const empty = await tempDir('poe2-missing-titles-')
+    const result = await runBuild({ ...opts, offline: true, sourcesDir: empty })
+    expect(result.skipped).toEqual(['zh-CN', 'zh-TW'])
+    expect(await readFile(file, 'utf8')).toBe(before)
   })
 
   it('覆盖率回归时不写文件，--allow-regression 放行', async () => {

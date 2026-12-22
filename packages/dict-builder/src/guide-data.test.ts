@@ -48,12 +48,21 @@ it('发布词缀不含占位', () => {
       /\bDNT\b|UNUSED Placeholder/,
     )
 })
-it('配置词缀只用于整句。天赋没有独立官方标题时只保留英文索引', () => {
+it('两服天赋只收录本服主树标题，缺译保留英文，配置词缀只用于整句', () => {
   for (const locale of ['zh-CN', 'zh-TW']) {
     const data = table(`dict/${locale}/passives.json`)
-    expect(data.entries).toEqual({})
-    expect(data.originals.strength16).toBe('Attribute')
-    expect(Object.keys(data.originals)).toHaveLength(5421)
+    const meta = table(`dict/${locale}/meta.json`)
+    const total = locale === 'zh-CN' ? 5413 : 5421
+    expect(Object.keys(data.entries)).toHaveLength(total)
+    expect(new Set([...Object.keys(data.entries), ...Object.keys(data.originals)]).size).toBe(5421)
+    expect(Object.keys(data.originals)).toHaveLength(5421 - total)
+    expect(data._meta.count).toBe(total)
+    expect(meta.counts.passives).toBe(total)
+    expect(meta.audit.passives).toMatchObject({ joined: total, untranslated: 5421 - total })
+    expect(JSON.stringify(data.entries)).not.toMatch(/占位|佔位|\[DNT/)
+    expect(meta.sources).toContainEqual(
+      expect.objectContaining({ name: `passive-titles-${locale}` }),
+    )
     expect(
       table(`dict/${locale}/stats.json`).entries.some((e: { en: string }) =>
         e.en.startsWith('Allocates '),
@@ -76,12 +85,17 @@ it.each(['zh-CN', 'zh-TW'] as const)('%s 真实构筑预览和导出保留缺译
   const example = {
     name: 'Example',
     ascendancy: 'Sorceress3',
-    passives: ['strength16'],
+    passives: ['strength16', 'area_of_effect1', 'AscendancyMonk1Small4', 'duelist22'],
     skills: ['SkillGemAnchorDrop'],
     inventory_slots: [{ inventory_id: 'Charm1', additional_text: '1. 20% increased Charges' }],
   }
   const model = describeBuild(example, index)
-  expect(model.passives).toEqual([{ id: 'strength16', en: 'Attribute', text: null }])
+  expect(model.passives.map((p) => p.text)).toEqual(
+    locale === 'zh-CN'
+      ? ['属性', '效果范围', '效果区域', null]
+      : ['能力', '影響範圍', '範圍效果', '存在範圍內有埋藏之刃時的傷害'],
+  )
+  expect(model.passives[3]?.en).toBe('Damage while Buried Blade in Presence')
   expect(model.skills[0]).toMatchObject({ en: 'Anchor Drop', text: null })
   expect(model.slots[0]?.label).toBe('Charm')
   expect(model.ascendancy?.text).toBe('Disciple of Varashta')

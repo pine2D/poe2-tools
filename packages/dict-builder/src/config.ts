@@ -11,6 +11,7 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', 
 export const CACHE_DIR = resolve(REPO_ROOT, 'data', 'cache')
 export const DICT_DIR = resolve(REPO_ROOT, 'data', 'dict')
 export const OVERRIDES_DIR = resolve(DICT_DIR, '_overrides')
+export const SOURCES_DIR = resolve(DICT_DIR, '_sources')
 // 覆盖率语料：local 为第三方真实样本（不入库，可缺席），synthetic 为合成样本
 export const FIXTURE_DIRS: Record<'local' | 'synthetic', string> = {
   local: resolve(REPO_ROOT, 'data', 'fixtures', 'local'),

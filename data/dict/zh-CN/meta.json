@@ -2,7 +2,7 @@
   "locale": "zh-CN",
   "gameVersion": "1.0",
   "leagueName": "瓦尔克拉斯征服者",
-  "builtAt": "2026-12-22T10:40:37.813Z",
+  "builtAt": "2026-12-22T16:06:17.248Z",
   "sources": [
     {
       "name": "trade2-en-stats",
@@ -320,6 +320,13 @@
       "fromCache": true
     },
     {
+      "name": "passive-titles-zh-CN",
+      "url": "https://wegame.gtimg.com/g.2002052-r.4de9d/helper/poe2/assets/tree-CxcDIDH-.js",
+      "sha256": "10a54c452d89147732f1d540af028e26c79ad9e09a90ad9908c735a28e26305f",
+      "fetchedAt": "2026-12-22T22:56:49+08:00",
+      "fromCache": true
+    },
+    {
       "name": "poe2db-list-cn-Gem",
       "url": "https://poe2db.tw/cn/Gem",
       "sha256": "11c98a81e86d11fab7c909793c0b8925bfa405c26544975907afff5ef908c7c4",
@@ -574,7 +581,7 @@
   ],
   "counts": {
     "stats": 4556,
-    "passives": 0,
+    "passives": 5413,
     "gems": 879,
     "bases": 1652,
     "uniques": 491,
@@ -617,13 +624,13 @@
     },
     "passives": {
       "repoeNodes": 5615,
-      "joined": 0,
+      "joined": 5413,
+      "untranslated": 8,
       "missingInTree": 22,
       "idMismatch": 97,
       "emptyName": 1,
       "duplicateId": 0,
-      "dntSkipped": 74,
-      "untranslated": 5421
+      "dntSkipped": 74
     },
     "gems": {
       "candidates": 1350,

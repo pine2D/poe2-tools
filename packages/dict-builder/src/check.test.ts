@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { runBuild } from './build'
 import type { FetchLike } from './cache'
 import { runCheck } from './check'
+import { SOURCES_DIR } from './config'
 import { fixtureBodies } from './testing/fakeBodies'
 
 const fixtures = fileURLToPath(new URL('../fixtures/', import.meta.url))
@@ -49,6 +50,7 @@ async function buildOnce(): Promise<{ dictDir: string; local: string }> {
     cacheDir: await tempDir('poe2-check-cache-'),
     dictDir,
     overridesDir,
+    sourcesDir: SOURCES_DIR,
     fixtureDirs: { synthetic, local },
     fetchImpl,
     log: () => {},

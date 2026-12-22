@@ -17,7 +17,12 @@ import {
   parseVersions,
   toNamesTable,
 } from './adapters/manualTables'
-import { buildPassivesDict, parsePoe2dbTree, parseRepoePassives } from './adapters/passives'
+import {
+  buildPassivesDict,
+  parsePassiveTitles,
+  parsePoe2dbTree,
+  parseRepoePassives,
+} from './adapters/passives'
 import { type ListKind, type ListParse, mergeLists, parseListPage } from './adapters/poe2dbList'
 import { bundleUrl, findTreeBundleFile, findTreeVersion } from './adapters/poe2dbTree'
 import { buildStatsDict, parseTrade2Stats } from './adapters/trade2Stats'
@@ -67,6 +72,7 @@ export interface BuildOptions {
   cacheDir: string
   dictDir: string
   overridesDir: string
+  sourcesDir: string
   fixtureDirs: Record<FixtureSet, string>
   fetchImpl?: FetchLike
   log(message: string): void
@@ -262,11 +268,21 @@ async function buildGray(
         minIntervalMs: options.poe2dbIntervalMs,
       },
     )
-    const passives = buildPassivesDict(gray.repoe, parsePoe2dbTree(JSON.parse(treeFetched.body)), {
-      source: 'repoe-fork/poe2 + poe2db.tw (English index only)',
+    const titles = parsePassiveTitles(
+      await readJson(join(options.sourcesDir, `passives.${locale}.json`)),
+      locale,
       gameVersion,
-      fetchedAt: treeFetched.meta.fetchedAt,
-    })
+    )
+    const passives = buildPassivesDict(
+      gray.repoe,
+      parsePoe2dbTree(JSON.parse(treeFetched.body)),
+      {
+        source: titles.source.url,
+        gameVersion,
+        fetchedAt: titles.source.fetchedAt,
+      },
+      titles,
+    )
     const localized = await fetchCached(
       `trade2-${locale}-items`,
       trade2Url(locale, 'items'),
@@ -312,6 +328,7 @@ async function buildGray(
       sources: [
         sourceRecord(`trade2-${locale}-items`, localized),
         sourceRecord(`poe2db-tree-${locale}`, treeFetched),
+        titles.source,
         ...target.sources,
       ],
     }

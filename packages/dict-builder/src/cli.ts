@@ -11,6 +11,7 @@ import {
   OVERRIDES_DIR,
   POE2DB_MIN_INTERVAL_MS,
   poe2dbEnabled,
+  SOURCES_DIR,
 } from './config'
 
 const USAGE = [
@@ -87,6 +88,7 @@ async function main(argv: readonly string[]): Promise<number> {
       cacheDir: CACHE_DIR,
       dictDir: DICT_DIR,
       overridesDir: OVERRIDES_DIR,
+      sourcesDir: SOURCES_DIR,
       fixtureDirs: FIXTURE_DIRS,
       log,
     })

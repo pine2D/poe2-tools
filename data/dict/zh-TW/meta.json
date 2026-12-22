@@ -2,7 +2,7 @@
   "locale": "zh-TW",
   "gameVersion": "1.0",
   "leagueName": "瓦爾克拉斯征服者",
-  "builtAt": "2026-12-22T10:40:37.813Z",
+  "builtAt": "2026-12-22T16:06:17.248Z",
   "sources": [
     {
       "name": "trade2-en-stats",
@@ -320,6 +320,13 @@
       "fromCache": true
     },
     {
+      "name": "passive-titles-zh-TW",
+      "url": "https://pathofexile2.tw/game/passive-skill-tree",
+      "sha256": "6aa06874b14f737f7631457f6be87e49b88a6bee12fa9eb58cff4ed5df04d87f",
+      "fetchedAt": "2026-12-22T22:56:06+08:00",
+      "fromCache": true
+    },
+    {
       "name": "poe2db-list-tw-Gem",
       "url": "https://poe2db.tw/tw/Gem",
       "sha256": "1631a36b21cd6b063905bad68f56ff2558f9fe130ac2ef48cb1e123e5b8cd921",
@@ -574,7 +581,7 @@
   ],
   "counts": {
     "stats": 4558,
-    "passives": 0,
+    "passives": 5421,
     "gems": 1004,
     "bases": 1709,
     "uniques": 488,
@@ -616,13 +623,13 @@
     },
     "passives": {
       "repoeNodes": 5615,
-      "joined": 0,
+      "joined": 5421,
+      "untranslated": 0,
       "missingInTree": 22,
       "idMismatch": 97,
       "emptyName": 1,
       "duplicateId": 0,
-      "dntSkipped": 74,
-      "untranslated": 5421
+      "dntSkipped": 74
     },
     "gems": {
       "candidates": 1350,

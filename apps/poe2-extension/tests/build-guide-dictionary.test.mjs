@@ -118,46 +118,27 @@ async function fixture({ terms } = {}) {
 }
 
 describe('buildGuideDictionary', () => {
-  it('本机天赋只对完整同译的标题消歧，歧义及缺译保留英文，公开构建不读取本机表', async () => {
+  it('天赋只用完整同译的标题，同名异译与部分占位的组均保留英文', async () => {
     const root = await fixture()
     onTestFinished(() => rm(root, { recursive: true, force: true }))
-    const dir = path.join(root, 'data/dict/local/zh-CN')
-    await mkdir(dir, { recursive: true })
-    const file = 'data/dict/local/zh-CN/passives.json'
-    const source = path.join(root, 'data/dict/zh-CN/passives.json')
-    const base = {
+    const file = 'data/dict/zh-CN/passives.json'
+    const passives = {
       _meta: { tier: 'gray', gameVersion: '0.5.5' },
-      entries: {},
-      originals: { a: 'Twin', b: 'Twin', c: 'Twin', d: 'Mixed', e: 'Mixed', f: 'Clear' },
-    }
-    await writeFile(source, JSON.stringify(base))
-    const local = {
-      _meta: { ...base._meta, locale: 'zh-CN' },
       entries: {
         a: { en: 'Twin', text: '甲' },
         b: { en: 'Twin', text: '乙' },
-        c: { en: 'Twin', text: '乙' },
+        c: { en: 'Twin ', text: '乙' },
         d: { en: 'Mixed', text: '丙' },
         f: { en: 'Clear', text: '丁' },
       },
       originals: { e: 'Mixed' },
     }
-    await writeFile(path.join(root, file), JSON.stringify(local))
-    const build = (opts) => buildGuideDictionary(root, path.join(root, 'out.json'), opts)
-    const published = await build()
-    const personal = await build({ local: true })
-    expect(published.entries.filter((e) => e.kind === 'passive')).toEqual([])
-    expect(personal.entries.filter((e) => e.kind === 'passive')).toMatchObject([
+    await writeFile(path.join(root, file), JSON.stringify(passives))
+    const dict = await buildGuideDictionary(root, path.join(root, 'out.json'))
+    expect(dict.entries.filter((e) => e.kind === 'passive')).toMatchObject([
       { en: 'Clear', zh: '丁', provenance: { path: file } },
     ])
-    expect(personal.originalNames).toEqual(expect.arrayContaining(['Twin', 'Mixed']))
-    expect(personal.hash).not.toBe(published.hash)
-    expect(
-      (await build({ local: true, allowGray: false })).entries.some((e) => e.kind === 'passive'),
-    ).toBe(false)
-    local._meta.gameVersion = '0.6'
-    await writeFile(path.join(root, file), JSON.stringify(local))
-    await expect(build({ local: true })).rejects.toThrow(/版本/)
+    expect(dict.originalNames).toEqual(expect.arrayContaining(['Twin', 'Mixed']))
   })
 
   it('合并各表、过滤脏数据、保留歧义、写入哈希与来源', async () => {
