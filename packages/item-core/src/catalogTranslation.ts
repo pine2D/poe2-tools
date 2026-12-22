@@ -1,10 +1,4 @@
-import { readUnlevelledSkillName, translateUnlevelledSkill } from './grantedSkills'
-import {
-  canonicalStatTemplates,
-  createStatResolver,
-  reducedStatFallbacks,
-  type StatTemplate,
-} from './resolve'
+import { canonicalStatTemplates, createStatResolver, type StatTemplate } from './resolve'
 
 export function createCatalogTranslator(
   entries: readonly StatTemplate[],
@@ -30,13 +24,10 @@ export function createCatalogTranslator(
         },
       ]
     })
-  // 在交换翻译方向前派生相同的安全配对，并继续作为低优先级回退。
-  const resolverFor = (source: readonly StatTemplate[]) =>
-    createStatResolver(reverse(source), reverse(reducedStatFallbacks(source)))
+  const resolverFor = (source: readonly StatTemplate[]) => createStatResolver(reverse(source))
   const translate = resolverFor(entries)
   const contextual = new Map<string, ReturnType<typeof createStatResolver> | null>()
   return (text, statHashes) => {
-    if (readUnlevelledSkillName(text, 'en') !== null) return translateUnlevelledSkill(text, entries)
     if (!statHashes?.length) return translate(text).english
     const hashes = [...new Set(statHashes)].sort()
     const key = hashes.join('\u0000')

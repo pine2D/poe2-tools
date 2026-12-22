@@ -104,11 +104,13 @@ describe('无等级静态技能', () => {
       ).toBeNull()
     }
   })
-  it('目录展示用相同映射，歧义和未知返回空值', () => {
-    expect(createCatalogTranslator([entry])('Grants Skill: Parry')).toBe('获得技能: 招架')
+  it('目录展示只使用完整模板，不从有等级词条裁出无等级技能', () => {
+    expect(createCatalogTranslator([entry])('Grants Skill: Parry')).toBeNull()
     expect(
       createCatalogTranslator([{ ...entry, text: '賦予技能: 等級 # 招架' }])('Grants Skill: Parry'),
-    ).toBe('賦予技能: 招架')
+    ).toBeNull()
+    const exact = { id: 'skill.exact', en: 'Grants Skill: Test', text: '测试用完整原文' }
+    expect(createCatalogTranslator([entry, exact])(exact.en)).toBe(exact.text)
     expect(createCatalogTranslator([entry])('Grants Skill: Spear Throw')).toBeNull()
     expect(
       createCatalogTranslator([

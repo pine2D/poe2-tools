@@ -58,37 +58,8 @@ export function canonicalStatTemplates(entries: readonly StatTemplate[]): StatTe
       : entry,
   )
 }
-export function reducedStatFallbacks(entries: readonly StatTemplate[]): StatTemplate[] {
-  // 与 Build 翻译已有的提高/降低规则对称；仅唯一配对时生成回退，不推断 more/less。
-  return entries.flatMap((entry) => {
-    if (entry.en.split('increased').length !== 2 || entry.en.includes('reduced')) return []
-    return [
-      ['提高', '降低'],
-      ['增加', '減少'],
-    ].flatMap(([up, down]) => {
-      if (
-        up === undefined ||
-        down === undefined ||
-        entry.text.split(up).length !== 2 ||
-        entry.text.includes(down)
-      )
-        return []
-      return [
-        {
-          ...entry,
-          text: entry.text.replace(up, down),
-          en: entry.en.replace('increased', 'reduced'),
-        },
-      ]
-    })
-  })
-}
-
 // 模板字面数字不替换；每个捕获组是一个 roll，括号范围始终跟着实际数值。
-export function createStatResolver(
-  entries: readonly StatTemplate[],
-  additionalFallbacks: readonly StatTemplate[] = [],
-) {
+export function createStatResolver(entries: readonly StatTemplate[]) {
   entries = canonicalStatTemplates(entries)
   // 国服实物文本使用“咒符位”；仅为已核对的固有属性模板派生别名，精确词典仍优先。
   const aliases = entries.flatMap((entry) =>
@@ -99,12 +70,7 @@ export function createStatResolver(
       : [],
   )
   const buckets = new Map<string, CompiledPattern[]>()
-  const combined = [
-    ...entries,
-    ...aliases,
-    ...reducedStatFallbacks(entries),
-    ...additionalFallbacks,
-  ]
+  const combined = [...entries, ...aliases]
   for (let entryIndex = 0; entryIndex < combined.length; entryIndex += 1) {
     const entry = combined[entryIndex]
     if (entry === undefined) continue

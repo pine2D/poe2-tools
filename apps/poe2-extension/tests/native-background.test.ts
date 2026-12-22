@@ -11,12 +11,7 @@ import { createMemoryStore } from '../src/guide/store/memory'
 function manualNames(locale: string) {
   const path = resolvePath(import.meta.dirname, `../../../data/l10n/guide/terms.${locale}.json`)
   return JSON.parse(readFileSync(path, 'utf8'))
-    .entries.filter(
-      (t: { en: string; id: string }) =>
-        t.id.startsWith('kw:mode-') ||
-        /-charge$/.test(t.id) ||
-        ['Tablet', 'Totem', 'Divine Orb'].includes(t.en),
-    )
+    .entries.filter((t: { en: string; id: string }) => t.en === 'Divine Orb')
     .map((t: object) => ({ ...t, tier: 'manual' }))
 }
 function fixture(
@@ -84,6 +79,7 @@ function fixture(
           ['Two’s\nTest’s result.', '乙'],
           ["Tzamoto's Soul Core of Ferocity", '提扎墨脱的狂暴灵核'],
         ],
+        originalNames: ['Shapeshifted Damage', 'Wrong Name'],
         entries: [
           ...manualNames(locale),
           {
@@ -111,7 +107,7 @@ function fixture(
             id: 'passive:sword18',
             kind: 'passive',
             en: 'Spirit of Daresso',
-            zh: '德瑞索之魂',
+            zh: '测试节点',
             tier: 'gray',
           },
           { id: 'm', en: 'Momentum', zh: '动量', kind: 'gem', tier: 'manual' },
@@ -278,302 +274,6 @@ it.each(['zh-CN', 'zh-TW'] as const)(
   },
 )
 
-it.each([
-  ['zh-CN', '专家模式', '标准联盟', '霸主石板'],
-  ['zh-TW', '專家模式', '標準聯盟', '總督碑牌'],
-] as const)(
-  '%s 只把指代明确的名称交给本段，保留代码和普通形容词',
-  async (locale, hardcore, standard, tablet) => {
-    const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, locale)
-    try {
-      const items = [
-        {
-          id: 'a',
-          text: 'Move from Hardcore to Standard League. Keep playing in Standard.',
-          local: false,
-        },
-        { id: 'b', text: 'Use a standard route. Standard gear is fine.', local: false },
-        {
-          id: 'c',
-          text: 'Stage Overseers.',
-          local: false,
-          topic: { subject: '', references: [['Overseers', 'Overseer Tablet']] },
-        },
-        {
-          id: 'd',
-          text: 'Try `Overseers`.',
-          local: false,
-          topic: { subject: '', references: [['Overseers', 'Overseer Tablet']] },
-        },
-      ]
-      run.mockImplementation(async (input, emit) => {
-        const outputs: Record<string, string> = {
-          a: '从 Hardcore 转入 Standard League，在 Standard 继续。',
-          b: '普通装备即可。',
-          c: '备好 Overseers。',
-          d: '查看⟦0⟧。',
-        }
-        for (const [, id] of (input[1]?.content ?? '').matchAll(/<s id="([^"]+)">/g))
-          if (id) emit(`<t id="${id}">${outputs[id]}</t>`)
-        return { finishReason: 'stop', usage: null }
-      })
-      send({ type: 'sync', ids: items.map((i) => i.id), items })
-      send({ type: 'start' })
-      await wait('text', 'd')
-      const prompts = run.mock.calls.map(([ms]) => ms[1]?.content).join('\n')
-      for (const [en, zh] of [
-        ['Hardcore', hardcore],
-        ['Standard League', standard],
-        ['Standard', standard],
-        ['Overseers', tablet],
-      ]) {
-        expect(prompts.split(`- ${en} → ${zh}`)).toHaveLength(2)
-      }
-      expect(messages).toHaveBeenCalledWith(
-        expect.objectContaining({
-          id: 'a',
-          text: `从${hardcore}转入${standard}，在${standard}继续。`,
-        }),
-      )
-      expect(messages).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'c', text: `备好${tablet}。` }),
-      )
-      expect(messages).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'd', text: '查看`Overseers`。' }),
-      )
-    } finally {
-      close()
-    }
-  },
-)
-
-it('同段中的普通形容词与联盟简称混用时只确认完整名称', async () => {
-  const { send, close, messages, run, wait } = fixture()
-  try {
-    const text = 'In Standard League, use Standard gear when playing in Standard.'
-    run.mockImplementationOnce(async (_, emit) => {
-      emit('<t id="a">在 Standard League 中使用 Standard 装备，在 Standard 继续游戏。</t>')
-      return { finishReason: 'stop', usage: null }
-    })
-    send({ type: 'sync', ids: ['a'], items: [{ id: 'a', text, local: false }] })
-    send({ type: 'start' })
-    await wait('text', 'a')
-    const prompt = run.mock.calls[0]?.[0][1]?.content ?? ''
-    expect(prompt).toContain('Standard League → 标准联盟')
-    expect(prompt).not.toContain('Standard →')
-    expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 'a',
-        text: '在标准联盟中使用 Standard 装备，在 Standard 继续游戏。',
-      }),
-    )
-  } finally {
-    close()
-  }
-})
-
-it.each([
-  ['zh-CN', '护甲适用于元素伤害'],
-  ['zh-TW', '護甲套用至元素傷害'],
-] as const)(
-  '%s 装备属性省略 Damage 时保护完整含义，不拆词或覆盖后续限定',
-  async (locale, armor) => {
-    const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, locale)
-    try {
-      const items = [
-        {
-          id: 'a',
-          text: 'Look for Life or Armor Applies to Elemental on the chest.',
-          local: false,
-        },
-        { id: 'b', text: 'Get Armour applies to Elemental.', local: false },
-        { id: 'c', text: 'Armor applies to elemental ailments.', local: false },
-        { id: 'd', text: 'Search for `Armor Applies to Elemental`.', local: false },
-        { id: 'e', text: 'Armour applies to Elemental Damage and Deflection.', local: false },
-      ]
-      run.mockImplementation(async (input, emit) => {
-        for (const [, id] of (input[1]?.content ?? '').matchAll(/<s id="([^"]+)">/g))
-          emit(
-            '<t id="' +
-              id +
-              '">' +
-              (id === 'a' || id === 'b' || id === 'd' ? '优先考虑⟦0⟧。' : '请看说明。') +
-              '</t>',
-          )
-        return { finishReason: 'stop', usage: null }
-      })
-      send({ type: 'sync', ids: items.map((i) => i.id), items })
-      send({ type: 'start' })
-      await wait('text', 'e')
-      const inputs = run.mock.calls.map(([ms]) => ms[1]?.content).join('\n')
-      expect(inputs).toContain('Look for Life or ⟦0⟧ on the chest.')
-      expect(inputs).toContain('Get ⟦0⟧.')
-      expect(inputs.match(/<quoted-stat /g)).toHaveLength(2)
-      expect(inputs).toContain(
-        `<quoted-stat for="a" token="⟦0⟧">{"en":"Armor Applies to Elemental","zh":"${armor}"}</quoted-stat>`,
-      )
-      expect(inputs).toContain('Armor applies to elemental ailments.')
-      expect(inputs).toContain('Armour applies to Elemental Damage and Deflection.')
-      for (const id of ['a', 'b'])
-        expect(messages).toHaveBeenCalledWith(
-          expect.objectContaining({ id, text: `优先考虑${armor}。` }),
-        )
-      expect(messages).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'd', text: '优先考虑`Armor Applies to Elemental`。' }),
-      )
-    } finally {
-      close()
-    }
-  },
-)
-
-it.each([
-  ['zh-CN', '个', '护甲适用于元素伤害', '暴击球'],
-  ['zh-TW', '顆', '護甲套用至元素傷害', '暴擊球'],
-] as const)(
-  '%s 属性和计数按本服还原，原样保留代码和非计数内容',
-  async (locale, unit, armor, power) => {
-    const { send, close, messages, run, wait } = fixture(5000, false, undefined, undefined, locale)
-    try {
-      const rows = [
-        [
-          'Look for AR/EV or Armor Applies to Elemental on the chest.',
-          '看 ⟦0⟧ 或 ⟦1⟧ 的效果。',
-          `看 AR/EV 或${armor}的效果。`,
-        ],
-        ['Get 3 Frenzy Charges.', '获得 ⟦0⟧ 狂怒球。', `获得 3 ${unit}狂怒球。`],
-        [
-          'Spend 2 Frenzy Charges, then regain 2 Frenzy Charges.',
-          '消耗⟦0⟧狂怒球，再获得⟦1⟧狂怒球。',
-          `消耗2${unit}狂怒球，再获得2${unit}狂怒球。`,
-        ],
-        ['Keep 2 Power Charges.', `保留⟦0⟧${power}。`, `保留2${unit}${power}。`],
-        ['Get 3% more Frenzy Charges.', '多出 ⟦0⟧ 狂怒球。', '多出 3% 狂怒球。'],
-        ['Get 2–3 Frenzy Charges.', '获得 ⟦0⟧ 狂怒球。', '获得 2–3 狂怒球。'],
-        ['Get 3+ Frenzy Charges.', '获得 ⟦0⟧ 狂怒球。', '获得 3+ 狂怒球。'],
-        ['Count 3 attacks before gaining Frenzy Charges.', '计数 ⟦0⟧ 狂怒球。', '计数 3 狂怒球。'],
-        ['Gain 3 Frenzy Charges.', `已有 ⟦0⟧ ${unit}狂怒球。`, `已有 3 ${unit}狂怒球。`],
-        [
-          'Check `3 Frenzy Charges` and `这 护甲适用于元素伤害 的`.',
-          '检查 ⟦0⟧ 和 ⟦1⟧。',
-          '检查 `3 Frenzy Charges` 和 `这 护甲适用于元素伤害 的`。',
-        ],
-      ] as const
-      run.mockImplementation(async (input, emit) => {
-        for (const [, id] of (input[1]?.content ?? '').matchAll(/<s id="b(\d+)">/g))
-          emit(`<t id="b${id}">${rows[Number(id)]?.[1]}</t>`)
-        return { finishReason: 'stop', usage: null }
-      })
-      for (const prefix of ['b', 'c']) {
-        const items = rows.map(([text], i) => ({ id: `${prefix}${i}`, text, local: false }))
-        send({ type: 'sync', ids: items.map((item) => item.id), items })
-        if (prefix === 'b') send({ type: 'start' })
-        for (const [i, item] of items.entries()) {
-          await wait('text', item.id)
-          expect(messages).toHaveBeenCalledWith(
-            expect.objectContaining({
-              id: item.id,
-              text: rows[i]?.[2],
-              origin: prefix === 'b' ? 'engine' : 'cache',
-            }),
-          )
-        }
-      }
-      const content = run.mock.calls.map(([input]) => input[1]?.content).join('\n')
-      expect(content).toContain('<quoted-stat for="b0" token="⟦1⟧">')
-      expect(content).not.toContain('3 Frenzy Charges`')
-    } finally {
-      close()
-    }
-  },
-)
-
-it('同文链接、检索式与正文并存时只整理正文的空格和量词', async () => {
-  const { send, wait, messages, run, close } = fixture()
-  try {
-    const link = '〚3狂怒球 或 护甲适用于元素伤害 的装备〛'
-    const text = `Get 3 Frenzy Charges or Armor Applies to Elemental. See ${link} and \`3狂怒球\`.`
-    run.mockImplementation(async (_, emit) => {
-      emit('<t id="a">获得⟦0⟧狂怒球或 ⟦1⟧ 的效果，参阅⟦2⟧和⟦3⟧。</t>')
-      return { finishReason: 'stop', usage: null }
-    })
-    send({ type: 'sync', ids: ['a'], items: [{ id: 'a', text, local: false, inline: 'fixed' }] })
-    send({ type: 'start' })
-    await wait('text', 'a')
-    expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 'a',
-        text: `获得3个狂怒球或护甲适用于元素伤害的效果，参阅${link}和\`3狂怒球\`。`,
-      }),
-    )
-  } finally {
-    close()
-  }
-})
-
-it('旧任务缓存先通过原有格式检查，再把动作移到徽标前并恢复 NPC 原名', async () => {
-  const { send, wait, store, messages, run, close } = fixture(
-    5000,
-    false,
-    undefined,
-    undefined,
-    'zh-CN',
-    undefined,
-    'domistae',
-  )
-  try {
-    const text = 'Talk to 〚+0〛Rian〚-0〛 〚+1〛Uncut Skill Gem Lv5〚-1〛'
-    const tokens = ['〚+0〛', '〚-0〛', '〚+1〛', 'Uncut Skill Gem Lv5', '〚-1〛']
-    const restored = [...tokens]
-    restored[3] = '未切割的技能宝石（等级 5）'
-    const hash =
-      'domistae:' +
-      (await cacheKey({
-        text,
-        protectedText: 'Talk to ⟦0⟧Rian⟦1⟧ ⟦2⟧⟦3⟧⟦4⟧',
-        tokens,
-        game: 'poe2',
-        locale: 'zh-CN',
-        dictHash: JSON.stringify(['inline-fixed', [], [], restored]),
-        terms: [],
-        provider: 'native',
-        model: '',
-        params: '',
-        promptVersion: 'guide-v13',
-      }))
-    const previous = '与〚+0〛里安〚-0〛〚+1〛未切割的技能宝石（等级 5）〚-1〛交谈'
-    await store.putCached({ hash, text: previous, issues: [] })
-    const item = { id: 'a', local: false, text, inline: 'fixed', taskTags: ['npc', 'reward'] }
-    send({ type: 'sync', ids: ['a'], items: [item] })
-    await wait('text', 'a')
-    expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 'a',
-        origin: 'cache',
-        text: '与〚+0〛Rian〚-0〛交谈 〚+1〛未切割的技能宝石（等级 5）〚-1〛',
-      }),
-    )
-    expect((await store.getCached(hash))?.text).toBe(previous)
-    expect(run).not.toHaveBeenCalled()
-    run.mockImplementationOnce(async (_, emit) => {
-      emit('<t id="b">和⟦0⟧对话</t>')
-      return { finishReason: 'stop', usage: null }
-    })
-    send({ type: 'sync', ids: ['b'], items: [{ ...item, id: 'b', retranslate: true }] })
-    send({ type: 'start' })
-    await wait('text', 'b')
-    expect(run).toHaveBeenCalledOnce()
-    expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 'b',
-        origin: 'engine',
-        text: '和〚+0〛Rian〚-0〛对话 〚+1〛未切割的技能宝石（等级 5）〚-1〛',
-      }),
-    )
-  } finally {
-    close()
-  }
-})
 it('同一条任务重复出现时，缓存只复用动作，两个不同的奖励分别保留', async () => {
   const { send, wait, messages, run, close } = fixture(
     5000,
@@ -690,49 +390,6 @@ it.each([0, 4999])('同批不同奖励的两步只发送和计算一次动作（
   }
 })
 
-it('只复用 v12 同指代的缓存，本地修正保留的简称，不给无关小节套上旧译名', async () => {
-  const { send, close, messages, wait, store, run } = fixture()
-  try {
-    const text = 'Stage Overseers.'
-    const hash = await cacheKey({
-      text,
-      protectedText: text,
-      tokens: [],
-      game: 'poe2',
-      locale: 'zh-CN',
-      dictHash: JSON.stringify([null, [], [], null, 'Overseers 指 Overseer Tablet（霸主石板）']),
-      terms: [],
-      provider: 'native',
-      model: '',
-      params: '',
-      promptVersion: 'guide-v12',
-    })
-    await store.putCached({ hash: `mobalytics:${hash}`, text: '备好 Overseers。', issues: [] })
-    send({
-      type: 'sync',
-      ids: ['a', 'b'],
-      items: [
-        {
-          id: 'a',
-          text,
-          local: false,
-          topic: { subject: '', references: [['Overseers', 'Overseer Tablet']] },
-        },
-        { id: 'b', text, local: false },
-      ],
-    })
-    send({ type: 'start' })
-    await wait('text', 'b')
-    expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'a', origin: 'cache', text: '备好霸主石板。' }),
-    )
-    expect(run).toHaveBeenCalledOnce()
-    expect(run.mock.calls[0]?.[0][1]?.content).not.toMatch(/Overseers →|<s id="a">/)
-  } finally {
-    close()
-  }
-})
-
 it('把换装误译为镶嵌时只标待核对，再次阅读命中缓存', async () => {
   const { send, close, messages, run, wait } = fixture()
   try {
@@ -799,10 +456,9 @@ it.each(['zh-CN', 'zh-TW'] as const)(
 )
 
 it.each(['zh-CN', 'zh-TW'] as const)(
-  '%s 复数石板与通货使用本服术语，错译在交付和缓存命中时都能核对，不自动重发',
+  '%s 仅使用有官方依据的通货名称，错译在交付和缓存命中时都能核对，不自动重发',
   async (locale) => {
     const { send, close, run, messages, wait } = fixture(5000, false, undefined, undefined, locale)
-    const zh = locale === 'zh-CN' ? '石板' : '碑牌'
     const orb = locale === 'zh-CN' ? '神圣石' : '神聖石'
     const text = 'Use tablets and Divine Orbs for this craft.'
     try {
@@ -816,10 +472,10 @@ it.each(['zh-CN', 'zh-TW'] as const)(
         await wait('text', id)
         const m = messages.mock.calls.find(([m]) => m.id === id)?.[0]
         expect(m.origin).toBe(id === 'a' ? 'engine' : 'cache')
-        expect(m.review).toContain(zh)
+        expect(m.review).not.toMatch(/石板|碑牌/)
         expect(m.review).toContain(orb)
       }
-      expect(run.mock.calls[0]?.[0][1]?.content).toContain(`tablets → ${zh}`)
+      expect(run.mock.calls[0]?.[0][1]?.content).not.toContain('tablets →')
       expect(run).toHaveBeenCalledOnce()
     } finally {
       close()
@@ -2270,7 +1926,7 @@ it('固定的链接换序时拒绝预览，并按原顺序补译', async () => {
   }
 })
 
-it('悬停整句、属性模板和特殊词缀离线命中，未识别的机制不发模型', async () => {
+it('悬停只查完整原句，撤回的手写说明不发模型', async () => {
   const { send, close, run, wait, messages } = fixture()
   try {
     const texts = [
@@ -2287,60 +1943,16 @@ it('悬停整句、属性模板和特殊词缀离线命中，未识别的机制�
       items: texts.map((text, i) => ({ text, id: `x${i}`, local: true })),
     })
     send({ type: 'start' })
-    await wait('skip', 'x3')
-    for (const [i, text] of [
-      '持续吟唱该技能。',
-      '每 0.33 秒发射一次沙盘',
-      '击败敌人时威吓在场的敌人',
-      null,
-      '双持时攻击速度总降 35%',
-      '移动时的移动速度惩罚降低 (0-20)%',
-    ].entries()) {
-      if (text)
-        expect(messages).toHaveBeenCalledWith({
-          type: 'text',
-          id: `x${i}`,
-          origin: 'dictionary',
-          text,
-        })
-    }
+    await wait('text', 'x0')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'x0', text: '持续吟唱该技能。', origin: 'dictionary' }),
+    )
+    for (let i = 1; i < texts.length; i++) await wait('skip', `x${i}`)
     expect(run).not.toHaveBeenCalled()
   } finally {
     close()
   }
 })
-it('数值和修饰词保真，区分额外伤害和对应类型伤害', async () => {
-  const { gameDetail } = await import('../src/background/details')
-  expect(
-    gameDetail(
-      'Elemental cyclones Gain 50% of damage as damage of the corresponding Type',
-      'zh-CN',
-    ),
-  ).toBe('元素旋风获得相当于伤害 50% 的对应类型伤害')
-  expect(gameDetail('Supported Skills have 10% less Attack Speed', 'zh-CN')).toContain('总降 10%')
-  expect(gameDetail('Supported Skills have 10% increased Attack Speed', 'zh-CN')).toContain(
-    '提高 10%',
-  )
-  expect(
-    gameDetail('Supported Skills have 10% less Attack Speed if Bleeding', 'zh-CN'),
-  ).toBeUndefined()
-  expect(gameDetail('100% more Stun buildup', 'zh-TW')).toContain('100%')
-})
-it('装备保留范围、正负号和触发条件', async () => {
-  const { gameDetail } = await import('../src/background/details')
-  expect(gameDetail('+(21-22) to all Attributes', 'zh-CN')).toBe('+(21-22) 全属性')
-  expect(gameDetail('Has (1-3) Charm Slots', 'zh-TW')).toBe('擁有 (1-3) 個護符欄位')
-  expect(
-    gameDetail(
-      'Wind Skills which can be boosted by Elemental Ground Surfaces count as being boosted by Shocked Ground',
-      'zh-CN',
-    ),
-  ).toContain('感电地面')
-  expect(
-    gameDetail('25% chance to Intimidate enemies in your Presence on kill', 'zh-CN'),
-  ).toBeUndefined()
-})
-
 const opening = 'Cyclone will get a slight buff soon hich will improve initial burst and QoL.'
 
 it.each([
@@ -2486,181 +2098,7 @@ it('同一行内正文分主题查缓存，重新打开时只读取该主题的�
   }
 })
 
-it.each([
-  [
-    'inline-fixed',
-    'Check the pool of 〚Blue〛 and 〚Red〛.',
-    'Check the pool of ⟦0⟧ and ⟦1⟧.',
-    ['〚Blue〛', '〚Red〛'],
-    '查看〚Blue〛和〚Red〛的库存。',
-  ],
-  [
-    'inline-v1',
-    'Check the pool of 〚+0〛gear〚-0〛.',
-    'Check the pool of ⟦0⟧gear⟦1⟧.',
-    ['〚+0〛', '〚-0〛'],
-    '查看〚+0〛装备〚-0〛的库存。',
-  ],
-] as const)(
-  '复用 v11 的 %s 小节缓存，包含旧版固定的普通链接和单个强调',
-  async (format, text, protectedText, tokens, output) => {
-    const { send, close, messages, wait, store, run } = fixture()
-    try {
-      const topic = '物资库存'
-      const hash = await cacheKey({
-        text,
-        protectedText,
-        tokens: [...tokens],
-        game: 'poe2',
-        locale: 'zh-CN',
-        dictHash: JSON.stringify([format, [], [], null, topic]),
-        terms: [],
-        provider: 'native',
-        model: '',
-        params: '',
-        promptVersion: 'guide-v11',
-      })
-      await store.putCached({ hash: `mobalytics:${hash}`, text: output, issues: [] })
-      send({
-        type: 'sync',
-        ids: ['line'],
-        items: [{ id: 'line', text, local: false, inline: true, topic }],
-      })
-      send({ type: 'start' })
-      await wait('text', 'line')
-      expect(messages).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'line', origin: 'cache', text: output }),
-      )
-      expect(run).not.toHaveBeenCalled()
-    } finally {
-      close()
-    }
-  },
-)
-
-it.each([
-  ['Take AR/EV gear.', 'Take AR/EV gear.', [], '选择 AR/EV 装备。', true],
-  ['Take AR/EV gear.', 'Take AR/EV gear.', [], '选择护甲和偏转装备。', false],
-  ['Use Overseer tablets.', 'Use Overseer tablets.', [], '使用霸主石板。', true],
-  ['Use Overseer tablets.', 'Use Overseer tablets.', [], '使用石板。', false],
-  [
-    'Pick Uncut Skill Gem Lv5.',
-    'Pick Uncut Skill Gem Lv5.',
-    [],
-    '领取未切割的技能宝石（等级 5）。',
-    true,
-  ],
-  [
-    'Search stash for "red" OR "blue".',
-    'Search stash for ⟦0⟧ ⟦1⟧ ⟦2⟧.',
-    ['"red"', 'OR', '"blue"'],
-    '在仓库搜索 "red" OR "blue"。',
-    true,
-  ],
-  [
-    'Search stash for "red" OR "blue".',
-    'Search stash for ⟦0⟧ ⟦1⟧ ⟦2⟧.',
-    ['"red"', 'OR', '"blue"'],
-    '在仓库搜索 "blue" OR "red"。',
-    false,
-  ],
-] as const)(
-  '新增整块保护时仅复用完整、原序的旧缓存 %s %s %s %s',
-  async (text, protectedText, tokens, output, valid) => {
-    const { send, close, messages, wait, store, run } = fixture()
-    try {
-      const hash = await cacheKey({
-        text,
-        protectedText,
-        tokens: [...tokens],
-        game: 'poe2',
-        locale: 'zh-CN',
-        dictHash: JSON.stringify([null, [], [], null]),
-        terms: text.includes('Overseer')
-          ? [
-              {
-                start: 13,
-                end: 20,
-                entryId: 'kw:tablet',
-                en: 'Tablet',
-                zh: '石板',
-                status: 'confirmed',
-                tier: 'manual',
-                kind: 'keyword',
-              },
-            ]
-          : [],
-        provider: 'native',
-        model: '',
-        params: '',
-        promptVersion: 'guide-v12',
-      })
-      await store.putCached({ hash: `mobalytics:${hash}`, text: output, issues: [] })
-      run.mockImplementation(async (_, emit) => {
-        emit('<t id="line">选择⟦0⟧。</t>')
-        return { finishReason: 'stop', usage: null }
-      })
-      send({ type: 'sync', ids: ['line'], items: [{ id: 'line', text, local: false }] })
-      send({ type: 'start' })
-      await wait('text', 'line')
-      expect(messages).toHaveBeenCalledWith(
-        expect.objectContaining({
-          id: 'line',
-          origin: valid ? 'cache' : 'engine',
-          ...(valid ? { text: output } : {}),
-        }),
-      )
-      expect(run).toHaveBeenCalledTimes(valid ? 0 : 1)
-    } finally {
-      close()
-    }
-  },
-)
-
-it.each(['guide-v9', 'guide-v10', 'guide-v11'])(
-  '普通阅读复用合格 %s 译文，主动重译优先使用新结果',
-  async (promptVersion) => {
-    const { send, close, messages, wait, store, run } = fixture()
-    const text = 'Turn right at the gate.'
-    const hash = await cacheKey({
-      text,
-      protectedText: text,
-      tokens: [],
-      game: 'poe2',
-      locale: 'zh-CN',
-      dictHash: JSON.stringify([null, [], [], null]),
-      terms: [],
-      provider: 'native',
-      model: '',
-      params: '',
-      promptVersion,
-    })
-    await store.putCached({ hash: `mobalytics:${hash}`, text: '到门口右转。', issues: [] })
-    const read = (id: string, force = false) =>
-      send({ type: 'sync', ids: [id], items: [{ id, text, local: false }], force })
-    try {
-      read('old')
-      send({ type: 'start' })
-      await wait('text', 'old')
-      expect(messages).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'old', origin: 'cache', text: '到门口右转。' }),
-      )
-      expect(run).not.toHaveBeenCalled()
-      read('new', true)
-      await wait('text', 'new')
-      read('again')
-      await wait('text', 'again')
-      expect(messages).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'again', origin: 'cache', text: '先查看这一节的说明。' }),
-      )
-      expect(run).toHaveBeenCalledOnce()
-    } finally {
-      close()
-    }
-  },
-)
-
-it('只为当前缺失或未通过验收的段查旧版，复用合格译文，主动重译完全跳过读取', async () => {
+it('只复用当前版本的合格译文，缺失或无效时不回放旧版，主动重译跳过读取', async () => {
   const { send, close, messages, wait, store, run } = fixture()
   const keys = (text: string, promptVersion: string) =>
     cacheKey({
@@ -2681,7 +2119,7 @@ it('只为当前缺失或未通过验收的段查旧版，复用合格译文，�
     local: false,
     text,
   }))
-  const current = await Promise.all(items.map((t) => keys(t.text, 'guide-v15')))
+  const current = await Promise.all(items.map((t) => keys(t.text, 'guide-v17')))
   const legacy = await Promise.all(items.map((t) => keys(t.text, 'guide-v14')))
   const rows = new Map([
     [current[0], '开门。'],
@@ -2699,15 +2137,11 @@ it('只为当前缺失或未通过验收的段查旧版，复用合格译文，�
   const sync = (force: boolean) => send({ type: 'sync', ids: items.map((t) => t.id), items, force })
   try {
     sync(false)
-    await wait('text', '2')
+    await wait('text', '0')
+    expect(read).toHaveBeenCalledTimes(1)
     expect(read.mock.calls[0]?.[0]).toEqual(current)
-    const fallback = read.mock.calls[1]
-    expect(fallback?.[0]).not.toContain(legacy[0])
-    expect(fallback?.[0]).toEqual(expect.arrayContaining(legacy.slice(1)))
-    expect(fallback?.[1]).toBe(false)
-    expect(read.mock.calls[2]?.[0]).toEqual(legacy.slice(1))
     expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({ id: '1', origin: 'cache', text: '穿过大门。' }),
+      expect.objectContaining({ id: '0', origin: 'cache', text: '开门。' }),
     )
     expect(run).not.toHaveBeenCalled()
     read.mockClear()
@@ -2810,7 +2244,7 @@ it('过滤器操作按服本地显示，未核准的升华别名不猜译', asyn
   expect(labels('zh-CN')('Master of Arms')).toBeUndefined()
 })
 
-it('宝石列表按类别区分同名天赋，等级不同但译名一致时可显示无等级名', async () => {
+it('宝石列表按类别区分同名天赋，没有无等级名时不删阶数', async () => {
   const { send, close, messages, wait } = fixture()
   try {
     const items = [
@@ -2823,7 +2257,7 @@ it('宝石列表按类别区分同名天赋，等级不同但译名一致时可�
     await wait('skip', 'd')
     expect(messages).toHaveBeenCalledWith(expect.objectContaining({ id: 'a', text: '动量' }))
     expect(messages).toHaveBeenCalledWith(expect.objectContaining({ id: 'b', type: 'skip' }))
-    expect(messages).toHaveBeenCalledWith(expect.objectContaining({ id: 'c', text: '活体闪电' }))
+    expect(messages).toHaveBeenCalledWith(expect.objectContaining({ id: 'c', type: 'skip' }))
   } finally {
     close()
   }
@@ -2843,8 +2277,8 @@ it('已确认的装备与辅助卡按类别查找，词缀只排除不适用的�
     const armour = '20% increased Armour, Evasion and Energy Shield'
     const cases = [
       ['equipment', 'Greatsword', '双手巨剑'],
-      ['support', 'Living Lightning', '活体闪电'],
-      ['support', 'Support · Lineage, Physical', '辅助 · 血统、物理', 'Living Lightning'],
+      ['support', 'Living Lightning', null],
+      ['support', 'Support · Lineage, Physical', null, 'Living Lightning'],
       ['tooltip', 'Tzamoto’s Soul Core of Ferocity', '提扎墨脱的狂暴灵核'],
       ['equipment', armour, '护甲、闪避和能量护盾提高 20%'],
       ['tooltip', armour, null],
@@ -2879,15 +2313,15 @@ it('弯撇号标题与链接、辅助卡冲突和天赋专名按类别处理，�
   try {
     const cases = [
       ['support', 'Hero’s Breath I', '英雄吐息I'],
-      ['support', 'Hero’s Breath', '英雄吐息'],
+      ['support', 'Hero’s Breath', null],
       ['gem-title', 'Hero’s Breath I', '英雄吐息I'],
       ['equipment', 'Falconer’s Jacket', '猎鹰夹克'],
       ['quest', 'Tawhoa’s Test', '塔霍亚的试炼'],
-      ['', 'Giant’s Blood', '巨人之血'],
+      ['', 'Giant’s Blood', null],
       ['passive-title', 'Giant’s Blood', '巨人之血'],
-      ['passive-title', 'Vaal Artefacts', '瓦尔神器'],
-      ['passive-title', 'Stance Breaker', '德瑞索之魂'],
-      ['passive-title', 'Warbringer', '战争使者'],
+      ['passive-title', 'Vaal Artefacts', null],
+      ['passive-title', 'Stance Breaker', null],
+      ['passive-title', 'Warbringer', null],
       ['passive-title', 'Momentum', '动力势能'],
       ['passive-title', 'Conflicted', null],
       ['support', 'Conflicted', null],
@@ -2949,21 +2383,6 @@ it('同名标题按类别优先，机制说明仍能翻译，类别内冲突和�
   }
 })
 
-it('繁中增益句保留四种修饰、数值区间和主语，额外条件不截断', async () => {
-  const { gameDetail } = await import('../src/background/details')
-  for (const [kind, expected] of [
-    ['more', '增益效果提供 (10.5–15)% 更多攻擊速度'],
-    ['less', '增益效果提供 (10.5–15)% 更少攻擊速度'],
-    ['increased', '增益效果增加 (10.5–15)% 攻擊速度'],
-    ['reduced', '增益效果減少 (10.5–15)% 攻擊速度'],
-  ]) {
-    const source = `Buff grants (10.5–15)% ${kind} Attack Speed`
-    expect(gameDetail(source, 'zh-TW')).toBe(expected)
-    expect(gameDetail(`${source} while moving`, 'zh-TW')).toBeUndefined()
-  }
-  expect(gameDetail('Buff grants 10% more Attack Speed', 'zh-CN')).toBe('增益使攻击速度总增 10%')
-})
-
 it('同句异译只在对应的悬停卡使用完整宝石名，保留等级、条件和标点', async () => {
   const { send, close, run, wait, messages } = fixture()
   try {
@@ -2987,52 +2406,6 @@ it('同句异译只在对应的悬停卡使用完整宝石名，保留等级、�
   } finally {
     close()
   }
-})
-
-it('辅助效果保留数值、消耗、距离衰减与次数上限，不能吞掉否定或额外条件', async () => {
-  const { gameDetail } = await import('../src/background/details')
-  const distance =
-    'Supported Skills deal 30% more Attack Damage to\nenemies within 1 metre of you, scaling down to\nno bonus at 3.5 metres or further'
-  for (const locale of ['zh-CN', 'zh-TW'] as const) {
-    for (const text of [
-      distance,
-      'Supported Skills spend 10 Rage if possible to deal 35% more Damage',
-      'Supported Skills Break 70% more Armour',
-      'Supported Skills deal 20% more Damage per second spent Channelling, up to 40%',
-      'Sword Skills have 3% increased Area of Effect per Enemy killed Recently, up to a maximum of 30%',
-      'Hits from Sand Disks created by Supported\nSkills Break 1 Armour',
-      '2% of maximum Life recovered on kill while a Supported Skill is active',
-      'Supported Skills deal (10.5–15.5)% more Elemental Attack damage',
-    ]) {
-      const zh = gameDetail(text, locale)
-      expect(zh, text).toMatch(/[一-龥]/)
-      expect(zh?.match(/\d+(?:\.\d+)?/g)?.sort()).toEqual(text.match(/\d+(?:\.\d+)?/g)?.sort())
-      expect(gameDetail(`${text} if Stunned`, locale)).toBeUndefined()
-    }
-    expect(gameDetail(distance.replace('more', 'less'), locale)).toBeUndefined()
-    expect(gameDetail('Supported Skills Break -70% more Armour', locale)).toBeUndefined()
-  }
-  expect(gameDetail('+(21—22) to all Attributes', 'zh-CN')).toBe('+(21—22) 全属性')
-  expect(gameDetail('Supported Skills deal 50% less Cold and Fire Damage', 'zh-TW')).toContain(
-    '更少',
-  )
-  expect(gameDetail('Supported Skills deal 50% less Cold and Fire Damage', 'zh-CN')).toContain(
-    '总降',
-  )
-})
-
-it('同一卡片的效果与本服关键词一致，区分盛怒和怒火、贫血状态和低血', async () => {
-  const { gameDetail } = await import('../src/background/details')
-  for (const text of [
-    '(53-59)% increased Rage Effect',
-    'Lose 0.1% of maximum Life per Rage per second while not losing Rage',
-  ]) {
-    expect(gameDetail(text, 'zh-TW')).toContain('盛怒')
-    expect(gameDetail(text, 'zh-CN')).toContain('怒火')
-  }
-  const low = '60% increased Damage with Hits against Enemies that are on Low Life'
-  expect(gameDetail(low, 'zh-TW')).toContain('貧血狀態')
-  expect(gameDetail(low, 'zh-CN')).toContain('低血')
 })
 
 it('原站把辅助容量和精魂预算标题放在正文段落中，也能离线识别整行', async () => {
@@ -3099,19 +2472,18 @@ it('已授权跟随时只在缺译出现后初始化服务，后续自动补译�
   }
 })
 
-it('Mobalytics 天赋旧名只在天赋和悬停中沿用当前服译名', async () => {
+it('天赋旧名和无来源的悬停说明保留原文，不借用相似译名', async () => {
   const { send, close, messages, wait, run } = fixture()
   try {
-    const items = ['passive', 'tooltip', ''].map((scope, i) => ({
+    const items = ['passive', 'tooltip', 'passive-title'].map((scope, i) => ({
       id: String(i),
       scope,
       local: true,
-      text: 'Stance Breaker',
+      text: i === 1 ? 'Warcry radius is 4 metres' : 'Stance Breaker',
     }))
     send({ type: 'sync', items, ids: items.map((t) => t.id) })
-    await wait('skip', '2')
-    for (const id of ['0', '1'])
-      expect(messages).toHaveBeenCalledWith(expect.objectContaining({ id, text: '德瑞索之魂' }))
+    for (const { id } of items) await wait('skip', id)
+    expect(messages).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'text' }))
     expect(run).not.toHaveBeenCalled()
   } finally {
     close()
@@ -3146,48 +2518,6 @@ it('正文根据紧邻的技能和辅助标签修复留英文的职业与技能�
       ['2', 'Duelist Mystery Alliance'],
     ])
       expect(messages).toHaveBeenCalledWith(expect.objectContaining({ id, text }))
-  } finally {
-    close()
-  }
-})
-
-it('升级技能详情保留换行、范围和触发条件，不能套用到近似效果', async () => {
-  const { gameDetail } = await import('../src/background/details')
-  expect(gameDetail('(6-42)% increased Stun Threshold while Channelling', 'zh-CN')).toBe(
-    '持续吟唱时晕眩阈值提高 (6-42)%',
-  )
-  expect(
-    gameDetail(
-      'Empowers one Attack per 10 enemy Power in\nrange, counting up to 50 Power',
-      'zh-CN',
-    ),
-  ).toContain('最多计算 50')
-  expect(gameDetail('Blinds Unique monsters within 8 metre radius', 'zh-TW')).toContain('8 公尺')
-  expect(gameDetail('Warcry radius is 4 metres while moving', 'zh-CN')).toBeUndefined()
-  expect(
-    gameDetail(
-      'Ignites as though dealing +(0-5)% of\nOverkill damage as unscalable Fire damage',
-      'zh-CN',
-    ),
-  ).toContain('+(0-5)%')
-  expect(gameDetail('Shades have (25-1747) maximum Life', 'zh-TW')).toContain('(25-1747)')
-})
-
-it('战斗传统选项只在原天赋链接后校正美式拼法，保留原占位符', async () => {
-  const { send, close, messages, wait, run } = fixture()
-  try {
-    const items = ['〚Traditions of Combat〛 - Vaal Artifacts', '〚Other〛 - Vaal Artifacts'].map(
-      (text, i) => ({ text, id: String(i), local: false, inline: 'fixed' }),
-    )
-    send({ type: 'sync', items, ids: items.map((t) => t.id) })
-    await wait('text', '0')
-    expect(messages).toHaveBeenCalledWith(
-      expect.objectContaining({ id: '0', text: '〚Traditions of Combat〛 - 瓦尔神器' }),
-    )
-    expect(messages).not.toHaveBeenCalledWith(
-      expect.objectContaining({ id: '1', origin: 'dictionary' }),
-    )
-    expect(run).not.toHaveBeenCalled()
   } finally {
     close()
   }
@@ -3258,5 +2588,30 @@ it('暂停换章再展开同文时仍可收到已发的结果，不用继续或�
   } finally {
     release()
     f.close()
+  }
+})
+
+it('未确认标题和同名缺项不调用服务，普通正文中的完整英文名以占位符保护', async () => {
+  const { send, close, wait, run, messages } = fixture()
+  try {
+    run.mockImplementation(async (_, emit) => {
+      emit('<t id="line">选择⟦0⟧。</t>')
+      return { finishReason: 'stop', usage: null }
+    })
+    const items = [
+      { id: 'title', text: 'Shapeshifted Damage', local: false },
+      { id: 'line', text: 'Choose Shapeshifted Damage.', local: false },
+    ]
+    send({ type: 'sync', ids: ['title', 'line'], items })
+    send({ type: 'start' })
+    await wait('skip', 'title')
+    await wait('text', 'line')
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(run.mock.calls[0]?.[0][1]?.content).not.toContain('Shapeshifted Damage')
+    expect(messages).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'line', text: '选择Shapeshifted Damage。' }),
+    )
+  } finally {
+    close()
   }
 })

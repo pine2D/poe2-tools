@@ -27,43 +27,34 @@ describe('parseRepoeSkillGems', () => {
 })
 
 describe('buildGemsDict', () => {
-  it('复核只适用于同服同版本、同 ID 和原始双语名，来源改名后重新走阶数核对', () => {
-    const title = (
-      locale: 'zh-TW' | 'zh-CN',
-      version = '1.0',
-      text = '痕跡強度 II',
-      id = 'SupportGemInterludeThree',
-    ) =>
-      buildGemsDict({
-        locale,
-        gems: [{ gameId: `Metadata/Items/Gem/${id}`, name: 'Remnant Potency III' }],
-        noBaseItem: 0,
-        en: new Map([['Remnant_Potency_III', 'Remnant Potency III']]),
-        target: new Map([['Remnant_Potency_III', text]]),
-        meta: { ...meta, gameVersion: version },
-      }).dict.entries[id]?.text
-    expect(title('zh-TW')).toBe('痕跡強度 III')
-    expect(title('zh-CN')).toBe('Remnant Potency III')
-    expect(title('zh-TW', '1.1')).toBe('Remnant Potency III')
-    expect(title('zh-TW', '1.0', '新名稱 III')).toBe('新名稱 III')
-    expect(title('zh-TW', '1.0', '新名稱 II')).toBe('Remnant Potency III')
-    expect(title('zh-TW', '1.0', '痕跡強度 II', 'Other')).toBe('Remnant Potency III')
+  it('即使阶数吻合，没有对应服官方记录也只保留英文', () => {
+    const { dict, audit } = buildGemsDict({
+      ...repoe,
+      en,
+      target: cn,
+      meta,
+      confirmed: () => false,
+    })
+    expect(dict.entries).toEqual({})
+    expect(dict.originals?.SkillGemFlameblast).toBe('Flameblast')
+    expect(audit.joined).toBe(0)
   })
 
   it('宝石两边阶数不同则显示原名，同阶无空格仍可用', () => {
     const entry = (text: string) =>
       buildGemsDict({
+        confirmed: () => true,
         gems: [{ gameId: 'Metadata/Items/Gem/SupportGemPower', name: 'Power III' }],
         noBaseItem: 0,
         en: new Map([['Power_III', 'Power III']]),
         target: new Map([['Power_III', text]]),
         meta,
-      }).dict.entries.SupportGemPower
-    expect(entry('力量 II')?.text).toBe('Power III')
-    expect(entry('力量III')?.text).toBe('力量III')
+      }).dict
+    expect(entry('力量 II').originals?.SupportGemPower).toBe('Power III')
+    expect(entry('力量III').entries.SupportGemPower?.text).toBe('力量III')
   })
 
-  const { dict, audit } = buildGemsDict({ ...repoe, en, target: cn, meta })
+  const { dict, audit } = buildGemsDict({ confirmed: () => true, ...repoe, en, target: cn, meta })
 
   it('键为 gameId 末段；重名宝石共享译名；占位名跳过；us 页英文名不等或目标页缺失不输出', () => {
     expect(dict.entries).toEqual({
@@ -72,23 +63,21 @@ describe('buildGemsDict', () => {
       SupportGemMorrigansInsight: { en: "Mórrigan's Insight", text: '莫丽根的洞察' },
       SupportGemUnleash: { en: 'Unleash', text: '释出' },
       SkillGemAscendancyUnleash: { en: 'Unleash', text: '释出' },
-      SkillGemComingSoon: { en: 'Coming Soon', text: '敬请期待' },
     })
-    expect(dict._meta).toEqual({ ...meta, tier: 'gray', count: 6 })
+    expect(dict._meta).toEqual({ ...meta, tier: 'gray', count: 5 })
   })
 
   it('审计计数', () => {
     expect(audit).toEqual({
-      candidates: 9,
-      joined: 6,
+      candidates: 8,
+      joined: 5,
       missingInEn: 1,
       enMismatch: ['Renamed_Gem: Renamed Gem ≠ Renamed Gem Two'],
       missingInTarget: 1,
       sameAsEn: 0,
       repoeGems: 11,
       noBaseItem: 1,
-      skippedPlaceholder: 2,
-      duplicateKey: 0,
+      skippedPlaceholder: 3,
     })
   })
 })

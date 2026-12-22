@@ -113,6 +113,7 @@ export interface GuideDictionary {
   ruleVersion?: string
   locale: 'zh-CN' | 'zh-TW'
   hash: string
+  originalNames?: string[]
   readerNames?: [string, string][]
   details?: [string, string][]
   entries: GuideEntry[]

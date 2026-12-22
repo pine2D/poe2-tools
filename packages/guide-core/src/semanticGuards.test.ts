@@ -21,31 +21,25 @@ const check = (source: string, output: string, extra?: { entities?: [number, num
 
 describe('攻略提示词与语义定向护栏', () => {
   it('提示词和译后核对各自更新版本', () => {
-    expect(PROMPT_VERSION).toBe('guide-v16')
+    expect(PROMPT_VERSION).toBe('guide-v17')
     expect(CHECK_VERSION).toBe('guide-check-v7')
   })
-  it.each([
-    ['zh-CN', '3 个狂怒球'],
-    ['zh-TW', '3 顆狂怒球'],
-  ] as const)('%s 区分自然量词、数值单位与属性效果', (locale, wording) => {
+  it.each(['zh-CN', 'zh-TW'] as const)('%s 区分自然量词、数值单位与属性效果', (locale) => {
     const prompt = buildMessages([prepare('Gain 3 Frenzy Charges.')], 'sep', locale)[0]?.content
-    expect(prompt).toContain(wording)
+    expect(prompt).toContain('自然量词')
+    expect(prompt).not.toContain('狂怒球')
     expect(prompt).toContain('百分比')
     expect(prompt).not.toContain('quoted-stat')
     const stat = prepare('Gain 3 Frenzy Charges.')
     stat.statEvidence = [{ start: 5, end: 6, token: 0, en: '3', zh: '3', evidence: [] }]
     expect(buildMessages([stat], 'sep', locale)[0]?.content).toContain('属性效果')
   })
-  it.each([
-    ['zh-CN', '稀有', '传奇'],
-    ['zh-TW', '稀有', '傳奇'],
-  ] as const)('%s 仅为明确的换装路线说明前后稀有度', (locale, rare, unique) => {
+  it.each(['zh-CN', 'zh-TW'] as const)('%s 明确换装路线只交代顺序，不指定游戏译名', (locale) => {
     const block = prepare('Wear a rare helmet until you can slot in a unique one.')
     const other = { ...prepare('Rare monsters have unique attacks.'), id: 'g2' }
     const prompt = buildMessages([block, other], 'end', locale)[1]?.content ?? ''
-    expect(prompt.split('段号 g2')[0]).toContain(`Rare → ${rare}`)
-    expect(prompt.split('段号 g2')[0]).toContain(`Unique → ${unique}`)
-    expect(prompt).not.toMatch(/段号 g2：[\s\S]*(Rare →|Unique →)/)
+    expect(prompt).toContain('换装顺序为 Rare → Unique')
+    expect(prompt).not.toMatch(/稀有|传奇|傳奇/)
     expect(SYSTEM_PROMPT).toContain('叠满')
   })
   it.each([
@@ -178,12 +172,12 @@ describe('攻略提示词与语义定向护栏', () => {
     expect(SYSTEM_PROMPT).toContain('格挡')
   })
 
-  it('系统提示词覆盖六类定向语义约束而不牺牲普通属性词翻译', () => {
+  it('系统提示词覆盖六类定向语义约束并保护未收录术语', () => {
     expect(SYSTEM_PROMPT).toContain('占位符内部可能已自带')
     expect(SYSTEM_PROMPT).toContain('Stage')
     expect(SYSTEM_PROMPT).toContain('socket')
     expect(SYSTEM_PROMPT).toContain('density')
-    expect(SYSTEM_PROMPT).toContain('Monster Rarity')
+    expect(SYSTEM_PROMPT).toContain('未收录的游戏专名')
     expect(SYSTEM_PROMPT).toContain('保留不确定性')
   })
 

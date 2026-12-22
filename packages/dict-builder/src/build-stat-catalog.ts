@@ -2,7 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildStatCatalog, type CanonicalDecision, type StatSnapshot } from './adapters/statCatalog'
+import { buildStatCatalog, type StatSnapshot } from './adapters/statCatalog'
 import { parseTrade2Stats } from './adapters/trade2Stats'
 import { fetchCached } from './cache'
 import { CACHE_DIR, LOCALES, REPO_ROOT, trade2Url, USER_AGENT } from './config'
@@ -17,9 +17,6 @@ export async function buildStatCatalogs(
   const today = options.today ?? new Date().toISOString().slice(0, 10)
   const read = async (path: string) => JSON.parse(await readFile(join(root, path), 'utf8'))
   const order = await read('data/dict/_overrides/stat-order.json')
-  const decisions = (await read('data/l10n/stat-decisions.json')) as {
-    entries: Record<string, CanonicalDecision[]>
-  }
   const snapshots = new Map<string, StatSnapshot>()
   async function fetchRealm(locale: 'en' | 'zh-CN' | 'zh-TW') {
     const url = trade2Url(locale, 'stats')
@@ -57,7 +54,6 @@ export async function buildStatCatalogs(
       locale,
       sources,
       orderOverrides: order.entries[locale],
-      decisions: decisions.entries[locale] ?? [],
     })
     const file = join(output, `${locale}.json`)
     const old = await readFile(file, 'utf8').catch((err: NodeJS.ErrnoException) => {

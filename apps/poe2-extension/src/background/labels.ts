@@ -1,7 +1,6 @@
 import type { Locale } from '../guide/sites'
 
 const names: Record<string, [string, string]> = {
-  'Ready Stance': ['就绪姿态', '準備姿態'],
   'Build Overview': ['构筑概览', '流派概覽'],
   'Build Variants': ['构筑变体', '流派變體'],
   'Quest Rewards': ['任务奖励', '任務獎勵'],
@@ -28,55 +27,6 @@ const names: Record<string, [string, string]> = {
   New: ['新', '新'],
   Level: ['等级', '等級'],
   Character: ['角色', '角色'],
-  Spirit: ['精魂', '精魂'],
-  Requires: ['需求', '需求'],
-  'Mana Range': ['魔力消耗范围', '魔力消耗範圍'],
-  Mana: ['魔力', '魔力'],
-  'Cast Time': ['施放时间', '施放時間'],
-  Reservation: ['保留', '保留'],
-  Rings: ['戒指', '戒指'],
-  Amulets: ['项链', '項鍊'],
-  Belts: ['腰带', '腰帶'],
-  Helmets: ['头盔', '頭盔'],
-  'Body Armours': ['胸甲', '胸甲'],
-  'Life Flasks': ['生命药剂', '生命藥劑'],
-  'Mana Flasks': ['魔力药剂', '魔力藥劑'],
-  'Custom Desecrated prefix': ['自定义亵渎前缀', '自訂褻瀆前綴'],
-  'Custom Desecrated suffix': ['自定义亵渎后缀', '自訂褻瀆後綴'],
-  'Martial Weapon': ['武术武器', '武術武器'],
-  'Wand or Staff': ['法杖或长杖', '法杖或長杖'],
-  Armour: ['护甲', '護甲'],
-  Sceptre: ['权杖', '權杖'],
-  Support: ['辅助', '輔助'],
-  Trigger: ['触发', '觸發'],
-  Minion: ['召唤生物', '召喚物'],
-  Buff: ['增益', '增益'],
-  Persistent: ['持续', '持續'],
-  'Weapon Speed': ['武器速度', '武器速度'],
-  'Minimum Range': ['最小范围', '最小範圍'],
-  'Maximum Range': ['最大范围', '最大範圍'],
-  Physical: ['物理', '物理'],
-  Fire: ['火焰', '火焰'],
-  Cold: ['冰霜', '冰冷'],
-  Lightning: ['闪电', '閃電'],
-  Chaos: ['混沌', '混沌'],
-  'Physical Damage': ['物理伤害', '物理傷害'],
-  'Critical Hit Chance': ['暴击率', '暴擊率'],
-  'Attacks per Second': ['每秒攻击次数', '每秒攻擊次數'],
-  'Two Hand Swords': ['双手剑', '雙手劍'],
-  'Additional Effects From Quality': ['品质额外效果', '品質額外效果'],
-  Attack: ['攻击', '攻擊'],
-  Sword: ['剑', '劍'],
-  Melee: ['近战', '近戰'],
-  Strike: ['打击', '打擊'],
-  AoE: ['范围', '範圍'],
-  Sustained: ['持续', '持續'],
-  Duration: ['持续时间', '持續時間'],
-  Channelling: ['引导', '引導'],
-  Wind: ['风', '風'],
-  Str: ['力量', '力量'],
-  Dex: ['敏捷', '敏捷'],
-  Int: ['智慧', '智慧'],
   'Expand Priority': ['展开优先级', '展開優先順序'],
   'Collapse Skills': ['收起技能', '收合技能'],
   'Focus Mode': ['专注模式', '專注模式'],
@@ -119,17 +69,6 @@ const names: Record<string, [string, string]> = {
   'Weapon Set': ['武器组', '武器組'],
   'Weapon Set 1': ['武器组 1', '武器組 1'],
   'Weapon Set 2': ['武器组 2', '武器組 2'],
-  Weapon: ['武器', '武器'],
-  Helmet: ['头盔', '頭盔'],
-  'Body Armour': ['胸甲', '胸甲'],
-  Gloves: ['手套', '手套'],
-  Boots: ['鞋子', '鞋子'],
-  Belt: ['腰带', '腰帶'],
-  Ring: ['戒指', '戒指'],
-  Amulet: ['项链', '項鍊'],
-  Flasks: ['药剂', '藥劑'],
-  Charms: ['护符', '護符'],
-  Jewels: ['珠宝', '珠寶'],
   Attributes: ['属性', '屬性'],
   Requirements: ['需求', '需求'],
   Stats: ['属性', '屬性'],
@@ -167,32 +106,8 @@ export function labels(locale: Locale) {
       const label = table.get(key.slice(0, -1).trim())
       if (label) return `${label}：`
     }
-    const mana = /^(\d+(?:\.\d+)?|\(\d+(?:\.\d+)?[-–]\d+(?:\.\d+)?\)) mana$/i.exec(s)
-    if (mana) return `${mana[1]} 魔力`
-    if (/^level | (?:str|dex|int)$/i.test(s)) {
-      const requirements = key.split(/,\s*/).map((part) => {
-        const level = /^level (\d+|\(\d+[-–]\d+\))$/.exec(part)
-        if (level) return `${table.get('level')} ${level[1]}`
-        const stat = /^(\d+|\(\d+[-–]\d+\)) (str|dex|int)$/.exec(part)
-        if (stat?.[2]) return `${table.get(stat[2])} ${stat[1]}`
-        return undefined
-      })
-      if (requirements.every(Boolean) && (requirements.length > 1 || !/^level \d+$/i.test(s)))
-        return requirements.join('、')
-    }
-    if (key.startsWith('support · ')) {
-      const parts = key
-        .slice(10)
-        .split(/,\s*/)
-        .map((t) => table.get(t))
-      if (parts.every(Boolean)) return `${table.get('support')} · ${parts.join('、')}`
-    }
-    if (s.includes(',')) {
-      const tags = key.split(/,\s*/).map((t) => table.get(t))
-      if (tags.every(Boolean)) return tags.join('、')
-    }
     if (/^act \d+$/i.test(s)) return `第 ${s.slice(4)} 章`
-    const numbered = /^(main hand set|weapon set|spirit|str|dex|int)\s*(\d+)$/i.exec(key)
+    const numbered = /^(main hand set|weapon set)\s*(\d+)$/i.exec(key)
     if (numbered?.[1]) return `${table.get(numbered[1])} ${numbered[2]}`
     if (/^(?:lvl\.?|level)\s*[\d– -]+$/i.test(s))
       return s.replace(/^[a-z.]+\s*/i, '') + (index ? ' 級' : ' 级')

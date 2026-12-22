@@ -1,23 +1,28 @@
 # 1.0 双服扩展词典同步（2026-12-22）
 
-沿用下文已登记的交易站、RePoE 和 PoE2DB 来源及原有开关、限速、缓存约束。本批次只在构建时使用已有公开快照。
+## 1.0 游戏用语收录范围（2026-12-22）
 
-- **装备词缀**。扩展的原始模板和网站的构筑词典使用同一批 12 月 21 日的交易站响应（primary），按各自的用途生成。国服 `_overrides/recovery-stat.json` 保存新旧两种生命回复写法。保留旧变量模板时，只有新模板 ID、英文和国服原文全都吻合，才把固定 0.5 的中文写法限于装备反查。正向显示仍由旧模板处理，两个固定的 4 保持不变。
-- **任务人物**。`data/l10n/guide/npc-names.*.json` 从 PoE2DB（gray）的 Act_1 至 Act_6 提取 NPCs 类链接，按本页语种和同一链接标识对齐。两服各 282 项，包含角色、称号和可交互对象。Alva、Asala 的简称按各服页面另记在 `reader-names.*.json`。只在攻略明确标为人物时查找，不向通用术语表投放。
-- **台服宝石标题**。`data/dict/_overrides/gem-titles.zh-TW.json`（manual）只匹配本服、版本、宝石 ID、英文和原始列表名。台服交易站 `skill.cloak_of_darkness` 与[技能页](https://poe2db.tw/tw/Cloak_of_Darkness)共同确认「影蔽防護」。[痕跡強度的 1.0 改版记录](https://poe2db.tw/tw/Remnant_Potency_III)明确提到「痕跡強度 III」，仅用于辨认已有构筑与攻略中的三级名称，不代表当前可获得。
-- **宝石说明**。采用与标题同日的各服 Gem 列表（gray）。`data/dict/_overrides/gem-details.json`（manual）按本服和游戏版本登记核对结果。对照双语原句，确认英文数量词和中文阿拉伯数字、破损的关键词标记、同名异图标的标题，以及台服 10 条未随英文更新的效果。台服按[主要](https://poe2db.tw/tw/Meta)和[迴旋](https://poe2db.tw/tw/Returning)等本服用语人工修订，未做繁简转换。这些修订不代表台服客户端逐字原文。
+以下约束优先于后文的历史采集记录。历史示例和第三方快照不能直接作为正式译名依据。词典更新只收录本服、同版、同一对象同一字段的原文。缺项、冲突、跨服和占位项保留英文，不能借同名节点或相反效果补译。
 
-说明复核的 SHA-256 输入是 `JSON.stringify([id, 英文标题, 英文说明, 本服原始标题, 本服原始说明])`，其中 `id` 为列表标识和图标组成的 JSON 数组字符串。任一项变化，原复核即失效，重新按词典标题、数字和标记规则筛选。只有明确标记 `quantities: true` 的原句允许数量词与数字对应，修订技能效果和异名时仍须核对数字。标签独立校验。同句异译只接受能由完整宝石名区分的结果。更新时用 `pnpm dict:audit` 复查新增和移除的整句，特别核对英文效果发生变化而本服译文未变的配对。
+- 三服交易站公开静态清单 [国际服](https://www.pathofexile.com/api/trade2/data/items)、[国服](https://poe.game.qq.com/api/trade2/data/items)、[台服](https://pathofexile.tw/api/trade2/data/items) 均属 primary，沿用交易站静态端点的构建期缓存、来源哈希与游戏文本版权边界。三服清单没有可用的共同排序保证，不能按数组下标配对。物品与宝石用原有 PoE2DB（gray）相同链接标识对齐双语全名，再要求两侧交易站的相同分组和字段均有逐字原文。传奇名额外核对对应基底。不同来源冲突时放弃收录。出处等级不代表再分发许可。
+- 天赋在 RePoE 和树数据核对数字编号与字符串 ID 后，只保留英文标题，供预览和同名消歧。交易站的 958 个匹配只证明完整配置词缀，未提供单独的标题字段。中英文词缀仍按原文整句使用。手工表、列表、同名节点、职业和升华名称也不作标题依据。
+- 第三方名称、说明和旧手工表可以做查证线索。未取得本服同字段原文的内容不进入正式输出和模型术语表。用户界面、攻略作者的正文和社区表达与游戏词条分开处理。
+
+- CoE 操作和说明仍用界面文案。装备导入只解析装备文本自身的字段，不能用界面词条反查类别或面板属性。旧版独有的材料名、跨字段抽取的菜单标签和词缀名、手写材料句和概率变体停止打包。攻略仅在两服分别核对正式名称，手工维护的别名和攻略行话不能作为游戏译名。升华、职业和槽位表只提供英文身份。配装盘的核心槽短标签用于网站操作。
+- 词缀保留两侧来源和完整模板。英文相同、译文或数值顺序不同且没有对象身份时，构筑备注原样保留。装备识别可按输入中已有的词缀 ID 消歧。只匹配反义词、缺少等级或多出最高等级尾注时，不拼接中文。
+- 天赋和宝石的英文索引独立于中文词条。记录原名不计作翻译。常规检查仍比较词缀样本，命中率不能证明官方来源。未确认的地名、人物、关键词和攻略补表只可作为查证线索。旧版译文不再回放。
+
+- **装备词缀**。扩展的原始模板和网站的构筑词典使用同一批 12 月 21 日的交易站响应（primary），按各自的用途生成。各端均保留官方模板中的固定数字，仅允许原有 `#` 代入数值。生命回复使用当前快照的固定 0.5，撤销旧版变量模板的回填。台服仅有英文时维持英文。
+
+下文保留历史来源、许可和测试记录，已撤回的做法不作为新增或恢复译文的依据。
 
 # 扩展原始词缀投影（2026-10-20）
 
-`data/l10n/stats/{zh-CN,zh-TW}.json` 复用已登记的官方三服 `/api/trade2/data/stats`（primary），由 `packages/dict-builder/src/build-stat-catalog.ts` 经唯一网络模块 `cache.ts` 独立对齐英文与目标语言。使用与旧词典相同的版权与风险边界，不引入新第三方数据源。只折叠换行、剥离交易标识、合并同模板同译文；固定数字不泛化。旧 `data/dict/*/stats.json` 保持 `.build` 兼容格式。
+`data/l10n/stats/{zh-CN,zh-TW}.json` 复用已登记的官方三服 `/api/trade2/data/stats`（primary），由 `packages/dict-builder/src/build-stat-catalog.ts` 经唯一网络模块 `cache.ts` 独立对齐英文与目标语言。使用与旧词典相同的版权与风险边界，不引入新第三方数据源。只折叠换行、剥离交易标识、合并同模板同译文；固定数字不泛化。构筑与扩展都按原模板核对固定数字。
 
-每份投影记录两侧 URL、抓取时间、SHA-256 和语种。官方静态端点未声明游戏版本，明确记录 `unknown`；抓取日期不等于游戏补丁版本，也不改变天赋、宝石或制作目录快照。`data/l10n/stat-decisions.json`（manual）记录同英文多译名的逐项裁决理由；构建产物保留未选中的原译文供反向输入，未裁决冲突仍保留。
+每份投影记录两侧 URL、抓取时间、SHA-256 和语种。官方静态端点未声明游戏版本，明确记录 `unknown`；抓取日期不等于游戏补丁版本，也不改变天赋、宝石或制作目录快照。取消手工指定默认译文。相同英文的译文或数值顺序有冲突时保留原文，保留各自来源供按身份查找和反查。
 
-`data/l10n/coe-beta/stat-variants.zh-CN.json`（manual）记录交易筛选与公开展示的句式差异；当前为恍惚、创口的概率句，英文来自 CoE 公开页面观察，中文使用官方同 ID 的术语并手工补足句法。每项记录原始两侧文本、页面链接和理由；上游文本改变即阻断构建待复核。只维护显示文本，不复制原站实现、权重、词缀范围或规则数据。共用匹配器另延续已有咒符栏／位输入别名、猛攻 second／seconds 规范，以及受限的 increased／reduced 语法派生；没有泛化 same/more/less 或推断缺失概率。
-
-手动刷新：`pnpm --filter @poe2-tools/dict-builder exec tsx src/build-stat-catalog.ts`，可加 `--offline` 复用缓存。更新前审查各侧快照与裁决是否仍适用；普通构建和浏览器不联网刷新。不得把这一数据覆盖统计称为 CoE 全站覆盖率。
+手动刷新：`pnpm --filter @poe2-tools/dict-builder exec tsx src/build-stat-catalog.ts`，可加 `--offline` 复用缓存。更新前核对两侧快照和歧义项；普通构建和浏览器不联网刷新。不得把这一数据覆盖统计称为 CoE 全站覆盖率。
 
 # 界面字体与素材（2026-09-28 登记）
 
@@ -386,14 +391,13 @@ v76 执行范围补充：仅使用本节材料升级至 20 的确定性说明和
 
 | 文件 | 内容 |
 |---|---|
-| `data/dict/_overrides/ascendancies.json` | 23 个升华代号 → 三语名 + 所属职业 + Witch3/Witch3b 改版关系（白名单来自 PoB2 tree.json） |
-| `data/dict/_overrides/classes.json` | 8 个职业代号 → 三语名 |
-| `data/dict/_overrides/inventories.json` | 14 个 inventory_id → 三语槽位类别名（除"魔符"外为通用译法，待与官方 UI 核对） |
+| `data/dict/_overrides/ascendancies.json` | 27 个升华代号和英文名称、所属职业、Witch3 与 Witch3b 的替换关系 |
+| `data/dict/_overrides/classes.json` | 10 个职业代号和英文名称 |
+| `data/dict/_overrides/inventories.json` | 14 个槽位代号和英文名称，正式名称缺项保留英文 |
 | `data/dict/_overrides/stat-order.json` | stat id → 译文占位符取值顺序（中文语序与英文不同时填写） |
 | `data/dict/_overrides/versions.json` | 各服当前内容版本，写入 meta.json 的 gameVersion |
-| `data/dict/_overrides/stat-winners.json` | 同一模板键多条译文时的取舍（模板键 → stat id，按 locale 分节） |
 | `data/fixtures/synthetic/*.build` | 合成语料（覆盖率度量），只含公开的英文词缀模板与基底名 |
-| `data/l10n/guide/terms.zh-CN.json` | 攻略正文术语（机制关键词与制作行话）人工审定表；中文写法以国服交易站词缀模板（primary）为准，一词多译由维护者拍板 |
+| `data/l10n/guide/terms.zh-CN.json` | 双服分别核对的交易站完整名称、英文别名与攻略作者行话 |
 | `data/l10n/guide/abbreviations.zh-CN.json` | 攻略常见简称（ES、DoT 等）的人工说明，只用于悬停提示，不替换原文 |
 | `packages/dict-builder/fixtures/*` | 手写的迷你测试数据（非抓取产物）；只含极少量真实名称用于 join 用例，不作为词典来源 |
 | `packages/item-core/src/*test.ts`、`apps/site/src/features/craft/*test.ts` | 自造装备文本测试，验证分组、范围、逆向模板和导出门禁；真实用户样本仅保存在 `data/fixtures/local/`，不入库 |
@@ -617,7 +621,7 @@ v115 接入采用的规则推导：以原作者单防御／双防御实际产物
 
 仅入库自写证据边界与链接，视频、字幕、帧图留在本机临时目录，不复制作者配方、价格、权重或完整装备。无新增抓取适配器、客户端解包或浏览器第三方请求；本次登记不直接授权新操作。实现缺口和验收见 [未揭示亵渎核对](pending-desecration-research.md)。
 
-### 攻略术语表（2026-10-07）
+### 历史记录 · 攻略术语表（2026-10-07）
 
 2026-10-19 质量回归补录：手工表补充 Maximum Life＝生命上限（已有 primary `stats.json` 的 `explicit.stat_3299347043`）、Expedition＝先祖秘藏（`explicit.stat_3039133122`），以及 Craiceann's Rune of Warding＝克林斯昂的守护符文（已有 `data/craft/catalog.json` 的 `localizedNames["zh-CN"]`）。仅复用已登记来源的国服名称，不新增数据抓取或制作规则；这次补词未改变单词型术语的确认门槛。
 
@@ -754,12 +758,12 @@ v126 同样沿用该固定 MIT 来源，接入8个 staff 特殊符文分支；st
 0.1.30 沿既有 `data/craft/catalog.json` 国服名称核对四种 Flux 与 Vaal Infuser 系列，沿 `data/dict/zh-CN/items.json` 核对 Gloam／Tenebrous／Dusk／Penumbra 首饰及 Distorted Amulet；只增加人工组合句，不复制外站规则文件。[PoE2DB 简中 Strongbox](https://poe2db.tw/cn/Strongbox) 按已登记 gray 来源人工核对“保险箱”，页面标签亦含“施法”，可作为 Caster 人工译名的社区交叉证据，仍不等于国服真机验证。Distilled_Emotions／Distilled_Ire 页面读取均为404，不作为译名证据；分类暂保留英文。
 
 
-### 扩展分类名称人工译文（2026-09-25）
+### 历史记录 · 扩展分类名称人工译文（2026-09-25）
 
 0.1.35 仅从新版 CoE 可见 `categoriesSelector`／`classSelector` 记录类别名及选择身份，不读取执行源码或规则库；89条分类／分型在既有 UI 表中人工维护。Quarterstaves、Bucklers、Flails 分别依据现有国服基底表核对为节杖、轻盾、连枷；其余类别沿既有文本类别／国服物品名称和人工界面说明。BASE译为基础类型，STR／DEX／INT展开为力量／敏捷／智慧，不改变ID。分类用语不等同于国服客户端类别行已全部真机核对。碑牌、地图石等未核实分类暂保留英文。
 
 
-### 扩展 Data 类别与装备卡人工译文（2026-09-25）
+### 历史记录 · 扩展 Data 类别与装备卡人工译文（2026-09-25）
 
 0.1.37沿已登记CoE可见DOM观察，补齐Data中实际出现的26个类别单复数形式及1条空筛选提示；类别译名复用0.1.35对应表。装备卡属性分段“能量护盾／符文结界／智慧”沿既有国服词典与用户高级装备文本用语，仅限定`.item .property`上下文。无新增来源、同行代码或规则文件；只保存自造最小DOM回归，不归档原站全页。
 
@@ -777,7 +781,7 @@ v126 同样沿用该固定 MIT 来源，接入8个 staff 特殊符文分支；st
 2026-09-25：扩展0.1.48沿用已登记国服交易词典`data/dict/zh-CN/stats.json`的`explicit.stat_2081918629`，其Socketed Augment Items对应“镶嵌的增幅器物品”，据此人工翻译新版介绍页“影响增幅器数值的词缀”说明。不新增抓取来源；不把Augment误写成增幅石，不从此句推导制作规则。Distilled Emotions和特殊符文池简称仍缺可靠国服对应，本轮保留英文。
 
 
-### 扩展材料用途说明人工译文（2026-09-25）
+### 历史记录 · 扩展材料用途说明人工译文（2026-09-25）
 
 0.1.66沿已登记的CoE新版公开Data页面观察，人工翻译11条预兆用途完整句，保存在`apps/poe2-extension/src/adapters/coe-beta/material-descriptions.ts`。通货与亵渎用语沿既有国服词典；不采集同行规则库、不推导生成权重或执行机制。仅归一化换行后完整匹配，未知句保留原文；巫妖专名等未核实内容不补猜译。原站英文与关键词节点保持，中文作为独立对照。
 
@@ -854,13 +858,13 @@ v126 同样沿用该固定 MIT 来源，接入8个 staff 特殊符文分支；st
 两个页面用通用提取入口，不新增站点适配器。先核对页面可读取且至少十个合格文本块，再固定摘要；若来源不可用，记录失败并重新登记替代来源，不静默换样本。
 
 
-## CoE 分类与高级名称投影（2026-10-21）
+## 历史记录 · CoE 分类与高级名称投影（2026-10-21）
 
 - `scripts/build-dictionary.mjs` 从既有 primary 国服原始交易词缀的 `Can roll … modifiers` 与 `souls in tribute to …` 固定结构提取特殊词缀分类和渎灵名称。保留原始 sourceId 和文件哈希；只处理国服显示条目，不将台服输入词条混用，不扩写机制。分类覆盖以实际来源解析为准。
 - `data/l10n/coe-beta/affix-names.zh-CN.json`：manual，用户授权提供的高级装备样本中的名称，按既有 MIT catalog 的词缀 ID、英文名称和效果/数值交叉核对；19 条名称仅作为已核对补丁输入的对照，不声称完整官方名称表。生成时验证 ID、前后缀和英文名，缺失或漂移即失败；展示使用带前后缀的独立身份，不调用同名天赋或技能译文。未收录名称仍保留原文。
 - Ailment/Aura/Charm 等标签与属性缩写、固定操作文案属于既有 CoE 公共 DOM 人工 UI 来源。`New Item` 是原站默认显示文本，不写回物品名；用户改名按原文显示。`Paste` 按原站 `Item paste data format` 导出入口标为“导出文本”。
 
-### CoE 人工展示词缀（2026-10-21）
+### 历史记录 · CoE 人工展示词缀（2026-10-21）
 
 `data/l10n/coe-beta/display-stats.zh-CN.json`：manual，本项目对公开 CoE 菜单短语独立翻译，来源页面 https://beta.craftofexile.com/?game=poe2 。初始四条持续伤害加成没有当前国服交易 API 对应身份，保留该不确定性；只参与展示和中文检索，标记 `displayOnly`，不参与反向导入或攻略词缀事实表，不宣称当前游戏可生成。原站 undefined 分类不据此猜测。
 
@@ -886,14 +890,14 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 
 延用已登记的交易站静态词缀（primary）、RePoE 与 PoE2DB（gray）。天赋树入口兼容 canvas 资源名，盾牌基底分别读取 Crest Shields 和 Tower Shields。国服 1.0 树返回英文名时，用同批交易站配置天赋选项（explicit 或 enchant 的 stat_2954116742）核对节点编号、英文全名、RePoE 身份后提取中文。缺失的名称保留英文，不沿用旧版本或台服名称。旧构筑的 increased Charges 只按原完整模板和原交易站 ID 兼容，不视为新版 increased maximum Charges 的同义词。台服攻略使用独立词表，不加载国服手工术语和简称表。
 
-国服通用天赋名由人工表 `data/dict/_overrides/passive-titles.zh-CN.json`（manual）按完整英文标题补足，未核对的节点不入表。新增职业与升华按 PoE2DB 的对应语言页面和台服树核对，见 `_overrides/classes.json` 和 `ascendancies.json`。CoE 台服界面词条由项目按英文控件逐条编写，见 `data/l10n/coe-beta/ui.zh-TW.json`（manual）。装备词缀另取台服交易站模板。
+手工天赋标题及节点补表均已撤回。当前采用文首的英文索引规则。
 
 ### 1.0 双服名称与词缀刷新（2026-12-17）
 
 - 基底补查 PoE2DB 既有列表源的 `Targes`、`Traps` 三语分类（gray）。仅按条目链接标识关联，英文全名还须与交易站一致。沿用总开关、串行限速和按日缓存。各服物品目录顺序不同，不能按位置配对。
 - 三服交易站 `static`（primary）按分组、ID 和图像核对。图像变化且不同服未同步时，记录受影响的条目并隔离，不将未核对的新名与旧译名拼接。交易站未声明补丁号，名称版本标记 unknown。制作规则的版本独立。
 
-## 攻略悬停详情（2026-12-15）
+## 历史记录 · 攻略悬停详情（2026-12-15）
 
 沿用已登记的 PoE2DB 英文、简中、繁中 Gem 列表（gray，未见明确再分发许可），仅提取与本服同版本宝石快照名称一致的游戏技能说明及标签，不收录网页、源码、攻略作者文字或图像。按页面标识对齐，排除歧义和数值不一致项。英中列表的独立摘要、抓取时间及版本保存在 `data/l10n/guide/gem-details.*.json`。原始 HTML 仅留在忽略的缓存中。通过 `pnpm --filter @poe2-tools/dict-builder exec tsx src/build-gem-details.ts` 生成，可加 `--offline`。沿用 cache.ts 限速和标识，DICT_ENABLE_POE2DB=0 禁止抓取，扩展构建 --no-gray 排除本表。技能说明仅在本地整句匹配，不参与攻略提示词。
 
@@ -916,14 +920,14 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 
 国服 Forgemarks 下 crimson-copper、crimson-leather 和 crimson-silver 的图像与英文目录不一致，三项未进入国服现行名称表。台服采用同 ID、同图像的原始文本。`pnpm dict:audit` 的 `coe-static` 列现行全表（简中 644、繁中 647），`static-names` 只列攻略使用的 207 个名称。三服接口不提供精确补丁号。
 
-### 攻略悬停卡和占位词缀（2026-12-17，P2.1）
+### 历史记录 · 攻略悬停卡和占位词缀（2026-12-17，P2.1）
 
 - 沿用同日三服 static 快照。按分组 ID 和条目 ID 关联，在每服 `static-names` 的 `runes` 中记录已关联、有中文且通过图片校验的 Runes 英文名。146 个符文中有 14 个英文名不含 Rune，例如 Passion of Aldur。两服攻略静态名称各由 250 项增至 264 项。仅审计缺少分组字段的历史快照时，沿用旧的英文筛选规则。
 - stats 原始快照不改。DNT、UNUSED Placeholder 和完整英文行 Has UNUSED 属于无效占位，审计计入疑似缺译，不参与冲突裁决。CoE 排除简中 7 条、繁中 3 条。攻略与更新回放均去掉每服 3 条英文占位。简中另有 4 条 Allocates 天赋只有译文无效，按英文原文登记为明确未译，避免单独成行或单独划词时进入模型。繁中对应的 3 条正常译文保留，缺少的 Blademaster 不跨服补译。此规则只用于扩展，不改变网站 .build 投影。
 - Mobalytics 按卡头结构辨认技能、辅助和天赋标题。仅当天赋表无此名称时查天赋专名和升华，同类多译时保留原文。交易链接标识的普通装备卡同时查基底与传奇，机制说明仍用原来的关键词。名称和整句优先精确匹配，只有合并直撇号和弯撇号后译文仍唯一才允许回退。增益效果的繁中句式沿用原来的修饰词和数值条件。
 - 当宝石英文名与译名末尾都明确标有罗马数字等阶且二者不一致，攻略构建跳过该名称。当前台服原始表中 Remnant Potency III 对应「痕跡強度 II」，本次只排除这一组，保留无阶名称与简中同阶译名。
 
-### 攻略悬停卡的本地查找（2026-12-17，P2）
+### 历史记录 · 攻略悬停卡的本地查找（2026-12-17，P2）
 
 - 延用 P1 的三服静态快照，攻略另收录 32 个带人名前缀的灵核和 11 个以 Idol 结尾的名称。两服各由 207 增至 250 项，含 42 个分级未切割宝石。此处扩展的是攻略筛选范围，CoE 的现行表与旧名表不变。
 - 用 12 月 15 日同批 Gem 缓存离线重建。先按原有条件检查版本、标识、名称和数值。若同一句说明有多种本服译文，仅保留能由完整宝石名与完整英文说明共同确定的译文，简中新增 9 条，繁中新增 49 条。键为原名、换行和整句，普通键的空白已折叠。无标题、等级不符或仍有冲突时不选译。沿用 gray 开关，不进入正文提示词。
@@ -940,7 +944,7 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 
 简写 Armour / Armor applies to Elemental 沿用 1.0 两服词典。依据为被动表 Armour applies to Elemental Damage and Deflection 和词缀表 #% of Armour also applies to Elemental Damage。简中用“护甲适用于元素伤害”，繁中用「護甲套用至元素傷害」。仅还原独立的省略表达，不补百分比、伤害类型或其他条件，未引入新的网页数据。
 
-### 攻略中的模式、联盟和装备稀有度（2026-12-21）
+### 历史记录 · 攻略中的模式、联盟和装备稀有度（2026-12-21）
 
 两服攻略手工表 `terms.{zh-CN,zh-TW}.json` 沿用 manual 层。简中参考[国服资讯中的角色迁移规则](https://news.17173.com/content/05232026/161637727.shtml)和[赛季统计](https://news.17173.com/content/06152026/155549116.shtml)，繁中参考[台服更新公告](https://pathofexile.tw/forum/view-thread/293372/filter-account-type/staff)。不同报道对赛季和联盟的称呼有差异，攻略统一采用“专家模式、标准联盟”和「專家模式、標準聯盟」，属于项目译法。仅同段有完整联盟名且语境明确时，才将 Standard 识别为该联盟的简称。
 
@@ -951,21 +955,12 @@ DotBuildExporter 的固定提交给出装备备注的标题、分隔线和编号
 - 沿用 PoE2DB（gray）的两服攻略名称表，按 us、cn、tw 的 Overseer_Tablet 页面核对完整名称。仅以完整名称及其规则复数匹配正文和链接，关闭 gray 时不加载。
 - 带等级的未切割宝石沿用三服交易站 static（primary）。正文、独立奖励和链接中的 Lv、Lv.、Level 写法按名称和原等级查找完整条目。没有对应等级时不补造译名或套用其他等级。
 
-### 1.0 国服升华与小天赋补名（2026-12-22）
+### 已撤回的国服天赋补名（2026-12-22）
 
-- `data/dict/_overrides/passive-nodes.zh-CN.json` 是人工核对的 PoE2DB 名称快照（gray）。数据库页未见明确的再分发许可。仅在国服 1.0 树缺中文时使用，随 `DICT_ENABLE_POE2DB` 整体关闭。按条目最后一列可查 `https://poe2db.tw/cn/<页面>`，英语列表使用相同的 `/us/` 路径。更新快照时复核版本、数字编号、字符串 ID 和完整英文名，保留节点间的同名异译。
-- 从 [升华职业](https://poe2db.tw/cn/Ascendancy_class) 进入对应职业页。59 个节点由简中树图的数字编号对应到链接，再与同职业英、简中列表的同一链接核对，不按列表顺序或重复次数推断。4 个升华起点和 6 个普通节点按条目页的 ID 与 PassiveSkillsHash 人工核对。只记录标题和核对依据，构建不抓取详情页。页面标题有明显笔误或与效果相反时按国服词缀校订。
-- `passive-nodes` 中有 4 个标题经人工校订。Life Recovery Rate 去掉重复的“复”，Energy Shield if Consumed Power Charge 理顺条件语序。Shared Companion Damage 的两条效果分别提高自身和伙伴伤害，Damage as Chaos 的效果是获得额外混沌伤害，避免误写为分摊或伤害转化。
-- `data/dict/_overrides/passive-titles.zh-CN.json`（manual）补充 163 个重复小天赋标题。以 [GGG 1.0 天赋树](https://github.com/grindinggear/poe2-skilltree-export) 的英文标题、节点效果和国服 trade2 词缀为依据人工编写。只接受复核过的完整标题，保留英文身份中的空格和拼写。不会由词缀自动拼成天赋名。选用顺序为树内中文、官方配置词缀、按编号核对的标题、人工通用标题、核心与基石列表。
-- 同一人工表还补充了 57 个普通天赋的标题。每个标题对应一个待补的节点，逐项核对 1.0 英文全名、节点效果和国服 trade2 词缀。普通节点 `slaying4` 与升华节点 `AscendancyShadow1Small2_` 同名同效果，沿用已有译名。
-- 原始标题与效果描述有出入时，按标题翻译。`projectiles49` 的标题是 Physical Damage and Ailment Chance，效果却是投射物每穿透一次增加击中伤害。`auras21` 的标题是 Ally Attack Damage，效果描述未限定攻击。具体效果以游戏说明为准。
+[官方英文树](https://github.com/grindinggear/poe2-skilltree-export) 用于核对英语名字与身份。[升华职业](https://poe2db.tw/cn/Ascendancy_class) 和同名列表是第三方候选，不能证明国服正式用字。原先按英文标题扩散的 501 个手工键、节点校订及回填顺序全部撤回。包括看似笔误的原文也不得擅改。
 
 ### 1.0 双服攻略核对与天赋补名（2026-12-16）
 
 - PoE2DB（gray）的 us、cn、tw 列表页 Quest、Act_1 至 Act_4、Keywords 按相同类别与链接标识对齐。仅提取标题。任务、区域、NPC、怪物和任务物品按上面的任务表范围使用，机制名限定在本地游戏详情。歧义、缺译和只有单服证据的配对不加入。保留 reader-names 中已核对的章节特例。构建关闭 gray 时不加载。
-- 简中树的英文标题先按 RePoE 编号、ID、全名核对。官方配置词缀和人工表仍优先；缺口再按 us/cn 的 Keystone、Notable 同标识、唯一英文全名补译。灰区名称快照不使用台服译文。小天赋由人工按国服机制、词缀与职业术语编写。
-- 攻略人工表及简称为 manual。按本服 1.0 交易站词缀、静态通货、技能及天赋表和 Keywords 核对。攻略俗语、泛称按语境人工处理，非官方译名。两服仅共享英文身份和匹配规则。
 
-更新顺序为核对三服版本、运行 `pnpm dict:guide`、审校两服人工表、运行 `pnpm dict:build` 和 `pnpm dict:check`，再用 `pnpm dict:audit` 对照 HEAD。可用 `--base=提交号` 切换基准，`--json` 查看差异明细和缺失天赋的英文全名。技能与辅助子表按游戏 ID 前缀统计，不与宝石总数相加。词缀以编号和英文模板共同识别，文本变更显示为移除和新增。仅对服有的项目可能来自服务差异，不能直接作为翻译来源。装备与宝石名称缺少英文锚点的数量另见 sourceAudit。静态镶嵌物数据源没有游戏版本，按来源哈希追踪。
-
-`pnpm dict:guide --offline` 只用对应版本名称缓存。联网沿用项目 User-Agent、日缓存、最小间隔和 DICT_ENABLE_POE2DB 开关。列表版本由人工核对后指定，站点未提供这些列表的不可变版本号。生成物记录页面和哈希，扩展不在用户页面抓取词表。
+这些第三方候选不随扩展发放。维护时先核对三服内容版本，再用 `pnpm dict:build` 生成词典，随后运行 `pnpm dict:check` 和 `pnpm dict:audit`。后者报告原文保留数，不能将它用作补译目标。`pnpm dict:guide` 只刷新第三方候选，不能据此恢复正式译名。

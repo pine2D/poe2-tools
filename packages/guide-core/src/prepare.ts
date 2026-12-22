@@ -62,7 +62,6 @@ export function prepareBlock(
   block: GuideBlock,
   matcher: Matcher,
   resolveStat?: StatResolver,
-  protection: 'current' | 'legacy-cache' = 'current',
 ): PreparedBlock {
   const ctx = { entities: block.entities ?? [], emphasis: block.emphasis ?? [] }
   const found = matcher.find(block.text, ctx)
@@ -79,15 +78,16 @@ export function prepareBlock(
           (t.end === name.length || /^'(?:s)?$/.test(normalizeName(name.slice(t.end)))),
       )
   })
-  const verbatim = mergeRanges([
-    ...findVerbatim(block.text, protection),
-    ...unknown,
-    ...(block.verbatim ?? []),
-  ])
+  const verbatim = mergeRanges([...findVerbatim(block.text), ...unknown, ...(block.verbatim ?? [])])
   const quotes = resolveStat
     ? quotedStats(block.text, resolveStat, [...verbatim, ...ctx.entities])
     : []
   const protectedSpans: Range[] = [...verbatim, ...quotes.map((q) => [q.start, q.end] as Range)]
+  for (const [a, b] of mergeRanges(matcher.originals(block.text))) {
+    if (overlaps(protectedSpans, a, b)) continue
+    if (found.some((t) => t.start <= a && t.end >= b && t.end - t.start > b - a)) continue
+    protectedSpans.push([a, b])
+  }
   const keep = <T extends { start: number; end: number }>(spans: T[]) =>
     spans.filter((s) => !overlaps(protectedSpans, s.start, s.end))
   const terms = keep(found)

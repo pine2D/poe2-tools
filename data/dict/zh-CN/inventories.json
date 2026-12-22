@@ -3,23 +3,23 @@
     "source": "_overrides/inventories.json",
     "tier": "manual",
     "gameVersion": "1.0",
-    "fetchedAt": "2026-09-07",
+    "fetchedAt": "2026-12-22",
     "count": 14
   },
   "entries": {
-    "Weapon1": "武器1",
-    "Weapon2": "武器2",
-    "Offhand1": "副手1",
-    "Offhand2": "副手2",
-    "Helm1": "头盔",
-    "BodyArmour1": "胸甲",
-    "Gloves1": "手套",
-    "Boots1": "靴子",
-    "Amulet1": "项链",
-    "Belt1": "腰带",
-    "Ring1": "戒指1",
-    "Ring2": "戒指2",
-    "Flask1": "药剂",
-    "Charm1": "魔符"
+    "Weapon1": "Weapon 1",
+    "Weapon2": "Weapon 2",
+    "Offhand1": "Off-hand 1",
+    "Offhand2": "Off-hand 2",
+    "Helm1": "Helmet",
+    "BodyArmour1": "Body Armour",
+    "Gloves1": "Gloves",
+    "Boots1": "Boots",
+    "Amulet1": "Amulet",
+    "Belt1": "Belt",
+    "Ring1": "Ring 1",
+    "Ring2": "Ring 2",
+    "Flask1": "Flask",
+    "Charm1": "Charm"
   }
 }

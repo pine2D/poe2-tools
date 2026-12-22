@@ -1,6 +1,6 @@
-// 天赋：repoe 提供字符串 id ↔ 数字 hash ↔ 英文名；poe2db 树 JSON 按同一 hash 给中文名。
+// 天赋：repoe 提供字符串 id ↔ 数字 hash ↔ 英文名；树 JSON 复核身份，词缀不能代替标题字段，当前只输出英文索引。
 // 词典范围只到"节点标题"（name），不含数值文案。
-import type { NamedDict, NamedEntry } from '@poe2-tools/build-core'
+import type { NamedDict } from '@poe2-tools/build-core'
 
 export interface RepoePassive {
   id: string
@@ -27,10 +27,6 @@ export interface PassivesAudit {
   idMismatch: number
   emptyName: number
   untranslated?: number
-  fromTrade?: number
-  fromManual?: number
-  fromList?: number
-  fromNodes?: number
   duplicateId: number
   // repoe 或树节点的 name 以 "[DNT"（Do Not Translate）开头：占位/未使用节点，跳过并计数
   dntSkipped: number
@@ -67,57 +63,12 @@ export function parsePoe2dbTree(raw: unknown): Poe2dbTree {
   return { nodes }
 }
 
-interface NodeTitle extends NamedEntry {
-  id: string
-}
-
-// 按树中的数字编号索引，匹配时仍须核对字符串 ID 和英文全名。
-export function parsePassiveNodes(raw: unknown, gameVersion: string): Map<string, NodeTitle> {
-  const nodes = new Map<string, NodeTitle>()
-  if (
-    !isRecord(raw) ||
-    !isRecord(raw._meta) ||
-    raw._meta.locale !== 'zh-CN' ||
-    raw._meta.tier !== 'gray' ||
-    !Array.isArray(raw.entries) ||
-    raw.entries.length !== raw._meta.count
-  )
-    throw Error('国服天赋节点补名表异常')
-  if (raw._meta.gameVersion !== gameVersion) return nodes
-  const ids = new Set<string>()
-  for (const row of raw.entries) {
-    if (!Array.isArray(row) || row.length !== 5) throw Error('天赋节点补名字段不完整')
-    const [hash, id, en, text, page] = row
-    if (
-      !Number.isSafeInteger(hash) ||
-      hash < 0 ||
-      ![id, en, text, page].every((v) => typeof v === 'string' && v.trim()) ||
-      !/[一-龥]/.test(text) ||
-      /占位|\bDNT\b|Placeholder/i.test(text) ||
-      nodes.has(String(hash)) ||
-      ids.has(id)
-    )
-      throw Error(`天赋节点补名无效或重复：${hash}`)
-    ids.add(id)
-    nodes.set(String(hash), { id, en, text })
-  }
-  return nodes
-}
-
 export function buildPassivesDict(
   repoe: RepoePassives,
   tree: Poe2dbTree,
   meta: { source: string; gameVersion: string; fetchedAt: string },
-  allocations?: readonly { id: string; en: string; text: string }[],
-  titles: {
-    nodes?: ReadonlyMap<string, NodeTitle> | undefined
-    manual?: ReadonlyMap<string, string> | undefined
-    listed?: ReadonlyMap<string, string> | undefined
-  } = {},
 ): { dict: NamedDict; audit: PassivesAudit } {
-  const entries: Record<string, NamedEntry> = {}
-  const byHash = new Map(allocations?.map((e) => [e.id, e]))
-
+  const originals: Record<string, string> = {}
   const audit: PassivesAudit = {
     repoeNodes: 0,
     joined: 0,
@@ -142,49 +93,17 @@ export function buildPassivesDict(
       audit.idMismatch += 1
       continue
     }
-    let text = node.name ?? ''
-    if (allocations && !/[一-龥]/.test(text)) {
-      const match =
-        byHash.get(`explicit.stat_2954116742|${hash}`) ??
-        byHash.get(`enchant.stat_2954116742|${hash}`)
-      // 列表和交易站会去掉节点名末尾的空格。只在查找时修剪，保留原始英文身份。
-      const name = passive.name.trim()
-      const sameName = name !== '' && text.trim() === name
-      const exact = sameName ? titles.nodes?.get(hash) : undefined
-      const fallback = sameName ? titles.manual?.get(name) : undefined
-      const title = sameName ? titles.listed?.get(name) : undefined
-      if (
-        match &&
-        match.en.trim() === `Allocates ${name}` &&
-        sameName &&
-        /^配置\s+[一-龥]/.test(match.text)
-      ) {
-        text = match.text.replace(/^配置\s+/, '')
-        audit.fromTrade = (audit.fromTrade ?? 0) + 1
-      } else if (exact && exact.id === passive.id && exact.en === name) {
-        text = exact.text
-        audit.fromNodes = (audit.fromNodes ?? 0) + 1
-      } else if (fallback) {
-        text = fallback
-        audit.fromManual = (audit.fromManual ?? 0) + 1
-      } else if (title && /[一-龥]/.test(title)) {
-        text = title
-        audit.fromList = (audit.fromList ?? 0) + 1
-      } else if (text && passive.name) {
-        audit.untranslated = (audit.untranslated ?? 0) + 1
-        continue
-      }
-    }
-    if (passive.name === '' || text === '') {
+    const name = passive.name.trim()
+    if (!name || !node.name?.trim()) {
       audit.emptyName += 1
       continue
     }
-    if (entries[passive.id] !== undefined) audit.duplicateId += 1
-    entries[passive.id] = { en: passive.name, text }
-    audit.joined += 1
+    if (Object.hasOwn(originals, passive.id)) throw new Error(`重复天赋 ID ${passive.id}`)
+    originals[passive.id] = passive.name
+    audit.untranslated = (audit.untranslated ?? 0) + 1
   }
   return {
-    dict: { _meta: { ...meta, tier: 'gray', count: Object.keys(entries).length }, entries },
+    dict: { _meta: { ...meta, tier: 'gray', count: 0 }, entries: {}, originals },
     audit,
   }
 }

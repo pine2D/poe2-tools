@@ -491,7 +491,7 @@ export function PaperdollBoard({
 
           {model.extendedSlots.length > 0 && (
             <div className="pd-ext-section">
-              <div className="pd-section-label">扩展槽位（副套 / 药剂 / 魔符）</div>
+              <div className="pd-section-label">扩展槽位</div>
               <fieldset className="pd-fieldset" aria-label="扩展装备槽位">
                 <div className="pd-ext-grid">
                   {model.extendedSlots.map((slot) =>

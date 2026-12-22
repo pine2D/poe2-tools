@@ -72,7 +72,7 @@ describe('runCheck', () => {
       files: 3,
       modCandidates: 21,
       modTranslated: 2,
-      namesTranslated: 2,
+      namesTranslated: 1,
     })
     expect(result.details['zh-CN']?.coverage.synthetic?.rate).toBeCloseTo(2 / 21, 10)
   })

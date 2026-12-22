@@ -4,11 +4,7 @@
     "gameVersion": "unknown",
     "fetchedAt": "2026-12-21T14:09:49.735Z",
     "tier": "primary",
-    "count": 4560,
-    "retained": {
-      "source": "_overrides/recovery-stat.json",
-      "ids": ["explicit.stat_175767143"]
-    },
+    "count": 4559,
     "schemaVersion": 1,
     "projection": "source-placeholders",
     "locale": "zh-CN",
@@ -26,32 +22,6 @@
         "sha256": "600a81d4461186645b12d5816ff3c8f4012f7f113767f22fcf6fe7d802ce8ee7",
         "fetchedAt": "2026-12-21T14:09:49.735Z",
         "gameVersion": "unknown"
-      }
-    ],
-    "decisions": [
-      {
-        "en": "# to all Attributes",
-        "sourceId": "explicit.stat_1379411836",
-        "reason": "两条官方译文仅数值语序不同：# 全属性／全属性 #；统一展示前置数值，反向保留两者。",
-        "signature": "c7f9bd45e64f43d75c0b39202c0dccf47e682eaeb7261e877718c13944938a90"
-      },
-      {
-        "en": "#% increased Spirit",
-        "sourceId": "explicit.stat_1416406066",
-        "reason": "继承 stat-winners 已审定规则：英文未声明局部装备时用通用精魂译文；该装备精魂的原模板仍保留用于输入。",
-        "signature": "de74a3287c1fc31e526e0d25a85c0b40f814aa464541761fddae3e8f3e43dec0"
-      },
-      {
-        "en": "#% increased Armour, Evasion and Energy Shield",
-        "sourceId": "explicit.stat_3523867985",
-        "reason": "两条官方译文作用对象、数值和提高语义相同，仅列举标点和连接词不同；统一装备显式译文。",
-        "signature": "c47e84c8491e22013b15273a99c99feabeacecfaf041b337364edf8191fe60d5"
-      },
-      {
-        "en": "Has # Charm Slot",
-        "sourceId": "explicit.stat_1416292992",
-        "reason": "1.0 的 Has 模板保留「具有／有」及数量单位，区别于不带 Has 的独立咒符栏词条。",
-        "signature": "fdad472f0b4e77098860a07a48a1d45cd0022086ddc6375acb6e01c9507b7332"
       }
     ],
     "normalization": "fold whitespace; strip trade suffix; merge equal template/translation; preserve literal numbers"
@@ -255,8 +225,7 @@
     {
       "id": "explicit.stat_1379411836",
       "en": "# to all Attributes",
-      "text": "# 全属性",
-      "preferred": true
+      "text": "# 全属性"
     },
     {
       "id": "explicit.stat_3336890334",
@@ -1481,8 +1450,7 @@
     {
       "id": "explicit.stat_3523867985",
       "en": "#% increased Armour, Evasion and Energy Shield",
-      "text": "护甲、闪避和能量护盾提高 #%",
-      "preferred": true
+      "text": "护甲、闪避和能量护盾提高 #%"
     },
     {
       "id": "explicit.stat_3676141501",
@@ -5217,8 +5185,7 @@
     {
       "id": "explicit.stat_1416406066",
       "en": "#% increased Spirit",
-      "text": "精魂提高 #%",
-      "preferred": true
+      "text": "精魂提高 #%"
     },
     {
       "id": "explicit.stat_535217483",
@@ -5673,8 +5640,7 @@
     {
       "id": "explicit.stat_2262081212",
       "en": "Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration",
-      "text": "每 4 秒，生命再生每秒每恢复 0.5 点生命，就恢复 4 点生命",
-      "inputOnly": true
+      "text": "每 4 秒，生命再生每秒每恢复 0.5 点生命，就恢复 4 点生命"
     },
     {
       "id": "explicit.stat_1854619184",
@@ -9004,8 +8970,7 @@
     {
       "id": "explicit.stat_1416292992",
       "en": "Has # Charm Slot",
-      "text": "具有 # 个咒符栏",
-      "preferred": true
+      "text": "具有 # 个咒符栏"
     },
     {
       "id": "explicit.stat_718638445",
@@ -22856,15 +22821,9 @@
       "id": "skill.fireball",
       "en": "Grants Skill: Level # Fireball",
       "text": "获得技能: 等级 # 火球"
-    },
-    {
-      "id": "explicit.stat_175767143",
-      "en": "Every 4 seconds, Recover 4 Life for every # Life Recovery per second from Regeneration",
-      "text": "每隔 4 秒，恢复中每有 # 点每秒生命回复，为你回复 4 点生命"
     }
   ],
   "audit": {
-    "retained": ["explicit.stat_175767143"],
     "joined": 4559,
     "missingInTarget": 700,
     "groupMismatch": 0,
@@ -23122,6 +23081,23 @@
       }
     ],
     "untranslated": ["explicit.stat_3614871769"],
-    "unresolved": []
+    "unresolved": [
+      {
+        "en": "# to all attributes",
+        "sourceIds": ["explicit.stat_1379411836", "explicit.stat_2897413282"]
+      },
+      {
+        "en": "#% increased spirit",
+        "sourceIds": ["explicit.stat_3984865854", "explicit.stat_1416406066"]
+      },
+      {
+        "en": "has # charm slot",
+        "sourceIds": ["explicit.stat_2582079000", "explicit.stat_1416292992"]
+      },
+      {
+        "en": "#% increased armour, evasion and energy shield",
+        "sourceIds": ["explicit.stat_3523867985", "sanctum.stat_1016362888"]
+      }
+    ]
   }
 }

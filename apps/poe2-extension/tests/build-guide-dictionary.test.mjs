@@ -44,7 +44,7 @@ async function fixture({ terms } = {}) {
       tier: 'primary',
       gameVersion: 'unknown',
       locale: 'zh-CN',
-      count: 3,
+      count: 5,
       sources: ['en', 'zh-CN'].map((locale) => ({ locale, sha256: 'a'.repeat(64) })),
     },
     runes: ['Test Rune'],
@@ -52,6 +52,8 @@ async function fixture({ terms } = {}) {
       ['Test Rune', '测试符文'],
       ['Uncut Skill Gem (Level 1)', '未切割的技能宝石（等级 1）'],
       ['Unrelated', '无关项'],
+      ['Spirit', '精魂'],
+      ['Waystone', '引路石'],
     ],
   })
   for (const name of ['quest-names', 'keyword-names', 'npc-names'])
@@ -132,7 +134,8 @@ describe('buildGuideDictionary', () => {
     expect(ids).not.toContain('passive:C') // 全大写
     expect(ids).not.toContain('passive:D') // wiki 标记
     expect(ids).toContain('passive:F') // 名称相同但来源身份不同，不丢弃
-    expect(ids).toContain('asc:Ranger1') // 同名同译的升华与天赋来源均保留
+    expect(ids).not.toContain('asc:Ranger1')
+    expect(ids).not.toContain('class:Ranger')
     expect(ids).toContain('passive:G')
     expect(dict.entries.find((e) => e.id === 'passive:E')).toMatchObject({
       en: 'Padded',
@@ -143,17 +146,12 @@ describe('buildGuideDictionary', () => {
         .filter((e) => e.en === 'Spirit')
         .map((e) => `${e.id}=${e.zh}`)
         .sort(),
-    ).toEqual(['kw:spirit=精魂', 'passive:A=精神', 'passive:B=精魂'])
+    ).toEqual(['kw:spirit=精魂'])
+    expect(dict.originalNames).toContain('Spirit')
     expect(dict.entries.find((e) => e.id === 'kw:spirit')).toMatchObject({
       kind: 'keyword',
       tier: 'manual',
     })
-    expect(dict.entries.find((e) => e.id === 'asc:Ranger1')).toMatchObject({
-      en: 'Deadeye',
-      zh: '锐眼',
-      tier: 'manual',
-    })
-    expect(dict.entries.find((e) => e.id === 'class:Ranger')).toMatchObject({ zh: '游侠' })
     expect(dict.entries.find((e) => e.id === 'base:Amethyst Charm')).toMatchObject({
       kind: 'base',
       tier: 'gray',
@@ -162,52 +160,14 @@ describe('buildGuideDictionary', () => {
     expect(dict.sources.every((s) => /^[0-9a-f]{64}$/.test(s.sha256))).toBe(true)
   })
 
-  it('--no-gray 跳过 gray 表但保留手工与升华', async () => {
+  it('--no-gray 跳过灰区来源，也不引入手工升华', async () => {
     const root = await fixture()
     const out = path.join(root, 'out/g.json')
     await buildGuideDictionary(root, out, { allowGray: false })
     const dict = JSON.parse(await readFile(out, 'utf8'))
     expect(dict.allowGray).toBe(false)
     expect(dict.entries.some((e) => e.tier === 'gray')).toBe(false)
-    expect(dict.entries.map((e) => e.id).sort()).toEqual([
-      'asc:Ranger1',
-      'class:Ranger',
-      'kw:spirit',
-    ])
-  })
-
-  it('exclude 名单去掉同名（忽略大小写）的非手工条目，手工条目保留', async () => {
-    const root = await fixture({
-      terms: {
-        _meta: { tier: 'manual', locale: 'zh-CN', gameVersion: '0.5.5' },
-        exclude: ['spirit', 'Contagion'],
-        entries: [{ id: 'kw:spirit', en: 'Spirit', zh: '精魂', kind: 'keyword' }],
-      },
-    })
-    const base = await buildGuideDictionary(await fixture(), path.join(root, 'base.json'))
-    const out = path.join(root, 'out/g.json')
-    const result = await buildGuideDictionary(root, out)
-    const dict = JSON.parse(await readFile(out, 'utf8'))
-    const ids = dict.entries.map((e) => e.id)
-    expect(ids).not.toContain('passive:A')
-    expect(ids).not.toContain('passive:B')
-    expect(ids).not.toContain('gem:SkillGemContagion')
-    expect(ids).toContain('kw:spirit')
-    expect(ids).toContain('base:Amethyst Charm')
-    expect(result.excluded).toBe(4)
-    expect(dict).not.toHaveProperty('excluded')
-    expect(dict.hash).not.toBe(base.hash)
-  })
-
-  it('exclude 不是字符串数组时报错', async () => {
-    const root = await fixture({
-      terms: {
-        _meta: { tier: 'manual', locale: 'zh-CN', gameVersion: '0.5.5' },
-        exclude: 'Spirit',
-        entries: [],
-      },
-    })
-    await expect(buildGuideDictionary(root, path.join(root, 'g.json'))).rejects.toThrow('排除名单')
+    expect(dict.entries.map((e) => e.id).sort()).toEqual(['kw:spirit'])
   })
 
   it('相同输入两次构建结果逐字节相同', async () => {
@@ -271,7 +231,7 @@ it('每个正文名称可追溯到独立来源身份，来源更新使身份摘�
   )
 })
 
-it('详情独立于术语表，可关闭灰区源，拒绝跨版本混用', async () => {
+it('只打包本服静态名称，旧说明与未核实的人物表不参与', async () => {
   const root = await fixture()
   const out = path.join(root, 'out.json')
   const file = path.join(root, 'data/l10n/guide/gem-details.zh-CN.json')
@@ -281,26 +241,16 @@ it('详情独立于术语表，可关闭灰区源，拒绝跨版本混用', asyn
   }
   await writeFile(file, JSON.stringify(data))
   const dict = await buildGuideDictionary(root, out)
-  expect(dict.readerNames).toEqual([
-    ['quest:Medallion', '浮雕纹饰'],
-    ['quest:Quest', '任务'],
-    ['tooltip:Quest', '任务'],
-    ['npc:Quest', '任务'],
-  ])
-  expect((await buildGuideDictionary(root, out, { allowGray: false })).readerNames).toEqual([])
+  expect(dict.readerNames).toEqual([])
   expect(dict.details).toEqual([
     ['Test Rune', '测试符文'],
     ['Uncut Skill Gem (Level 1)', '未切割的技能宝石（等级 1）'],
-    ...data.entries,
   ])
   expect(dict.entries.some((e) => e.en === 'Spin quickly.')).toBe(false)
   expect((await buildGuideDictionary(root, out, { allowGray: false })).details).toEqual([
     ['Test Rune', '测试符文'],
     ['Uncut Skill Gem (Level 1)', '未切割的技能宝石（等级 1）'],
   ])
-  data._meta.gameVersion = '0.5.6'
-  await writeFile(file, JSON.stringify(data))
-  await expect(buildGuideDictionary(root, out)).rejects.toThrow('宝石说明')
 })
 
 it('手工表标错游戏版本时阻止打包', async () => {
@@ -308,4 +258,16 @@ it('手工表标错游戏版本时阻止打包', async () => {
     terms: { _meta: { tier: 'manual', gameVersion: '0.4' }, entries: [] },
   })
   await expect(buildGuideDictionary(root, path.join(root, 'out.json'))).rejects.toThrow('版本')
+})
+
+it('手工表不能覆盖官方用语或自行补名', async () => {
+  for (const en of ['Test Rune', 'Unknown Rune']) {
+    const root = await fixture({
+      terms: {
+        _meta: { tier: 'manual', locale: 'zh-CN', gameVersion: '0.5.5' },
+        entries: [{ id: 'kw:bad', en, zh: '自拟', kind: 'keyword' }],
+      },
+    })
+    await expect(buildGuideDictionary(root, path.join(root, 'g.json'))).rejects.toThrow('官方')
+  }
 })

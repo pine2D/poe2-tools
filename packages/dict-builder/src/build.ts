@@ -5,20 +5,19 @@ import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { auditDictBundle, type DictBundle, type Locale } from '@poe2-tools/build-core'
 import { buildGemsDict, parseRepoeSkillGems } from './adapters/gems'
-import { buildItemsDict, parseTrade2Items, type Trade2ItemNames } from './adapters/items'
+import {
+  buildItemsDict,
+  confirmedListings,
+  parseTrade2Items,
+  type Trade2ItemNames,
+} from './adapters/items'
 import {
   parseOverrideTable,
   parseStatOrder,
-  parseStatWinners,
   parseVersions,
   toNamesTable,
 } from './adapters/manualTables'
-import {
-  buildPassivesDict,
-  parsePassiveNodes,
-  parsePoe2dbTree,
-  parseRepoePassives,
-} from './adapters/passives'
+import { buildPassivesDict, parsePoe2dbTree, parseRepoePassives } from './adapters/passives'
 import { type ListKind, type ListParse, mergeLists, parseListPage } from './adapters/poe2dbList'
 import { bundleUrl, findTreeBundleFile, findTreeVersion } from './adapters/poe2dbTree'
 import { buildStatsDict, parseTrade2Stats } from './adapters/trade2Stats'
@@ -94,6 +93,7 @@ interface GrayContext {
   version: string
   repoe: ReturnType<typeof parseRepoePassives>
   gems: ReturnType<typeof parseRepoeSkillGems>
+  tradeItems: unknown
   itemNames: Trade2ItemNames
   enLists: LocaleLists
   sources: SourceRecord[]
@@ -218,6 +218,7 @@ async function prepareGray(
       trade2Url('en', 'items'),
       fetchOptions,
     )
+    const tradeItems = JSON.parse(itemsFetched.body)
     const en = await fetchLists(POE2DB_EN_LANG, fetchOptions, options.poe2dbIntervalMs)
     const conflicts = listConflicts(en.lists)
     if (conflicts.length > 0)
@@ -226,7 +227,8 @@ async function prepareGray(
       version: tree.version,
       repoe: parseRepoePassives(JSON.parse(repoeFetched.body)),
       gems: parseRepoeSkillGems(JSON.parse(gemsFetched.body)),
-      itemNames: parseTrade2Items(JSON.parse(itemsFetched.body)),
+      tradeItems,
+      itemNames: parseTrade2Items(tradeItems),
       enLists: en.lists,
       sources: [
         ...tree.sources,
@@ -246,7 +248,6 @@ async function prepareGray(
 async function buildGray(
   locale: Locale,
   gray: GrayContext,
-  allocations: readonly { id: string; en: string; text: string }[],
   gameVersion: string,
   fetchOptions: FetchOptions,
   options: BuildOptions,
@@ -261,86 +262,58 @@ async function buildGray(
         minIntervalMs: options.poe2dbIntervalMs,
       },
     )
-    const manual =
-      locale === 'zh-CN'
-        ? ((await readJson(join(options.overridesDir, 'passive-titles.zh-CN.json'))) as {
-            _meta: { gameVersion: string }
-            entries: Record<string, string>
-          })
-        : undefined
-    const labels =
-      manual?._meta.gameVersion === gameVersion
-        ? new Map(Object.entries(manual.entries))
-        : undefined
-    const list =
-      locale === 'zh-CN'
-        ? ((await readJson(join(options.overridesDir, 'passive-list.zh-CN.json'))) as {
-            _meta: { tier: string; gameVersion: string; locale: string; count: number }
-            entries: [string, string][]
-          })
-        : undefined
-    if (
-      list &&
-      (list._meta.tier !== 'gray' ||
-        list._meta.locale !== locale ||
-        list.entries.length !== list._meta.count ||
-        new Map(list.entries).size !== list.entries.length)
+    const passives = buildPassivesDict(gray.repoe, parsePoe2dbTree(JSON.parse(treeFetched.body)), {
+      source: 'repoe-fork/poe2 + poe2db.tw (English index only)',
+      gameVersion,
+      fetchedAt: treeFetched.meta.fetchedAt,
+    })
+    const localized = await fetchCached(
+      `trade2-${locale}-items`,
+      trade2Url(locale, 'items'),
+      fetchOptions,
     )
-      throw Error('天赋补名列表异常')
-    const nodes =
-      locale === 'zh-CN'
-        ? parsePassiveNodes(
-            await readJson(join(options.overridesDir, 'passive-nodes.zh-CN.json')),
-            gameVersion,
-          )
-        : undefined
-    const passives = buildPassivesDict(
-      gray.repoe,
-      parsePoe2dbTree(JSON.parse(treeFetched.body)),
-      {
-        source: 'repoe-fork/poe2 + poe2db.tw',
-        gameVersion,
-        fetchedAt: treeFetched.meta.fetchedAt,
-      },
-      locale === 'zh-CN' ? allocations : undefined,
-      {
-        nodes,
-        manual: labels,
-        listed: list?._meta.gameVersion === gameVersion ? new Map(list.entries) : undefined,
-      },
-    )
-    if (passives.audit.fromNodes)
-      passives.dict._meta.source += ' + _overrides/passive-nodes.zh-CN.json'
-    if (passives.audit.fromList)
-      passives.dict._meta.source += ' + _overrides/passive-list.zh-CN.json'
-    if (passives.audit.fromTrade || passives.audit.fromManual || passives.audit.untranslated) {
-      passives.dict._meta.source += ' + trade2 zh-CN + _overrides/passive-titles.zh-CN.json'
-      warn('国服天赋树缺少中文，按天赋编号和英文核对官方配置词缀，未命中保留英文')
-    }
+    const confirmed = confirmedListings(gray.tradeItems, JSON.parse(localized.body))
     const target = await fetchLists(POE2DB_LANG[locale], fetchOptions, options.poe2dbIntervalMs)
     const conflicts = listConflicts(target.lists)
     if (conflicts.length > 0)
       warn(`poe2db ${POE2DB_LANG[locale]} 列表页同一 slug 出现不同文本：${conflicts.join('、')}`)
     const fetchedAt = target.sources[0]?.fetchedAt ?? options.now
+    // 冲突不依赖遇到的先后顺序。
+    for (const tables of [gray.enLists, target.lists])
+      for (const list of Object.values(tables) as ListParse[])
+        for (const slug of list.conflicts) list.names.delete(slug)
     const gems = buildGemsDict({
-      locale,
+      confirmed: confirmed.gem,
       gems: gray.gems.gems,
       noBaseItem: gray.gems.noBaseItem,
       en: gray.enLists.gems.names,
       target: target.lists.gems.names,
-      meta: { source: 'repoe-fork/poe2 + poe2db.tw', gameVersion, fetchedAt },
+      meta: {
+        source: `repoe-fork/poe2 + poe2db.tw + trade2 en /items + trade2 ${locale} /items`,
+        gameVersion,
+        fetchedAt,
+      },
     })
     const items = buildItemsDict({
+      confirmed,
       names: gray.itemNames,
       bases: { en: gray.enLists.bases.names, target: target.lists.bases.names },
       uniques: { en: gray.enLists.uniques.names, target: target.lists.uniques.names },
-      meta: { source: `trade2 ${TRADE2_HOSTS.en} + poe2db.tw`, gameVersion, fetchedAt },
+      meta: {
+        source: `trade2 ${TRADE2_HOSTS.en} + poe2db.tw + trade2 ${locale} /items`,
+        gameVersion,
+        fetchedAt,
+      },
     })
     return {
       passives,
       gems,
       items,
-      sources: [sourceRecord(`poe2db-tree-${locale}`, treeFetched), ...target.sources],
+      sources: [
+        sourceRecord(`trade2-${locale}-items`, localized),
+        sourceRecord(`poe2db-tree-${locale}`, treeFetched),
+        ...target.sources,
+      ],
     }
   } catch (error) {
     warn(`灰区链路失败（${errorMessage(error)}）`)
@@ -362,11 +335,12 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     globalWarnings.push(message)
   }
   const versions = parseVersions(await readJson(join(options.overridesDir, 'versions.json')))
+  for (const locale of options.locales)
+    if (!versions.en || versions.en !== versions[locale])
+      throw Error(`拒绝合并不同版本的词典 ${locale}`)
+
   const orderOverrides = parseStatOrder(
     await readJson(join(options.overridesDir, 'stat-order.json')),
-  )
-  const winnerOverrides = parseStatWinners(
-    await readJson(join(options.overridesDir, 'stat-winners.json')),
   )
   const tables = {
     ascendancies: parseOverrideTable(
@@ -396,10 +370,6 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
       options.log(`警告：${locale} ${message}`)
       warnings.push(message)
     }
-    // items / gems 的英文锚点来自 trade2 en 与 repoe master，中文名来自跟随该服版本的页面：版本不同时留痕
-    const enVersion = versions.en
-    if (options.poe2db && enVersion !== undefined && enVersion !== gameVersion)
-      warn(`items / gems 为跨版本 join：英文侧 ${enVersion}，${locale} 侧 ${gameVersion}`)
     const sources: SourceRecord[] = [sourceRecord('trade2-en-stats', enFetched)]
 
     const targetFetched = await fetchCached(
@@ -413,7 +383,6 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
       target: parseTrade2Stats(JSON.parse(targetFetched.body)),
       locale,
       orderOverrides: orderOverrides[locale],
-      winners: winnerOverrides[locale],
       meta: {
         source: `trade2 ${TRADE2_HOSTS[locale]}`,
         gameVersion,
@@ -436,32 +405,12 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     const bundle: DictBundle = {
       locale,
       stats: stats.dict,
-      ascendancies: toNamesTable(
-        tables.ascendancies,
-        locale,
-        '_overrides/ascendancies.json',
-        gameVersion,
-      ),
-      classes: toNamesTable(tables.classes, locale, '_overrides/classes.json', gameVersion),
-      inventories: toNamesTable(
-        tables.inventories,
-        locale,
-        '_overrides/inventories.json',
-        gameVersion,
-      ),
+      ascendancies: toNamesTable(tables.ascendancies, '_overrides/ascendancies.json', gameVersion),
+      classes: toNamesTable(tables.classes, '_overrides/classes.json', gameVersion),
+      inventories: toNamesTable(tables.inventories, '_overrides/inventories.json', gameVersion),
     }
     const grayOutcome =
-      gray === null
-        ? null
-        : await buildGray(
-            locale,
-            gray,
-            stats.dict.entries,
-            gameVersion,
-            fetchOptions,
-            options,
-            warn,
-          )
+      gray === null ? null : await buildGray(locale, gray, gameVersion, fetchOptions, options, warn)
     if (gray !== null && grayOutcome !== null) {
       bundle.passives = grayOutcome.passives.dict
       bundle.gems = grayOutcome.gems.dict
@@ -501,19 +450,18 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
       await writeJson(join(localeDir, 'gems.json'), grayOutcome.gems.dict)
       await writeJson(join(localeDir, 'items.json'), grayOutcome.items.dict)
     }
-    const { multiPlaceholderIds, literalNumberIds, literalSkipped, ...statsAudit } = stats.audit
+    const { multiPlaceholderIds, literalNumberIds, ...statsAudit } = stats.audit
     await writeJson(join(localeDir, '_review', 'multi-placeholder.json'), {
       locale,
       generatedAt: options.now,
-      note: '多占位符词缀清单（按变体前的英文模板统计；字面数字变体机器推导的 order 不入清单）：逐条核对中英语序，语序不同的把 key 与顺序写进 _overrides/stat-order.json',
+      note: '含多个 # 的原始词缀：逐条核对中英语序，语序不同的把 key 与顺序写进 _overrides/stat-order.json',
       entries: multiPlaceholderIds,
     })
     await writeJson(join(localeDir, '_review', 'literal-number.json'), {
       locale,
       generatedAt: options.now,
-      note: '含字面数字的词缀：entries 是全部（变体前原文）；skipped 是无法对应（text 缺该数字或同一数字在 en 里重复）而保持原样、运行期永远匹配不上的条目',
+      note: '含固定数字的原始词缀。只有 # 可以填入数值。',
       entries: literalNumberIds,
-      skipped: literalSkipped,
     })
     const meta: DictMetaFile = {
       locale,

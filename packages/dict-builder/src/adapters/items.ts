@@ -19,6 +19,7 @@ export interface ItemsAudit {
 }
 
 export interface ItemsBuildInput {
+  confirmed: Pick<ReturnType<typeof confirmedListings>, 'base' | 'unique'>
   names: Trade2ItemNames
   bases: NameLists
   uniques: NameLists
@@ -41,6 +42,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function parseTrade2Items(
   raw: unknown,
   onUnique?: (name: string, base: string) => void,
+  onType?: (group: string, type: string) => void,
 ): Trade2ItemNames {
   if (!isRecord(raw) || !Array.isArray(raw.result))
     throw new Error('trade2 items 形态不对：缺少 result 数组')
@@ -53,6 +55,7 @@ export function parseTrade2Items(
     for (const [e, entry] of group.entries.entries()) {
       if (!isRecord(entry) || typeof entry.type !== 'string')
         throw new Error(`trade2 items 形态不对：${where}.entries[${e}].type 不是字符串`)
+      onType?.(group.id, entry.type)
       if (BASE_GROUPS.has(group.id) && entry.type !== '') bases.add(entry.type)
       const flags = entry.flags
       if (
@@ -73,19 +76,36 @@ function joinAll(
   names: readonly string[],
   lists: NameLists,
   audit: JoinAudit,
+  confirm: (name: string, text: string) => boolean,
+  originals: string[],
 ): Record<string, string> {
   const out: Record<string, string> = {}
   for (const name of names) {
     const text = lookupName(name, lists.en, lists.target, audit)
-    if (text !== null) out[name] = text
+    if (text !== null && confirm(name, text)) out[name] = text
+    else originals.push(name)
   }
+  audit.joined = Object.keys(out).length
   return out
 }
 
 export function buildItemsDict(input: ItemsBuildInput): { dict: ItemsDict; audit: ItemsAudit } {
   const audit: ItemsAudit = { bases: newJoinAudit(), uniques: newJoinAudit() }
-  const bases = joinAll(input.names.bases, input.bases, audit.bases)
-  const uniques = joinAll(input.names.uniques, input.uniques, audit.uniques)
+  const originals: string[] = []
+  const bases = joinAll(
+    input.names.bases,
+    input.bases,
+    audit.bases,
+    input.confirmed.base,
+    originals,
+  )
+  const uniques = joinAll(
+    input.names.uniques,
+    input.uniques,
+    audit.uniques,
+    (name, text) => input.confirmed.unique(name, text, bases),
+    originals,
+  )
   return {
     dict: {
       _meta: {
@@ -95,7 +115,53 @@ export function buildItemsDict(input: ItemsBuildInput): { dict: ItemsDict; audit
       },
       bases,
       uniques,
+      originals,
     },
     audit,
+  }
+}
+
+// 交易站没有跨服行号。先按同一链接标识取得候选，再逐字核对两侧交易站的对应字段。
+function listingIndex(raw: unknown) {
+  const groups = new Map<string, Set<string>>()
+  const uniques = new Map<string, Set<string>>()
+  const add = (map: Map<string, Set<string>>, key: string, value: string) => {
+    const bucket = map.get(key) ?? new Set<string>()
+    bucket.add(value)
+    map.set(key, bucket)
+  }
+  parseTrade2Items(
+    raw,
+    (name, base) => add(uniques, name, base),
+    (group, type) => add(groups, group, type),
+  )
+  return { groups, uniques }
+}
+
+export function confirmedListings(en: unknown, local: unknown) {
+  const a = listingIndex(en),
+    b = listingIndex(local)
+  function pair(group: string, name: string, text: string) {
+    return (
+      /[\u3400-\u9fff]/u.test(text) &&
+      !!a.groups.get(group)?.has(name) &&
+      !!b.groups.get(group)?.has(text)
+    )
+  }
+  return {
+    gem: (name: string, text: string) => pair('gem', name, text),
+    base: (name: string, text: string) => [...BASE_GROUPS].some((group) => pair(group, name, text)),
+    // 同名传奇可能有多个基底，必须核对整组。
+    unique: (name: string, text: string, bases: Record<string, string>) => {
+      const source = a.uniques.get(name),
+        target = b.uniques.get(text)
+      return (
+        /[\u3400-\u9fff]/u.test(text) &&
+        !!source &&
+        !!target &&
+        source.size === target.size &&
+        [...source].every((base) => !!bases[base] && target.has(bases[base]))
+      )
+    },
   }
 }

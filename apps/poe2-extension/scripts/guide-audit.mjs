@@ -58,17 +58,18 @@ export function load(locale, ref) {
       const names = ['classes', 'ascendancies'].includes(table)
         ? read(`data/dict/_overrides/${table}.json`).entries
         : null
-      result[table] = Object.fromEntries(
-        Object.entries(d.entries ?? {}).map(([id, v]) => [
+      // 缺译时英文身份仍在。计入原文保留，避免误报为节点已删除。
+      result[table] = Object.fromEntries([
+        ...Object.entries(d.originals ?? {}).map(([id, en]) => [id, [en, null]]),
+        ...Object.entries(d.entries ?? {}).map(([id, v]) => [
           id,
           typeof v === 'string' ? [names?.[id]?.en ?? id, v] : [v.en, v.text],
         ]),
-      )
+      ])
     }
   }
   const guideStats = read(`data/l10n/stats/${locale}.json`)
-  if (!ref)
-    validateStatSource(guideStats, read('data/l10n/stat-decisions.json').entries[locale], locale)
+  if (!ref) validateStatSource(guideStats, locale)
   result['guide-stats'] = statRows(guideStats.entries)
   const snapshot = read(`data/l10n/static-names.${locale}.json`)
   const pairs =
@@ -82,15 +83,7 @@ export function load(locale, ref) {
   // 旧的攻略镶嵌表不含 CoE 全量名称，不能拿它代替旧版 CoE 快照。
   result['coe-static'] = Object.fromEntries((snapshot.entries ?? []).map((v) => [v[0], v]))
   result['static-names'] = Object.fromEntries(pairs.map((v) => [v[0], v]))
-  for (const name of [
-    'terms',
-    'abbreviations',
-    'reader-names',
-    'quest-names',
-    'npc-names',
-    'keyword-names',
-    'gem-details',
-  ]) {
+  for (const name of ['terms', 'abbreviations']) {
     const d = read(`data/l10n/guide/${name}.${locale}.json`)
     if (!ref && (d._meta.locale !== locale || d._meta.gameVersion !== meta.gameVersion))
       throw Error(`${locale} ${name} 版本不匹配`)

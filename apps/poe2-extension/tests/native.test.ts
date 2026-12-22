@@ -339,9 +339,9 @@ it('两服动态按钮和属性保留原数值', async () => {
   expect(labels('zh-TW')('Character:')).toBe('角色：')
   expect(labels('zh-CN')('Collapse Priority')).toBe('收起优先级')
   expect(labels('zh-TW')('Expand Skills')).toBe('展開技能')
-  expect(labels('zh-TW')('Spirit 30')).toBe('精魂 30')
+  expect(labels('zh-TW')('Spirit 30')).toBeUndefined()
   expect(labels('zh-CN')('Act 3')).toBe('第 3 章')
-  expect(labels('zh-CN')('Attack, Sword, Melee')).toBe('攻击、剑、近战')
+  expect(labels('zh-CN')('Attack, Sword, Melee')).toBeUndefined()
   expect(labels('zh-CN')('Level:')).toBe('等级：')
 })
 it('悬停内容和隐藏的账号信息不进入模型', () => {
@@ -540,13 +540,11 @@ it('Lexical 保持装饰器原位，禁止移动内部链接，并保留末尾�
   expect(p.innerHTML).toBe(before)
 })
 
-it('技能与装备悬停的等级需求保留区间和小数', async () => {
+it('缺少完整模板时保留需求、区间和小数原文', async () => {
   const { labels } = await import('../src/background/labels')
-  expect(labels('zh-CN')('Level (22-90), (24-86) Str, (24-86) Dex')).toBe(
-    '等级 (22-90)、力量 (24-86)、敏捷 (24-86)',
-  )
-  expect(labels('zh-TW')('Level 78, 102 Str, 73 Dex')).toBe('等級 78、力量 102、敏捷 73')
-  expect(labels('zh-CN')('(15.5-49.3) mana')).toBe('(15.5-49.3) 魔力')
+  expect(labels('zh-CN')('Level (22-90), (24-86) Str, (24-86) Dex')).toBeUndefined()
+  expect(labels('zh-TW')('Level 78, 102 Str, 73 Dex')).toBeUndefined()
+  expect(labels('zh-CN')('(15.5-49.3) mana')).toBeUndefined()
   expect(labels('zh-CN')('Level 78, unknown')).toBeUndefined()
 })
 

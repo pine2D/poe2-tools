@@ -5,7 +5,6 @@ import type { GameLexicon, StatDirection, StatResolution, Term } from './types'
 
 const escapePattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const compact = (text: string) => normalize(text).replace(/\s+/g, '').replace(/％/g, '%')
-const key = (text: string) => normalize(text).replace(/^\+(?=#)/, '')
 const number = String.raw`[+-]?\d+(?:\.\d+)?`
 const range = String.raw`\(${number}[-–—]${number}\)`
 const value = `([+-]?#|[+-]?${range}|${number}(?:${range}|\\(${number}\\))?)`
@@ -65,30 +64,7 @@ function rulesFor(original: Term): Rule[] {
     term.aliases = [...(term.aliases ?? []), zh]
     aliases.push({ term: { ...term, id: `${term.id}:input`, zh, inputOnly: true }, path: 'alias' })
   }
-  const rules: Rule[] = [{ term, path: 'source' }, ...aliases]
-  // 只有明确修饰数值的单一 increased 才能派生，不能交换条件或 more/less。
-  if (
-    (term.en.match(/\bincreased\b/g) ?? []).length === 1 &&
-    /(?:^|\s)#% increased\b/.test(term.en) &&
-    !/\breduced\b/.test(term.en)
-  ) {
-    for (const [up, down] of [
-      ['提高', '降低'],
-      ['增加', '減少'],
-    ] as const) {
-      if (term.zh.split(up).length !== 2 || term.zh.includes(down)) continue
-      rules.push({
-        term: {
-          ...term,
-          id: `${term.id}:reduced`,
-          en: term.en.replace('increased', 'reduced'),
-          zh: term.zh.replace(up, down),
-        },
-        path: 'polarity',
-      })
-    }
-  }
-  return rules
+  return [{ term, path: 'source' }, ...aliases]
 }
 
 /** 扩展显示、检索、反向输入的共同契约；名称/UI 保持原有精确规则。 */
@@ -161,10 +137,6 @@ export function createGameLexicon(input: readonly Term[]): GameLexicon {
     if (direction === 'toChinese') {
       const translated = candidates.filter((c) => normalize(c.term.en) !== normalize(c.term.zh))
       if (translated.length) candidates = translated
-      const preferredKeys = new Set(
-        candidates.filter((c) => c.term.preferred).map((c) => key(c.term.en)),
-      )
-      candidates = candidates.filter((c) => !preferredKeys.has(key(c.term.en)) || c.term.preferred)
     }
     const texts = new Set(candidates.map((c) => normalize(c.text)))
     const status =

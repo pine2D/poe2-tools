@@ -2,12 +2,10 @@ import type { Lexicon } from '@poe2-tools/l10n-core'
 import { boundaryAttributes, boundaryChanged } from '../adapters/coe-beta/boundaries'
 import { compoundStat } from '../adapters/coe-beta/compound-stat'
 import { displayText } from '../adapters/coe-beta/display-text'
-import { materialDescription } from '../adapters/coe-beta/material-descriptions'
 import { contextualText, textContext } from '../adapters/coe-beta/regions'
 import {
   isSupportedStat,
   itemNameSelector,
-  materialDescriptionSelector,
   modifierDetailsSelector,
   propertySelector,
   statSelector,
@@ -102,11 +100,9 @@ export function attachStatLayer(
         ? 'property'
         : stat.matches(modifierDetailsSelector)
           ? 'details'
-          : stat.matches(materialDescriptionSelector)
-            ? 'material'
-            : stat.matches('.modifierTable .row > .label .text')
-              ? 'data-stat'
-              : 'stat'
+          : stat.matches('.modifierTable .row > .label .text')
+            ? 'data-stat'
+            : 'stat'
     const key = `${kind}\0${original}`
     let translated = cache.get(key)
     if (translated === undefined) {
@@ -121,13 +117,9 @@ export function attachStatLayer(
             ? propertyText(stat)
             : kind === 'details'
               ? modifierDetailsText(stat)
-              : kind === 'material'
-                ? taiwan
-                  ? null
-                  : materialDescription(original)
-                : kind === 'data-stat'
-                  ? compoundStat(canonical, lex)
-                  : lex.translate(canonical, 'stat')
+              : kind === 'data-stat'
+                ? compoundStat(canonical, lex)
+                : lex.translate(canonical, 'stat')
       if (cache.size > 2000) cache.clear()
       cache.set(key, translated)
     }

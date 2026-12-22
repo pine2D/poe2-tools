@@ -45,7 +45,7 @@ describe('translateText', () => {
   it('标记原样保留，只翻译标记内外的文本；空行不进报告', () => {
     const input = '<silver>{Any Charm}\n\n<grey>{Stat Priority\n---\n1. +10 to maximum Life}'
     const result = translateText(input, miniIndex, mono)
-    expect(result.text).toBe('<silver>{任意魔符}\n\n<grey>{Stat Priority\n---\n1. +10 最大生命}')
+    expect(result.text).toBe('<silver>{测试基底}\n\n<grey>{Stat Priority\n---\n1. +10 最大生命}')
     expect(result.lines.map((l) => [l.line, l.status])).toEqual([
       [0, 'translated'],
       [2, 'kept'],

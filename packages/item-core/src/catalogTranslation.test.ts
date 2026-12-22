@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { createCatalogTranslator } from './catalogTranslation'
+import { translateGrantedSkill } from './grantedSkills'
 
 it('目录范围整体回填中文，双范围按词典顺序排列，歧义不猜测', () => {
   const translate = createCatalogTranslator([
@@ -57,28 +58,37 @@ it('按trade hash消歧同英文模板并缓存上下文，错误身份不借其
 import { readFileSync } from 'node:fs'
 import { createStatResolver, type StatTemplate } from './resolve'
 
-it.each(['zh-CN', 'zh-TW'] as const)('%s 真实雕像词典翻译并反查6.4秒和160/4条件', (locale) => {
-  const entries: StatTemplate[] = JSON.parse(
-    readFileSync(new URL(`../../../data/dict/${locale}/stats.json`, import.meta.url), 'utf8'),
-  ).entries
-  const translate = createCatalogTranslator(entries),
-    resolve = createStatResolver(entries)
-  for (const [hash, line] of [
-    [
-      '3370077792',
-      'Enemies you Critically Hit get 160% reduced Life Regeneration Rate for 4 seconds',
-    ],
-    ['226999623', 'Companions gain Onslaught for 6.4 seconds on Hitting your Marked targets'],
-  ] as const) {
-    const local = translate(line, [hash])
-    expect(local).not.toBeNull()
-    expect(local).toMatch(/[\u4e00-\u9fff]/)
-    expect(resolve(local as string).english).toBe(line)
-  }
-})
-it('方向派生保留直接模板优先、歧义不猜测，单复数仅核对固定身份', () => {
+it.each(['zh-CN', 'zh-TW'] as const)(
+  '%s 真实雕像词典只接受原方向，保留 6.4 秒与 160/4 条件',
+  (locale) => {
+    const entries: StatTemplate[] = JSON.parse(
+      readFileSync(new URL(`../../../data/dict/${locale}/stats.json`, import.meta.url), 'utf8'),
+    ).entries
+    const translate = createCatalogTranslator(entries),
+      resolve = createStatResolver(entries)
+    for (const [hash, line] of [
+      [
+        '3370077792',
+        'Enemies you Critically Hit get 160% reduced Life Regeneration Rate for 4 seconds',
+      ],
+      ['226999623', 'Companions gain Onslaught for 6.4 seconds on Hitting your Marked targets'],
+    ] as const) {
+      const local = translate(line, [hash])
+      if (line.includes('reduced')) {
+        expect(local).toBeNull()
+        expect(translate(line.replace('reduced', 'increased'), [hash])).toMatch(/[一-龥]/)
+        continue
+      }
+      expect(local).not.toBeNull()
+      expect(local).toMatch(/[\u4e00-\u9fff]/)
+      expect(resolve(local as string).english).toBe(line)
+    }
+  },
+)
+it('方向仅采用直接模板、歧义不猜测，单复数仅核对固定身份', () => {
   const direct = { id: 'rune.stat_1', en: '#% reduced Damage', text: '伤害下降 #%' }
   const increased = { id: 'rune.stat_1', en: '#% increased Damage', text: '伤害提高 #%' }
+  expect(createCatalogTranslator([increased])('10% reduced Damage', ['1'])).toBeNull()
   expect(createCatalogTranslator([increased, direct])('10% reduced Damage', ['1'])).toBe(
     '伤害下降 10%',
   )
@@ -99,4 +109,17 @@ it('方向派生保留直接模板优先、歧义不猜测，单复数仅核对�
   expect(
     createCatalogTranslator([{ ...increased, en: '#% more Damage' }])('10% less Damage'),
   ).toBeNull()
+})
+
+it('完整技能模板不用于拼接无等级或最高等级的说明', () => {
+  const entries = [
+    { id: 'skill.stat_222', en: 'Grants Skill: Level # Test', text: '获得技能: 等级 # 测试' },
+  ]
+  expect(translateGrantedSkill('Grants Skill: Level 2 Test', entries, 'zh-CN')).toBe(
+    '获得技能: 等级 2 测试',
+  )
+  for (const line of ['Grants Skill: Test', 'Grants Skill: Level 2 Test (Max Level 4)']) {
+    expect(createCatalogTranslator(entries)(line)).toBeNull()
+    expect(translateGrantedSkill(line, entries, 'zh-CN')).toBeNull()
+  }
 })

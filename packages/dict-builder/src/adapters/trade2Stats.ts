@@ -1,9 +1,7 @@
 // 官方交易站 /api/trade2/data/stats：三服 stat id 同构，按 id 对齐即可得到 en → 目标语言的词缀模板。
 import { type Locale, type StatEntry, type StatsDict, templateKey } from '@poe2-tools/build-core'
-import recovery from '../../../../data/dict/_overrides/recovery-stat.json' with { type: 'json' }
 import { isStatPlaceholder } from '../stat-signature.mjs'
 import { countPlaceholders } from '../util/json'
-import { toLiteralVariant } from './literalNumbers'
 import { stripTradeSuffix } from './tradeSuffix'
 
 export interface Trade2StatEntry {
@@ -21,10 +19,9 @@ export interface StatsBuildInput {
   target: Trade2StatsResponse
   locale: Locale
   orderOverrides: Record<string, number[]>
-  winners: Record<string, string>
   meta: { source: string; gameVersion: string; fetchedAt: string }
-  /** 展示／导入保留固定数字；省略时沿用旧 .build 的数字归一化投影。 */
-  preserveLiteralNumbers?: boolean
+  /** 原始快照供审计时保留上游占位，展示与导出均不使用占位内容。 */
+  preservePlaceholders?: boolean
 }
 
 export interface MultiPlaceholderEntry {
@@ -33,13 +30,8 @@ export interface MultiPlaceholderEntry {
   text: string
 }
 
-export interface LiteralSkip extends MultiPlaceholderEntry {
-  reason: 'ambiguous' | 'mismatch'
-}
-
 // 键形式 <id>#<k>：k 是该 id 在组内第几次出现（Area / Map 语境变体）
 export interface StatsAudit {
-  retained?: string[]
   enIds: number
   targetIds: number
   joined: number
@@ -54,20 +46,15 @@ export interface StatsAudit {
   mergedSameText: number
   // 跳过不印在装备上的 pseudo 组，以及网站词典不能用作译文的占位内容。
   excludedEntries: number
-  // 含字面数字（如 "per 20 Dexterity"）的词缀数；能对应的已改写成全归一化变体（literalVariant），
-  // 对应不上的保持原样并列在 literalSkipped（消费端永远匹配不上）
+  // 固定数字只作核对，不能将其改作可替换的占位符。
   literalNumber: number
   literalNumberIds: MultiPlaceholderEntry[]
-  literalVariant: number
-  literalSkipped: LiteralSkip[]
   // 国服未翻译、译文与原文字面相同的词缀条数
   untranslatedSameAsEn: number
   // 同键既有译文又有未翻译条目时，被移到末尾的未翻译条目数
   untranslatedDemoted: number
   // stat-order.json 里没有被任何输出条目消费的键
   unusedOrderKeys: string[]
-  // stat-winners.json 里没有对上任何条目的键
-  unusedWinnerKeys: string[]
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -194,12 +181,9 @@ export function buildStatsDict(input: StatsBuildInput): { dict: StatsDict; audit
     excludedEntries: countPseudoEntries(input.en),
     literalNumber: 0,
     literalNumberIds: [],
-    literalVariant: 0,
-    literalSkipped: [],
     untranslatedSameAsEn: 0,
     untranslatedDemoted: 0,
     unusedOrderKeys: [],
-    unusedWinnerKeys: [],
   }
   for (const [id, enList] of en) {
     const targetList = target.get(id)
@@ -227,7 +211,7 @@ export function buildStatsDict(input: StatsBuildInput): { dict: StatsDict; audit
       const enStripped = stripTradeSuffix(foldMultiline(occurrence.text), 'en')
       const textStripped = stripTradeSuffix(foldMultiline(targetText), input.locale)
       // 原始投影保留上游占位供扩展审计。网站缺项由翻译器保留英文并计为未命中。
-      if (!input.preserveLiteralNumbers && isStatPlaceholder(enStripped, textStripped)) {
+      if (!input.preservePlaceholders && isStatPlaceholder(enStripped, textStripped)) {
         audit.excludedEntries += 1
         continue
       }
@@ -245,16 +229,12 @@ export function buildStatsDict(input: StatsBuildInput): { dict: StatsDict; audit
             ? id
             : null
       const order = orderKey === null ? undefined : input.orderOverrides[orderKey]
-      const draft: StatEntry =
+      const entry: StatEntry =
         order === undefined
           ? { id, en: enStripped, text: textStripped }
           : { id, en: enStripped, text: textStripped, order }
-      // 字面数字改写成全归一化变体；对应不上的保持原样并记审计
-      const literal = toLiteralVariant(draft)
-      const entry =
-        !input.preserveLiteralNumbers && literal.kind === 'variant' ? literal.entry : draft
       // 同一模板键且译文相同（explicit / fractured / crafted… 分组间的同文本词缀）只留先出现的一条
-      const mergeKey = JSON.stringify([templateKey(entry.en), entry.text])
+      const mergeKey = JSON.stringify([templateKey(entry.en), entry.text, entry.order])
       if (seen.has(mergeKey)) {
         audit.mergedSameText += 1
         continue
@@ -271,62 +251,25 @@ export function buildStatsDict(input: StatsBuildInput): { dict: StatsDict; audit
         audit.multiPlaceholder += 1
         audit.multiPlaceholderIds.push({ key, en: enStripped, text: textStripped })
       }
-      if (literal.kind !== 'unchanged') {
+      if (/\d/.test(entry.en)) {
         audit.literalNumber += 1
         audit.literalNumberIds.push({ key, en: enStripped, text: textStripped })
       }
-      if (!input.preserveLiteralNumbers && literal.kind === 'variant') audit.literalVariant += 1
-      if (literal.kind === 'skipped')
-        audit.literalSkipped.push({
-          key,
-          en: enStripped,
-          text: textStripped,
-          reason: literal.reason,
-        })
       if (textStripped === enStripped) audit.untranslatedSameAsEn += 1
       entries.push(entry)
       audit.joined += 1
     }
   }
-  // 1.0.0c 跨服换号，旧装备仍有变量。严格限定新 ID 和整句，不改写当前来源。
-  const replacement = en.get(recovery.replacement.id)
-  if (
-    replacement?.length === 1 &&
-    replacement[0]?.text === recovery.replacement.en &&
-    !en.has(recovery.id) &&
-    !entries.some((row) => row.en === recovery.en)
-  ) {
-    entries.push({ id: recovery.id, en: recovery.en, text: recovery[input.locale] })
-    audit.retained = [recovery.id]
-  }
   for (const orderKey of Object.keys(input.orderOverrides)) {
     if (!usedOrderKeys.has(orderKey)) audit.unusedOrderKeys.push(orderKey)
   }
   audit.untranslatedDemoted = demoteUntranslated(entries)
-  // 仲裁同键冲突：把 winners 指定的 id 移到该模板键所有条目最前，相对顺序其余不变
-  for (const [winnerKey, winnerId] of Object.entries(input.winners)) {
-    const winnerIndex = entries.findIndex(
-      (entry) => entry.id === winnerId && templateKey(entry.en) === winnerKey,
-    )
-    if (winnerIndex === -1) {
-      audit.unusedWinnerKeys.push(winnerKey)
-      continue
-    }
-    const groupStart = entries.findIndex((entry) => templateKey(entry.en) === winnerKey)
-    if (groupStart < winnerIndex) {
-      const [winner] = entries.splice(winnerIndex, 1)
-      if (winner !== undefined) entries.splice(groupStart, 0, winner)
-    }
-  }
   return {
     dict: {
       _meta: {
         ...input.meta,
         tier: 'primary',
         count: entries.length,
-        ...(audit.retained
-          ? { retained: { source: '_overrides/recovery-stat.json', ids: audit.retained } }
-          : {}),
       },
       entries,
     },

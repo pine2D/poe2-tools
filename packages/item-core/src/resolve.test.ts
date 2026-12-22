@@ -52,12 +52,12 @@ describe('中文装备术语反向识别', () => {
       ).toBe('Value 5 — Unscalable Value')
     },
   )
-  it('仅对唯一的提高/降低配对作方向转换，保留倒序范围', () => {
+  it('反查不按反义词推导倒序范围和复合词缀', () => {
     expect(
       resolveStat('每次使用消耗的充能次数降低 22(23-21)%', [
         { id: 'charge', en: '#% increased Charges per use', text: '每次使用消耗的充能次数提高 #%' },
       ]).english,
-    ).toBe('22(23-21)% reduced Charges per use')
+    ).toBeNull()
     expect(
       resolveStat('甲降低 2，乙提高 3', [
         { id: 'complex', en: '#% increased A and #% increased B', text: '甲提高 #，乙提高 #' },

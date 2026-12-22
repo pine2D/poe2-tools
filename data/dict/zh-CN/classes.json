@@ -3,19 +3,19 @@
     "source": "_overrides/classes.json",
     "tier": "manual",
     "gameVersion": "1.0",
-    "fetchedAt": "2026-12-15",
+    "fetchedAt": "2026-12-22",
     "count": 10
   },
   "entries": {
-    "Shadow": "暗影",
-    "Duelist": "决斗者",
-    "Ranger": "游侠",
-    "Huntress": "女猎手",
-    "Warrior": "战士",
-    "Mercenary": "佣兵",
-    "Druid": "德鲁伊",
-    "Witch": "女巫",
-    "Sorceress": "魔巫",
-    "Monk": "行者"
+    "Shadow": "Shadow",
+    "Duelist": "Duelist",
+    "Ranger": "Ranger",
+    "Huntress": "Huntress",
+    "Warrior": "Warrior",
+    "Mercenary": "Mercenary",
+    "Druid": "Druid",
+    "Witch": "Witch",
+    "Sorceress": "Sorceress",
+    "Monk": "Monk"
   }
 }

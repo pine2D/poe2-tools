@@ -1,7 +1,7 @@
 {
   "locale": "zh-TW",
-  "generatedAt": "2026-12-21T14:08:42.601Z",
-  "note": "多占位符词缀清单（按变体前的英文模板统计；字面数字变体机器推导的 order 不入清单）：逐条核对中英语序，语序不同的把 key 与顺序写进 _overrides/stat-order.json",
+  "generatedAt": "2026-12-22T10:40:37.813Z",
+  "note": "含多个 # 的原始词缀：逐条核对中英语序，语序不同的把 key 与顺序写进 _overrides/stat-order.json",
   "entries": [
     {
       "key": "explicit.stat_3032590688#0",

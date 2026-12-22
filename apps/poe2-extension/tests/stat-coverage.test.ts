@@ -19,31 +19,28 @@ afterAll(async () => {
   if (folder) await rm(folder, { recursive: true, force: true })
 })
 
-it('生命回复固定值和旧数值都能显示，国服两种复制文本都能还原英文', () => {
+it('生命回复采用当前交易站的固定值，停用旧变量和旧措辞', () => {
   const en = (n: string) =>
     `Every 4 seconds, Recover 4 Life for every ${n} Life Recovery per second from Regeneration`
-  for (const n of ['0.5', '17']) {
-    const text = `每隔 4 秒，恢复中每有 ${n} 点每秒生命回复，为你回复 4 点生命`
-    expect(lexicon.resolveStat(en(n)).text).toBe(text)
-    expect(lexicon.resolveStat(text, 'toEnglish').text).toBe(en(n))
-  }
+  expect(lexicon.resolveStat(en('17')).text).toBeNull()
+  expect(
+    lexicon.resolveStat('每隔 4 秒，恢复中每有 17 点每秒生命回复，为你回复 4 点生命', 'toEnglish')
+      .text,
+  ).toBeNull()
   const fixed = '每 4 秒，生命再生每秒每恢复 0.5 点生命，就恢复 4 点生命'
+  expect(lexicon.resolveStat(en('0.5')).text).toBe(fixed)
   expect(lexicon.resolveStat(fixed, 'toEnglish').text).toBe(en('0.5'))
   expect(lexicon.resolveStat(fixed.replace('0.5', '17'), 'toEnglish').text).toBeNull()
 })
 
-it('扩展词缀来源与旧 .build 投影分离，并保留三服快照和裁决', async () => {
+it('扩展词缀保留三服来源快照并标出同文冲突', async () => {
   for (const locale of ['zh-CN', 'zh-TW']) {
     const catalog = JSON.parse(
       await readFile(path.join(root, `data/l10n/stats/${locale}.json`), 'utf8'),
     )
     expect(catalog._meta.projection).toBe('source-placeholders')
-    expect(catalog.audit.retained).toEqual(['explicit.stat_175767143'])
-    expect(catalog._meta.retained).toEqual({
-      source: '_overrides/recovery-stat.json',
-      ids: catalog.audit.retained,
-    })
-    expect(catalog.entries).toHaveLength(catalog.audit.joined + catalog.audit.retained.length)
+    expect(catalog._meta.retained).toBeUndefined()
+    expect(catalog.entries).toHaveLength(catalog.audit.joined)
     expect(catalog._meta.count).toBe(catalog.entries.length)
     // 从原始快照逐项核对排除范围，不能把正常词缀的丢失藏在总数里。
     const projected = new Set(
@@ -82,7 +79,7 @@ it('扩展词缀来源与旧 .build 投影分离，并保留三服快照和裁�
             groupMismatch: 0,
             placeholderMismatch: [],
             untranslated: 1,
-            unresolved: 0,
+            unresolved: 4,
           }
         : {
             joined: 4561,
@@ -90,23 +87,27 @@ it('扩展词缀来源与旧 .build 投影分离，并保留三服快照和裁�
             groupMismatch: 0,
             placeholderMismatch: [],
             untranslated: 7,
-            unresolved: 7,
+            unresolved: 8,
           },
     )
   }
 })
 
-it('简体有效模板均能生成译文，固定条件不会被当成同一模板的变量', () => {
+it('逐项核对简体原模板，歧义只保留候选，固定条件不能变化', () => {
   const source = terms.filter(
     (term) => term.domain === 'stat' && !term.inputOnly && !term.displayOnly,
   )
-  // 去掉三条占位和一条仅供输入的固定值，保留两条既有兼容词条。
-  expect(source).toHaveLength(4560 - 3 - 1 + 2)
+  // 去掉三条占位。
+  expect(source).toHaveLength(4559 - 3)
+  const ambiguous = new Set<string>()
   const missing: unknown[] = []
   const overmatched: string[] = []
   for (const term of source) {
     const result = lexicon.resolveStat(term.en)
-    if (result.status !== 'translated') missing.push({ en: term.en, status: result.status })
+    if (result.status === 'ambiguous') {
+      expect(result.text).toBeNull()
+      ambiguous.add(term.en)
+    } else if (result.status !== 'translated') missing.push({ en: term.en, status: result.status })
     const changed = term.en.replace(/\d+(?:\.\d+)?/, (number) => String(Number(number) + 913))
     if (
       changed !== term.en &&
@@ -114,13 +115,21 @@ it('简体有效模板均能生成译文，固定条件不会被当成同一模�
     )
       overmatched.push(term.en)
   }
+  expect(ambiguous).toEqual(
+    new Set([
+      '# to all Attributes',
+      '#% increased Spirit',
+      'Has # Charm Slot',
+      '#% increased Armour, Evasion and Energy Shield',
+    ]),
+  )
   expect(missing).toEqual([])
   expect(overmatched).toEqual([])
 }, 120_000)
 
 it('所有简繁原模板的正确反向候选仍在，歧义不能静默变成错误的唯一译文', () => {
   const source = terms.filter((term) => term.domain === 'stat' && !term.displayOnly)
-  expect(source).toHaveLength(4560 + 4562 - 3 - 3 + 2)
+  expect(source).toHaveLength(4559 + 4561 - 3 - 3)
   const failures: unknown[] = []
   const values = [13, 29, 47, 61, 83, 97, 113, 131]
   for (const term of source) {
@@ -146,15 +155,10 @@ it('所有简繁原模板的正确反向候选仍在，歧义不能静默变成�
   expect(failures).toEqual([])
 }, 120_000)
 
-it('人工展示词条独立计数，不混入官方源模板与反向覆盖分母', () => {
-  const display = terms.filter((term) => term.domain === 'stat' && term.displayOnly)
-  expect(display).toHaveLength(4)
-  for (const term of display) {
-    expect(term.inputOnly).not.toBe(true)
-    expect(term.sourceId).toBeUndefined()
-    expect(lexicon.resolveStat(term.en).text).toBe(term.zh)
-    expect(lexicon.resolveStat(term.zh, 'toEnglish').candidates).toEqual([])
-  }
+it('不混入手写展示句或无来源的变体', () => {
+  expect(
+    terms.filter((term) => term.domain === 'stat' && (term.displayOnly || !term.sourceId)),
+  ).toEqual([])
 })
 
 it.each(corpus.cases)('冻结句式：$kind', ({ en, zh }) => {

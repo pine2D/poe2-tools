@@ -258,15 +258,17 @@ it.each(['en', 'zh-CN', 'zh-TW'] as const)('%s 真词典九雕像/普通符文�
       const input = amplified ? horror(s) : s
       const exported = exportCraftItemText(catalog, input, { locale, dictionary })
       if (!exported.ok) throw Error(exported.error)
-      if (locale !== 'en' && ['Carved Majesty', 'Carved Tenacity'].includes(a.name)) {
-        expect(exported.value.text).not.toContain(
-          a.name === 'Carved Majesty' ? 'Companions gain Onslaught' : 'Life Regeneration Rate',
-        )
+      if (locale !== 'en' && a.name === 'Carved Majesty') {
+        expect(exported.value.text).not.toContain('Companions gain Onslaught')
         expect(
-          exported.value.warnings.filter((w) =>
-            /Companions gain Onslaught|Life Regeneration Rate/.test(w),
-          ),
+          exported.value.warnings.filter((w) => w.includes('Companions gain Onslaught')),
         ).toEqual([])
+      }
+      if (locale !== 'en' && a.name === 'Carved Tenacity') {
+        // 交易站仅提供 increased，不能据此生成 reduced 的本服译文。
+        const line = `Enemies you Critically Hit get ${amplified ? 160 : 100}% reduced Life Regeneration Rate for 4 seconds`
+        expect(exported.value.text).toContain(line)
+        expect(exported.value.warnings.some((w) => w.includes(line))).toBe(true)
       }
       const parsed = parseItem(exported.value.text)
       if (!parsed.ok) throw Error(parsed.error)

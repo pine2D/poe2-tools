@@ -107,7 +107,7 @@ describe('buildRows', () => {
       'translated',
       'translated',
     ])
-    expect(spanText(rows[0]?.zh ?? [])).toBe('任意魔符')
+    expect(spanText(rows[0]?.zh ?? [])).toBe('测试基底')
     expect(rows[1]).toMatchObject({ kind: 'heading', base: false })
     expect(spanText(rows[1]?.zh ?? [])).toBe('词缀优先级')
     expect(rows[1]?.kept.map(spanText)).toEqual(bilingual ? ['Stat Priority'] : [])

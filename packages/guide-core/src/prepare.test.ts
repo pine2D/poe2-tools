@@ -398,3 +398,29 @@ it('未知、部分或代码中的引用不固定为词缀译文', () => {
   )
   expect(b.statEvidence ?? []).toEqual([])
 })
+
+it('缺少本服原文的完整名称即使没有链接也原样还原，不能从局部或同名对象补译', () => {
+  const matcher = createMatcher({
+    ...dict,
+    originalNames: ['Greater Contagion', 'Contagion', 'Warrior'],
+  })
+  const b = prepareBlock(
+    { id: 'n', kind: 'paragraph', text: 'Pick Greater Contagion, then Contagion as a Warrior.' },
+    matcher,
+  )
+  expect(b.terms).toEqual([])
+  expect(b.tokens).toEqual(['Greater Contagion', 'Contagion', 'Warrior'])
+  expect(b.protectedText).toBe('Pick ⟦0⟧, then ⟦1⟧ as a ⟦2⟧.')
+  const ordinary = prepareBlock({ id: 'o', kind: 'paragraph', text: 'Build a warrior.' }, matcher)
+  expect(ordinary.tokens).toEqual([])
+})
+
+it('按原名保留首尾标点和方括号，局部命中的宝石不可拆出', () => {
+  const originalNames = ['...and I Shall Rage', 'Contagion and Ice!', '[Jewel] Socket', 'A, B...']
+  const m = createMatcher({ ...dict, originalNames })
+  for (const name of originalNames) {
+    const b = prepareBlock({ id: 'n', kind: 'paragraph', text: `Take ${name} here.` }, m)
+    expect(b.tokens).toEqual([name])
+    expect(b.terms).toEqual([])
+  }
+})

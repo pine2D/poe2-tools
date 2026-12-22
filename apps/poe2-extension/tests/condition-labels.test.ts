@@ -1,6 +1,5 @@
 import { createLexicon, type Term } from '@poe2-tools/l10n-core'
 import { afterEach, expect, it } from 'vitest'
-import aliases from '../../../data/l10n/aliases.zh-CN.json'
 import ui from '../../../data/l10n/coe-beta/ui.zh-CN.json'
 import { searchCandidates } from '../src/adapters/coe-beta/search'
 import { attachTextLayer } from '../src/content/text-layer'
@@ -31,7 +30,7 @@ it('实际词典翻译条件标签并支持空余前缀位搜索，保留原站�
   stop = attachTextLayer(document, lex)
   expect(rows[0]?.querySelector('.type')?.textContent).toBe('后缀')
   expect(rows[1]?.textContent).toBe('特殊条件空余前缀位')
-  expect(rows[2]?.textContent).toBe('精华后缀')
+  expect(rows[2]?.textContent).toBe('Essence后缀')
   expect(rows[0]?.getAttribute('search')).toBe('suffix+#% to cold resistance')
   expect(rows[1]?.getAttribute('value')).toBe('special:open-prefix')
   expect(rows[2]?.getAttribute('search')).toBe('essencesuffix+#% to cold resistance')
@@ -87,10 +86,14 @@ it('条件属性类别和路线优先级可翻译检索，不改原站筛选键�
   stop = attachTextLayer(document, lex)
   expect(document.querySelector('.links > label')?.textContent).toBe('路线优先顺序')
   expect(document.querySelector('.routeOrder .title')?.textContent).toBe('Property')
-  expect(rows.map((r) => r.textContent)).toEqual(['装备属性能量护盾', '状态腐化', '汇总属性总抗性'])
+  expect(rows.map((r) => r.textContent)).toEqual([
+    '装备属性Energy Shield',
+    '状态Corrupted',
+    '汇总属性总抗性',
+  ])
   const input = document.querySelector('input') as HTMLInputElement
   input.value = '能量护盾'
-  expect(searchCandidates(input, lex).map((c) => c.term.en)).toContain('Energy Shield')
+  expect(searchCandidates(input, lex).map((c) => c.term.en)).not.toContain('Energy Shield')
   expect(rows[0]?.getAttribute('search')).toBe('propertyenergy shield')
   stop()
   expect(document.body.innerHTML).toBe(before)
@@ -177,20 +180,7 @@ it('模拟器动态连线提示翻译并恢复，原站tooltip属性始终保留
   expect(tooltip.textContent).toBe('New link')
 })
 
-it('渎灵界面显示采用国服译名，旧称别名仍指向原英文身份', () => {
-  const en = 'Desecrated Prefix'
-  expect(ui.entries[en]).toBe('渎灵前缀')
-  const terms: Term[] = Object.entries(ui.entries).map(([en, zh]) => ({
-    id: `ui:${en}`,
-    en,
-    zh,
-    domain: 'ui',
-    source: 'manual',
-    version: 'test',
-    aliases: aliases.entries.find((entry) => entry.id === `ui:${en}`)?.aliases ?? [],
-  }))
-  const lexicon = createLexicon(terms)
-  for (const query of ['渎灵前缀', '亵渎前缀'])
-    expect(lexicon.search(query, 'ui').map((entry) => entry.term.en)).toContain(en)
-  expect(lexicon.translate(en, 'ui')).toBe('渎灵前缀')
+it('撤回的游戏名词不通过旧界面名称重新显示', () => {
+  for (const en of ['Desecrated Prefix', 'Desecrated Suffix', 'Desecrate'])
+    expect(Object.hasOwn(ui.entries, en)).toBe(false)
 })

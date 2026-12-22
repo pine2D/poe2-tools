@@ -98,6 +98,18 @@ function reader(
         ],
         details: [['Uncut Skill Gem (Level 5)', '未切割的技能宝石（等级 5）']],
         entries: [
+          ...[
+            ['Rings', '测试甲'],
+            ['Belts', '测试乙'],
+            ['Gloves', '测试丙'],
+            ['Body Armour', '测试丁'],
+          ].map(([en, zh]) => ({
+            id: `base:${en}`,
+            en: en as string,
+            zh: zh as string,
+            kind: 'base' as const,
+            tier: 'gray' as const,
+          })),
           {
             id: 'kw:waystone',
             en: 'Waystone',
@@ -578,7 +590,7 @@ it('只收紧中文与中文行内链接间的空格，保留英文、数字、�
   try {
     await vi.waitFor(() => expect(r.popup().settled).toBe(true))
     for (let i = 0; i < 2; i++) {
-      expect(p?.textContent).toBe('使用戒指获得 New Item 和腰带 DPS 加成。2 手套有用。')
+      expect(p?.textContent).toBe('使用测试甲获得 New Item 和测试乙 DPS 加成。2 测试丙有用。')
       expect(p?.querySelector('a')).toBe(link)
       r.command('toggle')
       expect(p?.outerHTML).toBe(line)
@@ -682,7 +694,7 @@ it('嵌套列表无法合句时就地翻译连接词，不把它们单独送译'
     await vi.waitFor(() => expect(document.querySelector('li li')?.textContent).toBe('继续向前。'))
     const prompts = r.bodies.map((body) => JSON.parse(body).messages[1].content).join('')
     expect(prompts).not.toMatch(/<s id="[^"]+">(?:and|or)<\/s>/)
-    expect(document.querySelector('li')?.textContent).toContain('戒指 和 腰带 或 手套')
+    expect(document.querySelector('li')?.textContent).toContain('测试甲 和 测试乙 或 测试丙')
     r.command('toggle')
     expect(document.querySelector('li')?.outerHTML).toBe(row)
   } finally {

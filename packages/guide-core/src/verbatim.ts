@@ -47,14 +47,11 @@ function searchRanges(text: string, found: Range[]) {
   }
 }
 
-// 旧边界只用于查找已保存的译文。发送和验收一律按当前完整边界处理。
-export function findVerbatim(text: string, mode: 'current' | 'legacy-cache' = 'current'): Range[] {
+export function findVerbatim(text: string): Range[] {
   const found: Range[] = []
-  if (mode === 'current') {
-    // 防御组合按原缩写保留，避免把闪避与偏转混为一谈。
-    for (const m of text.matchAll(/\b(?:AR|EV|ES)(?:\/(?:AR|EV|ES))+\b/g))
-      found.push([m.index, m.index + m[0].length])
-  }
+  // 防御组合按原缩写保留，避免把闪避与偏转混为一谈。
+  for (const m of text.matchAll(/\b(?:AR|EV|ES)(?:\/(?:AR|EV|ES))+\b/g))
+    found.push([m.index, m.index + m[0].length])
   // 仓库搜索常用普通引号和独立的布尔运算符；不要把一般叙述里的 OR 或数值百分号拆出来。
   const fragments = [...text.matchAll(STASH_FRAGMENT)]
   const search =
@@ -66,10 +63,8 @@ export function findVerbatim(text: string, mode: 'current' | 'legacy-cache' = 'c
     found.push([match.index, match.index + match[0].length])
   }
   if (search) {
-    if (mode === 'current') {
-      searchRanges(text, found)
-      for (const m of fragments) found.push([m.index, m.index + m[0].length])
-    }
+    searchRanges(text, found)
+    for (const m of fragments) found.push([m.index, m.index + m[0].length])
     for (const match of text.matchAll(/\b(?:AND|OR|NOT)\b|(?<!\d)%/g)) {
       found.push([match.index, match.index + match[0].length])
     }

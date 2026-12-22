@@ -543,7 +543,7 @@ describe('待核对边界', () => {
     const plate = container.querySelector('.pt-nameplate') as HTMLElement
     expect(plate.className).toBe('pt-nameplate pt-nameplate--collapsed pt-nameplate--shut')
     const name = plate.querySelector('.pt-nameplate__name') as HTMLElement
-    expect(name.textContent).toBe('魔符')
+    expect(name.textContent).toBe('Charm')
     expect(name.getAttribute('title')).toBe('Charm1')
     expect(plate.querySelector('.pt-nameplate__en')).toBeNull()
     const toggle = screen.getByRole('button', { name: /^备注 2 行 · 展开/ })
@@ -569,7 +569,7 @@ describe('待核对边界', () => {
     fireEvent.click(toggle)
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     openReview()
-    fireEvent.click(screen.getByRole('button', { name: '定位到 魔符 · 第 2 行' }))
+    fireEvent.click(screen.getByRole('button', { name: '定位到 Charm · 第 2 行' }))
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
     expect(document.activeElement?.id).toBe('line-inventory-slots-0-additional-text-1')
   })

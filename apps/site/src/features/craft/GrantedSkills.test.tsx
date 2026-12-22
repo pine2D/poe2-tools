@@ -135,7 +135,7 @@ it('中文带最高等级的权杖保留混合词缀，崇高、撤销和恢复�
   setup(raw)
   click('从当前装备开始')
   expect(implicit().getByText(/Grants Skill: Level 12 Test Minion.*13/)).toBeDefined()
-  expect(implicit().getByText('获得技能: 等级 12 测试召唤物（最高等级 13）')).toBeDefined()
+  expect(implicit().queryByText(/获得技能: 等级 12 测试召唤物/)).toBeNull()
   expect(screen.getByText(/角色.*加成.*未.*计算/)).toBeDefined()
   click('崇高石')
   fireEvent.click(screen.getByRole('button', { name: /Added · Test added/ }))
@@ -189,7 +189,7 @@ it('无等级技能中文导入可制作、撤销、恢复，搜索起点没有�
   expect(screen.queryByLabelText('起点技能等级 1')).toBeNull()
   click('从当前装备开始')
   expect(implicit().getByText('Grants Skill: Test Minion')).toBeDefined()
-  expect(implicit().getByText('获得技能: 测试召唤物')).toBeDefined()
+  expect(implicit().queryByText('获得技能: 测试召唤物')).toBeNull()
   expect(screen.getByText(/无等级时保留名称/)).toBeDefined()
   click('崇高石')
   fireEvent.click(screen.getByRole('button', { name: /Added · Test added/ }))
@@ -234,7 +234,7 @@ it('中文观察最高13可用完美溶剂升装备最高20，后续普通制作
   expect(screen.getByLabelText('当前装备技能结果').textContent).toContain('20')
   expect(screen.getByLabelText('当前装备技能结果').textContent).toContain('测试召唤物')
   expect(implicit().getByText('导入／起点观察')).toBeDefined()
-  expect(implicit().getByText('获得技能: 等级 12 测试召唤物（最高等级 13）')).toBeDefined()
+  expect(implicit().queryByText(/获得技能: 等级 12 测试召唤物/)).toBeNull()
 })
 
 it('指引完美溶剂面板沿用同一已核对技能译文', () => {

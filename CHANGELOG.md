@@ -3,6 +3,13 @@
 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 版本号对应仓库整体（根 `package.json`），`apps/site` 与之同步；`build-core` / `dict-builder` / `ui-theme` / `l10n-core` 是私有内部包，不单独计版本；扩展 `apps/poe2-extension` 独立计版本，更新日志见 `apps/poe2-extension/CHANGELOG.md`。
 
+## [0.15.4] - 2026-12-22
+
+### Fixed
+
+- 构筑预览保留天赋、职业和升华的英文名称。物品和宝石只显示能与对应服务器交易站核对的译名，缺少依据时可直接核对英文。
+- 构筑汉化和装备转换遇到缺少完整译文的词缀或技能说明时保留原文，避免把相反效果或不同等级的说明套到当前装备上。
+
 ## [0.15.3] - 2026-12-21
 
 ### Fixed

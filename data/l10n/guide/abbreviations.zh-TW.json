@@ -9,23 +9,23 @@
   "entries": [
     {
       "en": "ES",
-      "note": "Energy Shield，能量護盾"
+      "note": "Energy Shield"
     },
     {
       "en": "DoT",
-      "note": "Damage over Time，持續傷害"
+      "note": "Damage over Time"
     },
     {
       "en": "CI",
-      "note": "Chaos Inoculation，異靈之體"
+      "note": "Chaos Inoculation"
     },
     {
       "en": "MoM",
-      "note": "Mind over Matter，心靈昇華"
+      "note": "Mind over Matter"
     },
     {
       "en": "AoE",
-      "note": "Area of Effect，範圍效果"
+      "note": "Area of Effect"
     }
   ]
 }

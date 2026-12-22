@@ -13,7 +13,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((p) => rm(p, { recursive: true, force: true })))
 })
 
-it('CoE 按旧英文名兼容材料，国服图像冲突不借用台服或历史译名', async () => {
+it('CoE 未核实的材料名不借用台服或历史译名', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'coe-static-'))
   roots.push(dir)
   const { terms } = await buildDictionary(
@@ -24,18 +24,16 @@ it('CoE 按旧英文名兼容材料，国服图像冲突不借用台服或历史
   const cn = createLexicon(terms)
   expect(terms.filter((t) => t.domain === 'stat' && /\bDNT\b/.test(t.zh))).toEqual([])
   const tw = createLexicon(realmTerms(terms, 'zh-TW'))
-  for (const [old, next, simplified, traditional] of [
-    ['Crimson Copper', 'Sanguar Resin', '赤红之铜', '腥紅銅錠'],
-    ['Crimson Leather', 'Sanguar Thread', '赤红之革', '腥紅皮革'],
-    ['Crimson Silver', 'Sanguar Oil', '赤红之银', '腥紅銀錠'],
+  for (const [old, next, traditional] of [
+    ['Crimson Copper', 'Sanguar Resin', '腥紅銅錠'],
+    ['Crimson Leather', 'Sanguar Thread', '腥紅皮革'],
+    ['Crimson Silver', 'Sanguar Oil', '腥紅銀錠'],
   ]) {
-    expect(cn.translate(old, 'item')).toBe(simplified)
-    expect(tw.translate(old, 'item')).toBe(traditional)
+    expect(cn.translate(old, 'item')).toBeNull()
+    expect(tw.translate(old, 'item')).toBeNull()
     expect(cn.translate(next, 'item')).toBeNull()
     expect(tw.translate(next, 'item')).toBe(traditional)
-    expect(tw.search(traditional, 'item').map((x) => x.term.en)).toEqual(
-      expect.arrayContaining([old, next]),
-    )
+    expect(tw.search(traditional, 'item').map((x) => x.term.en)).toEqual([next])
   }
 })
 async function fixture() {
@@ -49,12 +47,7 @@ async function fixture() {
   const statMeta = (locale) => ({
     ...meta,
     projection: 'source-placeholders',
-    decisions: [],
     sources: ['en', locale].map((locale) => ({ locale, sha256: 'a'.repeat(64) })),
-  })
-  await put('data/l10n/stat-decisions.json', {
-    _meta: { source: 'synthetic', updatedAt: 'test' },
-    entries: { 'zh-CN': [], 'zh-TW': [] },
   })
   await put('data/l10n/coe-beta/display-stats.zh-CN.json', {
     _meta: { tier: 'manual', purpose: 'display-only', source: 'synthetic', updatedAt: 'test' },
@@ -117,10 +110,10 @@ it('构建实际可显示和检索的资源并保留独立来源哈希', async (
   const data = JSON.parse(await readFile(output, 'utf8'))
   const lex = createLexicon(data.terms)
   expect(lex.translate('Runed Focus')).toBe('符文法器')
-  expect(lex.translate('Expedition Tablet')).toBe('先祖秘藏石板')
+  expect(lex.translate('Expedition Tablet')).toBeNull()
   expect(lex.translate('+18% to Lightning Resistance')).toBe('闪电抗性 +18%')
   expect(lex.translate('Exalted Orb')).toBe('崇高石')
-  expect(lex.translate('Old Rune')).toBe('旧符文')
+  expect(lex.translate('Old Rune')).toBeNull()
   expect(data.terms.find((x) => x.en === 'Exalted Orb').source).toBe(
     'data/l10n/static-names.zh-CN.json',
   )
@@ -128,31 +121,7 @@ it('构建实际可显示和检索的资源并保留独立来源哈希', async (
   expect(data.sources.every((x) => /^[a-f0-9]{64}$/.test(x.sha256))).toBe(true)
   expect(data.terms.find((x) => x.en === 'Exalted Orb').version).toBe('unknown')
 })
-it('历史名缺少英文来源或目标语译文时拒绝打包', async () => {
-  const root = await fixture()
-  const file = path.join(root, 'data/l10n/coe-beta/legacy-static.json')
-  const output = path.join(root, 'out/dictionary.json')
-  const original = JSON.parse(await readFile(file, 'utf8'))
-  for (const mutate of [
-    (d) => {
-      d._meta.tier = 'gray'
-    },
-    (d) => {
-      d._meta.sources[0].sha256 = 'invalid'
-    },
-    (d) => {
-      d._meta.sources.shift()
-    },
-    (d) => {
-      d.entries['zh-CN']['Old Rune'] = 'Old Rune'
-    },
-  ]) {
-    const bad = structuredClone(original)
-    mutate(bad)
-    await writeFile(file, JSON.stringify(bad))
-    await expect(buildDictionary(root, output)).rejects.toThrow('历史名称')
-  }
-})
+
 it('关闭 gray 后覆盖旧产物且保留 primary/manual', async () => {
   const root = await fixture()
   const output = path.join(root, 'out/dictionary.json')
@@ -200,16 +169,14 @@ it('真实入库词典可加载，保留同一来源 ID 的不同文本形式', 
   expect(lex.translate('12% increased Gold found in Map')).toBe('地图内找到的金币数量提高 12%')
 })
 
-it('真实扩展数据保留固定条件、来源快照和显式裁决，显示与导入拒绝错误条件', async () => {
+it('真实扩展数据保留固定条件和来源快照，缺少对象身份时不默认选词', async () => {
   const outputRoot = await fixture()
   const root = path.resolve(import.meta.dirname, '../../..')
   const data = await buildDictionary(root, path.join(outputRoot, 'raw.json'))
   expect(
     data.sources.some((s) => s.path === 'data/l10n/stats/zh-CN.json' && s.snapshots?.length === 2),
   ).toBe(true)
-  expect(data.terms.some((t) => t.sourceId === 'explicit.stat_1416406066' && t.preferred)).toBe(
-    true,
-  )
+  expect(data.terms.some((t) => t.preferred)).toBe(false)
   const lex = createGameLexicon(data.terms)
   const source = 'Create a Fragment of Divinity in your Presence every 4 seconds'
   expect(lex.translate(source, 'stat')).toBe('在你的在场范围内，每 4 秒创造一个神圣碎片')
@@ -217,44 +184,36 @@ it('真实扩展数据保留固定条件、来源快照和显式裁决，显示�
   expect(lex.resolveStat('在你的在场范围内，每 999 秒创造一个神圣碎片', 'toEnglish').status).toBe(
     'unmatched',
   )
-  expect(lex.translate('20% increased Spirit', 'stat')).toBe('精魂提高 20%')
+  expect(lex.resolveStat('20% increased Spirit')).toMatchObject({ status: 'ambiguous', text: null })
+  expect(lex.resolveStat('该装备精魂提高 20%', 'toEnglish').text).toBe('20% increased Spirit')
+  expect(lex.resolveStat('精魂提高 20%', 'toEnglish').text).toBe('20% increased Spirit')
 })
 
-it('原始词缀中的全部特殊分类与渎灵名称用于菜单显示和中文检索', async () => {
+it('交易站整句和旧词缀名不拆作界面词条', async () => {
   const outputRoot = await fixture()
   const data = await buildDictionary(
     path.resolve(import.meta.dirname, '../../..'),
     path.join(outputRoot, 'labels.json'),
   )
   const lex = createGameLexicon(data.terms)
-  for (const [en, zh] of [
-    ['Marksman', '神射手'],
-    ['Decay', '腐蚀'],
-    ['Chronomancy', '塑时术师'],
-    ['Soul', '灵魂'],
-    ['Berserking', '盛怒'],
-    ['Destruction', '毁灭'],
-    ['Ulaman', '乌拉曼'],
-    ['Amanamu', '阿曼娜姆'],
-    ['Kurgal', '古加尔'],
-  ]) {
-    expect(lex.translate(en, 'ui')).toBe(zh)
-    expect(lex.search(zh, 'ui').some((c) => c.term.en === en)).toBe(true)
-  }
-  expect(lex.translate('Prefix modifier "Rotund"', 'ui')).toBe('前缀属性 "丰腴的"')
+  expect(data.terms.filter((t) => t.id.startsWith('ui-label:'))).toEqual([])
+  expect(lex.translate('Ulaman', 'ui')).toBeNull()
+  for (const en of ['Vaal Infusers', 'Spirit', 'Talisman', 'Distilled Emotions', 'Wands (Chaos)'])
+    expect(lex.translate(en, 'ui')).toBeNull()
+  expect(lex.translate('Import an item', 'ui')).toBe('导入装备')
+  expect(lex.translate('Prefix modifier "Rotund"', 'ui')).toBeNull()
 })
 
-it('实际四条人工持续伤害展示翻译独立登记，不能流入导入词典', async () => {
+it('扩展打包只接受带交易站来源的词缀，概率句不能反向合成装备', async () => {
   const root = path.resolve(import.meta.dirname, '../../..')
-  const out = await mkdtemp(path.join(tmpdir(), 'display-stats-'))
+  const out = await mkdtemp(path.join(tmpdir(), 'stat-source-'))
   roots.push(out)
-  const dict = await buildDictionary(root, path.join(out, 'dictionary.json'))
-  const terms = dict.terms.filter((t) => t.displayOnly)
-  expect(terms).toHaveLength(4)
+  const dict = await buildDictionary(root, path.join(out, 'dictionary.json'), {
+    includeTaiwan: true,
+  })
+  const terms = dict.terms.filter((t) => t.domain === 'stat')
+  expect(terms.every((t) => t.sourceId && t.source.startsWith('data/l10n/stats/'))).toBe(true)
   const lex = createGameLexicon(terms)
-  for (const t of terms) {
-    expect(t.sourceId).toBeUndefined()
-    expect(lex.translate(t.en, 'stat')).toBe(t.zh)
-    expect(lex.resolveStat(t.zh.replace('#', '12'), 'toEnglish').status).toBe('unmatched')
-  }
+  for (const line of ['17% chance to Daze on Hit', '17% chance for Attack Hits to apply Incision'])
+    expect(lex.resolveStat(line).text).toBeNull()
 })

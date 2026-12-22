@@ -62,12 +62,12 @@ function idOf(entry: unknown): string {
 
 function gemName(id: string, index: DictIndex): PreviewName {
   const hit = index.gems.get(gemKey(id))
-  return { id, en: hit?.en ?? null, text: hit?.text ?? null }
+  return { id, en: hit?.en ?? index.gemOriginals.get(gemKey(id)) ?? null, text: hit?.text ?? null }
 }
 
 function passiveName(id: string, index: DictIndex): PreviewName {
   const hit = index.passives.get(id)
-  return { id, en: hit?.en ?? null, text: hit?.text ?? null }
+  return { id, en: hit?.en ?? index.passiveOriginals.get(id) ?? null, text: hit?.text ?? null }
 }
 
 function describeSkill(entry: string | BuildSkill, index: DictIndex): PreviewSkill {

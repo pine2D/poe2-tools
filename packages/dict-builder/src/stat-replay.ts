@@ -2,7 +2,7 @@ import type { StatEntry } from '@poe2-tools/build-core'
 import { createGameLexicon } from '@poe2-tools/l10n-core'
 import { guideStatEntries } from './stat-signature.mjs'
 
-// 按攻略实际投影回放，不套用仅 CoE 页面使用的 preferred 裁决。
+// 按攻略实际投影回放，保留同名异译的候选。
 function matcher(entries: readonly StatEntry[]) {
   return createGameLexicon(
     guideStatEntries(entries).map(({ id, en, text, order }, i) => ({

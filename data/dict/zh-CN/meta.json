@@ -2,7 +2,7 @@
   "locale": "zh-CN",
   "gameVersion": "1.0",
   "leagueName": "瓦尔克拉斯征服者",
-  "builtAt": "2026-12-22T03:25:47.835Z",
+  "builtAt": "2026-12-22T10:40:37.813Z",
   "sources": [
     {
       "name": "trade2-en-stats",
@@ -49,8 +49,8 @@
     {
       "name": "trade2-en-items",
       "url": "https://www.pathofexile.com/api/trade2/data/items",
-      "sha256": "915039703e847e961976af9000eea26d6c9b8c4e7a59d325ab42895aa977d763",
-      "fetchedAt": "2026-12-21T14:08:52.203Z",
+      "sha256": "46953d58d5724a843c0c7046ef10372d1ce27d44c59cbf36f9559d6bd8f52d84",
+      "fetchedAt": "2026-12-22T09:48:14.256Z",
       "fromCache": true
     },
     {
@@ -303,6 +303,13 @@
       "url": "https://poe2db.tw/us/Wands",
       "sha256": "f284f93ee4d757171b2ddc87b55e8c7fdcf023820f502662e74130f5f0341dcd",
       "fetchedAt": "2026-12-21T14:09:49.176Z",
+      "fromCache": true
+    },
+    {
+      "name": "trade2-zh-CN-items",
+      "url": "https://poe.game.qq.com/api/trade2/data/items",
+      "sha256": "f9caa038a4ce02fe28bcc6350485f804ae4df260d15a3d0aa12accd1e660f172",
+      "fetchedAt": "2026-12-22T09:48:14.815Z",
       "fromCache": true
     },
     {
@@ -566,11 +573,11 @@
     }
   ],
   "counts": {
-    "stats": 4554,
-    "passives": 4842,
-    "gems": 1350,
-    "bases": 1771,
-    "uniques": 511,
+    "stats": 4556,
+    "passives": 0,
+    "gems": 879,
+    "bases": 1652,
+    "uniques": 491,
     "ascendancies": 27,
     "classes": 10,
     "inventories": 14
@@ -579,7 +586,7 @@
     "stats": {
       "enIds": 9407,
       "targetIds": 8755,
-      "joined": 4553,
+      "joined": 4556,
       "missingInTarget": 700,
       "groupMismatch": 0,
       "placeholderMismatch": [],
@@ -601,48 +608,38 @@
         "explicit.forgemarked|9#0",
         "explicit.forgemarked|6#0"
       ],
-      "mergedSameText": 4227,
+      "mergedSameText": 4224,
       "excludedEntries": 39,
-      "literalNumber": 216,
-      "literalVariant": 212,
+      "literalNumber": 218,
       "untranslatedSameAsEn": 0,
       "untranslatedDemoted": 0,
-      "unusedOrderKeys": [],
-      "unusedWinnerKeys": [],
-      "retained": [
-        "explicit.stat_175767143"
-      ]
+      "unusedOrderKeys": []
     },
     "passives": {
       "repoeNodes": 5615,
-      "joined": 4842,
+      "joined": 0,
       "missingInTree": 22,
       "idMismatch": 97,
       "emptyName": 1,
       "duplicateId": 0,
       "dntSkipped": 74,
-      "fromManual": 3408,
-      "fromList": 407,
-      "fromNodes": 69,
-      "fromTrade": 958,
-      "untranslated": 579
+      "untranslated": 5421
     },
     "gems": {
-      "candidates": 1395,
-      "joined": 1350,
-      "missingInEn": 45,
+      "candidates": 1350,
+      "joined": 879,
+      "missingInEn": 0,
       "enMismatch": [],
       "missingInTarget": 0,
       "sameAsEn": 0,
       "repoeGems": 1492,
       "noBaseItem": 0,
-      "skippedPlaceholder": 97,
-      "duplicateKey": 0
+      "skippedPlaceholder": 142
     },
     "items": {
       "bases": {
         "candidates": 1772,
-        "joined": 1771,
+        "joined": 1652,
         "missingInEn": 1,
         "enMismatch": [],
         "missingInTarget": 0,
@@ -650,7 +647,7 @@
       },
       "uniques": {
         "candidates": 524,
-        "joined": 511,
+        "joined": 491,
         "missingInEn": 13,
         "enMismatch": [],
         "missingInTarget": 0,
@@ -658,25 +655,20 @@
       }
     },
     "problems": {
-      "total": 5,
+      "total": 4,
       "byTable": {
-        "stats": 5
+        "stats": 4
       },
       "sample": [
         {
           "table": "stats",
           "key": "#% increased spirit",
-          "problem": "与 explicit.stat_1416406066 键冲突"
+          "problem": "与 explicit.stat_3984865854 键冲突"
         },
         {
           "table": "stats",
           "key": "has # charm slot",
-          "problem": "与 explicit.stat_1416292992 键冲突"
-        },
-        {
-          "table": "stats",
-          "key": "#% of armour also applies to lightning damage",
-          "problem": "与 rune.stat_2200571612 键冲突"
+          "problem": "与 explicit.stat_2582079000 键冲突"
         },
         {
           "table": "stats",
@@ -695,19 +687,17 @@
     "synthetic": {
       "files": 3,
       "modCandidates": 21,
-      "modTranslated": 21,
-      "rate": 1,
+      "modTranslated": 19,
+      "rate": 0.9047619047619048,
       "namesTranslated": 7
     },
     "local": {
       "files": 13,
       "modCandidates": 284,
-      "modTranslated": 284,
-      "rate": 1,
+      "modTranslated": 278,
+      "rate": 0.9788732394366197,
       "namesTranslated": 160
     }
   },
-  "warnings": [
-    "国服天赋树缺少中文，按天赋编号和英文核对官方配置词缀，未命中保留英文"
-  ]
+  "warnings": []
 }

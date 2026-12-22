@@ -24,8 +24,6 @@ const expected = {
     base: '亚麻腰带',
     title: '词缀优先级',
     charm: '咒符栏 (1-3)',
-    hasCharm: '具有 (1-3) 个咒符栏',
-    hasCharmId: 'explicit.stat_1416292992',
     single: '咒符栏 1',
     plural: '咒符栏 2',
     life: '+(14-28) 生命上限',
@@ -36,8 +34,6 @@ const expected = {
     base: '麻布腰帶',
     title: '詞綴優先順序',
     charm: '(1-3)護符欄位',
-    hasCharm: '有(1-3)個護符欄位',
-    hasCharmId: 'explicit.stat_1416292992',
     single: '1護符欄位',
     plural: '2護符欄位',
     life: '+(14-28)最大生命',
@@ -57,18 +53,18 @@ describe.each(['zh-CN', 'zh-TW'] as const)('公开导出格式的自造 .build�
   const index = loadIndex(locale)
   const zh = expected[locale]
 
-  it('CLI 自测的 Has 写法和不带 Has 的自造词缀分别命中当地词典中的完整 ID', () => {
+  it('带 Has 的模板有冲突时保留英文，独立无冲突的词缀仍翻译', () => {
     const note = `<silver>{Linen Belt}\n\n<grey>{Stat Priority\n${divider}\n1. Has (1-3) Charm Slots\n2. (1-3) Charm Slots\n3. +(14-28) to maximum Life}`
     const { build, report } = translateBuild(gear(note), index)
     expect(build).toEqual(
       gear(
-        `<silver>{${zh.base}}\n\n<grey>{${zh.title}\n${divider}\n1. ${zh.hasCharm}\n2. ${zh.charm}\n3. ${zh.life}}`,
+        `<silver>{${zh.base}}\n\n<grey>{${zh.title}\n${divider}\n1. Has (1-3) Charm Slots\n2. ${zh.charm}\n3. ${zh.life}}`,
       ),
     )
     expect(
       report.fields[0]?.lines.filter((line) => line.kind === 'mod').map((line) => line.statId),
-    ).toEqual([zh.hasCharmId, 'explicit.stat_554899692', 'explicit.stat_3299347043'])
-    expect(report.modTranslated).toBe(3)
+    ).toEqual([null, 'explicit.stat_554899692', 'explicit.stat_3299347043'])
+    expect(report.modTranslated).toBe(2)
     expect(report.modCandidates).toBe(3)
   })
 

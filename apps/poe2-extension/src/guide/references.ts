@@ -50,27 +50,3 @@ function addReference(b: PreparedBlock, term: TermSpan, start: number, en: strin
   b.terms.sort((a, b) => a.start - b.start)
   return true
 }
-
-// Standard 也是普通形容词，仅承接本段已经确认的联盟名，不借用标题或旁文。
-export function confirmLeague(b: PreparedBlock) {
-  const league = b.terms.find(
-    (t) => t.entryId === 'kw:mode-standard-league' && t.status === 'confirmed',
-  )
-  if (!league || b.terms.some((t) => t.entryId === 'kw:mode-standard-mode')) return
-  // 每段只有一份术语表。其余同形词也必须都指联盟，否则只保留完整名称。
-  const starts: number[] = []
-  for (const { index, 0: word } of b.source.matchAll(/\bstandard\b/gi)) {
-    if (b.terms.some((t) => t.entryId === league.entryId && t.start === index)) continue
-    if (b.protectedRanges.some(([a, z]) => a <= index && index < z)) continue
-    if (
-      word !== 'Standard' ||
-      !/\b(?:in|to|on|play|playing)[ \t]+$/i.test(b.source.slice(0, index)) ||
-      !/^(?:\s*(?:[.,;:!?)]|$)|\s+(?:if|when|after|and|or|instead|again)\b)/.test(
-        b.source.slice(index + word.length),
-      )
-    )
-      return
-    starts.push(index)
-  }
-  for (const start of starts) addReference(b, league, start, 'Standard')
-}

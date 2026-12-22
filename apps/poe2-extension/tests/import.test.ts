@@ -211,8 +211,26 @@ const fixtures = readdirSync(folder).filter((name) => name.endsWith('-zh-CN.txt'
 it.each(fixtures)('既有样本保留分组与数值：%s', (name) => {
   const original = readFileSync(`${folder}/${name}`, 'utf8')
   const result = prepareImport(original, dictionary)
-  expect(result.issues).toEqual([])
-  expect(result.ready).toBe(true)
+  if (name.startsWith('jade-amulet-')) {
+    // 这组自造样本的类别没有本服实物文本作证。其余行仍须全部识别。
+    expect(result.issues).toEqual([
+      { line: null, kind: 'unsupported', message: '无法确认物品类别，请核对后填写英文类别名。' },
+    ])
+    expect(result.ready).toBe(false)
+    expect(result.english).toContain('Item Class: 项链')
+    const confirmed = prepareImport(
+      original.replace(/^物品类别: .+/u, '物品类别: Amulets'),
+      dictionary,
+    )
+    expect(confirmed.issues).toEqual([])
+    expect(confirmed.ready).toBe(true)
+    expect(confirmed.english).toBe(
+      result.english.replace('Item Class: 项链', 'Item Class: Amulets'),
+    )
+  } else {
+    expect(result.issues).toEqual([])
+    expect(result.ready).toBe(true)
+  }
   expect(result.original).toBe(original)
   // 0.4.0 核对清单：既有样本全部识别（已识别 Y / Y 行）
   expect(result.comparisonOnly).toBe(false)

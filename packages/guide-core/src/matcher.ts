@@ -6,11 +6,11 @@ import type { AbbrSpan, GuideDictionary, GuideEntry, Range, TermSpan, TermStatus
 export interface MatchContext {
   entities?: readonly Range[]
   emphasis?: readonly Range[]
-  excludeIdPrefix?: string
 }
 
 export interface Matcher {
   find(text: string, ctx?: MatchContext): TermSpan[]
+  originals(text: string): Range[]
   abbreviations(text: string): AbbrSpan[]
 }
 
@@ -46,23 +46,36 @@ const isManual = (e: GuideEntry) =>
 const within = (ranges: readonly Range[] | undefined, start: number, end: number) =>
   !!ranges?.some(([a, b]) => a <= start && end <= b)
 
-// 有些节点标题会截断属性短语，或在译名中补入保留效能、消耗转换等节点特有含义。
-// 正文只在站点明确标注完整实体时采用这些标题。独立控件仍查完整词库。
-const entityOnlyPassives = new Set([
-  'Damage',
-  'Reduced Mana',
-  'Reduced Spirit',
-  'Companion Reservation',
-  'Life Spell Costs',
-])
-
 export function createMatcher(dict: GuideDictionary): Matcher {
   const index = new Map<string, Hit[]>()
+  // 英文索引只用于原样保留，不生成别名。按首词限缩候选，避免每段遍历整张表。
+  const originals = new Map<
+    string,
+    { name: string; prefix: number; suffix: number; length: number }[]
+  >()
+  for (const name of dict.originalNames ?? []) {
+    const list = words(name)
+    const first = list[0],
+      last = list.at(-1)
+    if (!first || !last) continue
+    const key = normalizeName(first.text)
+    const bucket = originals.get(key) ?? []
+    bucket.push({
+      name: normalizeName(name),
+      prefix: first.start,
+      suffix: name.length - last.end,
+      length: list.length,
+    })
+    originals.set(key, bucket)
+  }
   let maxWords = 1
   for (const entry of dict.entries) {
     for (const name of [entry.en, ...(entry.aliasesEn ?? [])]) {
-      // 章节专名只认原名，不派生动词和复数。
-      const forms = entry.kind === 'quest' ? [{ form: name, derived: false }] : inflect(name)
+      // 章节和天赋专名只认原名，不派生动词和复数。
+      const forms =
+        entry.kind === 'quest' || entry.kind === 'passive'
+          ? [{ form: name, derived: false }]
+          : inflect(name)
       for (const { form, derived } of forms) {
         const key = normalizeName(form)
         if (!key) continue
@@ -77,7 +90,7 @@ export function createMatcher(dict: GuideDictionary): Matcher {
   }
 
   // 先按原样查；查不到且末词带所有格 's 时，去掉后缀再查，命中范围不含后缀
-  const lookupAll = (text: string, start: number, end: number) => {
+  const lookup = (text: string, start: number, end: number) => {
     const key = normalizeName(text.slice(start, end))
     const list = index.get(key)
     if (list) return { list, end }
@@ -180,16 +193,6 @@ export function createMatcher(dict: GuideDictionary): Matcher {
 
   return {
     find(text, ctx) {
-      // 查旧译文时在同一索引里忽略后加的整词。继续查短词，保留当时的词条和优先级。
-      const prefix = ctx?.excludeIdPrefix
-      const lookup = !prefix
-        ? lookupAll
-        : (text: string, start: number, end: number) => {
-            const hit = lookupAll(text, start, end)
-            if (!hit) return null
-            const list = hit.list.filter(({ entry }) => !entry.id.startsWith(prefix))
-            return list.length ? { list, end: hit.end } : null
-          }
       const ws = words(text)
       const spans: TermSpan[] = []
       let i = 0
@@ -201,13 +204,14 @@ export function createMatcher(dict: GuideDictionary): Matcher {
           const last = ws[i + n - 1] as Word
           const hit = lookup(text, first.start, last.end)
           if (!hit) continue
-          if (
-            hit.list.every(
-              ({ entry }) => entry.kind === 'passive' && entityOnlyPassives.has(entry.en),
-            ) &&
-            !ctx?.entities?.some(([start, end]) => start === first.start && end === hit.end)
+          // 天赋名称常与普通短语重合。只有明确的完整实体可使用该类候选。
+          const marked = ctx?.entities?.some(
+            ([start, end]) => start === first.start && end === hit.end,
           )
-            continue
+          const eligible = marked
+            ? hit.list
+            : hit.list.filter(({ entry }) => entry.kind !== 'passive')
+          if (!eligible.length) continue
           const a = ws[i + 1]
           const b = ws[i + 2]
           const unknownTitleTail =
@@ -221,7 +225,7 @@ export function createMatcher(dict: GuideDictionary): Matcher {
             !lookup(text, b.start, b.end) &&
             !lookup(text, a.start, b.end)
           spans.push(
-            resolve(hit.list, text, first.start, hit.end, ws[i + n], unknownTitleTail, ctx),
+            resolve(eligible, text, first.start, hit.end, ws[i + n], unknownTitleTail, ctx),
           )
           step = n
           break
@@ -242,6 +246,28 @@ export function createMatcher(dict: GuideDictionary): Matcher {
         spans.push(exact)
       }
       return spans.sort((a, b) => a.start - b.start)
+    },
+    originals(text) {
+      const spans: Range[] = []
+      if (!originals.size) return spans
+      const tokens = words(text)
+      for (const [i, token] of tokens.entries()) {
+        const names = originals.get(normalizeName(token.text))
+        if (!names) continue
+        for (const entry of names) {
+          const last = tokens[i + entry.length - 1]
+          if (!last || (!entry.prefix && !/^[A-Z]/.test(token.text))) continue
+          const start = token.start - entry.prefix,
+            end = last.end + entry.suffix
+          if (
+            start >= 0 &&
+            end <= text.length &&
+            normalizeName(text.slice(start, end)) === entry.name
+          )
+            spans.push([start, end])
+        }
+      }
+      return spans
     },
     abbreviations(text) {
       const out: AbbrSpan[] = []

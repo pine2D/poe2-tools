@@ -1,7 +1,7 @@
 {
   "locale": "zh-TW",
-  "generatedAt": "2026-12-21T14:08:42.601Z",
-  "note": "含字面数字的词缀：entries 是全部（变体前原文）；skipped 是无法对应（text 缺该数字或同一数字在 en 里重复）而保持原样、运行期永远匹配不上的条目",
+  "generatedAt": "2026-12-22T10:40:37.813Z",
+  "note": "含固定数字的原始词缀。只有 # 可以填入数值。",
   "entries": [
     {
       "key": "explicit.stat_434750362#0",
@@ -919,6 +919,11 @@
       "text": "過去6秒內你每使用一次需求榮耀的技能，+#最大盛怒，最多5次"
     },
     {
+      "key": "explicit.stat_2241560081#0",
+      "en": "#% increased Attack Speed per 25 Dexterity",
+      "text": "每25點敏捷，增加#%攻擊速度"
+    },
+    {
       "key": "explicit.stat_3076483222|56025#0",
       "en": "Sacrifice up to 3 Perfect Chaos Orbs to receive double on Trial completion",
       "text": "獻祭最多3 顆完美混沌石，以在完成試煉時獲得兩倍獎勵"
@@ -1067,68 +1072,6 @@
       "key": "sanctum.stat_4191312223#0",
       "en": "Maximum Honour is 1",
       "text": "最大榮譽為1"
-    }
-  ],
-  "skipped": [
-    {
-      "key": "explicit.stat_796381300#0",
-      "en": "Gain 0% to #% increased Movement Speed at random when Hit, until Hit again",
-      "text": "擊中時隨機獲得#%的移動速度加成，直到再次擊中",
-      "reason": "mismatch"
-    },
-    {
-      "key": "explicit.stat_1910039112#0",
-      "en": "Every 3 seconds during Effect, deal #% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres",
-      "text": "在效果期間內每3秒，對3公尺內的敵人造成等同於在該秒數內所消耗魔力#%的混沌傷害",
-      "reason": "ambiguous"
-    },
-    {
-      "key": "explicit.stat_2262081212#0",
-      "en": "Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration",
-      "text": "Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration",
-      "reason": "ambiguous"
-    },
-    {
-      "key": "explicit.stat_1291132817#0",
-      "en": "+1 to Armour per Strength",
-      "text": "每1力量+1護甲值",
-      "reason": "mismatch"
-    },
-    {
-      "key": "explicit.stat_2879778895#0",
-      "en": "Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds",
-      "text": "每10秒，獲得1種隨機非傷害型神殿增益效果，持續20秒",
-      "reason": "mismatch"
-    },
-    {
-      "key": "explicit.stat_207478342#0",
-      "en": "Recover #% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage",
-      "text": "當你於滿盛怒時戰吼時，會於4秒內根據每1最大盛怒恢復#%最大生命",
-      "reason": "mismatch"
-    },
-    {
-      "key": "explicit.stat_343703314#0",
-      "en": "Gain 1 Runefather's Boast per Power of targets affected by Runefather's Challenge you kill",
-      "text": "擊殺受到符文之父的挑戰影響的目標時，獲得等同於其強度的符文之父的自誇",
-      "reason": "mismatch"
-    },
-    {
-      "key": "explicit.stat_4128965096#0",
-      "en": "Gain 1 Explosive Rhythm every # time you use a Grenade Skill Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds",
-      "text": "每使用擲彈技能#次獲得1層炸裂節奏擁有10層時移除所有炸裂節奏並獲得炸裂狂熱，持續10秒",
-      "reason": "ambiguous"
-    },
-    {
-      "key": "explicit.stat_619764700#0",
-      "en": "When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50% That Spell deals #% more Chaos Damage over Time per Flask Charge removed this way",
-      "text": "當你施放法術時，將一個當前充能大於50%最大充能量的魔力藥劑充能設為50% 該法術會根據每1以此方式移除的藥劑充能，而造成#%更多混沌持續傷害",
-      "reason": "ambiguous"
-    },
-    {
-      "key": "rune.stat_3863682550#0",
-      "en": "Gain Guard equal to #% of maximum Life for 4 seconds on taking Savage Hit",
-      "text": "承受殘暴打擊獲得等同於#%最大生命的守護",
-      "reason": "mismatch"
     }
   ]
 }

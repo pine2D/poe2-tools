@@ -1,7 +1,7 @@
 {
   "locale": "zh-CN",
-  "generatedAt": "2026-12-22T03:25:47.835Z",
-  "note": "含字面数字的词缀：entries 是全部（变体前原文）；skipped 是无法对应（text 缺该数字或同一数字在 en 里重复）而保持原样、运行期永远匹配不上的条目",
+  "generatedAt": "2026-12-22T10:40:37.813Z",
+  "note": "含固定数字的原始词缀。只有 # 可以填入数值。",
   "entries": [
     {
       "key": "explicit.stat_434750362#0",
@@ -32,6 +32,11 @@
       "key": "explicit.stat_3111921451#0",
       "en": "Adds # to # Lightning Damage to Attacks per 20 Intelligence",
       "text": "每 20 智慧使攻击的附加 # - # 闪电伤害"
+    },
+    {
+      "key": "explicit.stat_720908147#0",
+      "en": "#% increased Attack Speed per 20 Dexterity",
+      "text": "每 20 敏捷使攻击速度提高 #%"
     },
     {
       "key": "explicit.stat_796381300#0",
@@ -1054,6 +1059,11 @@
       "text": "每 10 点符文结界上限使偏转值 +#"
     },
     {
+      "key": "rune.stat_2621116283#0",
+      "en": "Gain #% of damage as Fire damage per 2% Chance to Block",
+      "text": "每 2% 格挡几率获得相当于伤害 #% 的火焰伤害"
+    },
+    {
       "key": "rune.stat_293832783#0",
       "en": "When you stop Sprinting, gain Guard equal to #% of maximum Life per second spent Sprinting, up to a maximum of 20%, for 4 seconds",
       "text": "停止冲刺时，每冲刺了一秒，获得等同于生命上限 #% 的防卫，最多获得 20%，持续 4 秒"
@@ -1082,32 +1092,6 @@
       "key": "sanctum.stat_4191312223#0",
       "en": "Maximum Honour is 1",
       "text": "荣誉上限为 1"
-    }
-  ],
-  "skipped": [
-    {
-      "key": "explicit.stat_1910039112#0",
-      "en": "Every 3 seconds during Effect, deal #% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres",
-      "text": "生效期间每过 3 秒，对 3 米内的敌人造成这几秒内消耗魔力的 #% 的混沌伤害",
-      "reason": "ambiguous"
-    },
-    {
-      "key": "explicit.stat_2262081212#0",
-      "en": "Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration",
-      "text": "每 4 秒，生命再生每秒每恢复 0.5 点生命，就恢复 4 点生命",
-      "reason": "ambiguous"
-    },
-    {
-      "key": "explicit.stat_4128965096#0",
-      "en": "Gain 1 Explosive Rhythm every # time you use a Grenade Skill Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds",
-      "text": "每使用 # 次榴弹技能，获得 1 层爆破韵律达到 10 层时，移除所有爆破韵律并获得持续 10 秒的爆破热忱",
-      "reason": "ambiguous"
-    },
-    {
-      "key": "explicit.stat_619764700#0",
-      "en": "When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50% That Spell deals #% more Chaos Damage over Time per Flask Charge removed this way",
-      "text": "你施放法术时，将剩余充能超过 50% 的魔力药剂的充能设为 50% 以此方式每移除一点药剂充能，该法术造成的混沌持续伤害总增 #%",
-      "reason": "ambiguous"
     }
   ]
 }

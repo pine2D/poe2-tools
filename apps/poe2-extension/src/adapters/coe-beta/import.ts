@@ -149,7 +149,7 @@ export function prepareImport(original: string, terms: readonly Term[]): Prepare
       'policy',
     )
   const warnings: string[] = []
-  const { english, fields, ambiguousClass } = completeItemFields(item, inspection, terms)
+  const { english, fields, ambiguousClass } = completeItemFields(item, inspection)
   if (!inspection.base.english)
     add(
       inspection.base.candidates.length
@@ -160,7 +160,8 @@ export function prepareImport(original: string, terms: readonly Term[]): Prepare
     )
   if (ambiguousClass)
     add('物品类别存在跨服译名歧义，原文已保留。请确认实际类别后使用英文类别名。', null, 'ambiguous')
-  else if (/^Item Class: .*\p{Script=Han}/u.test(english)) add('物品类别尚未翻译。')
+  else if (/^Item Class: .*\p{Script=Han}/u.test(english))
+    add('无法确认物品类别，请核对后填写英文类别名。')
   for (const diagnostic of item.diagnostics)
     if (
       !(diagnostic.code === 'unknown-line' && diagnostic.line !== null && fields[diagnostic.line])

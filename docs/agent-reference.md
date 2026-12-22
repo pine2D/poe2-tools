@@ -58,13 +58,13 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
 - `packages/l10n-core/`：扩展的术语匹配核心，纯 TypeScript、无 DOM、无 Chrome API；扩展运行时与打包校验共用。
 - `packages/guide-core/`：攻略翻译核心，纯 TypeScript、无 DOM：文档契约、正文术语识别、修饰词、占位保护、提示词、流式拆分、译后核对、缓存键。
 - `data/equipment/signatures.json` 存放首页多行词缀与 Serle 校验、配装盘双手基底与传奇名称，以及扩展手工前后缀的身份。更新双服物品词典后用 `pnpm dict:equipment` 重新核对来源，再用 `pnpm dict:format` 格式化。旧版 `data/craft/catalog.json` 只服务归档工坊。
-- `data/l10n/`：扩展专用数据——`coe-beta/ui.zh-CN.json`（manual 界面译文）、`aliases.zh-CN.json`（manual 别名）、`coe-beta/tablets.zh-CN.json`（gray 石板名）；构建扩展时与 `data/dict/zh-CN/items.json`和独立 `data/l10n/stats/` 两服原始词缀一起裁剪进 `assets/dictionary.json`。`guide/terms.zh-CN.json`（manual 攻略术语表）、`guide/abbreviations.zh-CN.json`（manual 简称表）与 `data/dict/zh-CN/gems.json`、`passives.json`、`items.json`、`data/dict/_overrides/ascendancies.json`、`classes.json` 一起生成 `assets/guide-dictionary.json`。
+- `data/l10n/` 收录扩展的交易站静态名称、词缀、攻略术语和 CoE 操作文案。历史名称、第三方任务与人物候选、词缀名和石板补表均不参与当前打包。各表实际用途见 `docs/data-sources.md`。
 - `data/dict/<locale>/`：生成的词典，入库并标注 generated；按表分文件（`stats.json`、`passives.json`、
   `gems.json`、`items.json`、`ascendancies.json`、`classes.json`、`inventories.json`），来源等级记在每张表的
   `_meta.tier`，灰区表可整体删除而不影响 primary 表；`meta.json` 记录各服版本、来源哈希、审计计数与覆盖率
   基线；`_review/` 是待人工复核清单。
-- `data/dict/_overrides/`：手工三语表（升华、职业、槽位）与配置（`versions.json` 各服版本、
-  `stat-order.json` 占位符顺序、`stat-winners.json` 同键冲突取舍）。改这里 → 重跑 `pnpm dict:build`。
+- `data/dict/_overrides/`：英文身份表（升华、职业、槽位）与配置（`versions.json` 各服版本、
+  `stat-order.json` 占位符顺序）。仅按文字查找时有歧义便保留原文。改这里 → 重跑 `pnpm dict:build`。
 - `data/fixtures/synthetic/`：自造的最小 `.build` 样本，入库。`data/fixtures/local/`：第三方
   导出的真实样本，只在本地，永不提交。
 - `docs/build-format.md`：`.build` 格式速查与本仓库的翻译字段清单（权威来源：GGG 开发者文档

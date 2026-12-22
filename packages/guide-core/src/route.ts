@@ -6,7 +6,7 @@ export interface StatEvidence {
   source: string
   version: string
   sourceId?: string
-  path: 'source' | 'polarity' | 'alias'
+  path: 'source' | 'alias'
 }
 export interface StatResult {
   status: 'translated' | 'unmatched' | 'ambiguous' | 'source-untranslated'

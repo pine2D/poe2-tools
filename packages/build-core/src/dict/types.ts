@@ -31,6 +31,7 @@ export interface ItemsDict {
   _meta: DictMeta
   bases: Record<string, string>
   uniques: Record<string, string>
+  originals?: string[]
 }
 
 export interface NamedEntry {
@@ -42,6 +43,8 @@ export interface NamedEntry {
 export interface NamedDict {
   _meta: DictMeta
   entries: Record<string, NamedEntry>
+  // 只供预览和同名消歧，不作为译文。
+  originals?: Record<string, string>
 }
 
 // 升华代号 → 显示名；inventory_id → 槽位名

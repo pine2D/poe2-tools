@@ -10,7 +10,7 @@ const dict: GuideDictionary = {
   hash: 'h',
   entries: [
     { id: 'gem:C', en: 'Contagion', zh: '瘟疫', kind: 'gem', tier: 'gray' },
-    { id: 'p:U', en: 'Unbreakable', zh: '坚韧', kind: 'passive', tier: 'gray' },
+    { id: 'u:U', en: 'Unbreakable', zh: '坚韧', kind: 'unique', tier: 'gray' },
     { id: 'g:U', en: 'Unbreakable', zh: '不摧', kind: 'gem', tier: 'gray' },
     { id: 'p:L', en: 'Life', zh: '生命', kind: 'passive', tier: 'gray' },
   ],
@@ -141,7 +141,7 @@ it.each([false, true])('跨段同词形保留各段候选，不受段落顺序�
     ...dict,
     entries: [
       { id: 'g:S', en: 'Sunder', zh: '大地震击', kind: 'gem', tier: 'gray' },
-      { id: 'p:S', en: 'Sundering', zh: '断离', kind: 'passive', tier: 'gray' },
+      { id: 'u:S', en: 'Sundering', zh: '断离', kind: 'unique', tier: 'gray' },
     ],
   })
   const blocks = ['Allocate Sundering.', 'Use Sundering Support.'].map((text, i) =>

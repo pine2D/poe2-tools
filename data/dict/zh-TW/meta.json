@@ -2,7 +2,7 @@
   "locale": "zh-TW",
   "gameVersion": "1.0",
   "leagueName": "瓦爾克拉斯征服者",
-  "builtAt": "2026-12-22T07:04:30.270Z",
+  "builtAt": "2026-12-22T10:40:37.813Z",
   "sources": [
     {
       "name": "trade2-en-stats",
@@ -49,8 +49,8 @@
     {
       "name": "trade2-en-items",
       "url": "https://www.pathofexile.com/api/trade2/data/items",
-      "sha256": "915039703e847e961976af9000eea26d6c9b8c4e7a59d325ab42895aa977d763",
-      "fetchedAt": "2026-12-21T14:08:52.203Z",
+      "sha256": "46953d58d5724a843c0c7046ef10372d1ce27d44c59cbf36f9559d6bd8f52d84",
+      "fetchedAt": "2026-12-22T09:48:14.256Z",
       "fromCache": true
     },
     {
@@ -303,6 +303,13 @@
       "url": "https://poe2db.tw/us/Wands",
       "sha256": "f284f93ee4d757171b2ddc87b55e8c7fdcf023820f502662e74130f5f0341dcd",
       "fetchedAt": "2026-12-21T14:09:49.176Z",
+      "fromCache": true
+    },
+    {
+      "name": "trade2-zh-TW-items",
+      "url": "https://pathofexile.tw/api/trade2/data/items",
+      "sha256": "9be591f02f15936ec069655a3e39d645f6445cd4216b8861393e325745db8b77",
+      "fetchedAt": "2026-12-22T09:48:17.493Z",
       "fromCache": true
     },
     {
@@ -566,11 +573,11 @@
     }
   ],
   "counts": {
-    "stats": 4557,
-    "passives": 5421,
-    "gems": 1350,
-    "bases": 1771,
-    "uniques": 511,
+    "stats": 4558,
+    "passives": 0,
+    "gems": 1004,
+    "bases": 1709,
+    "uniques": 488,
     "ascendancies": 27,
     "classes": 10,
     "inventories": 14
@@ -579,7 +586,7 @@
     "stats": {
       "enIds": 9407,
       "targetIds": 6999,
-      "joined": 4556,
+      "joined": 4558,
       "missingInTarget": 2409,
       "groupMismatch": 0,
       "placeholderMismatch": [],
@@ -600,55 +607,49 @@
         "explicit.forgemarked|9#0",
         "explicit.forgemarked|6#0"
       ],
-      "mergedSameText": 2517,
+      "mergedSameText": 2515,
       "excludedEntries": 39,
-      "literalNumber": 213,
-      "literalVariant": 203,
+      "literalNumber": 214,
       "untranslatedSameAsEn": 6,
       "untranslatedDemoted": 0,
-      "unusedOrderKeys": [],
-      "unusedWinnerKeys": [],
-      "retained": [
-        "explicit.stat_175767143"
-      ]
+      "unusedOrderKeys": []
     },
     "passives": {
       "repoeNodes": 5615,
-      "joined": 5421,
+      "joined": 0,
       "missingInTree": 22,
       "idMismatch": 97,
       "emptyName": 1,
       "duplicateId": 0,
-      "dntSkipped": 74
+      "dntSkipped": 74,
+      "untranslated": 5421
     },
     "gems": {
-      "candidates": 1395,
-      "joined": 1350,
-      "missingInEn": 45,
+      "candidates": 1350,
+      "joined": 1004,
+      "missingInEn": 0,
       "enMismatch": [],
-      "missingInTarget": 0,
+      "missingInTarget": 4,
       "sameAsEn": 1,
       "repoeGems": 1492,
       "noBaseItem": 0,
-      "skippedPlaceholder": 97,
-      "duplicateKey": 0,
-      "corrected": [
-        "SupportGemInterludeThree",
-        "SkillGemCloakOfDarkness"
+      "skippedPlaceholder": 142,
+      "rankMismatch": [
+        "SupportGemInterludeThree"
       ]
     },
     "items": {
       "bases": {
         "candidates": 1772,
-        "joined": 1771,
+        "joined": 1709,
         "missingInEn": 1,
         "enMismatch": [],
-        "missingInTarget": 0,
+        "missingInTarget": 3,
         "sameAsEn": 0
       },
       "uniques": {
         "candidates": 524,
-        "joined": 511,
+        "joined": 488,
         "missingInEn": 13,
         "enMismatch": [],
         "missingInTarget": 0,
@@ -656,9 +657,9 @@
       }
     },
     "problems": {
-      "total": 10,
+      "total": 8,
       "byTable": {
-        "stats": 10
+        "stats": 8
       },
       "sample": [
         {
@@ -668,23 +669,13 @@
         },
         {
           "table": "stats",
-          "key": "has # charm slot",
-          "problem": "与 explicit.stat_1416292992 键冲突"
-        },
-        {
-          "table": "stats",
-          "key": "#% increased attack speed per # dexterity",
-          "problem": "与 explicit.stat_720908147 键冲突"
-        },
-        {
-          "table": "stats",
-          "key": "#% of armour also applies to lightning damage",
-          "problem": "与 rune.stat_2200571612 键冲突"
-        },
-        {
-          "table": "stats",
           "key": "#% increased experience gain",
           "problem": "与 explicit.stat_57434274 键冲突"
+        },
+        {
+          "table": "stats",
+          "key": "has # charm slot",
+          "problem": "与 explicit.stat_2582079000 键冲突"
         },
         {
           "table": "stats",
@@ -725,8 +716,8 @@
     "local": {
       "files": 13,
       "modCandidates": 284,
-      "modTranslated": 284,
-      "rate": 1,
+      "modTranslated": 280,
+      "rate": 0.9859154929577465,
       "namesTranslated": 160
     }
   },

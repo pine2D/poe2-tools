@@ -149,7 +149,7 @@ describe('划词复用完整接纳管线', () => {
     expect(d.run).toHaveBeenCalledTimes(2)
   })
 
-  it('划词仍能复用旧服务的合格译文，切换服务参数后不会混用', async () => {
+  it('划词不回放旧词库的缓存，新译文只在服务参数一致时复用', async () => {
     const d = deps()
     // 0.15.15 对本文件中 block、词典和服务生成的真实缓存键。
     await d.store.putCached({
@@ -159,6 +159,12 @@ describe('划词复用完整接纳管线', () => {
     })
     const signal = new AbortController().signal
     const next = { ...d, engine: async () => ({ ...(await d.engine()), params: 'changed' }) }
+    expect(await translateSelection(block, d, signal, 'lookup')).toMatchObject({
+      ok: false,
+      needsAction: true,
+    })
+    expect(d.run).not.toHaveBeenCalled()
+    expect(await translateSelection(block, d, signal)).toMatchObject({ ok: true, origin: 'engine' })
     expect(await translateSelection(block, next, signal, 'lookup')).toMatchObject({
       ok: false,
       needsAction: true,
@@ -167,7 +173,7 @@ describe('划词复用完整接纳管线', () => {
       ok: true,
       origin: 'cache',
     })
-    expect(d.run).not.toHaveBeenCalled()
+    expect(d.run).toHaveBeenCalledOnce()
   })
   it('完整选名本地查词，缺阶保留英文。只有主动解释才发送选中名称，结果不进入译文缓存', async () => {
     const d = deps()
@@ -180,6 +186,7 @@ describe('划词复用完整接纳管线', () => {
         { id: 'c', en: 'Cyclone', zh: '旋風斬', kind: 'gem', tier: 'gray' },
       ],
       readerNames: [['quest:The Azak Bog', '阿札克泥沼']],
+      originalNames: ['Contagion!', '...and I Shall Rage', '[Jewel] Socket'],
     }
     d.dictionary = async () => dict
     for (const [text, zh] of [
@@ -193,7 +200,11 @@ describe('划词复用完整接纳管线', () => {
       })
     const name = { ...block, text: 'Remnant Potency III' }
     const marked: GuideBlock = { ...block, text: 'Veyrith Nox', entities: [[0, 11]] }
-    for (const selected of [name, marked])
+    for (const selected of [
+      name,
+      marked,
+      ...(dict.originalNames ?? []).map((text) => ({ ...block, text })),
+    ])
       expect(await translateSelection(selected, d, signal)).toMatchObject({
         ok: true,
         origin: 'preserved',

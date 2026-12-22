@@ -48,10 +48,9 @@ it.each(['zh-CN', 'zh-TW'] as const)(
       traditional ? '稀有度: 稀有\n製作演練' : '稀有度: 稀有\n制作演练',
     )
     expect(result.value.text).toContain(
-      traditional
-        ? '賦予技能: 等級 12 骷髏戰士（最高等級 13）'
-        : '获得技能: 等级 12 魔侍武士（最高等级 13）',
+      'Grants Skill: Level 12 Skeletal Warrior Minion (Max Level 13)',
     )
+    expect(result.value.warnings.join()).toContain('官方整行模板')
     expect(result.value.text).toContain(
       traditional ? '施法速度增加 1.5% (crafted)' : '施法速度提高 1.5% (crafted)',
     )
@@ -131,7 +130,7 @@ it.each(['missing', 'forward', 'reverse', 'injection'] as const)(
   },
 )
 
-it('基底逆查歧义退回英文，技能无等级依照整行模板翻译，未知技能保留并说明', () => {
+it('基底逆查歧义退回英文，无等级技能不借用带等级的模板，未知技能保留并说明', () => {
   const data = structuredClone(catalog)
   first(data.bases).implicit = 'Grants Skill: Parry'
   const dict = {
@@ -149,7 +148,7 @@ it('基底逆查歧义退回英文，技能无等级依照整行模板翻译，�
   )
   if (!known.ok) throw new Error(known.error)
   expect(known.value.text).toContain('Runed Focus')
-  expect(known.value.text).toContain('获得技能: 招架')
+  expect(known.value.text).toContain('Grants Skill: Parry')
   expect(known.value.warnings.join()).toContain('基底')
   const unknown = exportCraftItemText(
     data,

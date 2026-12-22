@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { miniBundle, miniIndex } from '../testing/miniDict'
+import { translateModLine } from '../translate/lines'
 import { buildDictIndex } from './index'
 
 describe('buildDictIndex', () => {
-  it('stats 用 templateKey 建索引，重复键先到先得', () => {
+  it('stats 用 templateKey 建索引，缺少身份且译文冲突时不选第一条', () => {
     const index = buildDictIndex({
       locale: 'zh-CN',
       stats: {
@@ -20,8 +21,8 @@ describe('buildDictIndex', () => {
         ],
       },
     })
-    expect(index.statsByKey.get('# to maximum life')?.id).toBe('explicit.stat_1')
-    expect(index.statsByKey.size).toBe(1)
+    expect(index.statsByKey.get('# to maximum life')).toHaveLength(2)
+    expect(translateModLine('+15 to maximum Life', index)).toBeNull()
   })
 
   it('缺失的词典表得到空 Map', () => {

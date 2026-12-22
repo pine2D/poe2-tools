@@ -79,7 +79,13 @@ function parseItems(raw: unknown): ItemsDict | string {
   if (typeof bases === 'string') return bases
   const uniques = parseStringRecord('items.uniques', raw.uniques)
   if (typeof uniques === 'string') return uniques
-  return { _meta: meta, bases, uniques }
+  if (raw.originals === undefined) return { _meta: meta, bases, uniques }
+  if (
+    !Array.isArray(raw.originals) ||
+    raw.originals.some((name) => typeof name !== 'string' || !name.trim())
+  )
+    return 'items.originals 不是英文名称数组'
+  return { _meta: meta, bases, uniques, originals: raw.originals }
 }
 
 function parseNamedEntry(table: string, key: string, raw: unknown): NamedEntry | string {
@@ -101,7 +107,14 @@ function parseNamedDict(table: string, raw: unknown): NamedDict | string {
     if (typeof entry === 'string') return entry
     entries[key] = entry
   }
-  return { _meta: meta, entries }
+  if (raw.originals === undefined) return { _meta: meta, entries }
+  const originals = parseStringRecord(`${table}.originals`, raw.originals)
+  if (typeof originals === 'string') return originals
+  if (Object.values(originals).some((en) => !en.trim() || /[一-龥]/.test(en)))
+    return `${table} 英文索引含非英文名称`
+  if (Object.keys(originals).some((id) => Object.hasOwn(entries, id)))
+    return `${table} 原文与译文身份重叠`
+  return { _meta: meta, entries, originals }
 }
 
 function parseNamesTable(table: string, raw: unknown): NamesTable | string {

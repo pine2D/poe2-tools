@@ -314,8 +314,8 @@ describe('槽位命名单一真源（真实 zh-CN / zh-TW 词典与配装盘/总
   }
 
   for (const [locale, expected] of [
-    ['zh-CN', ['主手', '头盔', '右戒', '腰带', '药剂', '魔符 #2']],
-    ['zh-TW', ['主手', '頭盔', '右戒', '腰帶', '藥劑', '魔符 #2']],
+    ['zh-CN', ['主手', '头盔', '右戒', '腰带', 'Flask', 'Charm #2']],
+    ['zh-TW', ['主手', '頭盔', '右戒', '腰帶', 'Flask', 'Charm #2']],
   ] as const) {
     it(`${locale} 下配装盘与总览表核心槽短名完全一致，非核心槽与 #2 保留词典译名`, () => {
       const realDict = makeRealDict(locale)

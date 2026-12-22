@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { buildItemsDict, parseTrade2Items } from './items'
+import { buildItemsDict, confirmedListings, parseTrade2Items } from './items'
 import { parseListPage } from './poe2dbList'
 
 const fixtures = fileURLToPath(new URL('../../fixtures/', import.meta.url))
@@ -39,6 +39,7 @@ describe('parseTrade2Items', () => {
 
 describe('buildItemsDict', () => {
   const { dict, audit } = buildItemsDict({
+    confirmed: { base: () => true, unique: () => true },
     names,
     bases: lists('base'),
     uniques: lists('unique'),
@@ -77,4 +78,33 @@ describe('buildItemsDict', () => {
       sameAsEn: 0,
     })
   })
+})
+
+it('按双语字段和基底核验，拒绝错组、错配和单边记录', () => {
+  const en = {
+    result: [
+      {
+        id: 'weapon',
+        entries: [{ type: 'Base', name: 'Rare', flags: { unique: true } }, { type: 'Ring' }],
+      },
+      { id: 'gem', entries: [{ type: 'Skill' }] },
+    ],
+  }
+  const local = {
+    result: [
+      { id: 'gem', entries: [{ type: '技能' }] },
+      { id: 'accessory', entries: [{ type: '戒指' }] },
+      {
+        id: 'weapon',
+        entries: [{ type: '另一基底', name: '传奇', flags: { unique: true } }, { type: '基底' }],
+      },
+    ],
+  }
+  const check = confirmedListings(en, local)
+  expect(check.base('Base', '基底')).toBe(true)
+  expect(check.base('Ring', '戒指')).toBe(false)
+  expect(check.gem('Skill', '技能')).toBe(true)
+  expect(check.gem('Other', '技能')).toBe(false)
+  expect(check.gem('Skill', '其他')).toBe(false)
+  expect(check.unique('Rare', '传奇', { Base: '基底' })).toBe(false)
 })

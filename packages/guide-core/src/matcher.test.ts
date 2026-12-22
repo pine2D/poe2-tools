@@ -24,8 +24,8 @@ const dict: GuideDictionary = {
     e('passive:B', 'Spirit', '精魂', 'passive'),
     e('kw:spirit', 'Spirit', '精魂', 'keyword', 'manual'),
     e('passive:L', 'Life', '生命', 'passive'),
-    e('passive:K', "Kelari's Brutality", '凯拉里的残暴', 'passive'),
-    e('passive:U', 'Unbreakable', '坚韧', 'passive'),
+    e('unique:K', "Kelari's Brutality", '凯拉里的残暴', 'unique'),
+    e('unique:U', 'Unbreakable', '坚韧', 'unique'),
     e('gem:U', 'Unbreakable', '不摧', 'gem'),
     e('kw:ignite', 'Ignite', '点燃', 'keyword', 'manual'),
     e('kw:freeze', 'Freeze', '冰冻', 'keyword', 'manual', ['Frozen']),
@@ -47,7 +47,7 @@ describe('createMatcher', () => {
     const mixed = createMatcher({
       ...dict,
       entries: [
-        e('passive:X', 'Unbreakable', '坚韧', 'passive'),
+        e('unique:X', 'Unbreakable', '坚韧', 'unique'),
         e('gem:X', 'Unbreakable', '坚韧', 'gem'),
       ],
     }).find('Take Unbreakable early')
@@ -270,8 +270,8 @@ it('降低消耗和保留的描述仍匹配完整属性词，精确标注的升�
   const matcher = createMatcher({
     ...dict,
     entries: [
-      e('passive:mana', 'Reduced Mana', '魔力降低', 'passive'),
-      e('passive:spirit', 'Reduced Spirit', '精神降低', 'passive'),
+      e('passive:mana', 'Reduced Mana', '测试节点1', 'passive'),
+      e('passive:spirit', 'Reduced Spirit', '测试节点2', 'passive'),
       e('kw:mana', 'Mana', '魔力', 'keyword', 'manual'),
       e('kw:regen', 'Mana Regeneration', '魔力再生', 'keyword', 'manual'),
       e('kw:spirit', 'Spirit', '精魂', 'keyword', 'manual'),
@@ -283,14 +283,14 @@ it('降低消耗和保留的描述仍匹配完整属性词，精确标注的升�
   ])
   expect(matcher.find('20% reduced Mana Regeneration')).toMatchObject([{ entryId: 'kw:regen' }])
   expect(matcher.find('Reduced Spirit', { entities: [[0, 14]] })).toMatchObject([
-    { entryId: 'passive:spirit', zh: '精神降低' },
+    { entryId: 'passive:spirit', zh: '测试节点2' },
   ])
 })
 
 it('保留量和消耗的普通描述不套用天赋的保留效能和消耗转换译名', () => {
   const passives = [
-    e('passive:companion', 'Companion Reservation', '伙伴技能保留效能', 'passive'),
-    e('passive:cost', 'Life Spell Costs', '法术魔力消耗转为生命消耗', 'passive'),
+    e('passive:companion', 'Companion Reservation', '测试节点3', 'passive'),
+    e('passive:cost', 'Life Spell Costs', '测试节点4', 'passive'),
   ]
   const terms = [
     e('kw:companion', 'Companion', '伙伴', 'keyword', 'manual'),
@@ -307,4 +307,17 @@ it('保留量和消耗的普通描述不套用天赋的保留效能和消耗转�
     expect(matcher.find(text)).toEqual(baseline.find(text))
   for (const { en, id } of passives)
     expect(matcher.find(en, { entities: [[0, en.length]] })).toMatchObject([{ entryId: id }])
+})
+
+it('普通正文、强调和派生词不证明天赋身份，只有精确标记的全名可以查天赋', () => {
+  const matcher = createMatcher({
+    ...dict,
+    entries: [e('passive:x', 'New Title', '合成节点', 'passive')],
+  })
+  expect(matcher.find('Take New Title first.')).toEqual([])
+  expect(matcher.find('New Title', { emphasis: [[0, 9]] })).toEqual([])
+  expect(matcher.find('New Titles', { entities: [[0, 10]] })).toEqual([])
+  expect(matcher.find('New Title', { entities: [[0, 9]] })).toMatchObject([
+    { entryId: 'passive:x' },
+  ])
 })

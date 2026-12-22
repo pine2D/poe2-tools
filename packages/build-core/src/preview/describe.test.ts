@@ -103,7 +103,7 @@ describe('describeBuild', () => {
       {
         rawIndex: 2,
         inventoryId: 'Charm1',
-        label: '魔符',
+        label: 'Charm',
         slotX: 2,
         uniqueName: null,
         uniqueText: null,

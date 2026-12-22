@@ -4,13 +4,7 @@
     "gameVersion": "1.0",
     "fetchedAt": "2026-12-21T14:10:53.406Z",
     "tier": "primary",
-    "count": 4557,
-    "retained": {
-      "source": "_overrides/recovery-stat.json",
-      "ids": [
-        "explicit.stat_175767143"
-      ]
-    }
+    "count": 4558
   },
   "entries": [
     {
@@ -1144,11 +1138,6 @@
       "text": "每秒獲得#充能"
     },
     {
-      "id": "explicit.stat_1416292992",
-      "en": "Has # Charm Slot",
-      "text": "有#個護符欄位"
-    },
-    {
       "id": "explicit.stat_2582079000",
       "en": "Has # Charm Slot",
       "text": "擁有#護符欄位"
@@ -1445,39 +1434,18 @@
     },
     {
       "id": "explicit.stat_434750362",
-      "en": "#% increased Area of Effect for Attacks per # Intelligence",
-      "text": "每#點智慧，增加#%攻擊的範圍效果",
-      "order": [
-        1,
-        0
-      ]
-    },
-    {
-      "id": "explicit.stat_720908147",
-      "en": "#% increased Attack Speed per # Dexterity",
-      "text": "每#點敏捷，增加#%攻擊速度",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Area of Effect for Attacks per 10 Intelligence",
+      "text": "每10點智慧，增加#%攻擊的範圍效果"
     },
     {
       "id": "explicit.stat_889691035",
-      "en": "#% increased Attack Speed per # Dexterity",
-      "text": "每#點敏捷，增加#%攻擊速度便",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Attack Speed per 10 Dexterity",
+      "text": "每10點敏捷，增加#%攻擊速度便"
     },
     {
       "id": "explicit.stat_1791136590",
-      "en": "#% increased Weapon Damage per # Strength",
-      "text": "每#點力量，增加#%武器傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Weapon Damage per 10 Strength",
+      "text": "每10點力量，增加#%武器傷害"
     },
     {
       "id": "explicit.stat_3119292058",
@@ -2036,8 +2004,8 @@
     },
     {
       "id": "explicit.stat_3371943724",
-      "en": "Trigger Decompose every # metres travelled",
-      "text": "每移動#公尺時觸發分解技能"
+      "en": "Trigger Decompose every 1.2 metres travelled",
+      "text": "每移動1.2公尺時觸發分解技能"
     },
     {
       "id": "explicit.stat_4081947835",
@@ -2166,12 +2134,8 @@
     },
     {
       "id": "explicit.stat_2412053423",
-      "en": "#% increased Spell Damage per # Spirit",
-      "text": "每#精魂增加#%法術傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Spell Damage per 10 Spirit",
+      "text": "每10精魂增加#%法術傷害"
     },
     {
       "id": "explicit.stat_892489594",
@@ -2210,13 +2174,13 @@
     },
     {
       "id": "explicit.stat_3111921451",
-      "en": "Adds # to # Lightning Damage to Attacks per # Intelligence",
-      "text": "每#點智慧，攻擊附加#至#閃電傷害",
-      "order": [
-        2,
-        0,
-        1
-      ]
+      "en": "Adds # to # Lightning Damage to Attacks per 20 Intelligence",
+      "text": "每20點智慧，攻擊附加#至#閃電傷害"
+    },
+    {
+      "id": "explicit.stat_720908147",
+      "en": "#% increased Attack Speed per 20 Dexterity",
+      "text": "每20點敏捷，增加#%攻擊速度"
     },
     {
       "id": "explicit.stat_2440073079",
@@ -2400,8 +2364,8 @@
     },
     {
       "id": "explicit.stat_2356156926",
-      "en": "Drop Ignited Ground while moving, which lasts # seconds and Ignites as though dealing Fire Damage equal to #% of your maximum Life",
-      "text": "移動時會掉落持續#秒的點燃地面，並會引發點燃，造成等同於你#%最大生命的火焰傷害"
+      "en": "Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to #% of your maximum Life",
+      "text": "移動時會掉落持續8秒的點燃地面，並會引發點燃，造成等同於你#%最大生命的火焰傷害"
     },
     {
       "id": "explicit.stat_381470861",
@@ -2440,8 +2404,8 @@
     },
     {
       "id": "explicit.stat_3764198549",
-      "en": "Every # seconds, Consume a nearby Corpse to Recover #% of maximum Life",
-      "text": "每#秒，消耗附近屍體恢復#%生命"
+      "en": "Every 3 seconds, Consume a nearby Corpse to Recover #% of maximum Life",
+      "text": "每3秒，消耗附近屍體恢復#%生命"
     },
     {
       "id": "explicit.stat_3423694372",
@@ -2550,8 +2514,8 @@
     },
     {
       "id": "explicit.stat_4258409981",
-      "en": "Deal #% increased Damage with Hits to Rare or Unique Enemies for each second they've ever been in your Presence, up to a maximum of #%",
-      "text": "當稀有和傳奇敵人處於你的存在範圍，每秒增加#%對其造成的擊中傷害，上限為#%"
+      "en": "Deal #% increased Damage with Hits to Rare or Unique Enemies for each second they've ever been in your Presence, up to a maximum of 200%",
+      "text": "當稀有和傳奇敵人處於你的存在範圍，每秒增加#%對其造成的擊中傷害，上限為200%"
     },
     {
       "id": "explicit.stat_1094937621",
@@ -2610,8 +2574,8 @@
     },
     {
       "id": "explicit.stat_78985352",
-      "en": "#% chance to Intimidate Enemies for # seconds on Hit",
-      "text": "擊中時，有#%的機率威嚇敵人，持續#秒"
+      "en": "#% chance to Intimidate Enemies for 4 seconds on Hit",
+      "text": "擊中時，有#%的機率威嚇敵人，持續4秒"
     },
     {
       "id": "explicit.stat_674553446",
@@ -2735,8 +2699,8 @@
     },
     {
       "id": "explicit.stat_3314057862",
-      "en": "Ignites you inflict spread to other Enemies that stay within # metres for # seconds",
-      "text": "你施加的點燃會擴散至在 # 公尺內停留 # 秒的其他敵人"
+      "en": "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 0.5 seconds",
+      "text": "你施加的點燃會擴散至在 1.5 公尺內停留 0.5 秒的其他敵人"
     },
     {
       "id": "explicit.stat_3037553757",
@@ -2930,8 +2894,8 @@
     },
     {
       "id": "explicit.stat_2910761524",
-      "en": "#% chance for Spell Skills to fire # additional Projectiles",
-      "text": "法術技能有#%機率發射額外#個投射物"
+      "en": "#% chance for Spell Skills to fire 2 additional Projectiles",
+      "text": "法術技能有#%機率發射額外2個投射物"
     },
     {
       "id": "explicit.stat_3885501357",
@@ -3095,12 +3059,8 @@
     },
     {
       "id": "explicit.stat_1993713050",
-      "en": "Deal #% of Overkill damage to enemies within # metres of the enemy killed",
-      "text": "對被擊殺敵人#公尺內的敵人造成等同於溢出傷害#%的傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Deal #% of Overkill damage to enemies within 2 metres of the enemy killed",
+      "text": "對被擊殺敵人2公尺內的敵人造成等同於溢出傷害#%的傷害"
     },
     {
       "id": "explicit.stat_455816363",
@@ -3299,8 +3259,8 @@
     },
     {
       "id": "explicit.stat_2838161567",
-      "en": "Skills reserve #% less Spirit",
-      "text": "減少#%技能保留的精魂"
+      "en": "Skills reserve 50% less Spirit",
+      "text": "減少50%技能保留的精魂"
     },
     {
       "id": "explicit.stat_2369960685",
@@ -3379,8 +3339,8 @@
     },
     {
       "id": "explicit.stat_65133983",
-      "en": "Drop Shocked Ground while moving, lasting # seconds",
-      "text": "移動時會掉落持續#秒的感電地面"
+      "en": "Drop Shocked Ground while moving, lasting 8 seconds",
+      "text": "移動時會掉落持續8秒的感電地面"
     },
     {
       "id": "explicit.stat_4104094246",
@@ -3819,13 +3779,13 @@
     },
     {
       "id": "explicit.stat_2323782229",
-      "en": "Slaying Rare Monsters in Area pauses the Delirium Mirror Timer for # second",
-      "text": "擊殺區域中稀有怪物會使譫妄之鏡的計時器暫停#秒"
+      "en": "Slaying Rare Monsters in Area pauses the Delirium Mirror Timer for 1 second",
+      "text": "擊殺區域中稀有怪物會使譫妄之鏡的計時器暫停1秒"
     },
     {
       "id": "explicit.stat_2323782229",
-      "en": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # second",
-      "text": "地圖內的譫妄迷霧在擊殺稀有怪物時會暫停#秒"
+      "en": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for 1 second",
+      "text": "地圖內的譫妄迷霧在擊殺稀有怪物時會暫停1秒"
     },
     {
       "id": "explicit.stat_2833226514",
@@ -3944,8 +3904,8 @@
     },
     {
       "id": "explicit.stat_1183698646",
-      "en": "Expeditions contain # Additional Boss encased in ice in Map",
-      "text": "地圖中的探險含有#個額外封存於冰霜中的頭目"
+      "en": "Expeditions contain 1 Additional Boss encased in ice in Map",
+      "text": "地圖中的探險含有1個額外封存於冰霜中的頭目"
     },
     {
       "id": "explicit.stat_3897831687",
@@ -4064,8 +4024,8 @@
     },
     {
       "id": "explicit.stat_3538915253",
-      "en": "On Hitting an enemy, gains maximum added Lightning damage equal to the enemy's Power for # seconds, up to a total of #",
-      "text": "擊中敵人時，在#秒內獲得等同於敵人強度的最大附加閃電傷害，最高總計#"
+      "en": "On Hitting an enemy, gains maximum added Lightning damage equal to the enemy's Power for 20 seconds, up to a total of #",
+      "text": "擊中敵人時，在20秒內獲得等同於敵人強度的最大附加閃電傷害，最高總計#"
     },
     {
       "id": "explicit.stat_1773308808",
@@ -4264,8 +4224,8 @@
     },
     {
       "id": "explicit.stat_2348696937",
-      "en": "Spells have a #% chance to inflict Withered for # seconds on Hit",
-      "text": "法術有#%機率在擊中時造成持續#秒的凋零"
+      "en": "Spells have a #% chance to inflict Withered for 4 seconds on Hit",
+      "text": "法術有#%機率在擊中時造成持續4秒的凋零"
     },
     {
       "id": "explicit.stat_3407300125",
@@ -4298,14 +4258,9 @@
       "text": "地圖內的祭祀神壇有#%機率不消耗貢禮"
     },
     {
-      "id": "rune.stat_2200571612",
-      "en": "#% of Armour also applies to Lightning Damage",
-      "text": "#%的護甲值也會套用至閃電傷害"
-    },
-    {
       "id": "explicit.stat_2134207902",
-      "en": "+#% of Armour also applies to Lightning Damage",
-      "text": "+#%的護甲值也會套用至閃電傷害"
+      "en": "+100% of Armour also applies to Lightning Damage",
+      "text": "+100%的護甲值也會套用至閃電傷害"
     },
     {
       "id": "explicit.stat_514290151",
@@ -4384,8 +4339,8 @@
     },
     {
       "id": "explicit.stat_39209842",
-      "en": "Creates Ignited Ground for # seconds when used, Igniting enemies as though dealing Fire damage equal to #% of your maximum Life",
-      "text": "使用時生成持續#秒的點燃地面來點燃敵人，造成等同於你最大生命#%的火焰傷害"
+      "en": "Creates Ignited Ground for 4 seconds when used, Igniting enemies as though dealing Fire damage equal to #% of your maximum Life",
+      "text": "使用時生成持續4秒的點燃地面來點燃敵人，造成等同於你最大生命#%的火焰傷害"
     },
     {
       "id": "explicit.stat_3070990531",
@@ -4414,8 +4369,8 @@
     },
     {
       "id": "explicit.stat_2777675751",
-      "en": "Using a Mana Flask grants Guard equal to #% of Flask's recovery amount for # seconds",
-      "text": "使用魔力藥劑時賦予等同於該藥劑恢復量#%的保護，持續#秒"
+      "en": "Using a Mana Flask grants Guard equal to #% of Flask's recovery amount for 4 seconds",
+      "text": "使用魔力藥劑時賦予等同於該藥劑恢復量#%的保護，持續4秒"
     },
     {
       "id": "explicit.stat_1659564104",
@@ -4749,17 +4704,13 @@
     },
     {
       "id": "explicit.stat_258955603",
-      "en": "Alternating every # seconds: Take #% more Damage from Hits Take #% more Damage over time",
-      "text": "每隔#秒替換：承受#%更多擊中傷害承受#%更多持續傷害"
+      "en": "Alternating every 5 seconds: Take #% more Damage from Hits Take #% more Damage over time",
+      "text": "每隔5秒替換：承受#%更多擊中傷害承受#%更多持續傷害"
     },
     {
       "id": "explicit.stat_3156445245",
-      "en": "#% less Movement and Skill Speed per Dodge Roll in the past # seconds",
-      "text": "過去#秒內每使用一次閃避翻滾，減少#%移動和技能速度",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% less Movement and Skill Speed per Dodge Roll in the past 20 seconds",
+      "text": "過去20秒內每使用一次閃避翻滾，減少#%移動和技能速度"
     },
     {
       "id": "explicit.stat_1375667591",
@@ -4813,21 +4764,13 @@
     },
     {
       "id": "explicit.stat_1273508088",
-      "en": "Gain # Druidic Prowess for every # total Rage spent",
-      "text": "每消耗#點盛怒，獲得#德魯伊之賦",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain 1 Druidic Prowess for every 20 total Rage spent",
+      "text": "每消耗20點盛怒，獲得1德魯伊之賦"
     },
     {
       "id": "explicit.stat_4117005593",
-      "en": "Skills Gain #% of Damage as Chaos Damage per # Life Cost",
-      "text": "技能每消耗#生命，獲得等同於#%傷害的混沌傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Skills Gain #% of Damage as Chaos Damage per 3 Life Cost",
+      "text": "技能每消耗3生命，獲得等同於#%傷害的混沌傷害"
     },
     {
       "id": "explicit.stat_3752589831",
@@ -4881,8 +4824,8 @@
     },
     {
       "id": "explicit.stat_2913235441",
-      "en": "When you kill a Rare monster, you gain its Modifiers for # seconds",
-      "text": "當你殺死一個稀有怪物時，獲得其詞綴，持續#秒"
+      "en": "When you kill a Rare monster, you gain its Modifiers for 60 seconds",
+      "text": "當你殺死一個稀有怪物時，獲得其詞綴，持續60秒"
     },
     {
       "id": "explicit.stat_3418590244",
@@ -4951,8 +4894,8 @@
     },
     {
       "id": "explicit.stat_664606484",
-      "en": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to #%",
-      "text": "每有一個已關閉的坑洞，增加#%深淵怪物效用，最多#%"
+      "en": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100%",
+      "text": "每有一個已關閉的坑洞，增加#%深淵怪物效用，最多100%"
     },
     {
       "id": "explicit.stat_3031500682",
@@ -4961,8 +4904,8 @@
     },
     {
       "id": "explicit.stat_2852112245",
-      "en": "Expeditions contain # Vaal Relic in Map",
-      "text": "地圖中的探險含有#個瓦爾遺物"
+      "en": "Expeditions contain 1 Vaal Relic in Map",
+      "text": "地圖中的探險含有1個瓦爾遺物"
     },
     {
       "id": "explicit.stat_713266390",
@@ -5001,12 +4944,8 @@
     },
     {
       "id": "explicit.stat_1207006772",
-      "en": "# to Deflection Rating per # missing Energy Shield",
-      "text": "每失去#能量護盾，#偏斜值",
-      "order": [
-        1,
-        0
-      ]
+      "en": "# to Deflection Rating per 50 missing Energy Shield",
+      "text": "每失去50能量護盾，#偏斜值"
     },
     {
       "id": "explicit.stat_174664100",
@@ -5075,8 +5014,8 @@
     },
     {
       "id": "explicit.stat_181823691",
-      "en": "Expeditions contain # buried Strongbox in Map",
-      "text": "地圖中的探險含有#個埋藏的保險箱"
+      "en": "Expeditions contain 1 buried Strongbox in Map",
+      "text": "地圖中的探險含有1個埋藏的保險箱"
     },
     {
       "id": "explicit.stat_654207792",
@@ -5110,8 +5049,8 @@
     },
     {
       "id": "explicit.stat_4014597130",
-      "en": "Your Totems Ignite Enemies within a radius of # metres as though dealing Base Fire Damage equal to #% of their maximum Life",
-      "text": "你的圖騰會點燃範圍#公尺內的敵人，視同造成等同於其#%最大生命的基礎火焰傷害"
+      "en": "Your Totems Ignite Enemies within a radius of 2 metres as though dealing Base Fire Damage equal to #% of their maximum Life",
+      "text": "你的圖騰會點燃範圍2公尺內的敵人，視同造成等同於其#%最大生命的基礎火焰傷害"
     },
     {
       "id": "explicit.stat_2397460217",
@@ -5265,13 +5204,8 @@
     },
     {
       "id": "explicit.stat_446715255",
-      "en": "Attacks that consume Blood-Soaked deal # to # Added Physical Damage per # Blood Loss on you",
-      "text": "你每擁有#失血，會消耗血浸的攻擊即造成#至#附加物理傷害",
-      "order": [
-        2,
-        0,
-        1
-      ]
+      "en": "Attacks that consume Blood-Soaked deal # to # Added Physical Damage per 10 Blood Loss on you",
+      "text": "你每擁有10失血，會消耗血浸的攻擊即造成#至#附加物理傷害"
     },
     {
       "id": "explicit.stat_332217711",
@@ -5310,21 +5244,13 @@
     },
     {
       "id": "explicit.stat_2759547262",
-      "en": "#% of Armour also applies to Elemental Damage per #% Chance to Deflect that Hit",
-      "text": "每有#%偏斜該擊中的機率，#%護甲同時會套用至元素傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% of Armour also applies to Elemental Damage per 5% Chance to Deflect that Hit",
+      "text": "每有5%偏斜該擊中的機率，#%護甲同時會套用至元素傷害"
     },
     {
       "id": "explicit.stat_3342433734",
-      "en": "Gain # Rage when any Life Flask effect ends if you have at least # Strength",
-      "text": "若你擁有至少#力量，任意生命藥劑效果結束時獲得#盛怒",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain # Rage when any Life Flask effect ends if you have at least 200 Strength",
+      "text": "若你擁有至少200力量，任意生命藥劑效果結束時獲得#盛怒"
     },
     {
       "id": "explicit.stat_4062529591",
@@ -5408,8 +5334,8 @@
     },
     {
       "id": "explicit.stat_4238331303",
-      "en": "Immobilise enemies at #% buildup instead of #%",
-      "text": "累積禁錮達#%時即禁錮敵人，而非#%"
+      "en": "Immobilise enemies at #% buildup instead of 100%",
+      "text": "累積禁錮達#%時即禁錮敵人，而非100%"
     },
     {
       "id": "explicit.stat_1136768410",
@@ -5463,12 +5389,8 @@
     },
     {
       "id": "explicit.stat_1312381104",
-      "en": "Regenerate # Life per second for every # Intelligence",
-      "text": "每#智慧每秒回復#生命",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Regenerate # Life per second for every 10 Intelligence",
+      "text": "每10智慧每秒回復#生命"
     },
     {
       "id": "explicit.stat_1015576579",
@@ -5547,12 +5469,8 @@
     },
     {
       "id": "explicit.stat_1027889455",
-      "en": "Non-Channelling Skills deal #% increased Spell Damage per # maximum Life",
-      "text": "每#最大生命會使非引導技能增加#%造成的法術傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Non-Channelling Skills deal #% increased Spell Damage per 100 maximum Life",
+      "text": "每100最大生命會使非引導技能增加#%造成的法術傷害"
     },
     {
       "id": "explicit.stat_3201111383",
@@ -5596,8 +5514,8 @@
     },
     {
       "id": "explicit.stat_223138829",
-      "en": "Inflict Elemental Exposure to enemies # metres in front of you for # seconds, every # seconds while Raised",
-      "text": "對你前方#公尺內的敵人施加元素曝曬，持續#秒，於舉盾期間每#秒一次"
+      "en": "Inflict Elemental Exposure to enemies 3 metres in front of you for 4 seconds, every 0.25 seconds while Raised",
+      "text": "對你前方3公尺內的敵人施加元素曝曬，持續4秒，於舉盾期間每0.25秒一次"
     },
     {
       "id": "explicit.stat_2101383955",
@@ -5606,8 +5524,8 @@
     },
     {
       "id": "explicit.stat_4185805262",
-      "en": "After spending # mana your next Plant skill will be Overgrown",
-      "text": "花費#魔力後，你的下一個植物技能會過度生長"
+      "en": "After spending 200 mana your next Plant skill will be Overgrown",
+      "text": "花費200魔力後，你的下一個植物技能會過度生長"
     },
     {
       "id": "explicit.stat_881917501",
@@ -5616,12 +5534,8 @@
     },
     {
       "id": "explicit.stat_400688688",
-      "en": "#% to Block chance per #% of maximum Mana you have",
-      "text": "你每擁有#%最大魔力，即#%格擋率",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% to Block chance per 10% of maximum Mana you have",
+      "text": "你每擁有10%最大魔力，即#%格擋率"
     },
     {
       "id": "explicit.stat_3488640354",
@@ -5635,12 +5549,8 @@
     },
     {
       "id": "explicit.stat_170426423",
-      "en": "Non-Channelling Skills have #% increased Spell Critical Hit Chance per # maximum Life",
-      "text": "每#最大生命會使非引導技能增加#%法術暴擊率",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Non-Channelling Skills have #% increased Spell Critical Hit Chance per 100 maximum Life",
+      "text": "每100最大生命會使非引導技能增加#%法術暴擊率"
     },
     {
       "id": "explicit.stat_2252419505",
@@ -5824,8 +5734,8 @@
     },
     {
       "id": "explicit.stat_1854619184",
-      "en": "Ignites you inflict deal Damage #% faster per Ignite you have inflicted Recently, up to a maximum of #%",
-      "text": "你近期內每施加一個點燃，你所施加的點燃造成傷害的速度便加快 #%，最多加快 #%"
+      "en": "Ignites you inflict deal Damage #% faster per Ignite you have inflicted Recently, up to a maximum of 200%",
+      "text": "你近期內每施加一個點燃，你所施加的點燃造成傷害的速度便加快 #%，最多加快 200%"
     },
     {
       "id": "explicit.stat_468239242",
@@ -5859,8 +5769,8 @@
     },
     {
       "id": "explicit.stat_2516303866",
-      "en": "Your Critical Damage Bonus is #%",
-      "text": "你的暴擊傷害加成為#%"
+      "en": "Your Critical Damage Bonus is 250%",
+      "text": "你的暴擊傷害加成為250%"
     },
     {
       "id": "explicit.stat_2677352961",
@@ -5874,12 +5784,8 @@
     },
     {
       "id": "explicit.stat_2771095426",
-      "en": "Gain #% of damage as Fire damage per #% Chance to Block",
-      "text": "每擁有#%格擋率，獲得等同於#%傷害的火焰傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain #% of damage as Fire damage per 1% Chance to Block",
+      "text": "每擁有1%格擋率，獲得等同於#%傷害的火焰傷害"
     },
     {
       "id": "explicit.stat_1679776108",
@@ -5938,8 +5844,8 @@
     },
     {
       "id": "explicit.stat_2619717864",
-      "en": "Ignites inflicted with this Weapon Spread to other Enemies that stay within # metres for # seconds",
-      "text": "由此武器施加的點燃會擴散至在# 公尺內停留 # 秒的其他敵人"
+      "en": "Ignites inflicted with this Weapon Spread to other Enemies that stay within 2 metres for 0.5 seconds",
+      "text": "由此武器施加的點燃會擴散至在2 公尺內停留 0.5 秒的其他敵人"
     },
     {
       "id": "explicit.stat_1527117256",
@@ -5953,12 +5859,8 @@
     },
     {
       "id": "explicit.stat_1572579203",
-      "en": "Gain # Frenzy Charge every # second while at maximum Sacrificial Flame",
-      "text": "處於最大獻祭之火層數時，每#秒獲得#顆狂怒球",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain 1 Frenzy Charge every # second while at maximum Sacrificial Flame",
+      "text": "處於最大獻祭之火層數時，每#秒獲得1顆狂怒球"
     },
     {
       "id": "explicit.stat_2177148618",
@@ -6012,12 +5914,8 @@
     },
     {
       "id": "explicit.stat_2480962043",
-      "en": "Skills which require Glory generate # Glory every # seconds",
-      "text": "消耗榮耀的技能每#秒回復#榮耀",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Skills which require Glory generate # Glory every 2 seconds",
+      "text": "消耗榮耀的技能每2秒回復#榮耀"
     },
     {
       "id": "explicit.stat_40618390",
@@ -6051,12 +5949,8 @@
     },
     {
       "id": "explicit.stat_3563595647",
-      "en": "Undead Minions deal #% more damage per #% of maximum Life they have missing",
-      "text": "不死召喚物每失去#%最大生命，即造成#%更多傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Undead Minions deal #% more damage per 5% of maximum Life they have missing",
+      "text": "不死召喚物每失去5%最大生命，即造成#%更多傷害"
     },
     {
       "id": "explicit.stat_806994543",
@@ -6100,8 +5994,8 @@
     },
     {
       "id": "explicit.stat_1895552497",
-      "en": "Every # Rage also grants #% of Damage taken Recouped as Life",
-      "text": "每#盛怒同時賦予承受傷害#%的生命補償"
+      "en": "Every 5 Rage also grants #% of Damage taken Recouped as Life",
+      "text": "每5盛怒同時賦予承受傷害#%的生命補償"
     },
     {
       "id": "explicit.stat_69016033",
@@ -6210,8 +6104,8 @@
     },
     {
       "id": "explicit.stat_2443032293",
-      "en": "Gain # Guard for # seconds per Combo expended when using Skills",
-      "text": "使用技能時每消耗一個連擊可獲得#守護，持續#秒"
+      "en": "Gain # Guard for 0.5 seconds per Combo expended when using Skills",
+      "text": "使用技能時每消耗一個連擊可獲得#守護，持續0.5秒"
     },
     {
       "id": "explicit.stat_2519878906",
@@ -6275,8 +6169,8 @@
     },
     {
       "id": "explicit.stat_1109460697",
-      "en": "Expeditions contain # Additional Verisium Sentry in Map",
-      "text": "地圖中的探險含有#個額外維里西姆守望"
+      "en": "Expeditions contain 1 Additional Verisium Sentry in Map",
+      "text": "地圖中的探險含有1個額外維里西姆守望"
     },
     {
       "id": "explicit.stat_502237650",
@@ -6340,14 +6234,8 @@
     },
     {
       "id": "explicit.stat_3881997959",
-      "en": "Increases Movement Speed by #%, plus #% per # Evasion Rating, up to a maximum of #% Other Modifiers to Movement Speed except for Sprinting do not apply",
-      "text": "增加#%移動速度，每#點閃避值額外增加#%，上限為#%。除套用至衝刺以外的其他移動速度詞綴將失效",
-      "order": [
-        0,
-        2,
-        1,
-        3
-      ]
+      "en": "Increases Movement Speed by 25%, plus 1% per # Evasion Rating, up to a maximum of 75% Other Modifiers to Movement Speed except for Sprinting do not apply",
+      "text": "增加25%移動速度，每#點閃避值額外增加1%，上限為75%。除套用至衝刺以外的其他移動速度詞綴將失效"
     },
     {
       "id": "explicit.stat_755071031",
@@ -6461,8 +6349,8 @@
     },
     {
       "id": "explicit.stat_4106787208",
-      "en": "Spear Skills inflict a Bloodstone Lance on Hit, up to a maximum of # on each target",
-      "text": "長矛技能擊中時產生一支血石之槍，每個目標至多產生#支"
+      "en": "Spear Skills inflict a Bloodstone Lance on Hit, up to a maximum of 30 on each target",
+      "text": "長矛技能擊中時產生一支血石之槍，每個目標至多產生30支"
     },
     {
       "id": "explicit.stat_852470634",
@@ -6501,8 +6389,8 @@
     },
     {
       "id": "explicit.stat_469006068",
-      "en": "Gain Guard equal to #% of missing Energy Shield for # seconds when you Dodge Roll",
-      "text": "當你閃避翻滾時，獲得等同於#%已失去能量護盾的守護，持續#秒"
+      "en": "Gain Guard equal to #% of missing Energy Shield for 4 seconds when you Dodge Roll",
+      "text": "當你閃避翻滾時，獲得等同於#%已失去能量護盾的守護，持續4秒"
     },
     {
       "id": "explicit.stat_833138896",
@@ -6536,8 +6424,8 @@
     },
     {
       "id": "explicit.stat_3605616594",
-      "en": "Gain Onslaught for # seconds when a Minion Dies",
-      "text": "召喚物死亡時獲得猛攻，持續#秒"
+      "en": "Gain Onslaught for 4 seconds when a Minion Dies",
+      "text": "召喚物死亡時獲得猛攻，持續4秒"
     },
     {
       "id": "explicit.stat_3835522656",
@@ -6566,8 +6454,8 @@
     },
     {
       "id": "explicit.stat_3686924792",
-      "en": "Alternating every # seconds: #% increased Armour #% increased Evasion Rating",
-      "text": "每#秒，於以下兩者切換：增加#%護甲增加#%閃避值"
+      "en": "Alternating every 5 seconds: #% increased Armour #% increased Evasion Rating",
+      "text": "每5秒，於以下兩者切換：增加#%護甲增加#%閃避值"
     },
     {
       "id": "explicit.stat_1509533589",
@@ -6601,12 +6489,8 @@
     },
     {
       "id": "explicit.stat_3044685077",
-      "en": "# to Spirit while you have at least # Strength",
-      "text": "當你擁有至少#力量時，#精魂",
-      "order": [
-        1,
-        0
-      ]
+      "en": "# to Spirit while you have at least 200 Strength",
+      "text": "當你擁有至少200力量時，#精魂"
     },
     {
       "id": "explicit.stat_2544310707",
@@ -6875,8 +6759,8 @@
     },
     {
       "id": "explicit.stat_513139186",
-      "en": "Gain # Magic Barrier when you inflict Parried",
-      "text": "當你施加受招架時獲得#魔法護盾"
+      "en": "Gain 1 Magic Barrier when you inflict Parried",
+      "text": "當你施加受招架時獲得1魔法護盾"
     },
     {
       "id": "explicit.stat_4097102799",
@@ -6905,12 +6789,8 @@
     },
     {
       "id": "explicit.stat_1282318918",
-      "en": "# to Spirit while you have at least # Intelligence",
-      "text": "當你擁有至少#智慧時，#精魂",
-      "order": [
-        1,
-        0
-      ]
+      "en": "# to Spirit while you have at least 200 Intelligence",
+      "text": "當你擁有至少200智慧時，#精魂"
     },
     {
       "id": "explicit.stat_775597083",
@@ -6939,8 +6819,8 @@
     },
     {
       "id": "explicit.stat_3960211755",
-      "en": "Maximum Physical Damage Reduction is #%",
-      "text": "最大物理傷害減免為#%"
+      "en": "Maximum Physical Damage Reduction is 50%",
+      "text": "最大物理傷害減免為50%"
     },
     {
       "id": "explicit.stat_60826109",
@@ -6964,27 +6844,18 @@
     },
     {
       "id": "explicit.stat_4274637468",
-      "en": "Convert #% of maximum Life to twice as much Armour per #% Chaos Resistance above #%",
-      "text": "超過#%的混沌抗性每有#%，即將#%最大生命轉換為其兩倍的護甲",
-      "order": [
-        2,
-        1,
-        0
-      ]
+      "en": "Convert #% of maximum Life to twice as much Armour per 1% Chaos Resistance above 0%",
+      "text": "超過0%的混沌抗性每有1%，即將#%最大生命轉換為其兩倍的護甲"
     },
     {
       "id": "explicit.stat_3387008487",
-      "en": "Defend with #% of Armour",
-      "text": "以#%護甲值防禦"
+      "en": "Defend with 200% of Armour",
+      "text": "以200%護甲值防禦"
     },
     {
       "id": "explicit.stat_453218056",
-      "en": "Regenerate # Life per second per # Corrupted Blood removed by your Hits Recently",
-      "text": "你近期每以擊中移除#腐化之血，即每秒回復#生命",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Regenerate # Life per second per 10 Corrupted Blood removed by your Hits Recently",
+      "text": "你近期每以擊中移除10腐化之血，即每秒回復#生命"
     },
     {
       "id": "explicit.stat_1539671749",
@@ -6993,12 +6864,8 @@
     },
     {
       "id": "explicit.stat_324579579",
-      "en": "#% increased Attack Speed per # Spirit",
-      "text": "每#精魂增加#%攻擊速度",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Attack Speed per 20 Spirit",
+      "text": "每20精魂增加#%攻擊速度"
     },
     {
       "id": "explicit.stat_2051332707",
@@ -7037,12 +6904,8 @@
     },
     {
       "id": "explicit.stat_679087890",
-      "en": "Defend against Hits as though you had #% more Armour per #% current Energy Shield",
-      "text": "目前每保有#%能量護盾，以等同於具有#%更多護甲值來防禦擊中",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Defend against Hits as though you had #% more Armour per 1% current Energy Shield",
+      "text": "目前每保有1%能量護盾，以等同於具有#%更多護甲值來防禦擊中"
     },
     {
       "id": "explicit.stat_3474941090",
@@ -7056,8 +6919,8 @@
     },
     {
       "id": "explicit.stat_2890792988",
-      "en": "Your Hits can Penetrate Elemental Resistances down to a minimum of -#%",
-      "text": "你的擊中可以穿透元素抗性，最低降低至-#%"
+      "en": "Your Hits can Penetrate Elemental Resistances down to a minimum of -50%",
+      "text": "你的擊中可以穿透元素抗性，最低降低至-50%"
     },
     {
       "id": "explicit.stat_2466011626",
@@ -7101,13 +6964,13 @@
     },
     {
       "id": "explicit.stat_2825946427",
-      "en": "Projectiles deal #% increased Damage with Hits against Enemies further than #m",
-      "text": "增加#%投射物對距離超過#公尺的敵人造成的擊中傷害"
+      "en": "Projectiles deal #% increased Damage with Hits against Enemies further than 6m",
+      "text": "增加#%投射物對距離超過6公尺的敵人造成的擊中傷害"
     },
     {
       "id": "explicit.stat_2706625504",
-      "en": "Projectiles have #% increased Critical Hit Chance against Enemies further than #m",
-      "text": "增加#%投射物對距離超過#公尺的敵人暴擊機率"
+      "en": "Projectiles have #% increased Critical Hit Chance against Enemies further than 6m",
+      "text": "增加#%投射物對距離超過6公尺的敵人暴擊機率"
     },
     {
       "id": "explicit.stat_3936121440",
@@ -7151,12 +7014,8 @@
     },
     {
       "id": "explicit.stat_3452816629",
-      "en": "#% more Unarmed Damage per # Strength",
-      "text": "每#力量擁有#%更多空手傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "1% more Unarmed Damage per # Strength",
+      "text": "每#力量擁有1%更多空手傷害"
     },
     {
       "id": "explicit.stat_2709646369",
@@ -7205,12 +7064,8 @@
     },
     {
       "id": "explicit.stat_34174842",
-      "en": "#% increased Cast Speed per # Spirit",
-      "text": "每#精魂增加#%施法速度",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Cast Speed per 20 Spirit",
+      "text": "每20精魂增加#%施法速度"
     },
     {
       "id": "explicit.stat_4029077262",
@@ -7319,12 +7174,8 @@
     },
     {
       "id": "explicit.stat_2469544361",
-      "en": "Gain #% of Cold damage as Extra Fire damage per #% Chill Magnitude on enemy",
-      "text": "敵人身上每有#%冰緩幅度，便獲得等同於#%冰冷傷害的額外火焰傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain #% of Cold damage as Extra Fire damage per 1% Chill Magnitude on enemy",
+      "text": "敵人身上每有1%冰緩幅度，便獲得等同於#%冰冷傷害的額外火焰傷害"
     },
     {
       "id": "explicit.stat_1940774881",
@@ -7388,8 +7239,8 @@
     },
     {
       "id": "explicit.stat_2482970488",
-      "en": "Gain # Dark Whisper every second there is a Cursed Enemy in your Presence",
-      "text": "當你存在範圍內有受詛咒的敵人時，每秒獲得#層黑暗低語"
+      "en": "Gain 1 Dark Whisper every second there is a Cursed Enemy in your Presence",
+      "text": "當你存在範圍內有受詛咒的敵人時，每秒獲得1層黑暗低語"
     },
     {
       "id": "explicit.stat_2053574682",
@@ -7398,8 +7249,8 @@
     },
     {
       "id": "explicit.stat_2468595624",
-      "en": "Projectiles deal #% increased Damage with Hits against Enemies within #m",
-      "text": "增加#%投射物對距離#公尺內的敵人造成的擊中傷害"
+      "en": "Projectiles deal #% increased Damage with Hits against Enemies within 2m",
+      "text": "增加#%投射物對距離2公尺內的敵人造成的擊中傷害"
     },
     {
       "id": "explicit.stat_3007552094",
@@ -7443,8 +7294,8 @@
     },
     {
       "id": "explicit.stat_2573406169",
-      "en": "Projectiles have #% increased Critical Damage Bonus against Enemies within #m",
-      "text": "增加#%投射物對#公尺內敵人的暴擊傷害加成"
+      "en": "Projectiles have #% increased Critical Damage Bonus against Enemies within 2m",
+      "text": "增加#%投射物對2公尺內敵人的暴擊傷害加成"
     },
     {
       "id": "explicit.stat_3919642001",
@@ -7463,12 +7314,8 @@
     },
     {
       "id": "explicit.stat_2694614739",
-      "en": "# to Spirit while you have at least # Dexterity",
-      "text": "當你擁有至少#敏捷時，#精魂",
-      "order": [
-        1,
-        0
-      ]
+      "en": "# to Spirit while you have at least 200 Dexterity",
+      "text": "當你擁有至少200敏捷時，#精魂"
     },
     {
       "id": "explicit.stat_1272938854",
@@ -7562,12 +7409,8 @@
     },
     {
       "id": "explicit.stat_1850249186",
-      "en": "#% increased Spell Damage per # maximum Mana",
-      "text": "每#最大魔力增加#%法術傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Spell Damage per 100 maximum Mana",
+      "text": "每100最大魔力增加#%法術傷害"
     },
     {
       "id": "explicit.stat_3243034867",
@@ -7746,8 +7589,8 @@
     },
     {
       "id": "explicit.stat_1500744699",
-      "en": "Maximum Chance to Evade is #%",
-      "text": "最大閃避機率為#%"
+      "en": "Maximum Chance to Evade is 50%",
+      "text": "最大閃避機率為50%"
     },
     {
       "id": "explicit.stat_2733471571",
@@ -7811,14 +7654,8 @@
     },
     {
       "id": "explicit.stat_4097623660",
-      "en": "Projectiles deal #% more Hit damage to targets in the first # metres of their movement, scaling up with distance travelled to reach #% after # metres",
-      "text": "投射物對最初#公尺內目標造成#%更多擊中傷害，隨飛行距離增加，在#公尺後為#%",
-      "order": [
-        1,
-        0,
-        3,
-        2
-      ]
+      "en": "Projectiles deal 0% more Hit damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach #% after 7 metres",
+      "text": "投射物對最初3.5公尺內目標造成0%更多擊中傷害，隨飛行距離增加，在7公尺後為#%"
     },
     {
       "id": "explicit.stat_1895238057",
@@ -7837,12 +7674,8 @@
     },
     {
       "id": "explicit.stat_3491815140",
-      "en": "#% increased Spell Damage per # Maximum Life",
-      "text": "每#最大生命增加#%法術傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Spell Damage per 100 Maximum Life",
+      "text": "每100最大生命增加#%法術傷害"
     },
     {
       "id": "explicit.stat_1731760476",
@@ -7901,24 +7734,13 @@
     },
     {
       "id": "explicit.stat_1799386149",
-      "en": "Projectiles deal #% more Hit damage to targets in the first # metres of their movement, scaling down with distance travelled to reach #% after # metres",
-      "text": "投射物對最初#公尺內目標造成#%更多擊中傷害，隨飛行距離減少，在#公尺後為#%",
-      "order": [
-        1,
-        0,
-        3,
-        2
-      ]
+      "en": "Projectiles deal #% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres",
+      "text": "投射物對最初3.5公尺內目標造成#%更多擊中傷害，隨飛行距離減少，在7公尺後為0%"
     },
     {
       "id": "explicit.stat_4186798932",
-      "en": "# to # Added Attack Fire Damage per # Strength",
-      "text": "每#力量附加#至#攻擊火焰傷害",
-      "order": [
-        2,
-        0,
-        1
-      ]
+      "en": "# to # Added Attack Fire Damage per 25 Strength",
+      "text": "每25力量附加#至#攻擊火焰傷害"
     },
     {
       "id": "explicit.stat_1570501432",
@@ -7932,12 +7754,8 @@
     },
     {
       "id": "explicit.stat_221714616",
-      "en": "Enemies take #% increased Cold Damage for each time you have Consumed Freeze from them in the past # seconds",
-      "text": "你在過去 # 秒內每消耗一名敵人的冰凍一次，即增加#%其承受的冰冷傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Enemies take #% increased Cold Damage for each time you have Consumed Freeze from them in the past 8 seconds",
+      "text": "你在過去 8 秒內每消耗一名敵人的冰凍一次，即增加#%其承受的冰冷傷害"
     },
     {
       "id": "explicit.stat_2568794419",
@@ -7976,12 +7794,8 @@
     },
     {
       "id": "explicit.stat_1867725690",
-      "en": "Hits with this Weapon have #% chance to Trigger Molten Shower per # Strength",
-      "text": "每#力量，此武器造成的擊中有#%機率觸發熔火噴濺",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Hits with this Weapon have #% chance to Trigger Molten Shower per 25 Strength",
+      "text": "每25力量，此武器造成的擊中有#%機率觸發熔火噴濺"
     },
     {
       "id": "explicit.stat_4149302743",
@@ -8045,12 +7859,8 @@
     },
     {
       "id": "explicit.stat_3193713651",
-      "en": "#% increased Life Recovery rate per #% missing Unreserved Life",
-      "text": "每損失#%未保留生命，增加#%生命回復率",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Life Recovery rate per 5% missing Unreserved Life",
+      "text": "每損失5%未保留生命，增加#%生命回復率"
     },
     {
       "id": "explicit.stat_4123841473",
@@ -8084,21 +7894,13 @@
     },
     {
       "id": "explicit.stat_740421489",
-      "en": "Ice Crystals have #% increased maximum Life per #% Cold Resistance you have",
-      "text": "你每擁有#%冰冷抗性，增加#%冰晶的最大生命值",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Ice Crystals have #% increased maximum Life per 5% Cold Resistance you have",
+      "text": "你每擁有5%冰冷抗性，增加#%冰晶的最大生命值"
     },
     {
       "id": "explicit.stat_4166288804",
-      "en": "Minions explode on death, dealing #% of their maximum life as Physical Damage to enemies within # metres",
-      "text": "召喚物死亡時爆炸，對#公尺內的敵人造成等同於其#%最大生命的物理傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Minions explode on death, dealing #% of their maximum life as Physical Damage to enemies within 2 metres",
+      "text": "召喚物死亡時爆炸，對2公尺內的敵人造成等同於其#%最大生命的物理傷害"
     },
     {
       "id": "explicit.stat_3773763721",
@@ -8127,8 +7929,8 @@
     },
     {
       "id": "explicit.stat_774222208",
-      "en": "Inflicts Runefather's Challenge on enemies # metres in front of you when Raised, no more than once every # seconds",
-      "text": "舉盾期間，對你前方#公尺內的敵人施加符文之父的挑戰，每 # 秒最多一次"
+      "en": "Inflicts Runefather's Challenge on enemies # metres in front of you when Raised, no more than once every 2 seconds",
+      "text": "舉盾期間，對你前方#公尺內的敵人施加符文之父的挑戰，每 2 秒最多一次"
     },
     {
       "id": "explicit.stat_3566888924",
@@ -8157,8 +7959,8 @@
     },
     {
       "id": "explicit.stat_3076483222|64921",
-      "en": "Sacrifice up to # Vaal Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆瓦爾寶珠，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 10 Vaal Orbs to receive double on Trial completion",
+      "text": "獻祭最多10 顆瓦爾寶珠，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_2760493352",
@@ -8197,8 +7999,8 @@
     },
     {
       "id": "explicit.stat_986616727",
-      "en": "Curses you inflict spread to enemies within # metres when Cursed enemy dies",
-      "text": "受詛咒的敵人死亡時，你施加的詛咒擴散至#公尺內的敵人"
+      "en": "Curses you inflict spread to enemies within 3 metres when Cursed enemy dies",
+      "text": "受詛咒的敵人死亡時，你施加的詛咒擴散至3公尺內的敵人"
     },
     {
       "id": "explicit.stat_1441232665",
@@ -8232,8 +8034,8 @@
     },
     {
       "id": "explicit.stat_3076483222|62634",
-      "en": "Sacrifice up to # Exalted Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆崇高石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 20 Exalted Orbs to receive double on Trial completion",
+      "text": "獻祭最多20 顆崇高石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_3117350999",
@@ -8272,12 +8074,8 @@
     },
     {
       "id": "explicit.stat_2818518881",
-      "en": "#% increased Spell Damage per # Intelligence",
-      "text": "每#點智慧，增加#%法術傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Spell Damage per 10 Intelligence",
+      "text": "每10點智慧，增加#%法術傷害"
     },
     {
       "id": "explicit.stat_3645995347",
@@ -8371,8 +8169,8 @@
     },
     {
       "id": "explicit.stat_3628041050",
-      "en": "Enemies in your Presence gain # Gruelling Madness each second",
-      "text": "你存在範圍中的敵人每秒獲得#層殘忍瘋狂"
+      "en": "Enemies in your Presence gain 1 Gruelling Madness each second",
+      "text": "你存在範圍中的敵人每秒獲得1層殘忍瘋狂"
     },
     {
       "id": "explicit.stat_885925163",
@@ -8411,12 +8209,8 @@
     },
     {
       "id": "explicit.stat_1367999357",
-      "en": "Non-Channelling Skills have #% increased Spell Critical Hit Chance per # maximum Mana",
-      "text": "每#最大魔力，增加#%非引導技能的法術暴擊率",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Non-Channelling Skills have #% increased Spell Critical Hit Chance per 100 maximum Mana",
+      "text": "每100最大魔力，增加#%非引導技能的法術暴擊率"
     },
     {
       "id": "explicit.stat_1861029758",
@@ -8570,12 +8364,8 @@
     },
     {
       "id": "explicit.stat_3843734793",
-      "en": "Non-Channelling Skills deal #% increased Spell Damage per # maximum Mana",
-      "text": "每#最大魔力會使非引導技能增加#%造成的法術傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Non-Channelling Skills deal #% increased Spell Damage per 100 maximum Mana",
+      "text": "每100最大魔力會使非引導技能增加#%造成的法術傷害"
     },
     {
       "id": "explicit.stat_493812998",
@@ -8719,13 +8509,13 @@
     },
     {
       "id": "explicit.stat_3076483222|49977",
-      "en": "Sacrifice up to # Chaos Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆混沌石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 10 Chaos Orbs to receive double on Trial completion",
+      "text": "獻祭最多10 顆混沌石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_3076483222|54496",
-      "en": "Sacrifice up to # Regal Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆富豪石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 20 Regal Orbs to receive double on Trial completion",
+      "text": "獻祭最多20 顆富豪石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_1675120891",
@@ -8754,12 +8544,8 @@
     },
     {
       "id": "explicit.stat_3581035970",
-      "en": "#% increased Spirit Reservation Efficiency of Buff Skills per # Maximum Life",
-      "text": "每#最大生命增加#%增益技能的精魂保留效用",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Spirit Reservation Efficiency of Buff Skills per 100 Maximum Life",
+      "text": "每100最大生命增加#%增益技能的精魂保留效用"
     },
     {
       "id": "explicit.stat_451088309",
@@ -8768,12 +8554,8 @@
     },
     {
       "id": "explicit.stat_2650053239",
-      "en": "#% increased Cost of Skills for each # total Mana Spent Recently",
-      "text": "近期每消耗共#魔力，增加#%技能消耗",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Cost of Skills for each 200 total Mana Spent Recently",
+      "text": "近期每消耗共200魔力，增加#%技能消耗"
     },
     {
       "id": "explicit.stat_3846708615",
@@ -8792,8 +8574,8 @@
     },
     {
       "id": "explicit.stat_3076483222|20358",
-      "en": "Sacrifice up to # Orbs of Alchemy to receive double on Trial completion",
-      "text": "獻祭最多# 顆點金石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 10 Orbs of Alchemy to receive double on Trial completion",
+      "text": "獻祭最多10 顆點金石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_3143208761",
@@ -8812,12 +8594,8 @@
     },
     {
       "id": "explicit.stat_1024202721",
-      "en": "Lose all Rage when you use a Warcry to empower # additional Attack per # Rage Lost",
-      "text": "使用戰吼時失去所有盛怒，每失去 # 點盛怒便額外賦能 # 次攻擊",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Lose all Rage when you use a Warcry to empower 1 additional Attack per # Rage Lost",
+      "text": "使用戰吼時失去所有盛怒，每失去 # 點盛怒便額外賦能 1 次攻擊"
     },
     {
       "id": "explicit.stat_4227400694",
@@ -8871,13 +8649,8 @@
     },
     {
       "id": "explicit.stat_2036307261",
-      "en": "Hits with this weapon have # to # Added Physical Damage per #% Block Chance",
-      "text": "每擁有#%格擋機率，以此武器造成的擊中即附加#至#物理傷害",
-      "order": [
-        2,
-        0,
-        1
-      ]
+      "en": "Hits with this weapon have # to # Added Physical Damage per 1% Block Chance",
+      "text": "每擁有1%格擋機率，以此武器造成的擊中即附加#至#物理傷害"
     },
     {
       "id": "explicit.stat_2869634113",
@@ -8906,8 +8679,8 @@
     },
     {
       "id": "explicit.stat_2749595652",
-      "en": "#% chance for Skills to retain #% of Glory on use",
-      "text": "技能有#%機率在使用後保持#%的榮耀"
+      "en": "#% chance for Skills to retain 40% of Glory on use",
+      "text": "技能有#%機率在使用後保持40%的榮耀"
     },
     {
       "id": "explicit.stat_2705185939",
@@ -8926,12 +8699,8 @@
     },
     {
       "id": "explicit.stat_4245905059",
-      "en": "Non-Channelling Spells have #% increased Magnitude of Ailments per # maximum Life",
-      "text": "每#最大生命，增加#%非引導法術的異常狀態幅度",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Non-Channelling Spells have #% increased Magnitude of Ailments per 100 maximum Life",
+      "text": "每100最大生命，增加#%非引導法術的異常狀態幅度"
     },
     {
       "id": "explicit.stat_4042144317",
@@ -8940,12 +8709,8 @@
     },
     {
       "id": "explicit.stat_347220474",
-      "en": "#% increased Spell damage for each # total Mana you have Spent Recently",
-      "text": "你近期每花費#總魔力，增加#%法術傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Spell damage for each 200 total Mana you have Spent Recently",
+      "text": "你近期每花費200總魔力，增加#%法術傷害"
     },
     {
       "id": "explicit.stat_1926991362",
@@ -8999,13 +8764,8 @@
     },
     {
       "id": "explicit.stat_4088220207",
-      "en": "Gain # Crushing Pressure every # seconds while stationary, up to a maximum of #",
-      "text": "處於靜止狀態時，每#秒獲得#層猛碎壓迫，最多#層",
-      "order": [
-        1,
-        0,
-        2
-      ]
+      "en": "Gain 1 Crushing Pressure every # seconds while stationary, up to a maximum of 15",
+      "text": "處於靜止狀態時，每#秒獲得1層猛碎壓迫，最多15層"
     },
     {
       "id": "explicit.stat_610095670",
@@ -9064,12 +8824,8 @@
     },
     {
       "id": "explicit.stat_2850904452",
-      "en": "Inflict # Critical Weakness on Enemies within # metres of Shades you create",
-      "text": "你所創造的幽影會對#公尺內的敵人施加#暴擊弱點",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Inflict # Critical Weakness on Enemies within 3 metres of Shades you create",
+      "text": "你所創造的幽影會對3公尺內的敵人施加#暴擊弱點"
     },
     {
       "id": "explicit.stat_2472650718",
@@ -9098,8 +8854,8 @@
     },
     {
       "id": "explicit.stat_1355293865",
-      "en": "#% chance when you Reload an empty clip for that Crossbow skill to not expend Ammunition for # seconds",
-      "text": "當你裝填空彈匣時，有#%機率使該十字弓技能在 # 秒內不消耗彈藥"
+      "en": "#% chance when you Reload an empty clip for that Crossbow skill to not expend Ammunition for 4 seconds",
+      "text": "當你裝填空彈匣時，有#%機率使該十字弓技能在 4 秒內不消耗彈藥"
     },
     {
       "id": "explicit.stat_1515657623",
@@ -9113,8 +8869,8 @@
     },
     {
       "id": "explicit.stat_3134931479",
-      "en": "Abyssal Wasting you inflict also gives targets #% chance to explode on death, dealing a tenth of their life as Physical Damage",
-      "text": "你施加的深淵耗損同時會使目標有#%機率於死亡時爆炸，造成等同於其十分之一生命的物理傷害"
+      "en": "Abyssal Wasting you inflict also gives targets 10% chance to explode on death, dealing a tenth of their life as Physical Damage",
+      "text": "你施加的深淵耗損同時會使目標有10%機率於死亡時爆炸，造成等同於其十分之一生命的物理傷害"
     },
     {
       "id": "explicit.stat_1382805233",
@@ -9133,12 +8889,8 @@
     },
     {
       "id": "explicit.stat_544018851",
-      "en": "Consume # Crushing Pressure to Trigger Mountain's Wake every # seconds while moving",
-      "text": "移動時每#秒消耗#層猛碎壓迫以觸發山巔甦醒",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Consume 1 Crushing Pressure to Trigger Mountain's Wake every # seconds while moving",
+      "text": "移動時每#秒消耗1層猛碎壓迫以觸發山巔甦醒"
     },
     {
       "id": "explicit.stat_1417549986",
@@ -9212,8 +8964,8 @@
     },
     {
       "id": "explicit.stat_3138344128",
-      "en": "Defend with #% of Armour during effect",
-      "text": "在效果期間，以#%護甲值防禦"
+      "en": "Defend with 200% of Armour during effect",
+      "text": "在效果期間，以200%護甲值防禦"
     },
     {
       "id": "explicit.stat_251272389",
@@ -9222,12 +8974,8 @@
     },
     {
       "id": "explicit.stat_2531622767",
-      "en": "#% increased Block chance per # total Item Armour on Equipped Armour Items",
-      "text": "裝備護甲物品每擁有#總物品護甲值，即增加#%格擋機率",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Block chance per 100 total Item Armour on Equipped Armour Items",
+      "text": "裝備護甲物品每擁有100總物品護甲值，即增加#%格擋機率"
     },
     {
       "id": "explicit.stat_3351912431",
@@ -9291,12 +9039,8 @@
     },
     {
       "id": "explicit.stat_1574714713",
-      "en": "Recover Energy Shield equal to #% of Armour over # seconds when you Block",
-      "text": "當你格擋時，在#秒內恢復等同於#%護甲的能量護盾",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Recover Energy Shield equal to #% of Armour over 4 seconds when you Block",
+      "text": "當你格擋時，在4秒內恢復等同於#%護甲的能量護盾"
     },
     {
       "id": "explicit.stat_3274422940",
@@ -9354,18 +9098,19 @@
       "text": "範圍內小型天賦也會賦予 增加#%穿刺幅度"
     },
     {
+      "id": "explicit.stat_1416292992",
+      "en": "Has # Charm Slot",
+      "text": "有#個護符欄位"
+    },
+    {
       "id": "explicit.stat_718638445",
       "en": "# Suffix Modifier allowed",
       "text": "允許#條後綴"
     },
     {
       "id": "explicit.stat_934192761",
-      "en": "Gain Guard for # seconds equal to #% of Damage Blocked",
-      "text": "獲得等同於#%已格擋傷害的守護，持續#秒",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain Guard for 4 seconds equal to #% of Damage Blocked",
+      "text": "獲得等同於#%已格擋傷害的守護，持續4秒"
     },
     {
       "id": "explicit.stat_1697191405",
@@ -9419,12 +9164,8 @@
     },
     {
       "id": "explicit.stat_3161573445",
-      "en": "Regenerate #% of maximum Life per Second if you've used a Life Flask in the past # seconds",
-      "text": "若你在過去#秒內使用生命藥劑，每秒回復#%最大生命",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Regenerate #% of maximum Life per Second if you've used a Life Flask in the past 10 seconds",
+      "text": "若你在過去10秒內使用生命藥劑，每秒回復#%最大生命"
     },
     {
       "id": "explicit.stat_1538879632",
@@ -9458,17 +9199,13 @@
     },
     {
       "id": "explicit.stat_3451259830",
-      "en": "#% chance to gain Onslaught for # seconds when you kill an enemy affected by Abyssal Wasting",
-      "text": "你擊殺受深淵耗損影響的目標時有#%機率獲得猛攻，持續#秒"
+      "en": "#% chance to gain Onslaught for 3 seconds when you kill an enemy affected by Abyssal Wasting",
+      "text": "你擊殺受深淵耗損影響的目標時有#%機率獲得猛攻，持續3秒"
     },
     {
       "id": "explicit.stat_4116806996",
-      "en": "Extracting Impales causes you to recover #% of Extracted damage as life over # seconds",
-      "text": "抽取穿刺會使你在#秒內恢復等同於#%抽取傷害的生命",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Extracting Impales causes you to recover #% of Extracted damage as life over 4 seconds",
+      "text": "抽取穿刺會使你在4秒內恢復等同於#%抽取傷害的生命"
     },
     {
       "id": "explicit.stat_1138708335",
@@ -9652,12 +9389,8 @@
     },
     {
       "id": "explicit.stat_4128314868",
-      "en": "Gain # Leviathan Scale every # seconds",
-      "text": "每#秒獲得#層利維坦鱗片",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain 1 Leviathan Scale every # seconds",
+      "text": "每#秒獲得1層利維坦鱗片"
     },
     {
       "id": "explicit.stat_3268291281",
@@ -9676,8 +9409,8 @@
     },
     {
       "id": "explicit.stat_2694936384",
-      "en": "#% of Life Loss from Hits is prevented, then that much Life is lost over # seconds instead",
-      "text": "避免#%承受擊中傷害的生命損失，改為在#秒內逐漸被扣除"
+      "en": "#% of Life Loss from Hits is prevented, then that much Life is lost over 4 seconds instead",
+      "text": "避免#%承受擊中傷害的生命損失，改為在4秒內逐漸被扣除"
     },
     {
       "id": "explicit.stat_1058934731",
@@ -9696,8 +9429,8 @@
     },
     {
       "id": "explicit.stat_992803088",
-      "en": "Chaos Resistance of Enemies in your Presence is #",
-      "text": "你存在範圍內的敵人混沌抗性為#"
+      "en": "Chaos Resistance of Enemies in your Presence is 0",
+      "text": "你存在範圍內的敵人混沌抗性為0"
     },
     {
       "id": "explicit.stat_1943936136",
@@ -9771,8 +9504,8 @@
     },
     {
       "id": "explicit.stat_3076483222|4897",
-      "en": "Sacrifice up to # Armourer's Scraps to receive double on Trial completion",
-      "text": "獻祭最多# 個護甲片，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 20 Armourer's Scraps to receive double on Trial completion",
+      "text": "獻祭最多20 個護甲片，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_538981065",
@@ -9786,8 +9519,8 @@
     },
     {
       "id": "explicit.stat_891466814",
-      "en": "Create a Fragment of Divinity in your Presence every # seconds",
-      "text": "每#秒在你的存在範圍內產生一個神性碎片"
+      "en": "Create a Fragment of Divinity in your Presence every 4 seconds",
+      "text": "每4秒在你的存在範圍內產生一個神性碎片"
     },
     {
       "id": "explicit.stat_2136270435",
@@ -9821,8 +9554,8 @@
     },
     {
       "id": "explicit.stat_2957328852",
-      "en": "Your Strikes are Vampirically Boosted once every # seconds",
-      "text": "你的打擊每#秒會被吸血強化一次"
+      "en": "Your Strikes are Vampirically Boosted once every 6 seconds",
+      "text": "你的打擊每6秒會被吸血強化一次"
     },
     {
       "id": "explicit.stat_2762445213",
@@ -9891,8 +9624,8 @@
     },
     {
       "id": "explicit.stat_1857497347",
-      "en": "Consume all Power Charges every # seconds to cause Mana Flasks to gain # Flask Charges per Power Charge Consumed",
-      "text": "每#秒消耗所有暴擊球，以使所有魔力藥劑根據每一消耗的暴擊球獲得#藥劑充能"
+      "en": "Consume all Power Charges every 8 seconds to cause Mana Flasks to gain # Flask Charges per Power Charge Consumed",
+      "text": "每8秒消耗所有暴擊球，以使所有魔力藥劑根據每一消耗的暴擊球獲得#藥劑充能"
     },
     {
       "id": "explicit.stat_2942439603",
@@ -10026,8 +9759,8 @@
     },
     {
       "id": "explicit.stat_3076483222|19846",
-      "en": "Sacrifice up to # Artificer's Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆工匠石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 20 Artificer's Orbs to receive double on Trial completion",
+      "text": "獻祭最多20 顆工匠石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_2550130596",
@@ -10066,8 +9799,8 @@
     },
     {
       "id": "explicit.stat_1853099731",
-      "en": "Maximum base Critical Hit Chance for Spells is #%",
-      "text": "法術的最大基礎暴擊機率為#%"
+      "en": "Maximum base Critical Hit Chance for Spells is 15%",
+      "text": "法術的最大基礎暴擊機率為15%"
     },
     {
       "id": "explicit.stat_2694800111",
@@ -10191,8 +9924,8 @@
     },
     {
       "id": "explicit.stat_3775736880",
-      "en": "Gain # Fear Incarnate when you Cull a target",
-      "text": "當你撲殺目標時，獲得#層恐懼化型"
+      "en": "Gain 1 Fear Incarnate when you Cull a target",
+      "text": "當你撲殺目標時，獲得1層恐懼化型"
     },
     {
       "id": "explicit.stat_448592698|67",
@@ -10536,8 +10269,8 @@
     },
     {
       "id": "explicit.stat_3076483222|32821",
-      "en": "Sacrifice up to # Blacksmith's Whetstones to receive double on Trial completion",
-      "text": "獻祭最多# 顆磨刀石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 20 Blacksmith's Whetstones to receive double on Trial completion",
+      "text": "獻祭最多20 顆磨刀石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_448592698|133",
@@ -10616,13 +10349,8 @@
     },
     {
       "id": "explicit.stat_1593330890",
-      "en": "Hits with this weapon have # to # Added Physical Damage per # Spirit",
-      "text": "以此武器造成的擊中每有#精魂，即擁有#至#附加物理傷害",
-      "order": [
-        2,
-        0,
-        1
-      ]
+      "en": "Hits with this weapon have # to # Added Physical Damage per 10 Spirit",
+      "text": "以此武器造成的擊中每有10精魂，即擁有#至#附加物理傷害"
     },
     {
       "id": "explicit.stat_448592698|28",
@@ -10986,12 +10714,8 @@
     },
     {
       "id": "explicit.stat_1345486764",
-      "en": "+# to Maximum Spirit per # Maximum Life",
-      "text": "每#最大生命，+#最大精魂",
-      "order": [
-        1,
-        0
-      ]
+      "en": "+1 to Maximum Spirit per # Maximum Life",
+      "text": "每#最大生命，+1最大精魂"
     },
     {
       "id": "explicit.stat_2189090852",
@@ -11010,12 +10734,8 @@
     },
     {
       "id": "explicit.stat_2256799691",
-      "en": "Enemies killed with this Weapon explode, dealing #% of their maximum Life as Physical Damage per Impale on them to targets within # metres",
-      "text": "使用此武器擊殺的敵人會爆炸，使 # 公尺內的目標每有一層穿刺，即造成等同於其#%最大生命的物理傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Enemies killed with this Weapon explode, dealing #% of their maximum Life as Physical Damage per Impale on them to targets within 2 metres",
+      "text": "使用此武器擊殺的敵人會爆炸，使 2 公尺內的目標每有一層穿刺，即造成等同於其#%最大生命的物理傷害"
     },
     {
       "id": "explicit.stat_448592698|149",
@@ -11139,12 +10859,8 @@
     },
     {
       "id": "explicit.stat_2504304878",
-      "en": "#% increased Damage while at least # Buried Blades are in your Presence",
-      "text": "若你的存在範圍內至少有#把埋藏之刃，增加#%傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Damage while at least 5 Buried Blades are in your Presence",
+      "text": "若你的存在範圍內至少有5把埋藏之刃，增加#%傷害"
     },
     {
       "id": "explicit.stat_1867001943|14",
@@ -11173,8 +10889,8 @@
     },
     {
       "id": "explicit.stat_2896801635",
-      "en": "Convert #% of maximum Energy Shield to maximum Divinity",
-      "text": "轉換#%最大能量護盾為最大神性"
+      "en": "Convert 100% of maximum Energy Shield to maximum Divinity",
+      "text": "轉換100%最大能量護盾為最大神性"
     },
     {
       "id": "explicit.stat_1867001943|6",
@@ -11238,12 +10954,8 @@
     },
     {
       "id": "explicit.stat_2075618365",
-      "en": "#% increased Spell Damage per # Unreserved Spirit",
-      "text": "每#未保留的精魂，即增加#%法術傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Spell Damage per 10 Unreserved Spirit",
+      "text": "每10未保留的精魂，即增加#%法術傷害"
     },
     {
       "id": "explicit.stat_448592698|156",
@@ -11357,12 +11069,8 @@
     },
     {
       "id": "explicit.stat_1465017524",
-      "en": "#% increased Experience gained per # Player levels",
-      "text": "每#玩家等級，即增加#%經驗值獲取",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Experience gained per 5 Player levels",
+      "text": "每5玩家等級，即增加#%經驗值獲取"
     },
     {
       "id": "explicit.stat_1746561819",
@@ -11431,8 +11139,8 @@
     },
     {
       "id": "explicit.stat_3492740640",
-      "en": "Gain # Runic Binding on Hit with Spells, no more than once every # seconds Lose all Runic Bindings when you Shapeshift to gain that much Unbound Potential",
-      "text": "法術擊中時獲得#層符文束縛，每#秒不超過一次當你變形時失去所有符文束縛以獲得同等數量的無縛潛能"
+      "en": "Gain 1 Runic Binding on Hit with Spells, no more than once every 0.5 seconds Lose all Runic Bindings when you Shapeshift to gain that much Unbound Potential",
+      "text": "法術擊中時獲得1層符文束縛，每0.5秒不超過一次當你變形時失去所有符文束縛以獲得同等數量的無縛潛能"
     },
     {
       "id": "explicit.stat_448592698|19",
@@ -11571,12 +11279,8 @@
     },
     {
       "id": "explicit.stat_4191816293",
-      "en": "#% increased Mana Regeneration Rate per # Reserved Spirit",
-      "text": "每#保留精魂，增加#%魔力回復率",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Mana Regeneration Rate per 10 Reserved Spirit",
+      "text": "每10保留精魂，增加#%魔力回復率"
     },
     {
       "id": "explicit.stat_323800555",
@@ -11625,8 +11329,8 @@
     },
     {
       "id": "explicit.stat_3481131474",
-      "en": "+#% to Maximum Cold Resistance per Blue Support Gem Socketed",
-      "text": "每插入一顆藍色輔助寶石，最大冰冷抗性+#%"
+      "en": "+1% to Maximum Cold Resistance per Blue Support Gem Socketed",
+      "text": "每插入一顆藍色輔助寶石，最大冰冷抗性+1%"
     },
     {
       "id": "explicit.stat_1294464552",
@@ -11710,8 +11414,8 @@
     },
     {
       "id": "explicit.stat_3810671395",
-      "en": "+#% to Maximum Fire Resistance per Red Support Gem Socketed",
-      "text": "每插入一顆紅色輔助寶石，最大火焰抗性+#%"
+      "en": "+1% to Maximum Fire Resistance per Red Support Gem Socketed",
+      "text": "每插入一顆紅色輔助寶石，最大火焰抗性+1%"
     },
     {
       "id": "explicit.stat_4075649078",
@@ -11770,12 +11474,8 @@
     },
     {
       "id": "explicit.stat_4033618138",
-      "en": "Recover #% of Maximum Life when you expend at least # Combo",
-      "text": "當你消耗至少#連擊時，恢復#%最大生命",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Recover #% of Maximum Life when you expend at least 10 Combo",
+      "text": "當你消耗至少10連擊時，恢復#%最大生命"
     },
     {
       "id": "explicit.stat_3463873033",
@@ -11849,12 +11549,8 @@
     },
     {
       "id": "explicit.stat_2991045011",
-      "en": "Recover #% of Maximum Mana when you expend at least # Combo",
-      "text": "當你消耗至少#連擊時，恢復#%最大魔力",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Recover #% of Maximum Mana when you expend at least 10 Combo",
+      "text": "當你消耗至少10連擊時，恢復#%最大魔力"
     },
     {
       "id": "explicit.stat_2723294374",
@@ -11863,12 +11559,8 @@
     },
     {
       "id": "explicit.stat_3302775221",
-      "en": "+# maximum Rage if you've used a Skill that Requires Glory in the past # seconds",
-      "text": "過去#秒內若你使用了需求榮耀的技能，+#最大盛怒",
-      "order": [
-        1,
-        0
-      ]
+      "en": "+# maximum Rage if you've used a Skill that Requires Glory in the past 20 seconds",
+      "text": "過去20秒內若你使用了需求榮耀的技能，+#最大盛怒"
     },
     {
       "id": "explicit.stat_2541588780|12",
@@ -11887,8 +11579,8 @@
     },
     {
       "id": "explicit.stat_4155166839",
-      "en": "+#% to Maximum Lightning Resistance per Green Support Gem Socketed",
-      "text": "每插入一顆綠色輔助寶石，最大閃電抗性+#%"
+      "en": "+1% to Maximum Lightning Resistance per Green Support Gem Socketed",
+      "text": "每插入一顆綠色輔助寶石，最大閃電抗性+1%"
     },
     {
       "id": "explicit.stat_1685559578",
@@ -11927,13 +11619,8 @@
     },
     {
       "id": "explicit.stat_287294012",
-      "en": "# to # Fire Thorns damage per # maximum Life",
-      "text": "每#點最大生命，附加#至#點火焰荊棘傷害",
-      "order": [
-        2,
-        0,
-        1
-      ]
+      "en": "# to # Fire Thorns damage per 100 maximum Life",
+      "text": "每100點最大生命，附加#至#點火焰荊棘傷害"
     },
     {
       "id": "explicit.stat_67169579",
@@ -11962,8 +11649,8 @@
     },
     {
       "id": "explicit.stat_4224832423",
-      "en": "#% chance for Spell Skills to fire # additional Projectiles in a circle",
-      "text": "法術技能有#%機率以環型發射額外#個投射物"
+      "en": "#% chance for Spell Skills to fire 8 additional Projectiles in a circle",
+      "text": "法術技能有#%機率以環型發射額外8個投射物"
     },
     {
       "id": "explicit.stat_448592698|197",
@@ -12032,8 +11719,8 @@
     },
     {
       "id": "explicit.stat_3076483222|38303",
-      "en": "Sacrifice up to # Arcanist's Etchers to receive double on Trial completion",
-      "text": "獻祭最多# 個奧術師刻具，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 20 Arcanist's Etchers to receive double on Trial completion",
+      "text": "獻祭最多20 個奧術師刻具，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_4163076972",
@@ -12072,8 +11759,8 @@
     },
     {
       "id": "explicit.stat_3076483222|19854",
-      "en": "Sacrifice up to # Orb of Annulments to receive double on Trial completion",
-      "text": "獻祭最多# 顆無效石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 3 Orb of Annulments to receive double on Trial completion",
+      "text": "獻祭最多3 顆無效石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_1266185101",
@@ -12082,12 +11769,8 @@
     },
     {
       "id": "explicit.stat_797289402",
-      "en": "#% increased Lightning Damage if you've collected a Lightning Infusion in the past # seconds",
-      "text": "若你在過去#秒內拾起過一個閃電灌注，增加#%閃電傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Lightning Damage if you've collected a Lightning Infusion in the past 8 seconds",
+      "text": "若你在過去8秒內拾起過一個閃電灌注，增加#%閃電傷害"
     },
     {
       "id": "explicit.stat_448592698|195",
@@ -12186,8 +11869,8 @@
     },
     {
       "id": "explicit.stat_3076483222|45026",
-      "en": "Sacrifice up to # Orbs of Chance to receive double on Trial completion",
-      "text": "獻祭最多# 顆機會石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 3 Orbs of Chance to receive double on Trial completion",
+      "text": "獻祭最多3 顆機會石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_2853314994",
@@ -12211,8 +11894,8 @@
     },
     {
       "id": "explicit.stat_2148576938",
-      "en": "Gain Overencumbrance for # seconds when you Dodge Roll",
-      "text": "當你閃避翻滾時獲得超重，持續#秒"
+      "en": "Gain Overencumbrance for 4 seconds when you Dodge Roll",
+      "text": "當你閃避翻滾時獲得超重，持續4秒"
     },
     {
       "id": "explicit.stat_448592698|192",
@@ -12241,12 +11924,8 @@
     },
     {
       "id": "explicit.stat_1002535626",
-      "en": "#% increased Cold Damage if you've collected a Cold Infusion in the past # seconds",
-      "text": "若你在過去#秒內拾起過一個冰冷灌注，增加#%冰冷傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Cold Damage if you've collected a Cold Infusion in the past 8 seconds",
+      "text": "若你在過去8秒內拾起過一個冰冷灌注，增加#%冰冷傷害"
     },
     {
       "id": "explicit.stat_1099200124",
@@ -12415,12 +12094,8 @@
     },
     {
       "id": "explicit.stat_2316395378",
-      "en": "Gain # Entropic Wasting every # seconds if you haven't Perfectly Timed a Skill Recently",
-      "text": "若你近期並未捕捉技能的完美時機，每#秒獲得#熵蝕",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain 1 Entropic Wasting every # seconds if you haven't Perfectly Timed a Skill Recently",
+      "text": "若你近期並未捕捉技能的完美時機，每#秒獲得1熵蝕"
     },
     {
       "id": "explicit.stat_448592698|226",
@@ -12499,12 +12174,8 @@
     },
     {
       "id": "explicit.stat_3213228749",
-      "en": "Gains # Charges when you use a skill per #% of maximum Life in that Skill's Upfront Cost",
-      "text": "當你使用技能時，其每有#%最大生命的前期消耗，即獲得#充能",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gains # Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
+      "text": "當你使用技能時，其每有1%最大生命的前期消耗，即獲得#充能"
     },
     {
       "id": "explicit.stat_346374719",
@@ -12568,12 +12239,8 @@
     },
     {
       "id": "explicit.stat_2408625104",
-      "en": "Players and their Minions deal no damage for # out of every # seconds",
-      "text": "每#秒玩家和其召喚物有#秒無法造成傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Players and their Minions deal no damage for 3 out of every 10 seconds",
+      "text": "每10秒玩家和其召喚物有3秒無法造成傷害"
     },
     {
       "id": "explicit.stat_1119086588",
@@ -12617,12 +12284,8 @@
     },
     {
       "id": "explicit.stat_3526763442",
-      "en": "#% increased Minion Damage per different Command Skill used in the past # seconds",
-      "text": "你在過去#秒內每個使用的不同號令技能都會增加#%召喚物傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Minion Damage per different Command Skill used in the past 15 seconds",
+      "text": "你在過去15秒內每個使用的不同號令技能都會增加#%召喚物傷害"
     },
     {
       "id": "explicit.stat_3069759106",
@@ -12681,12 +12344,8 @@
     },
     {
       "id": "explicit.stat_1969228249",
-      "en": "#% increased Decay inflicted per # maximum Life",
-      "text": "每#最大生命，即增加#%施加的衰敗量",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Decay inflicted per 100 maximum Life",
+      "text": "每100最大生命，即增加#%施加的衰敗量"
     },
     {
       "id": "explicit.stat_3850797892|6",
@@ -12750,12 +12409,8 @@
     },
     {
       "id": "explicit.stat_1855381243",
-      "en": "#% increased Damage over Time per # maximum Life",
-      "text": "每#最大生命，即增加#%持續傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Damage over Time per 100 maximum Life",
+      "text": "每100最大生命，即增加#%持續傷害"
     },
     {
       "id": "explicit.stat_3753446846",
@@ -12984,8 +12639,8 @@
     },
     {
       "id": "explicit.stat_3076483222|136",
-      "en": "Sacrifice up to # Glassblower's Baubles to receive double on Trial completion",
-      "text": "獻祭最多# 顆玻璃彈珠，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 20 Glassblower's Baubles to receive double on Trial completion",
+      "text": "獻祭最多20 顆玻璃彈珠，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.forgemarked|17",
@@ -13139,17 +12794,13 @@
     },
     {
       "id": "explicit.stat_3858572996",
-      "en": "#% increased Fire Damage if you've collected a Fire Infusion in the past # seconds",
-      "text": "若你在過去#秒內拾起過一個火焰灌注，增加#%火焰傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Fire Damage if you've collected a Fire Infusion in the past 8 seconds",
+      "text": "若你在過去8秒內拾起過一個火焰灌注，增加#%火焰傷害"
     },
     {
       "id": "explicit.stat_3076483222|53954",
-      "en": "Sacrifice up to # Gemcutter's Prisms to receive double on Trial completion",
-      "text": "獻祭最多# 個寶石匠的稜鏡，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 10 Gemcutter's Prisms to receive double on Trial completion",
+      "text": "獻祭最多10 個寶石匠的稜鏡，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_3850797892|11",
@@ -13513,12 +13164,8 @@
     },
     {
       "id": "explicit.stat_2150661403",
-      "en": "Skills have #% chance to not remove Elemental Infusions but still count as consuming them if you've lost an Archon Buff in the past # seconds",
-      "text": "若你在過去#秒內失去過統治者增益效果，技能有#%機率不移除元素灌注但仍視為消耗了元素灌注",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Skills have #% chance to not remove Elemental Infusions but still count as consuming them if you've lost an Archon Buff in the past 6 seconds",
+      "text": "若你在過去6秒內失去過統治者增益效果，技能有#%機率不移除元素灌注但仍視為消耗了元素灌注"
     },
     {
       "id": "explicit.stat_3753008264",
@@ -13632,8 +13279,8 @@
     },
     {
       "id": "explicit.stat_3076483222|61382",
-      "en": "Sacrifice up to # Divine Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆神聖石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 2 Divine Orbs to receive double on Trial completion",
+      "text": "獻祭最多2 顆神聖石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_3872306017",
@@ -13717,12 +13364,8 @@
     },
     {
       "id": "explicit.stat_4055634389",
-      "en": "Minions deal #% increased Damage per # of your maximum Life",
-      "text": "你每有#最大生命，即增加#%召喚物傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Minions deal #% increased Damage per 100 of your maximum Life",
+      "text": "你每有100最大生命，即增加#%召喚物傷害"
     },
     {
       "id": "explicit.forgemarked|7",
@@ -13791,12 +13434,8 @@
     },
     {
       "id": "explicit.stat_4239475342",
-      "en": "Minions have #% increased Critical Hit Chance per # of your maximum Life",
-      "text": "你每有#最大生命，即增加#%召喚物暴擊率",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Minions have #% increased Critical Hit Chance per 100 of your maximum Life",
+      "text": "你每有100最大生命，即增加#%召喚物暴擊率"
     },
     {
       "id": "explicit.stat_3831171903|14",
@@ -13875,8 +13514,8 @@
     },
     {
       "id": "explicit.stat_3987691524",
-      "en": "Inherent Rage loss starts # second later",
-      "text": "盛怒的固有損失延後#秒開始"
+      "en": "Inherent Rage loss starts 1 second later",
+      "text": "盛怒的固有損失延後1秒開始"
     },
     {
       "id": "explicit.stat_1615901249",
@@ -14100,12 +13739,8 @@
     },
     {
       "id": "explicit.stat_2408276841",
-      "en": "#% increased Energy Shield Recharge Rate per # Strength",
-      "text": "每#力量增加#%能量護盾充能率",
-      "order": [
-        1,
-        0
-      ]
+      "en": "#% increased Energy Shield Recharge Rate per 4 Strength",
+      "text": "每4力量增加#%能量護盾充能率"
     },
     {
       "id": "explicit.forgemarked|9",
@@ -14219,8 +13854,8 @@
     },
     {
       "id": "explicit.stat_3076483222|8084",
-      "en": "Sacrifice up to # Greater Exalted Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆高階崇高石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 10 Greater Exalted Orbs to receive double on Trial completion",
+      "text": "獻祭最多10 顆高階崇高石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_3624940721",
@@ -14234,8 +13869,8 @@
     },
     {
       "id": "explicit.stat_3076483222|30874",
-      "en": "Sacrifice up to # Greater Regal Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆高階富豪石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 10 Greater Regal Orbs to receive double on Trial completion",
+      "text": "獻祭最多10 顆高階富豪石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_2954116742|34473",
@@ -14404,8 +14039,8 @@
     },
     {
       "id": "explicit.stat_3076483222|42106",
-      "en": "Sacrifice up to # Greater Chaos Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆高階混沌石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 5 Greater Chaos Orbs to receive double on Trial completion",
+      "text": "獻祭最多5 顆高階混沌石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_2954116742|5802",
@@ -15199,8 +14834,8 @@
     },
     {
       "id": "explicit.stat_3076483222|51981",
-      "en": "Sacrifice up to # Perfect Regal Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆完美富豪石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 3 Perfect Regal Orbs to receive double on Trial completion",
+      "text": "獻祭最多3 顆完美富豪石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_2954116742|3894",
@@ -15829,8 +15464,8 @@
     },
     {
       "id": "explicit.stat_3076483222|6774",
-      "en": "Sacrifice up to # Perfect Exalted Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆完美崇高石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 3 Perfect Exalted Orbs to receive double on Trial completion",
+      "text": "獻祭最多3 顆完美崇高石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_2954116742|27108",
@@ -15864,18 +15499,18 @@
     },
     {
       "id": "explicit.stat_233359425",
-      "en": "+# maximum Rage for each time you've used a Skill that Requires Glory in the past # seconds, up to # times",
-      "text": "過去#秒內你每使用一次需求榮耀的技能，+#最大盛怒，最多#次",
-      "order": [
-        1,
-        0,
-        2
-      ]
+      "en": "+# maximum Rage for each time you've used a Skill that Requires Glory in the past 6 seconds, up to 5 times",
+      "text": "過去6秒內你每使用一次需求榮耀的技能，+#最大盛怒，最多5次"
     },
     {
       "id": "explicit.stat_2954116742|31925",
       "en": "Allocates Warding Fetish",
       "text": "配置守護神器"
+    },
+    {
+      "id": "explicit.stat_2241560081",
+      "en": "#% increased Attack Speed per 25 Dexterity",
+      "text": "每25點敏捷，增加#%攻擊速度"
     },
     {
       "id": "explicit.stat_3289828378",
@@ -15899,8 +15534,8 @@
     },
     {
       "id": "explicit.stat_3076483222|56025",
-      "en": "Sacrifice up to # Perfect Chaos Orbs to receive double on Trial completion",
-      "text": "獻祭最多# 顆完美混沌石，以在完成試煉時獲得兩倍獎勵"
+      "en": "Sacrifice up to 3 Perfect Chaos Orbs to receive double on Trial completion",
+      "text": "獻祭最多3 顆完美混沌石，以在完成試煉時獲得兩倍獎勵"
     },
     {
       "id": "explicit.stat_3005701891",
@@ -15969,8 +15604,8 @@
     },
     {
       "id": "implicit.stat_958696139",
-      "en": "Grants # additional Skill Slot",
-      "text": "賦予#個額外技能槽"
+      "en": "Grants 1 additional Skill Slot",
+      "text": "賦予1個額外技能槽"
     },
     {
       "id": "implicit.stat_3879011313",
@@ -16253,13 +15888,14 @@
       "text": "擊中時獲得#層盛怒"
     },
     {
+      "id": "implicit.stat_3950762415",
+      "en": "Your Strikes are Vampirically Boosted once every # seconds",
+      "text": "你的打擊每#秒會被吸血強化一次"
+    },
+    {
       "id": "implicit.stat_1531223780",
-      "en": "Warcries grant # Rage per # Power of Enemies in range",
-      "text": "範圍內的敵人每有#強度，戰吼即賦予#盛怒",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Warcries grant # Rage per 5 Power of Enemies in range",
+      "text": "範圍內的敵人每有5強度，戰吼即賦予#盛怒"
     },
     {
       "id": "implicit.stat_1870821854",
@@ -16328,17 +15964,13 @@
     },
     {
       "id": "implicit.stat_518587835",
-      "en": "Gain # Tailwind after expending a total of # Combo",
-      "text": "在消耗#連擊後獲得#層流順之風",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain 1 Tailwind after expending a total of # Combo",
+      "text": "在消耗#連擊後獲得1層流順之風"
     },
     {
       "id": "implicit.stat_4077843608",
-      "en": "Has # Socket",
-      "text": "有#個插槽"
+      "en": "Has 1 Socket",
+      "text": "有1個插槽"
     },
     {
       "id": "implicit.stat_3722723498",
@@ -16367,12 +15999,8 @@
     },
     {
       "id": "implicit.stat_2728425538",
-      "en": "Skills Gain #% of damage as Extra Lightning damage per # Runic Ward Cost",
-      "text": "技能每有#符文保護消耗，即獲得等同於#%傷害的額外閃電傷害",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Skills Gain #% of damage as Extra Lightning damage per 50 Runic Ward Cost",
+      "text": "技能每有50符文保護消耗，即獲得等同於#%傷害的額外閃電傷害"
     },
     {
       "id": "implicit.stat_2515915065",
@@ -19746,23 +19374,23 @@
     },
     {
       "id": "enchant.stat_1030618737",
-      "en": "When stealing #, instead gain a random Rare Monster Modifier for # seconds",
-      "text": "偷取#時，改為獲得一條隨機的稀有怪物詞綴，持續#秒"
+      "en": "When stealing #, instead gain a random Rare Monster Modifier for 20 seconds",
+      "text": "偷取#時，改為獲得一條隨機的稀有怪物詞綴，持續20秒"
     },
     {
       "id": "enchant.stat_4029996157",
-      "en": "When stealing #, instead become possessed by a random Azmerian Spirit for # seconds",
-      "text": "在偷取#時，會改為被一個隨機的阿茲莫里魂靈附身，持續#秒"
+      "en": "When stealing #, instead become possessed by a random Azmerian Spirit for 20 seconds",
+      "text": "在偷取#時，會改為被一個隨機的阿茲莫里魂靈附身，持續20秒"
     },
     {
       "id": "enchant.stat_507999380",
-      "en": "When stealing #, instead gain a random Runic Modifier for # seconds",
-      "text": "偷取#時，改為獲得一條隨機符文詞綴，持續#秒"
+      "en": "When stealing #, instead gain a random Runic Modifier for 20 seconds",
+      "text": "偷取#時，改為獲得一條隨機符文詞綴，持續20秒"
     },
     {
       "id": "enchant.stat_1263439668",
-      "en": "When stealing #, instead gain a random Shrine buff for # seconds",
-      "text": "偷取#時，改為獲得一個隨機神殿增益，持續#秒"
+      "en": "When stealing #, instead gain a random Shrine buff for 20 seconds",
+      "text": "偷取#時，改為獲得一個隨機神殿增益，持續20秒"
     },
     {
       "id": "enchant.stat_2954116742|6681",
@@ -19771,8 +19399,8 @@
     },
     {
       "id": "enchant.stat_3139889462",
-      "en": "When stealing #, instead gain a random Abyss Modifier for # seconds",
-      "text": "偷取#時，改為獲得一條隨機的深淵詞綴，持續#秒"
+      "en": "When stealing #, instead gain a random Abyss Modifier for 20 seconds",
+      "text": "偷取#時，改為獲得一條隨機的深淵詞綴，持續20秒"
     },
     {
       "id": "enchant.stat_2954116742|2226",
@@ -20166,12 +19794,8 @@
     },
     {
       "id": "rune.stat_610569665",
-      "en": "# to Spirit per # Levels",
-      "text": "每#級#精魂",
-      "order": [
-        1,
-        0
-      ]
+      "en": "# to Spirit per 2 Levels",
+      "text": "每2級#精魂"
     },
     {
       "id": "rune.stat_3816212813",
@@ -20230,13 +19854,8 @@
     },
     {
       "id": "rune.stat_103837384",
-      "en": "Bonded: #% more Runic Ward Regeneration rate per #% of maximum Runic Ward lost from Hits Recently, up to #% more",
-      "text": "命定: 近期每因為擊中損失#%最大符文保護，即獲得#%更多符文保護回復率，最多#%",
-      "order": [
-        1,
-        0,
-        2
-      ]
+      "en": "Bonded: 1% more Runic Ward Regeneration rate per #% of maximum Runic Ward lost from Hits Recently, up to 100% more",
+      "text": "命定: 近期每因為擊中損失#%最大符文保護，即獲得1%更多符文保護回復率，最多100%"
     },
     {
       "id": "rune.stat_2233558630",
@@ -20267,6 +19886,11 @@
       "id": "rune.stat_1570901920",
       "en": "Bonded: Gain #% of Physical Damage as extra Chaos Damage",
       "text": "命定: 獲得等同於#%物理傷害的額外混沌傷害"
+    },
+    {
+      "id": "rune.stat_2200571612",
+      "en": "#% of Armour also applies to Lightning Damage",
+      "text": "#%的護甲值也會套用至閃電傷害"
     },
     {
       "id": "rune.stat_757050353",
@@ -20395,13 +20019,8 @@
     },
     {
       "id": "rune.stat_2703838669",
-      "en": "#% increased Movement Speed per # Spirit, up to a maximum of #% Other Modifiers to Movement Speed except for Sprinting do not apply",
-      "text": "每#精魂增加#%移動速度，上限為#%。除套用至衝刺的外其他移動速度詞墜將失效",
-      "order": [
-        1,
-        0,
-        2
-      ]
+      "en": "#% increased Movement Speed per 15 Spirit, up to a maximum of 40% Other Modifiers to Movement Speed except for Sprinting do not apply",
+      "text": "每15精魂增加#%移動速度，上限為40%。除套用至衝刺的外其他移動速度詞墜將失效"
     },
     {
       "id": "rune.stat_1528013281",
@@ -20520,12 +20139,8 @@
     },
     {
       "id": "rune.stat_687156079",
-      "en": "# to Accuracy Rating per # Item Evasion Rating on Equipped Helmet",
-      "text": "已裝備的頭盔每擁有#物品閃避值，#命中值",
-      "order": [
-        1,
-        0
-      ]
+      "en": "# to Accuracy Rating per 1 Item Evasion Rating on Equipped Helmet",
+      "text": "已裝備的頭盔每擁有1物品閃避值，#命中值"
     },
     {
       "id": "rune.stat_921688168",
@@ -20549,12 +20164,8 @@
     },
     {
       "id": "rune.stat_1197632982",
-      "en": "# to Armour per # Spirit",
-      "text": "每有#精魂#護甲值",
-      "order": [
-        1,
-        0
-      ]
+      "en": "# to Armour per 1 Spirit",
+      "text": "每有1精魂#護甲值"
     },
     {
       "id": "rune.stat_2608793552",
@@ -20578,8 +20189,8 @@
     },
     {
       "id": "rune.stat_1963589548",
-      "en": "Every # seconds, gain Guard equal to #% of maximum Runic Ward for # seconds",
-      "text": "每#秒獲得等同於#%最大符文保護的守護，持續#秒"
+      "en": "Every 4 seconds, gain Guard equal to #% of maximum Runic Ward for 2 seconds",
+      "text": "每4秒獲得等同於#%最大符文保護的守護，持續2秒"
     },
     {
       "id": "rune.stat_2573124363",
@@ -20738,8 +20349,8 @@
     },
     {
       "id": "rune.stat_2616640048",
-      "en": "On Hitting an enemy, gains maximum added Cold damage equal to the enemy's Power for # seconds, up to a total of #",
-      "text": "擊中敵人時，在#秒內獲得等同於敵人強度的最大附加冰冷傷害，最高總計#"
+      "en": "On Hitting an enemy, gains maximum added Cold damage equal to the enemy's Power for 20 seconds, up to a total of #",
+      "text": "擊中敵人時，在20秒內獲得等同於敵人強度的最大附加冰冷傷害，最高總計#"
     },
     {
       "id": "rune.stat_3145796865",
@@ -20753,12 +20364,8 @@
     },
     {
       "id": "rune.stat_2785209416",
-      "en": "# to maximum Life per # Armour on Equipped Helmet",
-      "text": "裝備的頭盔上每有#點護甲，#最大生命",
-      "order": [
-        1,
-        0
-      ]
+      "en": "# to maximum Life per 8 Armour on Equipped Helmet",
+      "text": "裝備的頭盔上每有8點護甲，#最大生命"
     },
     {
       "id": "rune.stat_201058524",
@@ -20812,8 +20419,8 @@
     },
     {
       "id": "rune.stat_2241849004",
-      "en": "Energy Shield Recharge starts after spending a total of # Mana, no more than once every # seconds",
-      "text": "消耗#魔力後開始充能能量護盾，效果每#秒只能觸發一次"
+      "en": "Energy Shield Recharge starts after spending a total of 2000 Mana, no more than once every 2 seconds",
+      "text": "消耗2000魔力後開始充能能量護盾，效果每2秒只能觸發一次"
     },
     {
       "id": "rune.stat_750452124",
@@ -20907,12 +20514,8 @@
     },
     {
       "id": "rune.stat_162036024",
-      "en": "#% increased Energy Shield Recharge Rate per # maximum Runic Ward",
-      "text": "每#最大符文保護增加#%能量護盾充能率",
-      "order": [
-        1,
-        0
-      ]
+      "en": "1% increased Energy Shield Recharge Rate per # maximum Runic Ward",
+      "text": "每#最大符文保護增加1%能量護盾充能率"
     },
     {
       "id": "rune.stat_1386257341",
@@ -20996,8 +20599,8 @@
     },
     {
       "id": "rune.stat_901336307",
-      "en": "Gain # Endurance Charge on reaching Low Life, only once every # seconds",
-      "text": "達到貧血時獲得#顆耐力球，最多每#秒一次"
+      "en": "Gain 1 Endurance Charge on reaching Low Life, only once every 2 seconds",
+      "text": "達到貧血時獲得1顆耐力球，最多每2秒一次"
     },
     {
       "id": "rune.stat_2652394701",
@@ -21021,12 +20624,8 @@
     },
     {
       "id": "rune.stat_2838678452",
-      "en": "+# to Stun Threshold per # maximum Runic Ward",
-      "text": "每#最大符文保護+#暈眩門檻",
-      "order": [
-        1,
-        0
-      ]
+      "en": "+# to Stun Threshold per 10 maximum Runic Ward",
+      "text": "每10最大符文保護+#暈眩門檻"
     },
     {
       "id": "rune.stat_751944209",
@@ -21110,8 +20709,8 @@
     },
     {
       "id": "rune.stat_3370077792",
-      "en": "Enemies you Critically Hit get #% increased Life Regeneration Rate for # seconds",
-      "text": "你暴擊擊中的敵人增加#%生命回復率，持續#秒"
+      "en": "Enemies you Critically Hit get #% increased Life Regeneration Rate for 4 seconds",
+      "text": "你暴擊擊中的敵人增加#%生命回復率，持續4秒"
     },
     {
       "id": "rune.stat_4282982513",
@@ -21170,12 +20769,8 @@
     },
     {
       "id": "rune.stat_3903510399",
-      "en": "Gain Armour equal to #% of Life Lost from Hits in the past # seconds",
-      "text": "獲得等同於在過去#秒內由於擊中所損失生命#%的護甲",
-      "order": [
-        1,
-        0
-      ]
+      "en": "Gain Armour equal to #% of Life Lost from Hits in the past 8 seconds",
+      "text": "獲得等同於在過去8秒內由於擊中所損失生命#%的護甲"
     },
     {
       "id": "rune.stat_2579974553",
@@ -21194,12 +20789,8 @@
     },
     {
       "id": "rune.stat_282990844",
-      "en": "+# to Deflection Rating per # maximum Runic Ward",
-      "text": "每#最大符文保護+#偏斜值",
-      "order": [
-        1,
-        0
-      ]
+      "en": "+# to Deflection Rating per 10 maximum Runic Ward",
+      "text": "每10最大符文保護+#偏斜值"
     },
     {
       "id": "rune.stat_589270455",
@@ -21343,12 +20934,8 @@
     },
     {
       "id": "rune.stat_280497929",
-      "en": "# to maximum Mana per # Item Energy Shield on Equipped Helmet",
-      "text": "已裝備的頭盔每擁有#物品能量護盾，#最大魔力",
-      "order": [
-        1,
-        0
-      ]
+      "en": "# to maximum Mana per 2 Item Energy Shield on Equipped Helmet",
+      "text": "已裝備的頭盔每擁有2物品能量護盾，#最大魔力"
     },
     {
       "id": "rune.stat_426207520",
@@ -21567,8 +21154,8 @@
     },
     {
       "id": "sanctum.stat_3870327403",
-      "en": "#% chance if you were to lose all your Honour to have # Honour instead",
-      "text": "有#%機率讓你在失去所有榮譽時，改為保有#榮譽"
+      "en": "#% chance if you were to lose all your Honour to have 1 Honour instead",
+      "text": "有#%機率讓你在失去所有榮譽時，改為保有1榮譽"
     },
     {
       "id": "sanctum.stat_2155917449",
@@ -21622,8 +21209,8 @@
     },
     {
       "id": "sanctum.stat_4191312223",
-      "en": "Maximum Honour is #",
-      "text": "最大榮譽為#"
+      "en": "Maximum Honour is 1",
+      "text": "最大榮譽為1"
     },
     {
       "id": "sanctum.stat_290775436",
@@ -23209,11 +22796,6 @@
       "id": "skill.fireball",
       "en": "Grants Skill: Level # Fireball",
       "text": "賦予技能: 等級 # 火球"
-    },
-    {
-      "id": "explicit.stat_175767143",
-      "en": "Every 4 seconds, Recover 4 Life for every # Life Recovery per second from Regeneration",
-      "text": "每4秒，根據每#每秒回復的生命恢復4生命"
     }
   ]
 }

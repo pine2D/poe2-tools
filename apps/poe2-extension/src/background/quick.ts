@@ -6,7 +6,6 @@ import {
   createMatcher,
   createTagSplitter,
   type Issue,
-  type Matcher,
   type PreparedBlock,
   prepareBlock,
   type StatResult,
@@ -22,7 +21,6 @@ import type { ReaderDeps as Deps, EngineHandle } from '../guide/runtime'
 import type { Locale, ReaderScope, Site } from '../guide/sites'
 import type { GuideStore } from '../guide/store/types'
 import type { SelectionPort } from './broker'
-import { gameDetail } from './details'
 import { labels, mobLabel } from './labels'
 import { pool } from './pool'
 import { confirmSkills, reviewTerms } from './reader-terms'
@@ -50,24 +48,18 @@ type Task = Partial<Retry> & {
   force: boolean
 }
 
-// 历史格式只在当前译文不可用时准备，不随待发送任务进入队列。
+// 技能栏可能比段落晚到，只允许在当前版本内复用同段请求。
 interface PreparedTask {
   task: Task
-  history(): Promise<{
-    original: ReaderBlock
-    prior: PreparedBlock | undefined
-    restoreCached: ((text: string) => string) | undefined
-    previousHash: string | undefined
-    hashes: string[]
-  }>
+  beforeSkills?: string | undefined
 }
 
-async function readCache(store: GuideStore, keys: string[], refresh = true) {
+async function readCache(store: GuideStore, keys: string[]) {
   const hashes = [...new Set(keys)]
   const hits = new Map<string, Result>()
   if (!hashes.length) return hits
   const rows =
-    (await store.getCachedBatch?.(hashes, refresh).catch(() => null)) ??
+    (await store.getCachedBatch?.(hashes).catch(() => null)) ??
     (await Promise.all(hashes.map((hash) => store.getCached(hash).catch(() => null))))
   for (const row of rows) if (row) hits.set(row.hash, row)
   return hits
@@ -78,9 +70,6 @@ const taskChars = ({ block }: Task) =>
   block.person
     ? block.protectedText.length
     : block.source.length + (block.context?.text.length ?? 0)
-// v12 及以前只把简称放在语境中，模式术语也尚未进入词表。
-const previousTerms = (terms: PreparedBlock['terms']) =>
-  terms.filter((t) => !t.entryId.startsWith('kw:mode-') && !t.entryId.startsWith('ref:'))
 // 单批诊断只带计数与相对毫秒数，缺失值不推算，不收集正文、地址或请求头。
 export interface BatchTiming {
   count: number
@@ -209,11 +198,6 @@ function detailText(lookup: (s: string) => string | undefined, text: string, tit
     const scoped = lookup(`${title.replace(/\s+/g, ' ')}\n${clean}`)
     if (scoped) return scoped
   }
-  // 宝石表以逗号列出完整标签，站点用间隔号独立显示第一个标签。
-  if (/^Support\s*·/.test(clean)) {
-    const tags = lookup(clean.replace(/^Support\s*·\s*/, 'Support, '))
-    return tags?.replace(/^([辅輔]助)、/, '$1 · ')
-  }
 }
 
 // 每个端口只属于一个文档。切换阶段移除旧队列，已发出的结果仍可入缓存。
@@ -262,7 +246,7 @@ export function runQuick(
     origin: 'cache' | 'engine',
     issues?: Issue[],
   ) => {
-    const result = reviewTerms(block, text, locale, issues)
+    const result = reviewTerms(block, text, issues)
     const person = block.person
     if (person) result.text = result.text.replace(personSlot, () => person)
     if (block.suffix) result.text += block.suffix
@@ -277,42 +261,21 @@ export function runQuick(
     const names = new Map<string, string>()
     const gems = new Map<string, string>()
     const passives = new Map<string, string>()
-    const ascendancies = new Map<string, string>()
     const equipmentNames = new Map<string, string>()
     for (const e of dict.entries) {
       const key = e.en.toLowerCase()
-      add(names, key, e.zh)
+      add(names, key, e.kind === 'passive' ? '' : e.zh)
       if (e.id.startsWith('item:')) add(names, `${key}s`, e.zh)
       if (e.kind === 'passive') add(passives, key, e.zh)
-      if (e.kind === 'ascendancy') add(ascendancies, key, e.zh)
       if (e.kind === 'base' || e.kind === 'unique') add(equipmentNames, key, e.zh)
-      if (e.kind === 'gem') {
-        add(gems, key, e.zh)
-        const rank = / (I|II|III|IV|V)$/.exec(e.en)
-        const translatedRank = rank && / ?([IV]+)$/.exec(e.zh)
-        if (rank && translatedRank && rank[1] === translatedRank[1])
-          add(gems, key.slice(0, rank.index), e.zh.slice(0, translatedRank.index))
-      }
+      if (e.kind === 'gem') add(gems, key, e.zh)
     }
+    for (const name of dict.originalNames ?? []) add(names, name.toLowerCase(), '')
     const readerNames = new Map(dict.readerNames)
-    // Mobalytics 的天赋链接仍使用改名前的标签，悬停详情已显示同一节点的新名称。
-    const sword = dict.entries.find(
-      (e) => e.id === 'passive:sword18' && e.en === 'Spirit of Daresso',
-    )
-    if (sword && !names.has('stance breaker'))
-      for (const scope of ['passive', 'tooltip']) {
-        const key = `${scope}:Stance Breaker`
-        if (!readerNames.has(key)) readerNames.set(key, sword.zh)
-      }
     const matcher = createMatcher(dict)
-    const legacyMatcher: Matcher = {
-      ...matcher,
-      find: (text, ctx) => matcher.find(text, { ...ctx, excludeIdPrefix: 'item:' }),
-    }
     return {
       ...d,
       matcher,
-      legacyMatcher,
       rewards: readerRewards(dict),
       details: withApostrophes(new Map(dict.details)),
       readerNames: withApostrophes(readerNames),
@@ -320,7 +283,6 @@ export function runQuick(
       equipmentNames: withApostrophes(equipmentNames),
       gems: withApostrophes(gems),
       passives: withApostrophes(passives),
-      ascendancies: withApostrophes(ascendancies),
       limit: (await d.prefs()).charLimit,
     }
   })
@@ -872,12 +834,6 @@ export function runQuick(
           emit(id, { type: 'text', text: text === 'and' ? '和' : '或', origin: 'dictionary' })
           continue
         }
-        // 仅在标题或天赋链接已经确认含义时，兼容攻略作者的异拼。
-        const choice =
-          site === 'mobalytics' &&
-          inline &&
-          /^〚Traditions of Combat〛 - Vaal Art[ie]facts$/.test(text) &&
-          d.readerNames('passive:Vaal Artefacts')
         const equipment = only && site === 'mobalytics' && scope === 'equipment'
         const support = only && site === 'mobalytics' && scope === 'support'
         const key = text.toLowerCase()
@@ -889,24 +845,20 @@ export function runQuick(
         if (
           only &&
           site === 'mobalytics' &&
-          (scope === 'gem-title' || scope === 'passive-title' || (support && !context))
+          (scope === 'gem-title' ||
+            scope === 'passive-title' ||
+            scope === 'passive' ||
+            (support && !context))
         ) {
-          // 只有缺项才允许天赋专名和升华补位。辅助卡标题不回落到机制词。
+          // 独立标题只查该类完整名称，不能借用其他对象的译名。
           const title =
-            scope === 'passive-title'
-              ? (d.passives(key) ?? d.readerNames(`passive:${text}`) ?? d.ascendancies(key))
-              : d.gems(key)
+            scope === 'passive-title' || scope === 'passive' ? d.passives(key) : d.gems(key)
           emit(id, title ? { type: 'text', text: title, origin: 'dictionary' } : { type: 'skip' })
           continue
         }
         const rewards = d.rewards(text)
         const term =
           (rewards[0]?.start === 0 && rewards[0].end === text.length && rewards[0].zh) ||
-          (choice && `〚Traditions of Combat〛 - ${choice}`) ||
-          (site === 'mobalytics' &&
-            scope === 'ascendancy' &&
-            text === 'Master of Arms' &&
-            d.names('master at arms')) ||
           (equipment && d.equipmentNames(key)) ||
           (only &&
             site === 'mobalytics' &&
@@ -922,8 +874,7 @@ export function runQuick(
         const value =
           term ||
           (stat?.status === 'source-untranslated' ? undefined : stat?.text) ||
-          (equipment && stat && equipmentStat(stat)) ||
-          (only && stat?.status !== 'source-untranslated' && gameDetail(text, locale))
+          (equipment && stat && equipmentStat(stat))
         if (value) {
           emit(id, { type: 'text', text: value, origin: 'dictionary' })
           continue
@@ -951,16 +902,17 @@ export function runQuick(
               )
             : undefined
         const subject = typeof reading === 'string' ? reading : reading?.subject
-        function prepareText(source: string, previous: boolean) {
+        function prepareText(source: string) {
           const markers = inline
             ? Array.from(
                 source.matchAll(/〚[^〚〛]+〛/g),
                 (m) => [m.index, m.index + m[0].length] as const,
               )
             : []
-          const replacements = previous
-            ? rewards
-            : [...(line?.people ?? []), ...rewards.filter(({ end }) => end <= source.length)]
+          const replacements = [
+            ...(line?.people ?? []),
+            ...rewards.filter(({ end }) => end <= source.length),
+          ]
           const prepared: ReaderBlock = prepareBlock(
             {
               id,
@@ -975,8 +927,7 @@ export function runQuick(
             d.stats.resolve,
           )
           if (subject) prepared.topic = subject
-          protectGameNames(prepared, previous ? undefined : locale)
-          const before = prepared.terms
+          protectGameNames(prepared)
           const refs =
             typeof reading === 'object'
               ? confirmReferences(prepared, reading.references, d.matcher)
@@ -988,18 +939,18 @@ export function runQuick(
             prepared.restoreTokens ??= [...prepared.tokens]
             prepared.restoreTokens[i] = zh
           }
-          return { prepared, markers, before, refs }
+          return { prepared, markers, refs }
         }
-        const {
-          prepared: block,
-          markers: verbatim,
-          before: beforeReferences,
-          refs,
-        } = prepareText(line?.instruction ?? text, false)
+        const { prepared: block, markers: verbatim, refs } = prepareText(line?.instruction ?? text)
         if (line?.suffix) block.suffix = line.suffix
         const topic = [subject, ...refs].filter(Boolean).join('，') || undefined
         // 只剩一个受保护的原名（例如没有本服译名的完整阶级），无需付费翻译。
-        if (block.protectedText === '⟦0⟧' && block.restoreTokens?.[0] === text) {
+        if (
+          block.protectedText === '⟦0⟧' &&
+          (block.restoreTokens ?? block.tokens)[0] === text &&
+          !inline &&
+          !line
+        ) {
           emit(id, { type: 'skip' })
           continue
         }
@@ -1048,11 +999,7 @@ export function runQuick(
                 protectedRanges: [[person.start, person.start + personSlot.length]],
               }
             : block
-        const hashFor = (
-          prepared: PreparedBlock,
-          promptVersion: string = TRANSLATION_CACHE_VERSION,
-          fingerprint = block.context?.fingerprint,
-        ) =>
+        const hashFor = (prepared: PreparedBlock) =>
           cacheKey({
             text: prepared.source,
             protectedText: prepared.protectedText,
@@ -1060,90 +1007,25 @@ export function runQuick(
             game: 'poe2',
             locale,
             dictHash: JSON.stringify([
-              fingerprint || undefined,
+              block.context?.fingerprint || undefined,
               prepared.modifiers,
               prepared.abbreviations,
               prepared.restoreTokens,
-              ...(topic && promptVersion !== 'guide-v10' && promptVersion !== 'guide-v9'
-                ? [topic]
-                : []),
+              ...(topic ? [topic] : []),
             ]),
             terms: prepared.terms,
             provider: 'native',
             model: '',
             params: '',
-            promptVersion,
+            promptVersion: TRANSLATION_CACHE_VERSION,
           }).then((key) => `${site}:${key}`)
-        const history = async () => {
-          // 旧版多链接段只允许原序。仍用原键读取，并按当前结构重新验收。
-          const previousFormat =
-            inline === true && verbatim.length > 1 && !/〚[+-]\d+〛/.test(text)
-              ? 'inline-fixed'
-              : block.context?.fingerprint
-          const legacy: Promise<string>[] = []
-          let priorBlock: PreparedBlock | undefined
-          // v14 已分离奖励，缓存中仍有本行的真实人物，不能当作可跨人物复用的动作。
-          legacy.push(hashFor(block, 'guide-v14'))
-          // 任务标签和简写属性原先是普通正文。先按原范围验收旧缓存，再按新角色还原。
-          const old =
-            line || /\barmou?r applies to elemental\b/i.test(text)
-              ? prepareText(text, true)
-              : undefined
-          if (old) {
-            priorBlock = old.prepared
-            if (inline)
-              priorBlock.context = {
-                text: '[]',
-                fingerprint: inline === 'fixed' ? 'inline-fixed' : 'inline-v1',
-              }
-            priorBlock.terms = confirmSkills(priorBlock, skills)
-          }
-          const v13 = priorBlock ?? block
-          legacy.push(hashFor(v13, 'guide-v13', v13.context?.fingerprint))
-          let prior = { ...v13, terms: previousTerms(old?.before ?? beforeReferences) }
-          prior.terms = confirmSkills(prior, skills)
-          legacy.push(hashFor(prior, 'guide-v12', v13.context?.fingerprint))
-          // 更早的版本没有简称语境，不能让不同指代的段落互借旧译文。
-          if (
-            !refs.length &&
-            (rewards.length ||
-              block.terms.some((t) => t.entryId.startsWith('item:')) ||
-              block.tokens.some((s) => /\b(?:AND|OR|NOT)\b|^[A-Z]{2}\//.test(s)))
-          ) {
-            prior = prepareBlock(
-              { id, text, kind: 'paragraph', verbatim: old?.markers ?? verbatim },
-              d.legacyMatcher,
-              d.stats.resolve,
-              'legacy-cache',
-            )
-            protectGameNames(prior)
-            prior.terms = previousTerms(confirmSkills(prior, skills))
-            if (
-              prior.protectedText !== block.protectedText ||
-              prior.tokens.length !== block.tokens.length
-            )
-              legacy.push(hashFor(prior, 'guide-v12'))
-          }
-          if (!refs.length) {
-            for (const v of ['guide-v11', 'guide-v10', 'guide-v9'])
-              legacy.push(hashFor(prior, v, previousFormat))
-          }
-          const [previousHash, hashes] = await Promise.all([
-            original !== block.terms ? hashFor({ ...block, terms: original }) : undefined,
-            Promise.all(legacy),
-          ])
-          return {
-            original: block,
-            prior: priorBlock,
-            restoreCached: line?.restoreCached,
-            previousHash,
-            hashes,
-          }
-        }
         tasks.push(
-          hashFor(outgoing).then((hash) => ({
+          Promise.all([
+            hashFor(outgoing),
+            original !== block.terms ? hashFor({ ...block, terms: original }) : undefined,
+          ]).then(([hash, beforeSkills]) => ({
             task: { block: outgoing, hash, force: force || !!retranslate },
-            history,
+            beforeSkills,
           })),
         )
       }
@@ -1152,10 +1034,11 @@ export function runQuick(
       const work = prepared.map(({ task }) => task)
       const currentHits = await readCache(
         d.store,
-        work.filter((t) => !t.force).map((t) => t.hash),
+        prepared.flatMap(({ task, beforeSkills }) =>
+          task.force ? [] : beforeSkills ? [task.hash, beforeSkills] : [task.hash],
+        ),
       )
-      const misses = []
-      for (const { task, history } of prepared) {
+      for (const { task, beforeSkills } of prepared) {
         if (!live(task)) continue
         const { block, hash } = task
         if (task.force) {
@@ -1170,53 +1053,17 @@ export function runQuick(
           void follow(task, entry, gen)
           continue
         }
-        misses.push(history().then((old) => ({ task, ...old })))
-      }
-
-      if (misses.length) {
-        const older = (await Promise.all(misses)).filter(({ task }) => live(task))
-        const hits = await readCache(
-          d.store,
-          older.flatMap((t) => (t.previousHash ? [t.previousHash, ...t.hashes] : t.hashes)),
-          false,
-        )
-        const used = new Set<string>()
-        for (const { task, previousHash, hashes, original, prior, restoreCached } of older) {
-          if (!live(task)) continue
-          // 技能栏比正文晚挂载时，先复用已发出的同段请求。
-          if (previousHash) {
-            const entry = shared.get(previousHash)
-            if (entry) {
-              void follow(task, entry, gen)
-              continue
-            }
-            const hit = hits.get(previousHash)
-            if (hit && deliverCached(task.block, hit)) {
-              used.add(previousHash)
-              continue
-            }
+        if (beforeSkills) {
+          const earlier = shared.get(beforeSkills)
+          if (earlier) {
+            void follow(task, earlier, gen)
+            continue
           }
-          const found = hashes.find((hash, index) => {
-            const hit = hits.get(hash)
-            if (!hit) return false
-            // 第一项 v14 已分离奖励。更早的段落先按原范围验收，再按当前角色还原。
-            if (index === 0 || !prior) return deliverCached(original, hit)
-            if (!restoreCached) return deliverCached(prior, hit)
-            if (!validInline(prior, hit.text)) return false
-            const checked = acceptCachedTranslation(prior, hit.text, hit.issues)
-            return (
-              checked.accepted &&
-              deliverCached(original, { text: restoreCached(checked.text), issues: checked.issues })
-            )
-          })
-          if (found) used.add(found)
-          else {
-            removePending(task.block.id)
-            pending.set(task.block.id, task)
-          }
+          const cached = currentHits.get(beforeSkills)
+          if (cached && deliverCached(block, cached)) continue
         }
-        // 只刷新实际采用的旧译文，避免无关的历史记录长期占用缓存。
-        if (used.size) void d.store.getCachedBatch?.([...used]).catch(() => {})
+        removePending(block.id)
+        pending.set(block.id, task)
       }
       // 预估和实际发送按同一组去重。只回传字数和任务分组，不传姓名或译文。
       if (

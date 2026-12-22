@@ -46,23 +46,14 @@ describe('共用词缀契约', () => {
     )
   })
 
-  it('显示、中文搜索、输入使用同一受限降低规则', () => {
+  it('显示、中文搜索与反查都不会构造相反方向的词缀', () => {
     const lex = createGameLexicon([
       stat('a', '#% increased Attribute Requirements', '属性需求提高 #%'),
     ])
-    expect(lex.resolveStat('(15-20)% reduced Attribute Requirements')).toMatchObject({
-      status: 'translated',
-      text: '属性需求降低 (15-20)%',
-      candidates: [{ path: 'polarity' }],
-    })
-    expect(lex.resolveStat('属性需求降低 18(15-20)%', 'toEnglish').text).toBe(
-      '18(15-20)% reduced Attribute Requirements',
-    )
-    expect(lex.search('属性需求降低', 'stat')[0]?.term.en).toBe('#% reduced Attribute Requirements')
-    expect(lex.translate('20% less Attribute Requirements', 'stat')).toBeNull()
-    expect(lex.resolveStat('18% reduced Attribute Requirements', 'toEnglish').text).toBe(
-      '18% reduced Attribute Requirements',
-    )
+    expect(lex.resolveStat('(15-20)% reduced Attribute Requirements').status).toBe('unmatched')
+    expect(lex.resolveStat('属性需求降低 18(15-20)%', 'toEnglish').text).toBeNull()
+    expect(lex.search('属性需求降低', 'stat')).toEqual([])
+    expect(lex.resolveStat('18% reduced Attribute Requirements', 'toEnglish').text).toBeNull()
   })
 
   it('原始 reduced 模板优先；多重提高、已有降低或条件中的 increased 不盲目派生', () => {
@@ -77,17 +68,17 @@ describe('共用词缀契约', () => {
     expect(lex.translate('Damage while Speed is reduced by 20%', 'stat')).toBeNull()
   })
 
-  it('显式 winner 仅裁决相同原模板，不吞掉别的重叠模板或真实歧义', () => {
+  it('同一英文模板有多个译文时保留歧义，不依赖输入顺序', () => {
     const entries = [
       stat('local', '#% increased Spirit', '该装备精魂提高 #%'),
-      stat('general', '#% increased Spirit', '精魂提高 #%', { preferred: true }),
+      stat('general', '#% increased Spirit', '精魂提高 #%'),
     ]
-    expect(createGameLexicon(entries).translate('20% increased Spirit', 'stat')).toBe(
-      '精魂提高 20%',
-    )
-    expect(
-      createGameLexicon([...entries].reverse()).translate('20% increased Spirit', 'stat'),
-    ).toBe('精魂提高 20%')
+    for (const input of [entries, [...entries].reverse()]) {
+      expect(createGameLexicon(input).resolveStat('20% increased Spirit')).toMatchObject({
+        status: 'ambiguous',
+        text: null,
+      })
+    }
     expect(createGameLexicon(entries).resolveStat('该装备精魂提高 20%', 'toEnglish').text).toBe(
       '20% increased Spirit',
     )
@@ -101,16 +92,16 @@ describe('共用词缀契约', () => {
     expect(ambiguous.resolveStat('Key').candidates).toHaveLength(2)
   })
 
-  it('同名中译不同英文不因 winner 猜译，输入繁体不污染简体显示', () => {
+  it('同一中文对应不同英文时不猜译，输入繁体不污染简体显示', () => {
     const lex = createGameLexicon([
-      stat('x', 'First', '同名', { preferred: true }),
+      stat('x', 'First', '同名'),
       stat('y', 'Second', '同名'),
       stat('cn', '#% increased Armour', '护甲提高 #%'),
       stat('tw', '#% increased Armour', '增加#%護甲', { inputOnly: true }),
     ])
     expect(lex.resolveStat('同名', 'toEnglish').status).toBe('ambiguous')
     expect(lex.translate('20% increased Armour', 'stat')).toBe('护甲提高 20%')
-    expect(lex.resolveStat('減少20%護甲', 'toEnglish').text).toBe('20% reduced Armour')
+    expect(lex.resolveStat('減少20%護甲', 'toEnglish').text).toBeNull()
     expect(lex.search('護甲', 'stat')).toEqual([])
   })
 

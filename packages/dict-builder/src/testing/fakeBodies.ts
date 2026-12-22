@@ -14,8 +14,16 @@ export function fixtureBodies(
   read: (file: string) => string,
   zhStats: string,
 ): Map<string, string> {
+  const items = JSON.stringify({
+    result: [
+      { id: 'armour', entries: ['隐秘之冠', '军官手甲', '符文隐秘之冠'].map((type) => ({ type })) },
+      { id: 'gem', entries: [{ type: '烈焰爆破' }] },
+    ],
+  })
   const bodies = new Map<string, string>([
     [trade2Url('en', 'stats'), read('trade2-stats-en.json')],
+    [trade2Url('zh-CN', 'items'), items],
+    [trade2Url('zh-TW', 'items'), items],
     [trade2Url('en', 'items'), read('trade2-items-en-mini.json')],
     [trade2Url('zh-CN', 'stats'), zhStats],
     [trade2Url('zh-TW', 'stats'), zhStats],

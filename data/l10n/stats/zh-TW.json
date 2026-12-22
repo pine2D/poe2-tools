@@ -4,11 +4,7 @@
     "gameVersion": "unknown",
     "fetchedAt": "2026-12-21T14:10:53.406Z",
     "tier": "primary",
-    "count": 4562,
-    "retained": {
-      "source": "_overrides/recovery-stat.json",
-      "ids": ["explicit.stat_175767143"]
-    },
+    "count": 4561,
     "schemaVersion": 1,
     "projection": "source-placeholders",
     "locale": "zh-TW",
@@ -26,14 +22,6 @@
         "sha256": "399bfa6c40914d489be3ac074025e909e4017dfe024f8d78586ed79861c3f5fa",
         "fetchedAt": "2026-12-21T14:10:53.406Z",
         "gameVersion": "unknown"
-      }
-    ],
-    "decisions": [
-      {
-        "en": "Has # Charm Slot",
-        "sourceId": "explicit.stat_1416292992",
-        "reason": "1.0 的 Has 模板保留「具有／有」及数量单位，区别于不带 Has 的独立咒符栏词条。",
-        "signature": "aa41eaa759d7c53796a96eec1524e5948d2f27e9732c978f6ef2c01f7c7dd0e7"
       }
     ],
     "normalization": "fold whitespace; strip trade suffix; merge equal template/translation; preserve literal numbers"
@@ -9132,8 +9120,7 @@
     {
       "id": "explicit.stat_1416292992",
       "en": "Has # Charm Slot",
-      "text": "有#個護符欄位",
-      "preferred": true
+      "text": "有#個護符欄位"
     },
     {
       "id": "explicit.stat_718638445",
@@ -22844,15 +22831,9 @@
       "id": "skill.fireball",
       "en": "Grants Skill: Level # Fireball",
       "text": "賦予技能: 等級 # 火球"
-    },
-    {
-      "id": "explicit.stat_175767143",
-      "en": "Every 4 seconds, Recover 4 Life for every # Life Recovery per second from Regeneration",
-      "text": "每4秒，根據每#每秒回復的生命恢復4生命"
     }
   ],
   "audit": {
-    "retained": ["explicit.stat_175767143"],
     "joined": 4561,
     "missingInTarget": 2409,
     "groupMismatch": 0,
@@ -23121,6 +23102,10 @@
       {
         "en": "#% increased block chance",
         "sourceIds": ["explicit.stat_2481353198", "explicit.stat_4147897060"]
+      },
+      {
+        "en": "has # charm slot",
+        "sourceIds": ["explicit.stat_2582079000", "explicit.stat_1416292992"]
       },
       {
         "en": "#% increased armour, evasion and energy shield",

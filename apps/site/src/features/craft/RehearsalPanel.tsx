@@ -162,7 +162,6 @@ import {
   requiresWeightedPropertyProjectVersion,
   resolveCraftAffix,
   resolveCraftImplicitPatterns,
-  resolveGrantedSkill,
   restoreTargetWorkbenchProject,
   runeforgingCatalogSignature,
   SCEPTRE_AUGMENT_RULES_VERSION,
@@ -3044,18 +3043,10 @@ export function RehearsalPanel({
             </p>
           ) : null}
           {(current.implicitLines ?? base.implicit?.split('\n') ?? []).map((line) => {
-            const maximum = resolveGrantedSkill(line, [], 'en').maxLevel
-            const suffix = maximum === null ? '' : ` (Max Level ${maximum})`
-            const body = suffix ? line.slice(0, -suffix.length) : line
-            const translated = translateLine?.(body)
+            const translated = translateLine?.(line)
             return (
               <div key={line}>
-                {translated ? (
-                  <span>
-                    {translated}
-                    {maximum === null ? '' : `（最高等级 ${maximum}）`}
-                  </span>
-                ) : null}
+                {translated ? <span>{translated}</span> : null}
                 <code>{line}</code>
               </div>
             )

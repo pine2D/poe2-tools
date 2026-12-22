@@ -32,8 +32,8 @@ export const miniBundle: DictBundle = {
       { id: 'explicit.stat_fire_res', en: '+#% to Fire Resistance', text: '+#% 火焰抗性' },
       {
         id: 'explicit.stat_as_dex',
-        en: '#% increased Attack Speed per 25 Dexterity',
-        text: '每 25 点敏捷使攻击速度提高 #%',
+        en: '#% increased Attack Speed per 20 Dexterity',
+        text: '每 20 点敏捷使攻击速度提高 #%',
       },
       {
         id: 'explicit.stat_minion_res',
@@ -55,7 +55,7 @@ export const miniBundle: DictBundle = {
   },
   items: {
     _meta: meta(4),
-    bases: { 'Pyrophyte Staff': '炎种长杖', 'Ruby Ring': '红宝石戒指', 'Any Charm': '任意魔符' },
+    bases: { 'Pyrophyte Staff': '炎种长杖', 'Ruby Ring': '红宝石戒指', 'Any Charm': '测试基底' },
     uniques: { 'Surefooted Sigil': '稳步印记' },
   },
   gems: {
@@ -77,7 +77,7 @@ export const miniBundle: DictBundle = {
   classes: { _meta: meta(2), entries: { Sorceress: '魔巫', Witch: '女巫' } },
   inventories: {
     _meta: meta(4),
-    entries: { Weapon1: '主手', Belt1: '腰带', Charm1: '魔符', Ring2: '戒指 2' },
+    entries: { Weapon1: '主手', Belt1: '腰带', Charm1: 'Charm', Ring2: '戒指 2' },
   },
 }
 

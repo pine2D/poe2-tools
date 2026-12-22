@@ -31,24 +31,6 @@ export function staticNames(data, locale) {
   return entries
 }
 
-export function legacyStaticNames(data, locale) {
-  const names = data.entries?.[locale]
-  if (
-    !validSources(data._meta, locale) ||
-    !names ||
-    typeof names !== 'object' ||
-    Array.isArray(names)
-  )
-    throw Error(`${locale} 历史名称来源不匹配`)
-  const entries = Object.entries(names)
-  if (
-    !entries.length ||
-    entries.some(([en, zh]) => !en.trim() || typeof zh !== 'string' || !/[\u3400-\u9fff]/.test(zh))
-  )
-    throw Error(`${locale} 历史名称缺少译文`)
-  return entries
-}
-
 // 仅旧快照缺少分类，按当时的规则还原供审计。现行符文按官方分组，宝石不推导通名。
 export function guideStaticName(en, runes) {
   return (

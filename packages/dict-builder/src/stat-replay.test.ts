@@ -14,14 +14,13 @@ const data = (text: string) => ({
   result: [{ id: 'explicit', label: 'test', entries: [{ type: 'explicit', id, text }] }],
 })
 
-it('新旧生命回复译文都有效时，固定 0.5 只用于中文输入，攻略保留可变模板', () => {
+it('固定 0.5 使用现行原文，旧版数值不回填', () => {
   const text = '每 4 秒，生命再生每秒每恢复 0.5 点生命，就恢复 4 点生命'
   const catalog = buildStatCatalog({
     en: data(current),
     target: data(text),
     locale: 'zh-CN',
     orderOverrides: {},
-    decisions: [],
     sources: ['en', 'zh-CN'].map((locale) => ({
       locale,
       url: 'https://example.org/stats',
@@ -32,8 +31,8 @@ it('新旧生命回复译文都有效时，固定 0.5 只用于中文输入，�
   })
   expect(
     compareStatCoverage([old], catalog.entries, [current, old.en.replace('#', '17')]),
-  ).toMatchObject({ changed: [], lost: [] })
-  expect(catalog.entries).toContainEqual({ id, en: current, text, inputOnly: true })
+  ).toMatchObject({ changed: [current], lost: [old.en.replace('#', '17')] })
+  expect(catalog.entries).toEqual([{ id, en: current, text }])
 })
 
 it('真实译文被 DNT 占位替换会触发回退检查，补全时计为新增', () => {
@@ -55,28 +54,25 @@ it('发现总数上升时被固定数值挤掉的可译输入，新增不能抵�
     lost: [old.en.replace('#', '17'), current],
   })
 })
-it.each(['zh-CN', 'zh-TW'] as const)('保留 %s 的已核对旧模板，固定的两个 4 不能变', (locale) => {
+it.each(['zh-CN', 'zh-TW'] as const)('%s 缺译或只有英文时不恢复旧版模板', (locale) => {
   const target = locale === 'zh-CN' ? { result: [] } : data(current)
   const input = {
     locale,
     en: data(current),
     target,
-    winners: {},
     orderOverrides: {},
     meta: { fetchedAt: '2026-12-17', gameVersion: '1.0', source: 'test' },
-    preserveLiteralNumbers: true,
+    preservePlaceholders: true,
   }
   const { dict } = buildStatsDict(input)
-  expect(dict.entries.find((e) => e.id === old.id)?.text).toBe(
-    locale === 'zh-CN' ? old.text : '每4秒，根據每#每秒回復的生命恢復4生命',
-  )
+  expect(dict.entries.some((e) => e.id === old.id)).toBe(false)
   const r = compareStatCoverage([], dict.entries, [
     current,
     old.en.replace('#', '17'),
     current.replace('4 seconds', '8 seconds'),
     current.replace('4 Life', '8 Life'),
   ])
-  expect(r.added).toEqual([current, old.en.replace('#', '17')])
+  expect(r.added).toEqual([])
   expect(buildStatsDict({ ...input, en: data('Something else') }).dict.entries).not.toContainEqual(
     expect.objectContaining({ id: old.id }),
   )

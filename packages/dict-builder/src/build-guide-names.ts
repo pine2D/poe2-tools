@@ -30,13 +30,11 @@ const outputs = new Map<
     }
   }
 >()
-for (const group of ['passive', 'quest', 'npc', 'keyword'] as const) {
+for (const group of ['quest', 'npc', 'keyword'] as const) {
   const pages =
-    group === 'passive'
-      ? ['Keystone', 'Notable']
-      : group === 'keyword'
-        ? ['Keywords']
-        : ['Quest', 'Act_1', 'Act_2', 'Act_3', 'Act_4', 'Act_5', 'Act_6']
+    group === 'keyword'
+      ? ['Keywords']
+      : ['Quest', 'Act_1', 'Act_2', 'Act_3', 'Act_4', 'Act_5', 'Act_6']
   async function collect(lang: string) {
     const names: ReturnType<typeof parseNames> = new Map()
     const sources = []
@@ -65,18 +63,15 @@ for (const group of ['passive', 'quest', 'npc', 'keyword'] as const) {
   }
   const us = await collect('us')
   const cn = await collect('cn')
-  const tw = group === 'passive' ? null : await collect('tw')
-  const byLocale = [cn, ...(tw ? [tw] : [])].map((target) => ({
+  const tw = await collect('tw')
+  const byLocale = [cn, tw].map((target) => ({
     target,
     names: new Map(alignNames(us.names, target.names)),
   }))
   for (const { target, names } of byLocale) {
     const entries = [...names].filter(([name]) => byLocale.every((item) => item.names.has(name)))
     const locale = target === cn ? 'zh-CN' : 'zh-TW'
-    const file =
-      group === 'passive'
-        ? join(OVERRIDES_DIR, 'passive-list.zh-CN.json')
-        : join(REPO_ROOT, `data/l10n/guide/${group}-names.${locale}.json`)
+    const file = join(REPO_ROOT, `data/l10n/guide/${group}-names.${locale}.json`)
     const _meta = {
       tier: 'gray',
       locale,

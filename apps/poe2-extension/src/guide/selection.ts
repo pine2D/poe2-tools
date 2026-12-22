@@ -37,15 +37,16 @@ async function selectedName(
   action: SelectionAction,
 ): Promise<SelectionResult | null> {
   const name = block.text.trim()
+  const key = normalizeName(name)
+  const untranslated = dict.originalNames?.some((en) => normalizeName(en) === key)
   if (signal.aborted) return cancelled
   if (
     block.kind !== 'verbatim' &&
     block.kind !== 'modline' &&
     !block.verbatim?.length &&
-    nameOnly.test(name) &&
+    (untranslated || nameOnly.test(name)) &&
     !block.breaks?.length
   ) {
-    const key = normalizeName(name)
     const matches = new Set<string>()
     const unranked = / (?:I{1,3}|IV|V)$/.test(name) ? key.slice(0, key.lastIndexOf(' ')) : ''
     let knownGem = false
@@ -56,10 +57,11 @@ async function selectedName(
         matches.add(t.zh)
     }
     const zh = matches.size === 1 && [...matches][0]
-    if (zh) return { ok: true, origin: 'dictionary', text: zh, issues: [], usage: '' }
+    if (zh && !untranslated)
+      return { ok: true, origin: 'dictionary', text: zh, issues: [], usage: '' }
     // 普通标题和单词仍可翻译。大小写本身不足以认定选中的是游戏名。
     const marked = block.entities?.some(([start, end]) => start === 0 && end === block.text.length)
-    if (!marked && !knownGem && !matches.size) return null
+    if (!marked && !untranslated && !knownGem && !matches.size) return null
     if (action !== 'explain')
       return { ok: true, origin: 'preserved', text: name, explainable: true, issues: [], usage: '' }
 

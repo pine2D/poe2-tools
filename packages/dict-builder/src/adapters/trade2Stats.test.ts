@@ -33,11 +33,10 @@ describe('buildStatsDict', () => {
       target: response('配置 DNT-UNUSED Placeholder Notable'),
       locale: 'zh-CN' as const,
       orderOverrides: {},
-      winners: {},
       meta,
     }
     expect(buildStatsDict(input).dict.entries).toHaveLength(0)
-    expect(buildStatsDict({ ...input, preserveLiteralNumbers: true }).dict.entries).toHaveLength(1)
+    expect(buildStatsDict({ ...input, preservePlaceholders: true }).dict.entries).toHaveLength(1)
     expect(buildStatsDict({ ...input, target: response('配置 清明') }).dict.entries).toHaveLength(1)
   })
 
@@ -47,9 +46,8 @@ describe('buildStatsDict', () => {
       target: zh,
       locale: 'zh-CN',
       orderOverrides: { 'explicit.stat_recover': [1, 0] },
-      winners: {},
       meta,
-      preserveLiteralNumbers: true,
+      preservePlaceholders: true,
     })
     expect(dict.entries.find((entry) => entry.id === 'explicit.stat_literal')).toEqual({
       id: 'explicit.stat_literal',
@@ -59,7 +57,7 @@ describe('buildStatsDict', () => {
     expect(dict.entries.find((entry) => entry.id === 'explicit.stat_recover')?.order).toEqual([
       1, 0,
     ])
-    expect(audit.literalVariant).toBe(0)
+    expect(audit.literalNumber).toBe(1)
   })
 
   const { dict, audit } = buildStatsDict({
@@ -72,7 +70,6 @@ describe('buildStatsDict', () => {
       'explicit.stat_strongbox#1': [0],
       'explicit.stat_nope': [0],
     },
-    winners: {},
     meta,
   })
 
@@ -99,9 +96,8 @@ describe('buildStatsDict', () => {
       },
       {
         id: 'explicit.stat_literal',
-        en: 'Recover #% of Life every # seconds',
-        text: '每 # 秒回复 #% 生命',
-        order: [1, 0],
+        en: 'Recover #% of Life every 4 seconds',
+        text: '每 4 秒回复 #% 生命',
       },
     ])
     expect(dict._meta).toEqual({ ...meta, tier: 'primary', count: 6 })
@@ -136,65 +132,10 @@ describe('buildStatsDict', () => {
           text: '每 4 秒回复 #% 生命',
         },
       ],
-      literalVariant: 1,
-      literalSkipped: [],
       untranslatedSameAsEn: 0,
       untranslatedDemoted: 0,
       unusedOrderKeys: ['explicit.stat_nope'],
-      unusedWinnerKeys: [],
     })
-  })
-})
-
-describe('buildStatsDict：winners 仲裁同键冲突', () => {
-  const enTwo = parseTrade2Stats({
-    result: [
-      {
-        id: 'explicit',
-        label: 'Explicit',
-        entries: [
-          { id: 'a.first', text: '#% increased Spirit', type: 'explicit' },
-          { id: 'b.second', text: '#% increased Spirit', type: 'explicit' },
-        ],
-      },
-    ],
-  })
-  const zhTwo = parseTrade2Stats({
-    result: [
-      {
-        id: 'explicit',
-        label: '固定',
-        entries: [
-          { id: 'a.first', text: '本装备精魂提高 #%', type: 'explicit' },
-          { id: 'b.second', text: '精魂提高 #%', type: 'explicit' },
-        ],
-      },
-    ],
-  })
-
-  it('winners 命中时把指定 id 移到同一模板键最前', () => {
-    const { dict, audit } = buildStatsDict({
-      en: enTwo,
-      target: zhTwo,
-      locale: 'zh-CN',
-      orderOverrides: {},
-      winners: { '#% increased spirit': 'b.second' },
-      meta,
-    })
-    expect(dict.entries.map((e) => e.id)).toEqual(['b.second', 'a.first'])
-    expect(audit.unusedWinnerKeys).toEqual([])
-  })
-
-  it('winners 键找不到对应条目时记入 unusedWinnerKeys', () => {
-    const { audit } = buildStatsDict({
-      en: enTwo,
-      target: zhTwo,
-      locale: 'zh-CN',
-      orderOverrides: {},
-      winners: { nokey: 'x' },
-      meta,
-    })
-    expect(audit.unusedWinnerKeys).toEqual(['nokey'])
   })
 })
 
@@ -232,7 +173,6 @@ describe('buildStatsDict：同键未翻译条目降位', () => {
       target: zh,
       locale: 'zh-CN',
       orderOverrides: {},
-      winners: {},
       meta,
     })
     expect(dict.entries.map((e) => e.id)).toEqual(['keystone.real', 'lonely.same', 'opt.value'])

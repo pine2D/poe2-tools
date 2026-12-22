@@ -21,23 +21,18 @@ async function fixture() {
       source: 'trade2',
       gameVersion: 'unknown',
       projection: 'source-placeholders',
-      decisions: [],
       sources: ['en', 'zh-CN'].map((locale) => ({ locale, sha256: 'a'.repeat(64) })),
     },
     entries: [
       { id: 'req', en: '#% increased Attribute Requirements', text: '属性需求提高 #%' },
       { id: 'fixed', en: 'Recover #% of Life every 4 seconds', text: '每 4 秒回复 #% 生命' },
-      { id: 'local', en: '#% increased Spirit', text: '该装备精魂提高 #%', preferred: true },
+      { id: 'local', en: '#% increased Spirit', text: '该装备精魂提高 #%' },
       { id: 'global', en: '#% increased Spirit', text: '精魂提高 #%' },
       { id: 'missing', en: 'Gain # Unknown', text: 'Gain # Unknown' },
       { id: 'placeholder', en: 'From # to #', text: 'DNT # 至 #', order: [1, 0] },
     ],
   }
   await writeFile(path.join(root, 'data/l10n/stats/zh-CN.json'), JSON.stringify(data))
-  await writeFile(
-    path.join(root, 'data/l10n/stat-decisions.json'),
-    JSON.stringify({ entries: { 'zh-CN': [] } }),
-  )
   return root
 }
 it.each(['zh-CN', 'zh-TW'])('%s 攻略词缀跳过无效占位并采用已补齐的配置译名', async (locale) => {
@@ -74,8 +69,7 @@ it('独立攻略投影复用新核心，固定条件与明确未译保留', asyn
   expect(dict).toMatchObject({ schemaVersion: 1, locale: 'zh-CN', purpose: 'guide-stat' })
   const lex = createGameLexicon(dict.terms)
   expect(lex.resolveStat('25% reduced Attribute Requirements')).toMatchObject({
-    status: 'translated',
-    text: '属性需求降低 25%',
+    status: 'unmatched',
   })
   expect(lex.resolveStat('Recover 3% of Life every 5 seconds').status).toBe('unmatched')
   expect(lex.resolveStat('Gain 3 Unknown').status).toBe('source-untranslated')
@@ -86,7 +80,7 @@ it('独立攻略投影复用新核心，固定条件与明确未译保留', asyn
   expect(dict.terms.find((t) => t.sourceId === 'placeholder')?.order).toBeUndefined()
   expect(JSON.parse(await readFile(out, 'utf8'))).toEqual(dict)
 })
-it('CoE 展示优选不能消除攻略词缀的真实语义歧义', async () => {
+it('同一原文有两种译法时不强选', async () => {
   const root = await fixture()
   const dict = await buildGuideStats(root, path.join(root, 'out.json'))
   expect(createGameLexicon(dict.terms).resolveStat('20% increased Spirit').status).toBe('ambiguous')

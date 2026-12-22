@@ -68,8 +68,11 @@ it('未译整句留下本地原因，更新为可译后刷新诊断，停用时�
   expect(stat.textContent).toBe('Unknown Armour condition')
   stat.textContent = '20% reduced Armour'
   await settle()
+  expect(stat.getAttribute('data-poe2-l10n-stat-status')).toBe('unmatched')
+  stat.textContent = '20% increased Armour'
+  await settle()
   expect(stat.getAttribute('data-poe2-l10n-stat-status')).toBe('translated')
-  expect(stat.nextElementSibling?.shadowRoot?.textContent).toBe('护甲降低 20%')
+  expect(stat.nextElementSibling?.shadowRoot?.textContent).toBe('护甲提高 20%')
   stop()
   expect(stat.hasAttribute('data-poe2-l10n-stat-status')).toBe(false)
 })

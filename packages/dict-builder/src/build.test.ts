@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -83,15 +83,16 @@ describe('runBuild', () => {
       expect(stats.entries).toHaveLength(6)
       expect(stats._meta.tier).toBe('primary')
       const passives = JSON.parse(await readFile(join(dir, 'passives.json'), 'utf8'))
-      expect(Object.keys(passives.entries)).toEqual(['strength16', 'dexterity30_'])
+      expect(passives.entries).toEqual({})
+      expect(Object.keys(passives.originals)).toEqual(['strength16', 'dexterity30_'])
       const gems = JSON.parse(await readFile(join(dir, 'gems.json'), 'utf8'))
       expect(gems._meta.tier).toBe('gray')
-      expect(Object.keys(gems.entries)).toHaveLength(6)
+      expect(Object.keys(gems.entries)).toHaveLength(1)
       expect(gems.entries.SkillGemFlameblast).toEqual({ en: 'Flameblast', text: '烈焰爆破' })
       const items = JSON.parse(await readFile(join(dir, 'items.json'), 'utf8'))
       expect(items._meta.tier).toBe('gray')
       expect(items.bases['Cryptic Crown']).toBe('隐秘之冠')
-      expect(items.uniques["Beira's Anguish"]).toBe('贝拉的苦楚')
+      expect(items.uniques["Beira's Anguish"]).toBeUndefined()
       const ascendancies = JSON.parse(await readFile(join(dir, 'ascendancies.json'), 'utf8'))
       expect(Object.keys(ascendancies.entries)).toHaveLength(27)
       expect(
@@ -105,10 +106,10 @@ describe('runBuild', () => {
       expect(meta.builtAt).toBe('2026-09-07T00:00:00.000Z')
       expect(meta.counts).toEqual({
         stats: 6,
-        passives: 2,
-        gems: 6,
+        passives: 0,
+        gems: 1,
         bases: 3,
-        uniques: 3,
+        uniques: 0,
         ascendancies: 27,
         classes: 10,
         inventories: 14,
@@ -127,19 +128,19 @@ describe('runBuild', () => {
       expect(literalReview.entries.map((e: { key: string }) => e.key)).toEqual([
         'explicit.stat_literal#0',
       ])
-      expect(literalReview.skipped).toEqual([])
+      expect(literalReview.entries[0].en).toBe('Recover #% of Life every 4 seconds')
       expect(meta.coverage.synthetic).toMatchObject({
         files: 3,
         modCandidates: 21,
         modTranslated: 2,
-        namesTranslated: 2,
+        namesTranslated: 1,
       })
       expect(meta.coverage.synthetic.rate).toBeCloseTo(2 / 21, 10)
       expect(meta.coverage.local).toBeNull()
       expect(meta.sources.map((s: { name: string }) => s.name)).toContain(`trade2-${locale}-stats`)
       // 当前三服均为 1.0，不应有跨版本 join 或其他告警。
       expect(meta.warnings).toEqual([])
-      expect(meta.audit.gems.joined).toBe(6)
+      expect(meta.audit.gems.joined).toBe(1)
       expect(meta.audit.items.bases.missingInEn).toBe(5)
       expect(meta.sources.map((s: { name: string }) => s.name)).toContain('poe2db-list-us-Gem')
       for (const slug of ['Targes', 'Traps']) {
@@ -250,7 +251,7 @@ describe('runBuild', () => {
     expect(logs.some((m) => m.includes('zh-CN') && m.includes('不更新'))).toBe(true)
     await expect(readFile(join(opts.dictDir, 'zh-CN', 'stats.json'), 'utf8')).rejects.toThrow()
     const tw = JSON.parse(await readFile(join(opts.dictDir, 'zh-TW', 'meta.json'), 'utf8'))
-    expect(tw.counts.gems).toBe(6)
+    expect(tw.counts.gems).toBe(1)
     // 被跳过的 locale 写不了自己的 meta.json，失败记录落在之后仍能写盘的 locale 里
     expect(tw.warnings).toContain('zh-CN 灰区链路失败，本次未更新')
   })
@@ -301,4 +302,17 @@ describe('runBuild', () => {
     await expect(readFile(join(opts.dictDir, 'zh-TW', 'meta.json'), 'utf8')).rejects.toThrow()
     expect(calls.some((u) => u === poe2dbListUrl('cn', 'Gem'))).toBe(false)
   })
+})
+
+it('英文与目标服版本不一致时在发请求和写词典前停止', async () => {
+  const { fetchImpl, calls } = fakeFetch('')
+  const dir = await tempDir('poe2-versions-')
+  await writeFile(
+    join(dir, 'versions.json'),
+    JSON.stringify({ en: '1.0', 'zh-CN': '1.0', 'zh-TW': '0.5' }),
+  )
+  await expect(
+    runBuild(await options(fetchImpl, '2026-09-07', { overridesDir: dir })),
+  ).rejects.toThrow('不同版本')
+  expect(calls).toEqual([])
 })

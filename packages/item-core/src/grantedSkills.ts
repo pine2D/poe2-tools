@@ -136,44 +136,18 @@ export function resolveGrantedSkill(
   return { displayedLevel, maxLevel, resolution: uniqueResolution(candidates) }
 }
 
-/** 与回读共用完整模板证据；不同中文译名不自动择一。 */
-export function translateUnlevelledSkill(
-  raw: string,
-  entries: readonly StatTemplate[],
-): string | null {
-  const name = readUnlevelledSkillName(raw, 'en')
-  if (name === null) return null
-  const translated = new Set(
-    entries.flatMap((entry) => {
-      const locale = entry.text.startsWith('获得技能') ? 'zh-CN' : 'zh-TW'
-      const template = readTemplate(entry, locale)
-      if (template?.englishName !== name) return []
-      return [`${locale === 'zh-CN' ? '获得技能' : '賦予技能'}: ${template.localizedName}`]
-    }),
-  )
-  return translated.size === 1 ? ([...translated][0] ?? null) : null
-}
-
-/** 从同一套官方整行模板生成目标语言，等级与最高等级使用已解析的独立字段。 */
+/** 只回填本服完整模板，无等级或另带最高等级的行保持英文。 */
 export function translateGrantedSkill(
   raw: string,
   entries: readonly StatTemplate[],
   locale: Exclude<ItemLocale, 'en'>,
 ): string | null {
   const parsed = SOURCE_SKILL.en.exec(raw.trim())
-  const name = parsed?.[2] ?? readUnlevelledSkillName(raw, 'en')
-  if (name === null || name === undefined) return null
+  if (!parsed || parsed[3] !== undefined) return null
   const candidates = new Set(
     entries.flatMap((entry) => {
       const template = readTemplate(entry, locale)
-      if (template?.englishName !== name) return []
-      if (!parsed)
-        return [`${locale === 'zh-CN' ? '获得技能' : '賦予技能'}: ${template.localizedName}`]
-      const suffix =
-        parsed[3] === undefined
-          ? ''
-          : `（${locale === 'zh-CN' ? '最高等级' : '最高等級'} ${parsed[3]}）`
-      return [entry.text.replace('#', parsed[1] ?? '') + suffix]
+      return template?.englishName === parsed[2] ? [entry.text.replace('#', parsed[1] ?? '')] : []
     }),
   )
   return candidates.size === 1 ? ([...candidates][0] ?? null) : null
