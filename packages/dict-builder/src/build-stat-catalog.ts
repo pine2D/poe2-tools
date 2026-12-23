@@ -2,6 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { templateKey } from '@poe2-tools/build-core'
 import { buildStatCatalog, type StatSnapshot } from './adapters/statCatalog'
 import { parseTrade2Stats } from './adapters/trade2Stats'
 import { fetchCached } from './cache'
@@ -89,8 +90,14 @@ export async function buildStatCatalogs(
       catalog.audit.unresolved.length,
     )
     if (changed.length) console.log('改译样例', changed.slice(0, 5))
-    if (lost.length)
-      failures.push(`${locale} 漏译 ${lost.length} 条，如 ${lost.slice(0, 5).join('、')}`)
+    // 旧表里按顺序选中的歧义 ID 必须撤回，其他样本仍受原有回放门禁保护。
+    const ambiguous = new Set(catalog.audit.ambiguousTemplates)
+    const removed = new Set(statSamples([previous.filter((e) => ambiguous.has(templateKey(e.en)))]))
+    const unexpected = lost.filter((sample) => !removed.has(sample))
+    if (unexpected.length)
+      failures.push(
+        `${locale} 漏译 ${unexpected.length} 条，如 ${unexpected.slice(0, 5).join('、')}`,
+      )
   }
   if (failures.length) throw Error(`词缀未更新，请核对来源。\n${failures.join('\n')}`)
   for (const { file, catalog } of plans) {

@@ -93,12 +93,12 @@
     {
       "kind": "map",
       "en": "12% increased Gold found in Map",
-      "zh": "地图内找到的金币数量提高 12%"
+      "zh": null
     },
     {
       "kind": "area",
       "en": "12% increased Gold found in this Area",
-      "zh": "在此区域中可找到的金币数量提高 12%"
+      "zh": null
     },
     {
       "kind": "unique-fixed",

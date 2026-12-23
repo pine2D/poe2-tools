@@ -158,15 +158,13 @@ it('独立台服词典用于混合装备输入，页面仍显示国服译名并�
   expect(lex.translate('Runed Focus')).toBe('符文法器')
   expect(lex.search('臺服', 'base')).toEqual([])
 })
-it('真实入库词典可加载，保留同一来源 ID 的不同文本形式', async () => {
+it('同一 ID 的地图与区域原句不能按列表顺序配对', async () => {
   const outputRoot = await fixture()
   const root = path.resolve(import.meta.dirname, '../../..')
   const data = await buildDictionary(root, path.join(outputRoot, 'real.json'))
   const lex = createLexicon(data.terms)
-  expect(lex.translate('12% increased Gold found in this Area')).toBe(
-    '在此区域中可找到的金币数量提高 12%',
-  )
-  expect(lex.translate('12% increased Gold found in Map')).toBe('地图内找到的金币数量提高 12%')
+  expect(lex.translate('12% increased Gold found in this Area')).toBeNull()
+  expect(lex.translate('12% increased Gold found in Map')).toBeNull()
 })
 
 it('真实扩展数据保留固定条件和来源快照，缺少对象身份时不默认选词', async () => {

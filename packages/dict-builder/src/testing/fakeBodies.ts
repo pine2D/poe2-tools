@@ -2,10 +2,8 @@
 import {
   POE2DB_BASE_LISTS,
   POE2DB_GEM_LIST,
-  POE2DB_TREE_PAGE_URL,
   POE2DB_UNIQUE_LIST,
   poe2dbListUrl,
-  REPOE_PASSIVES_URL,
   REPOE_SKILL_GEMS_URL,
   trade2Url,
 } from '../config'
@@ -29,21 +27,7 @@ export function fixtureBodies(
     [trade2Url('zh-TW', 'stats'), zhStats],
     [trade2Url('zh-CN', 'leagues'), '{"result":[{"id":"L","realm":"poe2","text":"测试联盟"}]}'],
     [trade2Url('zh-TW', 'leagues'), '{"result":[]}'],
-    [
-      POE2DB_TREE_PAGE_URL,
-      '<script src="https://cdn.poe2db.tw/js/passive-skill-tree.abc123.js"></script>',
-    ],
-    ['https://cdn.poe2db.tw/js/passive-skill-tree.abc123.js', 'x({poe2version:"9.9"})'],
-    [REPOE_PASSIVES_URL, read('repoe-default-mini.json')],
     [REPOE_SKILL_GEMS_URL, read('repoe-skill-gems-mini.json')],
-    [
-      'https://poe2db.tw/data/passive-skill-tree/9.9/data_cn.json?5',
-      read('poe2db-tree-cn-mini.json'),
-    ],
-    [
-      'https://poe2db.tw/data/passive-skill-tree/9.9/data_tw.json?5',
-      read('poe2db-tree-cn-mini.json'),
-    ],
   ])
   // tw 复用 cn 迷你页，各分类共用同一份基底迷你页
   for (const lang of ['us', 'cn', 'tw'] as const) {

@@ -18,6 +18,65 @@ describe('parseTrade2Stats', () => {
 })
 
 describe('buildStatsDict', () => {
+  it('同一 ID 两侧任一侧有不同原句就整组留英文，顺序和数量不能消歧', () => {
+    const make = (...texts: string[]) => ({
+      result: [
+        {
+          id: 'explicit',
+          label: 'test',
+          entries: texts.map((text) => ({ id: 'shared', text, type: 'explicit' })),
+        },
+      ],
+    })
+    const input = {
+      en: make('A #'),
+      target: make('甲 #', '乙 #'),
+      locale: 'zh-TW' as const,
+      orderOverrides: {},
+      meta,
+    }
+    for (const pair of [
+      input,
+      { ...input, target: make('乙 #', '甲 #') },
+      { ...input, en: make('A #', 'B #') },
+      { ...input, en: make('A #', 'B #'), target: make('甲 #') },
+    ]) {
+      for (const preservePlaceholders of [true, false]) {
+        const result = buildStatsDict({ ...pair, preservePlaceholders })
+        expect(result.dict.entries).toEqual([])
+        expect(result.audit.ambiguousIds).toEqual(['shared'])
+      }
+    }
+    expect(buildStatsDict({ ...input, target: make('甲 #', '甲 #') }).dict.entries).toEqual([
+      { id: 'shared', en: 'A #', text: '甲 #' },
+    ])
+  })
+
+  it('没有 ID 的同文模板不能在移除冲突后自动选中另一个 ID', () => {
+    const response = (texts: string[]) => ({
+      result: [
+        {
+          id: 'explicit',
+          label: 'test',
+          entries: texts.map((text, i) => ({
+            id: i === 0 ? 'other' : 'repeated',
+            text,
+            type: 'explicit',
+          })),
+        },
+      ],
+    })
+    const result = buildStatsDict({
+      en: response(['A #', 'A #', 'B #']),
+      target: response(['丙 #', '甲 #', '乙 #']),
+      locale: 'zh-TW',
+      orderOverrides: {},
+      meta,
+    })
+    expect(result.dict.entries).toEqual([])
+    expect(result.audit.ambiguousTemplates).toEqual(['a #', 'b #'])
+  })
+
   it('网站不把带中文前缀的上游占位当译文，原始投影仍可审计', () => {
     const response = (text: string) => ({
       result: [
@@ -64,7 +123,7 @@ describe('buildStatsDict', () => {
     en,
     target: zh,
     locale: 'zh-CN',
-    // 不带 #k 的键作用于第 0 个变体；带 #1 的键只作用于第 1 个变体；stat_nope 覆盖表里没有对应条目
+    // 未消歧的变体不能通过占位顺序表恢复。
     orderOverrides: {
       'explicit.stat_recover': [1, 0],
       'explicit.stat_strongbox#1': [0],
@@ -78,17 +137,6 @@ describe('buildStatsDict', () => {
       { id: 'explicit.stat_life', en: '+# to maximum Life', text: '+# 最大生命' },
       { id: 'explicit.stat_armour_local', en: '#% increased Armour', text: '护甲提高 #%' },
       {
-        id: 'explicit.stat_strongbox',
-        en: 'Area contains an additional Strongbox',
-        text: '区域内有一个额外的保险箱',
-      },
-      {
-        id: 'explicit.stat_strongbox',
-        en: 'Map contains # additional Strongboxes',
-        text: '地图包含 # 个额外的保险箱',
-        order: [0],
-      },
-      {
         id: 'explicit.stat_recover',
         en: 'Recover #% of Life over # seconds',
         text: '在 # 秒内回复 #% 生命',
@@ -100,18 +148,23 @@ describe('buildStatsDict', () => {
         text: '每 4 秒回复 #% 生命',
       },
     ])
-    expect(dict._meta).toEqual({ ...meta, tier: 'primary', count: 6 })
+    expect(dict._meta).toEqual({ ...meta, tier: 'primary', count: 4 })
   })
 
   it('审计计数', () => {
     expect(audit).toEqual({
       enIds: 8,
       targetIds: 7,
-      joined: 6,
+      joined: 4,
       missingInTarget: 1,
       groupMismatch: 0,
       placeholderMismatch: ['explicit.stat_charm_slot#0'],
       duplicateIds: 1,
+      ambiguousIds: ['explicit.stat_strongbox'],
+      ambiguousTemplates: [
+        'area contains an additional strongbox',
+        'map contains # additional strongboxes',
+      ],
       multiPlaceholder: 1,
       multiPlaceholderIds: [
         {
@@ -120,7 +173,7 @@ describe('buildStatsDict', () => {
           text: '在 # 秒内回复 #% 生命',
         },
       ],
-      orderApplied: 2,
+      orderApplied: 1,
       residualSuffix: [],
       mergedSameText: 1,
       excludedEntries: 1,
@@ -134,7 +187,7 @@ describe('buildStatsDict', () => {
       ],
       untranslatedSameAsEn: 0,
       untranslatedDemoted: 0,
-      unusedOrderKeys: ['explicit.stat_nope'],
+      unusedOrderKeys: ['explicit.stat_strongbox#1', 'explicit.stat_nope'],
     })
   })
 })

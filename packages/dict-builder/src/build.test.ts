@@ -81,15 +81,17 @@ describe('runBuild', () => {
     for (const locale of ['zh-CN', 'zh-TW']) {
       const dir = join(opts.dictDir, locale)
       const stats = JSON.parse(await readFile(join(dir, 'stats.json'), 'utf8'))
-      expect(stats.entries).toHaveLength(6)
+      expect(stats.entries).toHaveLength(4)
       expect(stats._meta.tier).toBe('primary')
       const passives = JSON.parse(await readFile(join(dir, 'passives.json'), 'utf8'))
-      const title = locale === 'zh-CN' ? '属性' : '能力'
-      expect(passives.entries).toEqual({
-        strength16: { en: 'Attribute', text: title },
-        dexterity30_: { en: 'Attribute', text: title },
-      })
-      expect(passives.originals).toEqual({})
+      const manifest = JSON.parse(
+        await readFile(join(SOURCES_DIR, `passives.${locale}.json`), 'utf8'),
+      )
+      const nodes = Object.keys(manifest.entries).length
+      expect(Object.keys(passives.entries).length + Object.keys(passives.originals).length).toBe(
+        nodes,
+      )
+      expect(calls.some((url) => url.includes('passive') || url.includes('wegame'))).toBe(false)
       const gems = JSON.parse(await readFile(join(dir, 'gems.json'), 'utf8'))
       expect(gems._meta.tier).toBe('gray')
       expect(Object.keys(gems.entries)).toHaveLength(1)
@@ -110,8 +112,8 @@ describe('runBuild', () => {
       expect(meta.locale).toBe(locale)
       expect(meta.builtAt).toBe('2026-09-07T00:00:00.000Z')
       expect(meta.counts).toEqual({
-        stats: 6,
-        passives: 2,
+        stats: 4,
+        passives: Object.keys(passives.entries).length,
         gems: 1,
         bases: 3,
         uniques: 0,
@@ -189,6 +191,8 @@ describe('runBuild', () => {
     const empty = await tempDir('poe2-missing-titles-')
     const result = await runBuild({ ...opts, offline: true, sourcesDir: empty })
     expect(result.skipped).toEqual(['zh-CN', 'zh-TW'])
+    expect(result.ok).toBe(false)
+    expect((await runBuild({ ...opts, sourcesDir: empty, allowRegression: true })).ok).toBe(false)
     expect(await readFile(file, 'utf8')).toBe(before)
   })
 
@@ -206,7 +210,7 @@ describe('runBuild', () => {
     expect(blocked.ok).toBe(false)
     expect(Object.keys(blocked.regressions)).toEqual(['zh-CN', 'zh-TW'])
     const untouched = JSON.parse(await readFile(join(opts.dictDir, 'zh-CN', 'stats.json'), 'utf8'))
-    expect(untouched.entries).toHaveLength(6)
+    expect(untouched.entries).toHaveLength(4)
 
     const allowed = await runBuild({
       ...opts,
@@ -216,7 +220,7 @@ describe('runBuild', () => {
     })
     expect(allowed.ok).toBe(true)
     const rewritten = JSON.parse(await readFile(join(opts.dictDir, 'zh-CN', 'stats.json'), 'utf8'))
-    expect(rewritten.entries).toHaveLength(5)
+    expect(rewritten.entries).toHaveLength(3)
   })
 
   it('关闭 poe2db 时不产出三张灰区表、不请求 poe2db，并删除上一次留下的 passives / gems / items', async () => {
@@ -243,26 +247,12 @@ describe('runBuild', () => {
     expect(meta.audit.items).toBeNull()
   })
 
-  it('poe2db 树 JSON 抓取失败时只降级并告警，本次不更新该 locale 的词典（primary 表也不写）', async () => {
-    const { fetchImpl } = fakeFetch(read('trade2-stats-zh-CN.json'), [
-      'https://poe2db.tw/data/passive-skill-tree/9.9/data_cn.json?5',
-      'https://poe2db.tw/data/passive-skill-tree/9.9/data_tw.json?5',
-    ])
-    const logs: string[] = []
-    const opts = await options(fetchImpl, '2026-09-07', { log: (m) => logs.push(m) })
-    const result = await runBuild(opts)
-    expect(result.ok).toBe(true)
-    expect(logs.some((m) => m.includes('不更新'))).toBe(true)
-    await expect(readFile(join(opts.dictDir, 'zh-CN', 'stats.json'), 'utf8')).rejects.toThrow()
-    await expect(readFile(join(opts.dictDir, 'zh-CN', 'passives.json'), 'utf8')).rejects.toThrow()
-  })
-
   it('某 locale 的 poe2db 列表页失败时只跳过该 locale，另一 locale 照常写入并带 warnings', async () => {
     const { fetchImpl } = fakeFetch(read('trade2-stats-zh-CN.json'), [poe2dbListUrl('cn', 'Gem')])
     const logs: string[] = []
     const opts = await options(fetchImpl, '2026-09-07', { log: (m) => logs.push(m) })
     const result = await runBuild(opts)
-    expect(result.ok).toBe(true)
+    expect(result.ok).toBe(false)
     expect(result.skipped).toEqual(['zh-CN'])
     expect(logs.some((m) => m.includes('zh-CN') && m.includes('不更新'))).toBe(true)
     await expect(readFile(join(opts.dictDir, 'zh-CN', 'stats.json'), 'utf8')).rejects.toThrow()
@@ -283,7 +273,7 @@ describe('runBuild', () => {
       gems: JSON.parse(await readFile(join(dir, 'gems.json'), 'utf8')),
       items: JSON.parse(await readFile(join(dir, 'items.json'), 'utf8')),
     }
-    expect(before.stats.entries).toHaveLength(6)
+    expect(before.stats.entries).toHaveLength(4)
 
     const second = fakeFetch(read('trade2-stats-zh-CN.json'), [poe2dbListUrl('cn', 'Gem')])
     const result = await runBuild({ ...opts, fetchImpl: second.fetchImpl, today: '2026-09-08' })
@@ -296,7 +286,7 @@ describe('runBuild', () => {
       items: JSON.parse(await readFile(join(dir, 'items.json'), 'utf8')),
     }
     expect(after).toEqual(before)
-    expect(after.stats.entries).toHaveLength(6)
+    expect(after.stats.entries).toHaveLength(4)
   })
 
   it('us 列表页解析不到条目（软 404）时所有 locale 都不写', async () => {
@@ -312,7 +302,7 @@ describe('runBuild', () => {
           }
         : fetchImpl(url, init)
     const result = await runBuild({ ...opts, fetchImpl: soft })
-    expect(result.ok).toBe(true)
+    expect(result.ok).toBe(false)
     expect(result.skipped).toEqual(['zh-CN', 'zh-TW'])
     await expect(readFile(join(opts.dictDir, 'zh-CN', 'meta.json'), 'utf8')).rejects.toThrow()
     await expect(readFile(join(opts.dictDir, 'zh-TW', 'meta.json'), 'utf8')).rejects.toThrow()

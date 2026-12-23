@@ -1,0 +1,20 @@
+{
+  "gameVersion": "1.0",
+  "reference": {
+    "url": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/1.0.0/data.json",
+    "fetchedAt": "2026-12-23T01:23:34.341Z",
+    "sha256": "765bcfa6f95d7361d8f0dbd820a38b32fe0a02ecf616bfbac75eba4b8e0f5966",
+    "tag": "1.0.0",
+    "blob": "6f16e7be770d4de3afacd0962a3177099e817019"
+  },
+  "english": {
+    "url": "https://pathofexile2.com/internal-api/content/game-passive-skill-tree",
+    "fetchedAt": "2026-12-23T01:23:35.993Z",
+    "sha256": "49f38aa9f26c4c7c8e88dcb650a06538354663ee5e2bcb7f77ae7da4d47bdce4"
+  },
+  "identitySha256": "114bdb3fade718669a85990d770868ab5fcca618715585433238c76331666c64",
+  "snapshots": {
+    "zh-CN": "8aac79b5a2ed9c789fe3e1f013e9a178cdaa1d8ccda4b7b15f87a35005984da8",
+    "zh-TW": "e493df4b59a85332cf7e38b27ac963c509eae40952943d55e43d5b589d8c4f6d"
+  }
+}

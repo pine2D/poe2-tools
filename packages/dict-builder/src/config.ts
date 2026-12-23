@@ -31,16 +31,9 @@ export function trade2Url(realm: Trade2Realm, endpoint: Trade2Endpoint): string 
   return `${TRADE2_HOSTS[realm]}/api/trade2/data/${endpoint}`
 }
 
-export const REPOE_PASSIVES_URL =
-  'https://raw.githubusercontent.com/repoe-fork/poe2/master/data/passive_skill_trees/Default.json'
-
 export const REPOE_SKILL_GEMS_URL =
   'https://raw.githubusercontent.com/repoe-fork/poe2/master/data/skill_gems.json'
 
-// poe2db 天赋树：页面里引用的 bundle 文件名带哈希，bundle 里硬编码模板版本（当前 1.0）
-export const POE2DB_TREE_PAGE_URL = 'https://poe2db.tw/cn/passive-skill-tree'
-export const POE2DB_JS_BASE = 'https://cdn.poe2db.tw/js/'
-export const POE2DB_TREE_FALLBACK_VERSION = '1.0'
 export type Poe2dbLang = 'us' | 'cn' | 'tw'
 export const POE2DB_EN_LANG: Poe2dbLang = 'us'
 export const POE2DB_LANG: Record<Locale, Poe2dbLang> = { 'zh-CN': 'cn', 'zh-TW': 'tw' }
@@ -89,10 +82,6 @@ export const POE2DB_BASE_LISTS: readonly string[] = [
 
 export function poe2dbListUrl(lang: Poe2dbLang, slug: string): string {
   return `https://poe2db.tw/${lang}/${slug}`
-}
-
-export function poe2dbTreeUrl(version: string, locale: Locale): string {
-  return `https://poe2db.tw/data/passive-skill-tree/${version}/data_${POE2DB_LANG[locale]}.json?5`
 }
 
 // 灰区源总开关：未设置或非 0/false 即开启

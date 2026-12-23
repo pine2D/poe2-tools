@@ -1,5 +1,5 @@
 // dict:build 编排：抓取（经缓存）→ 各适配器 → 审计 → 覆盖率与回归门禁 → 写 data/dict/<locale>/。
-// 灰区链路（poe2db 天赋树 / 列表页、repoe 天赋表与宝石表）任一环节失败：该 locale 本次整体不写入（primary 表也不写），
+// 灰区链路（已核准主树、poe2db 列表、repoe 宝石表）任一环节失败：该 locale 本次整体不写入（primary 表也不写），
 // 不删除已入库产物；只有显式关闭 poe2db 才删除旧的三张灰区表。trade2 与手工表失败才中止整个构建。
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -17,14 +17,8 @@ import {
   parseVersions,
   toNamesTable,
 } from './adapters/manualTables'
-import {
-  buildPassivesDict,
-  parsePassiveTitles,
-  parsePoe2dbTree,
-  parseRepoePassives,
-} from './adapters/passives'
+import { readPassives } from './adapters/passives'
 import { type ListKind, type ListParse, mergeLists, parseListPage } from './adapters/poe2dbList'
-import { bundleUrl, findTreeBundleFile, findTreeVersion } from './adapters/poe2dbTree'
 import { buildStatsDict, parseTrade2Stats } from './adapters/trade2Stats'
 import { type Fetched, type FetchLike, type FetchOptions, fetchCached } from './cache'
 import {
@@ -32,13 +26,9 @@ import {
   POE2DB_EN_LANG,
   POE2DB_GEM_LIST,
   POE2DB_LANG,
-  POE2DB_TREE_FALLBACK_VERSION,
-  POE2DB_TREE_PAGE_URL,
   POE2DB_UNIQUE_LIST,
   type Poe2dbLang,
   poe2dbListUrl,
-  poe2dbTreeUrl,
-  REPOE_PASSIVES_URL,
   REPOE_SKILL_GEMS_URL,
   TRADE2_HOSTS,
   trade2Url,
@@ -94,10 +84,8 @@ interface LocaleLists {
   bases: ListParse
 }
 
-// 灰区链路的公共输入：树模板版本、repoe 天赋表与宝石表、trade2 en 物品名、poe2db 英文列表页（us）
+// 灰区链路的公共输入：repoe 宝石表、trade2 en 物品名、poe2db 英文列表页（us）
 interface GrayContext {
-  version: string
-  repoe: ReturnType<typeof parseRepoePassives>
   gems: ReturnType<typeof parseRepoeSkillGems>
   tradeItems: unknown
   itemNames: Trade2ItemNames
@@ -106,7 +94,7 @@ interface GrayContext {
 }
 
 interface GrayOutcome {
-  passives: ReturnType<typeof buildPassivesDict>
+  passives: Awaited<ReturnType<typeof readPassives>>
   gems: ReturnType<typeof buildGemsDict>
   items: ReturnType<typeof buildItemsDict>
   sources: SourceRecord[]
@@ -124,41 +112,6 @@ function firstLeagueText(raw: unknown): string | null {
 
 function percent(rate: number | null): string {
   return rate === null ? '—' : `${(rate * 100).toFixed(1)}%`
-}
-
-// poe2db 树模板版本：页面 → bundle 两步解析，失败回退写死值并告警
-async function resolveTreeVersion(
-  fetchOptions: FetchOptions,
-  intervalMs: number,
-  warn: Warn,
-): Promise<{ version: string; sources: SourceRecord[] }> {
-  const sources: SourceRecord[] = []
-  let version: string | null = null
-  try {
-    const page = await fetchCached('poe2db-tree-page', POE2DB_TREE_PAGE_URL, {
-      ...fetchOptions,
-      ext: 'html',
-      minIntervalMs: intervalMs,
-    })
-    sources.push(sourceRecord('poe2db-tree-page', page))
-    const file = findTreeBundleFile(page.body)
-    if (file !== null) {
-      const bundle = await fetchCached('poe2db-tree-bundle', bundleUrl(file), {
-        ...fetchOptions,
-        ext: 'js',
-        minIntervalMs: intervalMs,
-      })
-      sources.push(sourceRecord('poe2db-tree-bundle', bundle))
-      version = findTreeVersion(bundle.body)
-    }
-  } catch (error) {
-    warn(`解析 poe2db 树模板版本失败（${errorMessage(error)}）`)
-  }
-  if (version === null) {
-    version = POE2DB_TREE_FALLBACK_VERSION
-    warn(`未能解析 poe2db 树模板版本，回退 ${version}`)
-  }
-  return { version, sources }
 }
 
 async function fetchList(
@@ -210,13 +163,7 @@ async function prepareGray(
   fetchOptions: FetchOptions,
   warn: Warn,
 ): Promise<GrayContext | null> {
-  const tree = await resolveTreeVersion(fetchOptions, options.poe2dbIntervalMs, warn)
   try {
-    const repoeFetched = await fetchCached(
-      'repoe-passives-default',
-      REPOE_PASSIVES_URL,
-      fetchOptions,
-    )
     const gemsFetched = await fetchCached('repoe-skill-gems', REPOE_SKILL_GEMS_URL, fetchOptions)
     // trade2 en items 是 items 词典的英文规范名来源（primary），但只服务灰区表：随 poe2db 开关一起抓
     const itemsFetched = await fetchCached(
@@ -230,15 +177,11 @@ async function prepareGray(
     if (conflicts.length > 0)
       warn(`poe2db us 列表页同一 slug 出现不同文本：${conflicts.join('、')}`)
     return {
-      version: tree.version,
-      repoe: parseRepoePassives(JSON.parse(repoeFetched.body)),
       gems: parseRepoeSkillGems(JSON.parse(gemsFetched.body)),
       tradeItems,
       itemNames: parseTrade2Items(tradeItems),
       enLists: en.lists,
       sources: [
-        ...tree.sources,
-        sourceRecord('repoe-passives-default', repoeFetched),
         sourceRecord('repoe-skill-gems', gemsFetched),
         sourceRecord('trade2-en-items', itemsFetched),
         ...en.sources,
@@ -250,7 +193,7 @@ async function prepareGray(
   }
 }
 
-// 某 locale 的灰区三表：树 JSON → passives；cn/tw 列表页 → gems / items。任一失败 → null
+// 主树只从正式快照生成，宝石和物品另读列表。任一失败都保留该服旧产物并令构建失败。
 async function buildGray(
   locale: Locale,
   gray: GrayContext,
@@ -260,29 +203,7 @@ async function buildGray(
   warn: Warn,
 ): Promise<GrayOutcome | null> {
   try {
-    const treeFetched = await fetchCached(
-      `poe2db-tree-${locale}`,
-      poe2dbTreeUrl(gray.version, locale),
-      {
-        ...fetchOptions,
-        minIntervalMs: options.poe2dbIntervalMs,
-      },
-    )
-    const titles = parsePassiveTitles(
-      await readJson(join(options.sourcesDir, `passives.${locale}.json`)),
-      locale,
-      gameVersion,
-    )
-    const passives = buildPassivesDict(
-      gray.repoe,
-      parsePoe2dbTree(JSON.parse(treeFetched.body)),
-      {
-        source: titles.source.url,
-        gameVersion,
-        fetchedAt: titles.source.fetchedAt,
-      },
-      titles,
-    )
+    const passives = await readPassives(options.sourcesDir, locale, gameVersion)
     const localized = await fetchCached(
       `trade2-${locale}-items`,
       trade2Url(locale, 'items'),
@@ -327,8 +248,7 @@ async function buildGray(
       items,
       sources: [
         sourceRecord(`trade2-${locale}-items`, localized),
-        sourceRecord(`poe2db-tree-${locale}`, treeFetched),
-        titles.source,
+        ...passives.sources,
         ...target.sources,
       ],
     }
@@ -512,7 +432,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     )
   }
   return {
-    ok: Object.keys(regressions).length === 0 || options.allowRegression,
+    ok: skipped.length === 0 && (Object.keys(regressions).length === 0 || options.allowRegression),
     regressions,
     skipped,
   }

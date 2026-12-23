@@ -1,18 +1,23 @@
 // dict:check：对入库词典做结构校验（parseDictBundle）、质量审计（auditDictBundle）与覆盖率回归比较。
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { auditDictBundle, type Locale, parseDictBundle } from '@poe2-tools/build-core'
+import { parseVersions } from './adapters/manualTables'
+import { readPassives } from './adapters/passives'
+import { OVERRIDES_DIR, SOURCES_DIR } from './config'
 import {
   type CoverageSets,
   type FixtureSet,
   findRegressions,
   measureCoverageSets,
 } from './coverage'
-import { readBaseline } from './meta'
+import { type DictMetaFile, readBaseline } from './meta'
 import { errorMessage } from './util/error'
 import { readJson } from './util/json'
 
 export interface CheckOptions {
+  sourcesDir?: string
   locales: readonly Locale[]
   dictDir: string
   fixtureDirs: Record<FixtureSet, string>
@@ -55,6 +60,7 @@ function percent(rate: number | null): string {
 }
 
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
+  const versions = parseVersions(await readJson(join(OVERRIDES_DIR, 'versions.json')))
   const details: Record<string, LocaleCheck> = {}
   let ok = true
   for (const locale of options.locales) {
@@ -94,6 +100,45 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       details[locale] = { parseError: parsed.error, problems: 0, coverage: empty, regressions: [] }
       ok = false
       options.log(`${locale}：词典结构错误——${parsed.error}`)
+      continue
+    }
+    try {
+      const meta = (await readJson(join(localeDir, 'meta.json'))) as DictMetaFile
+      if (
+        meta.locale !== locale ||
+        meta.gameVersion !== versions[locale] ||
+        meta.gameVersion !== versions.en
+      )
+        throw Error('词典版本或语言与目标不符')
+      // 显式关闭全部灰区来源时允许不含天赋，单张表丢失不能伪装成关闭。
+      const disabled =
+        !raw.gems &&
+        !raw.items &&
+        !raw.passives &&
+        meta.counts.passives === 0 &&
+        meta.audit.passives === null
+      if (!disabled) {
+        const expected = await readPassives(
+          options.sourcesDir ?? SOURCES_DIR,
+          locale,
+          meta.gameVersion,
+        )
+        if (
+          !isDeepStrictEqual(raw.passives, expected.dict) ||
+          !isDeepStrictEqual(meta.audit.passives, expected.audit) ||
+          meta.counts.passives !== expected.audit.joined ||
+          !isDeepStrictEqual(
+            meta.sources.filter((s) => s.name.startsWith('passive-')),
+            expected.sources,
+          )
+        )
+          throw Error('天赋标题、英文索引或来源与核准快照不符')
+      }
+    } catch (error) {
+      const reason = errorMessage(error)
+      details[locale] = { parseError: reason, problems: 0, coverage: empty, regressions: [] }
+      options.log(`${locale}：${reason}`)
+      ok = false
       continue
     }
     const problems = auditDictBundle(parsed.bundle)

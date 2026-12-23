@@ -140,9 +140,9 @@ describe('中文装备术语反向识别', () => {
         text: '+#% 怪物的元素抗性',
       },
       {
-        id: 'explicit.stat_231864447',
-        en: 'Area contains an additional Rare Chest',
-        text: '该区域会出现额外 1 个稀有箱子',
+        id: 'explicit.stat_3371943724',
+        en: 'Trigger Decompose every 1.2 metres travelled',
+        text: '每移动 1.2 米触发一次降解',
       },
       {
         id: 'explicit.stat_ignite',
@@ -161,10 +161,10 @@ describe('中文装备术语反向识别', () => {
       'Adds 12(8–17) to 25(24—30) Physical Damage to Attacks',
     )
     expect(resolver('+12% 怪物的元素抗性').english).toBe('+12% Monster Elemental Resistances')
-    expect(resolver('该区域会出现额外 1 个稀有箱子').english).toBe(
-      'Area contains an additional Rare Chest',
+    expect(resolver('每移动 1.2 米触发一次降解').english).toBe(
+      'Trigger Decompose every 1.2 metres travelled',
     )
-    expect(resolver('该区域会出现额外 2 个稀有箱子')).toEqual({ english: null, candidates: [] })
+    expect(resolver('每移动 1.3 米触发一次降解')).toEqual({ english: null, candidates: [] })
     expect(resolver('每点燃 1 个敌人，则受到 27 火焰伤害').english).toBe(
       'Take 27 Fire Damage per Ignited Enemy',
     )
@@ -208,10 +208,12 @@ describe('中文装备术语反向识别', () => {
       }
 
       if (locale === 'zh-CN') {
-        expect(resolver('该区域会出现额外 1 个稀有箱子').english).toBe(
-          'Area contains an additional Rare Chest',
+        // 该 ID 同时有区域和地图两种原句，缺少独立的对应依据。
+        expect(resolver('该区域会出现额外 1 个稀有箱子').candidates).toEqual([])
+        expect(resolver('每移动 1.2 米触发一次降解').english).toBe(
+          'Trigger Decompose every 1.2 metres travelled',
         )
-        expect(resolver('该区域会出现额外 2 个稀有箱子').candidates).toEqual([])
+        expect(resolver('每移动 1.3 米触发一次降解').candidates).toEqual([])
         expect(resolver('攻击附加 12(8–17) - 25(24—30) 物理伤害').english).toBe(
           'Adds 12(8–17) to 25(24—30) Physical Damage to Attacks',
         )

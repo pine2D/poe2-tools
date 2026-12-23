@@ -86,7 +86,7 @@ OpenDesign 的原地项目、impeccable 的读取范围、技能安装层级和 
 
 网站与扩展各界面的整体优化遵循[迭代方法及推荐路线](design-iteration.md)，先验证共同规则与任务差异，再按完整流程迁移；其中推荐方案不替代已确认的 DESIGN 规则。
 
-词典生成、来源登记、版本与覆盖率要求见 [AGENTS.md](../AGENTS.md#开发工作流) 和[数据源登记表](data-sources.md)。国服与台服独立生成，不能繁简互转补缺；不导入专有同行词库或游戏解包数据。
+更新词典请按[换版手册](dictionary-update.md)操作。收录原则、版本和发布要求见 [AGENTS.md](../AGENTS.md#开发工作流) 和[数据源登记表](data-sources.md)。国服与台服独立生成，不能繁简互转补缺，不导入专有同行词库或游戏解包数据。
 
 ```sh
 pnpm dict:check

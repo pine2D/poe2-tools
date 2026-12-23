@@ -3,11 +3,9 @@
     "tier": "gray",
     "gameVersion": "1.0",
     "locale": "zh-TW",
-    "url": "https://pathofexile2.tw/game/passive-skill-tree",
-    "fetchedAt": "2026-12-22T22:56:06+08:00",
+    "url": "https://pathofexile2.tw/internal-api/content/game-passive-skill-tree",
+    "fetchedAt": "2026-12-23T01:23:38.453Z",
     "sha256": "6aa06874b14f737f7631457f6be87e49b88a6bee12fa9eb58cff4ed5df04d87f",
-    "reference": "https://github.com/grindinggear/poe2-skilltree-export/blob/1.0.0/data.json",
-    "referenceBlob": "6f16e7be770d4de3afacd0962a3177099e817019",
     "clientPatch": null
   },
   "entries": {

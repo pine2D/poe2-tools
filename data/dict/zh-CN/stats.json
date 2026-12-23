@@ -4,7 +4,7 @@
     "gameVersion": "1.0",
     "fetchedAt": "2026-12-21T14:09:49.735Z",
     "tier": "primary",
-    "count": 4556
+    "count": 4428
   },
   "entries": [
     {
@@ -288,16 +288,6 @@
       "text": "所有召唤生物技能等级 #"
     },
     {
-      "id": "explicit.stat_1276056105",
-      "en": "#% increased Gold found in this Area",
-      "text": "在此区域中可找到的金币数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_1276056105",
-      "en": "#% increased Gold found in Map",
-      "text": "地图内找到的金币数量提高 #%"
-    },
-    {
       "id": "explicit.stat_274716455",
       "en": "#% increased Critical Spell Damage Bonus",
       "text": "法术暴击伤害加成提高 #%"
@@ -386,16 +376,6 @@
       "id": "explicit.stat_2194114101",
       "en": "#% increased Critical Hit Chance for Attacks",
       "text": "攻击暴击率提高 #%"
-    },
-    {
-      "id": "explicit.stat_57434274",
-      "en": "#% increased Experience gain",
-      "text": "获得的经验值提高 #%"
-    },
-    {
-      "id": "explicit.stat_57434274",
-      "en": "#% increased Experience gain in Map",
-      "text": "地图内的经验值获取提高 #%"
     },
     {
       "id": "explicit.stat_1589917703",
@@ -1073,16 +1053,6 @@
       "text": "#% 法术物理伤害提高"
     },
     {
-      "id": "explicit.stat_4279535856",
-      "en": "Area has #% increased chance to contain Strongboxes",
-      "text": "区域包含保险箱的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_4279535856",
-      "en": "Map has #% increased chance to contain Strongboxes",
-      "text": "地图包含保险箱的几率提高 #%"
-    },
-    {
       "id": "explicit.stat_3485067555",
       "en": "#% increased Chill Duration on Enemies",
       "text": "敌人被冰缓的持续时间延长 #%"
@@ -1116,26 +1086,6 @@
       "id": "explicit.stat_3477720557",
       "en": "Area has patches of Shocked Ground",
       "text": "区域内有感电地面"
-    },
-    {
-      "id": "explicit.stat_1825943485",
-      "en": "Area has #% increased chance to contain Essences",
-      "text": "区域包含精华的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_1825943485",
-      "en": "Map has #% increased chance to contain Essences",
-      "text": "地图包含精华的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_689816330",
-      "en": "Area has #% increased chance to contain Shrines",
-      "text": "区域包含神龛的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_689816330",
-      "en": "Map has #% increased chance to contain Shrines",
-      "text": "地图包含神龛的几率提高 #%"
     },
     {
       "id": "explicit.stat_1600707273",
@@ -1413,16 +1363,6 @@
       "text": "怪物可以发射 # 个额外投射物"
     },
     {
-      "id": "explicit.stat_1210760818",
-      "en": "Breaches have #% increased Monster density",
-      "text": "裂隙的怪物密度提高 #%"
-    },
-    {
-      "id": "explicit.stat_1210760818",
-      "en": "Breaches in Map have #% increased Pack Size",
-      "text": "地图裂隙中的怪物群落规模提高 #%"
-    },
-    {
       "id": "explicit.stat_1459321413",
       "en": "#% increased Bleeding Duration",
       "text": "流血持续时间延长 #%"
@@ -1443,16 +1383,6 @@
       "text": "你受到的异常状态的减速强度提高 #%"
     },
     {
-      "id": "explicit.stat_231864447",
-      "en": "Area contains an additional Rare Chest",
-      "text": "该区域会出现额外 1 个稀有箱子"
-    },
-    {
-      "id": "explicit.stat_231864447",
-      "en": "Map contains an additional Rare Chest",
-      "text": "地图包含一个额外的稀有宝箱"
-    },
-    {
       "id": "explicit.stat_1004011302",
       "en": "#% increased Cooldown Recovery Rate",
       "text": "冷却回复速度提高 #%"
@@ -1463,26 +1393,6 @@
       "text": "法术伤害总增 #%"
     },
     {
-      "id": "explicit.stat_3240183538",
-      "en": "Area contains an additional Strongbox",
-      "text": "区域内有一个额外的保险箱"
-    },
-    {
-      "id": "explicit.stat_3240183538",
-      "en": "Map contains # additional Strongboxes",
-      "text": "地图包含 # 个额外的保险箱"
-    },
-    {
-      "id": "explicit.stat_395808938",
-      "en": "Area contains an additional Essence",
-      "text": "该区域会出现额外 1 个精华"
-    },
-    {
-      "id": "explicit.stat_395808938",
-      "en": "Map contains an additional Essence",
-      "text": "地图包含一个额外的精华"
-    },
-    {
       "id": "explicit.stat_2448633171",
       "en": "#% of Damage taken bypasses Energy Shield",
       "text": "受到伤害的 #% 穿透能量护盾"
@@ -1491,16 +1401,6 @@
       "id": "explicit.stat_1228337241",
       "en": "Gain #% of maximum Life as Extra maximum Energy Shield",
       "text": "获得等同生命上限 #% 的额外能量护盾"
-    },
-    {
-      "id": "explicit.stat_1468737867",
-      "en": "Area contains an additional Shrine",
-      "text": "该区域包含一个额外的神龛"
-    },
-    {
-      "id": "explicit.stat_1468737867",
-      "en": "Map contains an additional Shrine",
-      "text": "地图包含一个额外的神龛"
     },
     {
       "id": "explicit.stat_2639966148",
@@ -1576,26 +1476,6 @@
       "id": "explicit.stat_3757259819",
       "en": "Area contains # additional packs of Beasts",
       "text": "区域内有 # 个额外的野兽怪物群"
-    },
-    {
-      "id": "explicit.stat_624534143",
-      "en": "#% increased Quantity of Breach Splinters dropped by Breach Monsters in Area",
-      "text": "区域内的裂隙怪物掉落的裂隙碎片的数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_624534143",
-      "en": "#% increased Quantity of Breach Splinters dropped by Breach Monsters in Map",
-      "text": "地图内裂隙怪物掉落的裂隙碎片数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_3049505189",
-      "en": "Areas which contain Breaches have #% chance to contain an additional Breach",
-      "text": "包含裂隙的区域有 #% 几率包含一个额外的裂隙"
-    },
-    {
-      "id": "explicit.stat_3049505189",
-      "en": "Map has #% chance to contain an additional Breach",
-      "text": "地图有 #% 的几率包含一个额外的裂隙"
     },
     {
       "id": "explicit.stat_2214228141",
@@ -1768,16 +1648,6 @@
       "text": "维金残片生成的怪物掉落的维金数量提高 #%"
     },
     {
-      "id": "explicit.stat_1640965354",
-      "en": "Area contains #% increased number of Runic Monster Markers",
-      "text": "区域内符文怪物之印的数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_1640965354",
-      "en": "Map contains #% increased number of Runic Monster Markers",
-      "text": "地图内符文怪物标记的数量提高 #%"
-    },
-    {
       "id": "explicit.stat_603021645",
       "en": "When a Party Member in your Presence Casts a Spell, you Sacrifice #% of Mana and they Leech that Mana",
       "text": "在场的队伍成员施放法术时，你献祭 #% 的魔力并使其偷取等量的魔力"
@@ -1888,29 +1758,9 @@
       "text": "致盲效果提高 #%"
     },
     {
-      "id": "explicit.stat_3815617979",
-      "en": "Area has #% increased chance to contain Azmeri Spirits",
-      "text": "区域内有阿兹莫里之灵的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_3815617979",
-      "en": "Map has #% increased chance to contain Azmeri Spirits",
-      "text": "地图有阿兹莫里之灵的几率提高 #%"
-    },
-    {
       "id": "explicit.stat_1181501418",
       "en": "# to Maximum Rage",
       "text": "# 怒火上限"
-    },
-    {
-      "id": "explicit.stat_3962960008",
-      "en": "Delirium Encounters in Area are #% more likely to spawn Unique Bosses",
-      "text": "区域内的惊悸迷雾遭遇战生成传奇首领的几率总增 #%"
-    },
-    {
-      "id": "explicit.stat_3962960008",
-      "en": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses",
-      "text": "地图内的惊悸迷雾遭遇战生成传奇首领的几率总增 #%"
     },
     {
       "id": "explicit.stat_474294393",
@@ -1926,26 +1776,6 @@
       "id": "explicit.stat_3119172063",
       "en": "#% increased Quantity of Items dropped by Map Bosses",
       "text": "地图首领掉落的物品数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_3465791711",
-      "en": "Delirium Monsters in Area have #% increased Pack Size",
-      "text": "区域内惊悸迷雾怪物的怪物群规模提高 #%"
-    },
-    {
-      "id": "explicit.stat_3465791711",
-      "en": "Delirium Monsters in Map have #% increased Pack Size",
-      "text": "地图内惊悸迷雾怪物的怪物群规模提高 #%"
-    },
-    {
-      "id": "explicit.stat_3836551197",
-      "en": "#% increased Stack size of Simulacrum Splinters found in Area",
-      "text": "区域内的梦魇拟像裂片堆叠数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_3836551197",
-      "en": "#% increased Stack size of Simulacrum Splinters found in Map",
-      "text": "地图内的梦魇拟像裂片堆叠数量提高 #%"
     },
     {
       "id": "explicit.stat_3371943724",
@@ -2008,16 +1838,6 @@
       "text": "无法回复生命"
     },
     {
-      "id": "explicit.stat_1090596078",
-      "en": "Breaches in Area spawn #% increased Magic Monsters",
-      "text": "区域内的裂隙生成的魔法怪物数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_1090596078",
-      "en": "Breaches in Map spawn #% increased Magic Monsters",
-      "text": "地图内的裂隙生成的魔法怪物数量提高 #%"
-    },
-    {
       "id": "explicit.stat_1104825894",
       "en": "#% faster Curse Activation",
       "text": "诅咒激活速度加快 #%"
@@ -2026,16 +1846,6 @@
       "id": "explicit.stat_842299438",
       "en": "Bolts fired by Crossbow Attacks have #% chance to not expend Ammunition if you've Reloaded Recently",
       "text": "若你近期内装填过弹药则获得战弩攻击有 #% 几率不消耗弹药"
-    },
-    {
-      "id": "explicit.stat_1653625239",
-      "en": "Breaches in Area spawn an additional Rare Monster",
-      "text": "区域内的裂隙生成一个额外的稀有怪物"
-    },
-    {
-      "id": "explicit.stat_1653625239",
-      "en": "Breaches in Map spawn an additional Rare Monster",
-      "text": "地图内的裂隙生成一个额外的稀有怪物"
     },
     {
       "id": "explicit.stat_538241406",
@@ -2176,16 +1986,6 @@
       "id": "explicit.stat_2720982137",
       "en": "Banner Skills have #% increased Duration",
       "text": "旗帜技能的持续时间延长 #%"
-    },
-    {
-      "id": "explicit.stat_2440265466",
-      "en": "Areas which contain Breaches have #% chance to contain three additional Breaches",
-      "text": "包含裂隙的区域有 #% 几率包含三个额外的裂隙"
-    },
-    {
-      "id": "explicit.stat_2440265466",
-      "en": "Map has #% chance to contain three additional Breaches",
-      "text": "地图有 #% 的几率包含三个额外的裂隙"
     },
     {
       "id": "explicit.stat_98977150",
@@ -2383,16 +2183,6 @@
       "text": "你被冻结后在接下来 # 秒不能被冻结"
     },
     {
-      "id": "explicit.stat_1769611692",
-      "en": "Delirium Fog in Area applies #% increased Deliriousness to Players",
-      "text": "区域中的惊悸迷雾使玩家的亢奋度提高 #%"
-    },
-    {
-      "id": "explicit.stat_1769611692",
-      "en": "Delirium Fog in Map applies #% increased Deliriousness to Players",
-      "text": "地图中的惊悸迷雾使玩家的亢奋度提高 #%"
-    },
-    {
       "id": "explicit.stat_2592455368",
       "en": "You have a Smoke Cloud around you while stationary",
       "text": "静止时你被迷雾笼罩"
@@ -2406,16 +2196,6 @@
       "id": "explicit.stat_3841984913",
       "en": "Gain # Fragile Regrowth each second",
       "text": "每秒获得 # 层脆弱重生"
-    },
-    {
-      "id": "explicit.stat_2282052746",
-      "en": "Rerolling Favours at Ritual Altars in Area costs #% increased Tribute",
-      "text": "区域内在驱灵祭坛重置恩典消耗的贡品提高 #%"
-    },
-    {
-      "id": "explicit.stat_2282052746",
-      "en": "Rerolling Favours at Ritual Altars in Map costs #% increased Tribute",
-      "text": "地图内在驱灵祭坛重置恩典消耗的贡品提高 #%"
     },
     {
       "id": "explicit.stat_3590792340",
@@ -2476,16 +2256,6 @@
       "id": "explicit.stat_1453197917",
       "en": "#% chance to gain a Power Charge on Hit",
       "text": "击中时有 #% 的几率获得暴击球"
-    },
-    {
-      "id": "explicit.stat_267210597",
-      "en": "Area has #% increased chance to contain a Summoning Circle",
-      "text": "区域包含召唤法阵的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_267210597",
-      "en": "Map has #% increased chance to contain a Summoning Circle",
-      "text": "地图包含召唤法阵的几率提高 #%"
     },
     {
       "id": "explicit.stat_1158842087",
@@ -2768,16 +2538,6 @@
       "text": "敌人被点燃的持续时间延长 #%"
     },
     {
-      "id": "explicit.stat_159726667",
-      "en": "Monsters Sacrificed at Ritual Altars in Area grant #% increased Tribute",
-      "text": "在区域中的驱灵祭坛处献祭怪物提供的贡品提高#%"
-    },
-    {
-      "id": "explicit.stat_159726667",
-      "en": "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute",
-      "text": "地图内在驱灵祭坛献祭怪物提供的贡品提高 #%"
-    },
-    {
       "id": "explicit.stat_983582600",
       "en": "Ignite you inflict deals Chaos Damage instead of Fire Damage",
       "text": "你施加的点燃造成混沌伤害而非火焰伤害"
@@ -2848,16 +2608,6 @@
       "text": "立即回复"
     },
     {
-      "id": "explicit.stat_3350944114",
-      "en": "Delirium Fog in Area dissipates #% faster",
-      "text": "区域内惊悸迷雾的消散速度加快 #%"
-    },
-    {
-      "id": "explicit.stat_3350944114",
-      "en": "Delirium Fog in Map dissipates #% faster",
-      "text": "地图内惊悸迷雾消散速度加快 #%"
-    },
-    {
       "id": "explicit.stat_378817135",
       "en": "#% to Fire and Chaos Resistances",
       "text": "#% 火焰与混沌抗性"
@@ -2906,16 +2656,6 @@
       "id": "explicit.stat_2022332470",
       "en": "You take Fire Damage instead of Physical Damage from Bleeding",
       "text": "你受到的流血物理伤害改为火焰伤害"
-    },
-    {
-      "id": "explicit.stat_551040294",
-      "en": "Delirium Fog in Area spawns #% increased Fracturing Mirrors",
-      "text": "区域内的惊悸迷雾生成的破溃之镜数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_551040294",
-      "en": "Delirium Fog in Map spawns #% increased Fracturing Mirrors",
-      "text": "地图内的惊悸迷雾生成的破溃之镜数量提高 #%"
     },
     {
       "id": "explicit.stat_874646180",
@@ -2993,29 +2733,9 @@
       "text": "你造成的减益的减速强度提高 #%"
     },
     {
-      "id": "explicit.stat_2839545956",
-      "en": "Area contains a Summoning Circle",
-      "text": "区域内包含一个召唤法阵"
-    },
-    {
-      "id": "explicit.stat_2839545956",
-      "en": "Map contains an additional Summoning Circle",
-      "text": "地图包含一个额外的召唤法阵"
-    },
-    {
       "id": "explicit.stat_2954360902",
       "en": "Small Passive Skills in Radius also grant Minions deal #% increased Damage",
       "text": "范围内的小型天赋同时提供 召唤生物的伤害提高 #%"
-    },
-    {
-      "id": "explicit.stat_2504358770",
-      "en": "Breaches open and close #% faster",
-      "text": "裂隙打开和关闭的速度加快#%"
-    },
-    {
-      "id": "explicit.stat_2504358770",
-      "en": "Breaches in Map open and close #% faster",
-      "text": "地图内裂隙开合速度加快 #%"
     },
     {
       "id": "explicit.stat_1967051901",
@@ -3193,16 +2913,6 @@
       "text": "击败效果生效两次"
     },
     {
-      "id": "explicit.stat_1345835998",
-      "en": "Deferring Favours at Ritual Altars in Area costs #% increased Tribute",
-      "text": "区域内在驱灵祭坛延时恩典消耗的贡品提高 #%"
-    },
-    {
-      "id": "explicit.stat_1345835998",
-      "en": "Deferring Favours at Ritual Altars in Map costs #% increased Tribute",
-      "text": "地图内在驱灵祭坛延时恩典消耗的贡品提高 #%"
-    },
-    {
       "id": "explicit.stat_412462523",
       "en": "#% more Attack Damage",
       "text": "攻击伤害总增 #%"
@@ -3223,29 +2933,9 @@
       "text": "#% 的护甲同样作用于混沌伤害"
     },
     {
-      "id": "explicit.stat_4219853180",
-      "en": "Ritual Favours in Area have #% increased chance to be Omens",
-      "text": "区域内的驱灵祭坛恩典为预兆的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_4219853180",
-      "en": "Ritual Favours in Map have #% increased chance to be Omens",
-      "text": "地图内驱灵恩典为预兆的几率提高 #%"
-    },
-    {
       "id": "explicit.stat_2801937280",
       "en": "Blood Magic",
       "text": "祭血术"
-    },
-    {
-      "id": "explicit.stat_243380454",
-      "en": "# additional Rare Monsters are spawned from Abysses",
-      "text": "深渊额外生成 # 个稀有怪物"
-    },
-    {
-      "id": "explicit.stat_243380454",
-      "en": "# additional Rare Monsters are spawned from Abysses in Map",
-      "text": "地图中的深渊额外生成 # 个稀有怪物"
     },
     {
       "id": "explicit.stat_65133983",
@@ -3318,16 +3008,6 @@
       "text": "范围内的小型天赋同时提供 近战伤害提高 #%"
     },
     {
-      "id": "explicit.stat_1031644647",
-      "en": "Revived Monsters from Ritual Altars in Area have #% increased chance to be Magic",
-      "text": "区域内的驱灵祭坛再生怪物为魔法怪物的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_1031644647",
-      "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Magic",
-      "text": "地图内驱灵祭坛再生怪物为魔法怪物的几率提高 #%"
-    },
-    {
       "id": "explicit.stat_945774314",
       "en": "Small Passive Skills in Radius also grant #% increased Damage with Bows",
       "text": "范围内的小型天赋同时提供 弓类伤害提高 #%"
@@ -3363,16 +3043,6 @@
       "text": "技能的精魂保留效能提高 #%"
     },
     {
-      "id": "explicit.stat_28208665",
-      "en": "Favours Deferred at Ritual Altars in Area reappear #% sooner",
-      "text": "区域内的驱灵祭坛上延时的恩典重现速度加快 #%"
-    },
-    {
-      "id": "explicit.stat_28208665",
-      "en": "Favours Deferred at Ritual Altars in Map reappear #% sooner",
-      "text": "地图内驱灵祭坛上延时的恩典重现速度加快 #%"
-    },
-    {
       "id": "explicit.stat_1451444093",
       "en": "Bifurcates Critical Hits",
       "text": "双重分叉造成暴击"
@@ -3401,16 +3071,6 @@
       "id": "explicit.stat_752930724",
       "en": "Equipment and Skill Gems have #% increased Attribute Requirements",
       "text": "装备和技能宝石的属性需求提高 #%"
-    },
-    {
-      "id": "explicit.stat_3979184174",
-      "en": "Revived Monsters from Ritual Altars in Area have #% increased chance to be Rare",
-      "text": "区域内的驱灵祭坛再生怪物为稀有怪物的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_3979184174",
-      "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare",
-      "text": "地图内的驱灵祭坛再生怪物为稀有怪物的几率提高 #%"
     },
     {
       "id": "explicit.stat_868556494",
@@ -3553,16 +3213,6 @@
       "text": "地图内的先祖秘藏怪物稀有度提高 #%"
     },
     {
-      "id": "explicit.stat_2722831300",
-      "en": "Abysses in Area have #% increased chance to lead to an Abyssal Depths",
-      "text": "区域内的深渊通往绝望深渊的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_2722831300",
-      "en": "Abysses in Map have #% increased chance to lead to an Abyssal Depths",
-      "text": "地图中的深渊通往绝望深渊的几率提高 #%"
-    },
-    {
       "id": "explicit.stat_793801176",
       "en": "Energy Generation is doubled",
       "text": "产生的能量翻倍"
@@ -3688,16 +3338,6 @@
       "text": "残片收集距离延长 #%"
     },
     {
-      "id": "explicit.stat_2323782229",
-      "en": "Slaying Rare Monsters in Area pauses the Delirium Mirror Timer for 1 second",
-      "text": "击败区域内的稀有怪物使惊悸迷雾之镜的倒计时暂停 1 秒"
-    },
-    {
-      "id": "explicit.stat_2323782229",
-      "en": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for 1 second",
-      "text": "击败地图内的稀有怪物使惊悸迷雾之镜的倒计时暂停 1 秒"
-    },
-    {
       "id": "explicit.stat_2833226514",
       "en": "# Strength Requirement",
       "text": "# 力量需求"
@@ -3706,16 +3346,6 @@
       "id": "explicit.stat_599749213",
       "en": "# to Level of all Fire Skills",
       "text": "所有火焰技能等级 #"
-    },
-    {
-      "id": "explicit.stat_944630113",
-      "en": "Abysses spawn #% increased Monsters",
-      "text": "深渊生成的怪物数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_944630113",
-      "en": "Abysses in Map spawn #% increased Monsters",
-      "text": "地图中的深渊生成的怪物数量提高 #%"
     },
     {
       "id": "explicit.stat_2056107438",
@@ -3756,16 +3386,6 @@
       "id": "explicit.stat_1602294220",
       "en": "Small Passive Skills in Radius also grant #% increased Warcry Speed",
       "text": "范围内的小型天赋同时提供 战吼速度提高 #%"
-    },
-    {
-      "id": "explicit.stat_4256531808",
-      "en": "Abyss Pits in Area are twice as likely to have Rewards",
-      "text": "区域内的深渊巨坑有双倍几率有奖励"
-    },
-    {
-      "id": "explicit.stat_4256531808",
-      "en": "Abyss Pits in Map are twice as likely to have Rewards",
-      "text": "地图中的深渊巨坑有双倍几率有奖励"
     },
     {
       "id": "explicit.stat_1145481685",
@@ -4018,16 +3638,6 @@
       "text": "范围内的小型天赋同时提供 击中时有 #% 的几率使目标中毒"
     },
     {
-      "id": "explicit.stat_358129101",
-      "en": "Area contains # additional Azmeri Spirit",
-      "text": "该区域会出现 # 个阿兹莫里之灵正在游荡"
-    },
-    {
-      "id": "explicit.stat_358129101",
-      "en": "Map contains # additional Azmeri Spirit",
-      "text": "地图包含 # 个额外的阿兹莫里之灵"
-    },
-    {
       "id": "explicit.stat_2734787892",
       "en": "Breach Hives in Map have an additional wave of Hiveborn Monsters",
       "text": "地图中的裂隙巢穴拥有一个额外的裂隙虫群怪物波次"
@@ -4123,16 +3733,6 @@
       "text": "在场的敌人的闪电抗性与你相同"
     },
     {
-      "id": "explicit.stat_3550168289",
-      "en": "Area is inhabited by # additional Rogue Exile",
-      "text": "区域内会出现额外 # 个盗贼流放者"
-    },
-    {
-      "id": "explicit.stat_3550168289",
-      "en": "Map is inhabited by # additional Rogue Exile",
-      "text": "地图内会出现 # 个额外的盗贼流放者"
-    },
-    {
       "id": "explicit.stat_2348696937",
       "en": "Spells have a #% chance to inflict Withered for 4 seconds on Hit",
       "text": "法术击中时有 #% 的几率造成 4 秒的死亡凋零"
@@ -4156,16 +3756,6 @@
       "id": "explicit.stat_3999959974",
       "en": "Lightning Resistance does not affect Lightning damage taken",
       "text": "闪电抗性不对承受的闪电伤害生效"
-    },
-    {
-      "id": "explicit.stat_937291386",
-      "en": "Favours Rerolled at Ritual Altars in Area have #% chance to cost no Tribute",
-      "text": "区域内在驱灵祭坛重置恩典有 #% 几率不消耗贡品"
-    },
-    {
-      "id": "explicit.stat_937291386",
-      "en": "Favours Rerolled at Ritual Altars in Map have #% chance to cost no Tribute",
-      "text": "地图内在驱灵祭坛重置恩典有 #% 几率不消耗贡品"
     },
     {
       "id": "explicit.stat_2134207902",
@@ -4388,16 +3978,6 @@
       "text": "范围内的小型天赋同时提供 捷技能造成的伤害提高 #%"
     },
     {
-      "id": "explicit.stat_2890355696",
-      "en": "Area has #% chance to contain four additional Abysses",
-      "text": "区域有 #% 的几率额外包含四个深渊"
-    },
-    {
-      "id": "explicit.stat_2890355696",
-      "en": "Map has #% chance to contain four additional Abysses",
-      "text": "地图有 #% 的几率额外包含四个深渊"
-    },
-    {
       "id": "explicit.stat_2420248029",
       "en": "All Damage taken from Hits while Bleeding Contributes to Magnitude of Chill on you",
       "text": "流血时受到的所有击中伤害作用于你受到的冰缓强度"
@@ -4503,16 +4083,6 @@
       "text": "阻挡#%受到的偏转击中伤害"
     },
     {
-      "id": "explicit.stat_1352729973",
-      "en": "Area has #% increased chance to contain Rogue Exiles",
-      "text": "区域有盗贼流放者的几率提高 #%"
-    },
-    {
-      "id": "explicit.stat_1352729973",
-      "en": "Map has #% increased chance to contain Rogue Exiles",
-      "text": "地图有盗贼流放者的几率提高 #%"
-    },
-    {
       "id": "explicit.stat_3735888493",
       "en": "#% more maximum Physical Attack Damage",
       "text": "物理攻击伤害上限总增 #%"
@@ -4581,16 +4151,6 @@
       "id": "explicit.stat_1087108135",
       "en": "Small Passive Skills in Radius also grant #% increased Curse Duration",
       "text": "范围内的小型天赋同时提供 诅咒持续时间延长 #%"
-    },
-    {
-      "id": "explicit.stat_1083387327",
-      "en": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters",
-      "text": "符文怪物掉落的先祖秘藏日志数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_1083387327",
-      "en": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
-      "text": "地图内的符文怪物掉落的先祖秘藏日志数量提高 #%"
     },
     {
       "id": "explicit.stat_3865605585",
@@ -4978,16 +4538,6 @@
       "text": "范围内的小型天赋同时提供 攻击击中有 #% 的几率致盲敌人"
     },
     {
-      "id": "explicit.stat_3040603554",
-      "en": "Areas with Powerful Map Bosses contain an additional Strongbox",
-      "text": "具有地图首领的区域包含一个额外的保险箱"
-    },
-    {
-      "id": "explicit.stat_3040603554",
-      "en": "Map contains an additional Strongbox",
-      "text": "地图包含一个额外的保险箱"
-    },
-    {
       "id": "explicit.stat_1509210032",
       "en": "Grants up to your maximum Rage on use",
       "text": "使用时获得达到上限的怒火"
@@ -4996,11 +4546,6 @@
       "id": "explicit.stat_1010044143",
       "en": "# to Trap Limit",
       "text": "# 陷阱上限"
-    },
-    {
-      "id": "explicit.stat_2162684861",
-      "en": "Areas with Powerful Map Bosses contain an additional Essence",
-      "text": "具有地图首领的区域包含一个额外的精华"
     },
     {
       "id": "explicit.stat_2039822488",
@@ -5031,11 +4576,6 @@
       "id": "explicit.stat_1856590738",
       "en": "This item gains bonuses from Socketed Items as though it was Gloves",
       "text": "此物品可作为手套获得镶嵌物的加成"
-    },
-    {
-      "id": "explicit.stat_3042527515",
-      "en": "Areas with Map Powerful Map Bosses contain an additional Shrine",
-      "text": "具有地图首领的区域包含一个额外的神龛"
     },
     {
       "id": "explicit.stat_1953536251",
@@ -5238,16 +4778,6 @@
       "text": "敌人被冻结的持续时间延长 #%"
     },
     {
-      "id": "explicit.stat_3490187949",
-      "en": "Area contains # additional Abysses",
-      "text": "区域额外包含 # 个深渊"
-    },
-    {
-      "id": "explicit.stat_3490187949",
-      "en": "Map contains # additional Abysses",
-      "text": "地图额外包含 # 个深渊"
-    },
-    {
       "id": "explicit.stat_1524607418",
       "en": "Extra blood",
       "text": "额外鲜血"
@@ -5376,16 +4906,6 @@
       "id": "explicit.stat_3625518318",
       "en": "Gain Arcane Surge when a Minion Dies",
       "text": "当召唤生物被击败时，获得秘术增强"
-    },
-    {
-      "id": "explicit.stat_3226351972",
-      "en": "Delirium Fog in Area lasts # additional seconds before dissipating",
-      "text": "区域内的惊悸迷雾在消散前额外持续 # 秒"
-    },
-    {
-      "id": "explicit.stat_3226351972",
-      "en": "Delirium Fog in Map lasts # additional seconds before dissipating",
-      "text": "地图内的惊悸迷雾在消散前额外持续 # 秒"
     },
     {
       "id": "explicit.stat_2598171606",
@@ -5691,16 +5211,6 @@
       "id": "explicit.stat_2530234429",
       "en": "Ambushing Hits are Corrupting",
       "text": "伏击击中时施加腐化"
-    },
-    {
-      "id": "explicit.stat_2741291867",
-      "en": "Area is overrun by the Abyssal",
-      "text": "区域被深渊占据"
-    },
-    {
-      "id": "explicit.stat_2741291867",
-      "en": "Map is overrun by the Abyssal",
-      "text": "地图被深渊侵占"
     },
     {
       "id": "explicit.stat_603573028",
@@ -6031,16 +5541,6 @@
       "id": "explicit.stat_3843204146",
       "en": "#% increased amount of Life Leeched if you've consumed a Frenzy Charge Recently",
       "text": "若你近期消耗了狂怒球，生命偷取数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_360553763",
-      "en": "Abyssal Monsters have increased Difficulty and Reward for each closed Pit",
-      "text": "每关闭一个巨坑，深渊怪物的难度与奖励都会提高"
-    },
-    {
-      "id": "explicit.stat_360553763",
-      "en": "Abyssal Monsters in Map have increased Difficulty and Reward for each closed Pit",
-      "text": "每关闭一个巨坑，地图中的深渊怪物的难度与奖励都会提高"
     },
     {
       "id": "explicit.stat_113503923",
@@ -6661,16 +6161,6 @@
       "id": "explicit.stat_1282318918",
       "en": "# to Spirit while you have at least 200 Intelligence",
       "text": "当你至少有 200 智慧时，精魂 #"
-    },
-    {
-      "id": "explicit.stat_775597083",
-      "en": "Areas with Powerful Map Bosses contain an additional Azmeri Spirit",
-      "text": "具有地图首领的区域包含一个额外的阿兹莫里之灵"
-    },
-    {
-      "id": "explicit.stat_775597083",
-      "en": "Map contains an additional Azmeri Spirit",
-      "text": "地图包含一个额外的阿兹莫里之灵"
     },
     {
       "id": "explicit.stat_1627878766",
@@ -7356,16 +6846,6 @@
       "id": "explicit.stat_2879725899",
       "en": "#% increased Attack Damage while Surrounded",
       "text": "被包围时攻击伤害提高 #%"
-    },
-    {
-      "id": "explicit.stat_120737942",
-      "en": "Ritual Altars in Area allow rerolling Favours an additional time",
-      "text": "区域中的驱灵祭坛可以额外重置恩典一次"
-    },
-    {
-      "id": "explicit.stat_120737942",
-      "en": "Ritual Altars in Map allow rerolling Favours an additional time",
-      "text": "地图内的驱灵祭坛可以额外重置恩典一次"
     },
     {
       "id": "explicit.stat_1087787187",
@@ -8598,16 +8078,6 @@
       "text": "你没有闪电抗性"
     },
     {
-      "id": "explicit.stat_1070816711",
-      "en": "Area contains an additional Abyss",
-      "text": "区域额外包含一个深渊"
-    },
-    {
-      "id": "explicit.stat_1070816711",
-      "en": "Map contains an additional Abyss",
-      "text": "地图额外包含一个深渊"
-    },
-    {
       "id": "explicit.stat_3863309166",
       "en": "Gain # Tailwind when you enter Stealth",
       "text": "进入潜行状态时获得 # 层提速尾流"
@@ -8783,16 +8253,6 @@
       "text": "青春永驻范围内的天赋可以在未连结至天赋树的情况下配置"
     },
     {
-      "id": "explicit.stat_2816104578",
-      "en": "Runic Monsters are Duplicated",
-      "text": "符文怪物会复制"
-    },
-    {
-      "id": "explicit.stat_2816104578",
-      "en": "Runic Monsters in your Maps are Duplicated",
-      "text": "你地图中的符文怪物被复制"
-    },
-    {
       "id": "explicit.stat_396200591",
       "en": "Skills have # seconds to Cooldown",
       "text": "技能的冷却时间 #"
@@ -8883,16 +8343,6 @@
       "text": "损失生命时，你会获得等量的腐化之血"
     },
     {
-      "id": "explicit.stat_1539368271",
-      "en": "#% increased Expedition Explosive Placement Range",
-      "text": "先祖秘藏炸药放置范围提高 #%"
-    },
-    {
-      "id": "explicit.stat_1539368271",
-      "en": "#% increased Expedition Explosive Placement Range in Map",
-      "text": "地图内先祖秘藏炸药放置范围提高 #%"
-    },
-    {
       "id": "explicit.stat_1574714713",
       "en": "Recover Energy Shield equal to #% of Armour over 4 seconds when you Block",
       "text": "格挡时，在 4 秒内回复等同于护甲 #% 的能量护盾"
@@ -8911,16 +8361,6 @@
       "id": "explicit.stat_3587953142",
       "en": "Blind Enemies on Hit while you have a Ruby and a Sapphire socketed in your tree",
       "text": "当你镶嵌有一颗红玉和一颗蓝玉时，击中会使敌人致盲"
-    },
-    {
-      "id": "explicit.stat_4219583418",
-      "en": "#% increased quantity of Artifacts dropped by Monsters",
-      "text": "怪物掉落的神器数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_4219583418",
-      "en": "#% increased quantity of Expedition Artifacts dropped by Monsters in Map",
-      "text": "地图内怪物掉落的先祖秘藏神器数量提高 #%"
     },
     {
       "id": "explicit.stat_1015911408",
@@ -9636,16 +9076,6 @@
       "id": "explicit.stat_1853099731",
       "en": "Maximum base Critical Hit Chance for Spells is 15%",
       "text": "法术的基础暴击率上限为 15%"
-    },
-    {
-      "id": "explicit.stat_2694800111",
-      "en": "#% increased number of Rare Expedition Monsters in Area",
-      "text": "区域内的稀有先祖秘藏怪物数量提高 #%"
-    },
-    {
-      "id": "explicit.stat_2694800111",
-      "en": "#% increased number of Rare Expedition Monsters in Map",
-      "text": "地图内稀有先祖秘藏怪物数量提高 #%"
     },
     {
       "id": "explicit.stat_2975078312",
@@ -11073,16 +10503,6 @@
       "text": "召唤生物的冷却回复率提高 #%"
     },
     {
-      "id": "explicit.stat_3078574625",
-      "en": "#% increased Effect of Remnants in Area",
-      "text": "区域内的残骸效果提高 #%"
-    },
-    {
-      "id": "explicit.stat_3078574625",
-      "en": "#% increased Effect of Expedition Remnants in Map",
-      "text": "地图内先祖秘藏残骸效果提高 #%"
-    },
-    {
       "id": "explicit.stat_4191816293",
       "en": "#% increased Mana Regeneration Rate per 10 Reserved Spirit",
       "text": "每有 10 点已保留的精魂，魔力再生速度提高 #%"
@@ -12221,16 +11641,6 @@
       "id": "explicit.stat_1855381243",
       "en": "#% increased Damage over Time per 100 maximum Life",
       "text": "每有 100 点生命上限，持续伤害提高 #%"
-    },
-    {
-      "id": "explicit.stat_3753446846",
-      "en": "Expeditions in Area have # Remnants",
-      "text": "区域内的先祖秘藏残骸 #"
-    },
-    {
-      "id": "explicit.stat_3753446846",
-      "en": "Expeditions in Map have # Remnant",
-      "text": "地图内的先祖秘藏残骸 #"
     },
     {
       "id": "explicit.stat_448592698|211",
@@ -15528,16 +14938,6 @@
       "text": "范围内火焰与闪电伤害的增减转换成冰霜伤害"
     },
     {
-      "id": "explicit.stat_2224050171",
-      "en": "Breaches in Area contain # additional Clasped Hand",
-      "text": "该区域中的裂隙额外包含 # 个紧握之手"
-    },
-    {
-      "id": "explicit.stat_2224050171",
-      "en": "Breaches in Map contain # additional Clasped Hand",
-      "text": "地图内的裂隙额外包含 # 个紧握之手"
-    },
-    {
       "id": "explicit.stat_2954116742|47363",
       "en": "Allocates Colossal Weapon",
       "text": "配置 巨神兵器"
@@ -15631,16 +15031,6 @@
       "id": "explicit.stat_2954116742|62034",
       "en": "Allocates Prism Guard",
       "text": "配置 棱彩卫士"
-    },
-    {
-      "id": "explicit.stat_3428124128",
-      "en": "Delirious Monsters Killed in Area provide #% increased Reward Progress",
-      "text": "区域内击败的惊悸迷雾怪物提供的奖励进度提高 #%"
-    },
-    {
-      "id": "explicit.stat_3428124128",
-      "en": "Delirious Monsters Killed in Map provide #% increased Reward Progress",
-      "text": "地图内击败的惊悸迷雾怪物提供的奖励进度提高 #%"
     },
     {
       "id": "explicit.stat_2954116742|47420",
@@ -16781,16 +16171,6 @@
       "id": "explicit.stat_2954116742|40270",
       "en": "Allocates Frenetic",
       "text": "配置 狂热"
-    },
-    {
-      "id": "explicit.stat_1770833858",
-      "en": "Delirium Encounters in Area have #% chance to generate an additional Reward",
-      "text": "区域内惊悸迷雾遭遇战有 #% 几率产生额外奖励"
-    },
-    {
-      "id": "explicit.stat_1770833858",
-      "en": "Delirium Encounters in affected Map have #% chance to generate an additional Reward",
-      "text": "受影响的地图内的惊悸迷雾遭遇战有 #% 的几率产生一个额外奖励"
     },
     {
       "id": "explicit.stat_2954116742|20032",
@@ -17938,16 +17318,6 @@
       "text": "配置 死亡化身"
     },
     {
-      "id": "explicit.stat_3289828378",
-      "en": "#% increased Expedition Explosive Radius",
-      "text": "先祖秘藏爆炸范围提高 #%"
-    },
-    {
-      "id": "explicit.stat_3289828378",
-      "en": "#% increased Expedition Explosive Radius in Map",
-      "text": "地图内先祖秘藏爆炸范围提高 #%"
-    },
-    {
       "id": "explicit.stat_2954116742|37967",
       "en": "Allocates Desert's Scorn",
       "text": "配置 沙漠之蔑"
@@ -18701,16 +18071,6 @@
       "id": "enchant.stat_3138466258",
       "en": "#% increased Tablets found in Area",
       "text": "区域内的石板数量提高 #%"
-    },
-    {
-      "id": "enchant.stat_3732878551",
-      "en": "Rare Monsters have a #% Surpassing chance to have an additional Modifier",
-      "text": "稀有怪物有 #% 的溢出几率额外有一个词缀"
-    },
-    {
-      "id": "enchant.stat_3732878551",
-      "en": "Rare Monsters in Map have a #% Surpassing chance to have an additional Modifier",
-      "text": "地图中的稀有怪物有 #% 的溢出几率有一个额外词缀"
     },
     {
       "id": "enchant.stat_3429557654",

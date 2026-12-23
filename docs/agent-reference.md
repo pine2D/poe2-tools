@@ -63,8 +63,9 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
   `gems.json`、`items.json`、`ascendancies.json`、`classes.json`、`inventories.json`），来源等级记在每张表的
   `_meta.tier`，灰区表可整体删除而不影响 primary 表；`meta.json` 记录各服版本、来源哈希、审计计数与覆盖率
   基线；`_review/` 是待人工复核清单。
+- `data/dict/_sources/` 存放正式天赋清单与双服完整主树。采集候选、逐项对账及确认见[换版手册](dictionary-update.md)。`dict:build` 只读核准快照，不能替代采集。RePoE 与 PoE2DB 的宝石、物品链路不决定天赋收录范围。
 - `data/dict/_overrides/`：英文身份表（升华、职业、槽位）与配置（`versions.json` 各服版本、
-  `stat-order.json` 占位符顺序）。仅按文字查找时有歧义便保留原文。改这里 → 重跑 `pnpm dict:build`。
+  `stat-order.json` 占位符顺序）。仅按文字查找时有歧义便保留原文。占位顺序变更后按换版手册同步网站与扩展词缀。
 - `data/fixtures/synthetic/`：自造的最小 `.build` 样本，入库。`data/fixtures/local/`：第三方
   导出的真实样本，只在本地，永不提交。
 - `docs/build-format.md`：`.build` 格式速查与本仓库的翻译字段清单（权威来源：GGG 开发者文档

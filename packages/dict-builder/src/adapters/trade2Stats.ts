@@ -1,4 +1,4 @@
-// 官方交易站 /api/trade2/data/stats：三服 stat id 同构，按 id 对齐即可得到 en → 目标语言的词缀模板。
+// 官方交易站 /api/trade2/data/stats：按分组和 ID 对齐，只有两侧的原句都唯一时才收录。
 import { type Locale, type StatEntry, type StatsDict, templateKey } from '@poe2-tools/build-core'
 import { isStatPlaceholder } from '../stat-signature.mjs'
 import { countPlaceholders } from '../util/json'
@@ -30,7 +30,7 @@ export interface MultiPlaceholderEntry {
   text: string
 }
 
-// 键形式 <id>#<k>：k 是该 id 在组内第几次出现（Area / Map 语境变体）
+// 保留既有占位符顺序表的 <id>#0 键。
 export interface StatsAudit {
   enIds: number
   targetIds: number
@@ -39,6 +39,8 @@ export interface StatsAudit {
   groupMismatch: number
   placeholderMismatch: string[]
   duplicateIds: number
+  ambiguousIds: string[]
+  ambiguousTemplates: string[]
   multiPlaceholder: number
   multiPlaceholderIds: MultiPlaceholderEntry[]
   orderApplied: number
@@ -91,10 +93,9 @@ export function parseTrade2Stats(raw: unknown): Trade2StatsResponse {
   return { result }
 }
 
-// 同一 id 可在组内出现两次（Area / Map 语境变体）：按出现顺序收集，三服按"第 k 次出现"对齐；
-// 顺带记录所属分组，供跨服核对（同一 id 目前只在一个分组出现，突变即审计告警）
 interface Occurrence {
   group: string
+  type: string
   text: string
 }
 
@@ -105,7 +106,7 @@ function textsById(response: Trade2StatsResponse): Map<string, Occurrence[]> {
   for (const group of response.result) {
     if (group.id === 'pseudo') continue
     for (const entry of group.entries) {
-      const occurrence: Occurrence = { group: group.id, text: entry.text }
+      const occurrence: Occurrence = { group: group.id, type: entry.type, text: entry.text }
       const list = map.get(entry.id)
       if (list === undefined) map.set(entry.id, [occurrence])
       else list.push(occurrence)
@@ -138,10 +139,6 @@ function foldMultiline(text: string): string {
 // 剥离后仍以短括号词结尾：可能是名单没收录的新后缀，只作审计信号
 const RESIDUAL_SUFFIX = /[（(][^（()）]{1,10}[)）]\s*$/u
 
-function variantKey(id: string, k: number): string {
-  return `${id}#${k}`
-}
-
 // 同一模板键下既有译文也有未翻译（text === en）的条目时，把未翻译的排到最后，避免它们抢先进入索引
 // （如 "Eldritch Battery" 既是 keystone 词缀又是 stat_3831171903 的选项值，后者国服未翻译）
 function demoteUntranslated(entries: StatEntry[]): number {
@@ -173,6 +170,8 @@ export function buildStatsDict(input: StatsBuildInput): { dict: StatsDict; audit
     groupMismatch: 0,
     placeholderMismatch: [],
     duplicateIds: 0,
+    ambiguousIds: [],
+    ambiguousTemplates: [],
     multiPlaceholder: 0,
     multiPlaceholderIds: [],
     orderApplied: 0,
@@ -185,80 +184,94 @@ export function buildStatsDict(input: StatsBuildInput): { dict: StatsDict; audit
     untranslatedDemoted: 0,
     unusedOrderKeys: [],
   }
+  const pairs: Array<{ id: string; enStripped: string; textStripped: string }> = []
+  const ambiguous = new Set<string>()
+  const english = (row: Occurrence) => stripTradeSuffix(foldMultiline(row.text), 'en')
   for (const [id, enList] of en) {
     const targetList = target.get(id)
     if (targetList === undefined) {
       audit.missingInTarget += 1
       continue
     }
-    if (enList.length > 1) audit.duplicateIds += 1
-    // 第 k 次出现所属分组必须两边一致，否则 k 对齐无意义
-    const groupsAgree = enList.every((occurrence, k) => {
-      const counterpart = targetList[k]
-      return counterpart === undefined || counterpart.group === occurrence.group
-    })
-    if (!groupsAgree) {
-      audit.groupMismatch += 1
+    const occurrence = enList[0]
+    const local = targetList[0]
+    if (!occurrence || !local) throw Error('词缀分组为空')
+    if (enList.length > 1 || targetList.length > 1) audit.duplicateIds++
+    const sameGroup = (row: Occurrence) =>
+      row.group === occurrence.group && row.type === occurrence.type
+    if (!enList.every(sameGroup) || !targetList.every(sameGroup)) {
+      audit.groupMismatch++
+      for (const row of enList) ambiguous.add(templateKey(english(row)))
       continue
     }
-    for (const [k, occurrence] of enList.entries()) {
-      const targetText = targetList[k]?.text
-      if (targetText === undefined) {
-        audit.missingInTarget += 1
-        continue
-      }
-      const key = variantKey(id, k)
-      const enStripped = stripTradeSuffix(foldMultiline(occurrence.text), 'en')
-      const textStripped = stripTradeSuffix(foldMultiline(targetText), input.locale)
-      // 原始投影保留上游占位供扩展审计。网站缺项由翻译器保留英文并计为未命中。
-      if (!input.preservePlaceholders && isStatPlaceholder(enStripped, textStripped)) {
-        audit.excludedEntries += 1
-        continue
-      }
-      const enCount = countPlaceholders(enStripped)
-      // 占位符个数不一致：不输出（运行期本就 fail-closed），order 也救不了
-      if (enCount !== countPlaceholders(textStripped)) {
-        audit.placeholderMismatch.push(key)
-        continue
-      }
-      // order 只来自覆盖表：精确键 <id>#<k>；第 0 个变体也接受不带 #k 的键
-      const orderKey =
-        input.orderOverrides[key] !== undefined
-          ? key
-          : k === 0 && input.orderOverrides[id] !== undefined
-            ? id
-            : null
-      const order = orderKey === null ? undefined : input.orderOverrides[orderKey]
-      const entry: StatEntry =
-        order === undefined
-          ? { id, en: enStripped, text: textStripped }
-          : { id, en: enStripped, text: textStripped, order }
-      // 同一模板键且译文相同（explicit / fractured / crafted… 分组间的同文本词缀）只留先出现的一条
-      const mergeKey = JSON.stringify([templateKey(entry.en), entry.text, entry.order])
-      if (seen.has(mergeKey)) {
-        audit.mergedSameText += 1
-        continue
-      }
-      seen.add(mergeKey)
-      // 以下审计只统计真正输出的条目
-      if (orderKey !== null) {
-        usedOrderKeys.add(orderKey)
-        audit.orderApplied += 1
-      }
-      if (RESIDUAL_SUFFIX.test(enStripped) || RESIDUAL_SUFFIX.test(textStripped))
-        audit.residualSuffix.push(key)
-      if (enCount >= 2) {
-        audit.multiPlaceholder += 1
-        audit.multiPlaceholderIds.push({ key, en: enStripped, text: textStripped })
-      }
-      if (/\d/.test(entry.en)) {
-        audit.literalNumber += 1
-        audit.literalNumberIds.push({ key, en: enStripped, text: textStripped })
-      }
-      if (textStripped === enStripped) audit.untranslatedSameAsEn += 1
-      entries.push(entry)
-      audit.joined += 1
+    // 两服出现次序和条数都不能证明变体对应。只合并逐字相同的重复项。
+    if (
+      enList.some((row) => row.text !== occurrence.text) ||
+      targetList.some((row) => row.text !== local.text)
+    ) {
+      audit.ambiguousIds.push(id)
+      for (const row of enList) ambiguous.add(templateKey(english(row)))
+      continue
     }
+    pairs.push({
+      id,
+      enStripped: english(occurrence),
+      textStripped: stripTradeSuffix(foldMultiline(local.text), input.locale),
+    })
+  }
+  // 缺少对象 ID 的调用方按模板查找。不能让冲突项被别的 ID 悄悄补回。
+  audit.ambiguousTemplates = [...ambiguous].sort()
+  for (const { id, enStripped, textStripped } of pairs) {
+    if (ambiguous.has(templateKey(enStripped))) continue
+    const key = `${id}#0`
+    // 原始投影保留上游占位供扩展审计。网站缺项由翻译器保留英文并计为未命中。
+    if (!input.preservePlaceholders && isStatPlaceholder(enStripped, textStripped)) {
+      audit.excludedEntries += 1
+      continue
+    }
+    const enCount = countPlaceholders(enStripped)
+    // 占位符个数不一致：不输出（运行期本就 fail-closed），order 也救不了
+    if (enCount !== countPlaceholders(textStripped)) {
+      audit.placeholderMismatch.push(key)
+      continue
+    }
+    // 仅用已核对的占位顺序，不再按变体出现位置分配译文。
+    const orderKey =
+      input.orderOverrides[key] !== undefined
+        ? key
+        : input.orderOverrides[id] !== undefined
+          ? id
+          : null
+    const order = orderKey === null ? undefined : input.orderOverrides[orderKey]
+    const entry: StatEntry =
+      order === undefined
+        ? { id, en: enStripped, text: textStripped }
+        : { id, en: enStripped, text: textStripped, order }
+    // 同一模板键且译文相同（explicit / fractured / crafted… 分组间的同文本词缀）只留先出现的一条
+    const mergeKey = JSON.stringify([templateKey(entry.en), entry.text, entry.order])
+    if (seen.has(mergeKey)) {
+      audit.mergedSameText += 1
+      continue
+    }
+    seen.add(mergeKey)
+    // 以下审计只统计真正输出的条目
+    if (orderKey !== null) {
+      usedOrderKeys.add(orderKey)
+      audit.orderApplied += 1
+    }
+    if (RESIDUAL_SUFFIX.test(enStripped) || RESIDUAL_SUFFIX.test(textStripped))
+      audit.residualSuffix.push(key)
+    if (enCount >= 2) {
+      audit.multiPlaceholder += 1
+      audit.multiPlaceholderIds.push({ key, en: enStripped, text: textStripped })
+    }
+    if (/\d/.test(entry.en)) {
+      audit.literalNumber += 1
+      audit.literalNumberIds.push({ key, en: enStripped, text: textStripped })
+    }
+    if (textStripped === enStripped) audit.untranslatedSameAsEn += 1
+    entries.push(entry)
+    audit.joined += 1
   }
   for (const orderKey of Object.keys(input.orderOverrides)) {
     if (!usedOrderKeys.has(orderKey)) audit.unusedOrderKeys.push(orderKey)

@@ -38,6 +38,13 @@ it('扩展词缀保留三服来源快照并标出同文冲突', async () => {
     const catalog = JSON.parse(
       await readFile(path.join(root, `data/l10n/stats/${locale}.json`), 'utf8'),
     )
+    // 同一 ID 出现了不同原句，即使另一个 ID 有同文，也不能按出现位置选译名。
+    const blocked = new Set<string>(catalog.audit.ambiguousIds)
+    expect(catalog.entries.some((e: { id: string }) => blocked.has(e.id))).toBe(false)
+    if (locale === 'zh-TW') {
+      expect(blocked.has('explicit.stat_3119172063')).toBe(true)
+      expect(blocked.has('explicit.stat_588512487')).toBe(true)
+    }
     expect(catalog._meta.projection).toBe('source-placeholders')
     expect(catalog._meta.retained).toBeUndefined()
     expect(catalog.entries).toHaveLength(catalog.audit.joined)
@@ -66,6 +73,7 @@ it('扩展词缀保留三服来源快照并标出同文冲突', async () => {
     ).toBe(true)
     expect({
       joined: catalog.audit.joined,
+      ambiguousIds: catalog.audit.ambiguousIds.length,
       missingInTarget: catalog.audit.missingInTarget,
       groupMismatch: catalog.audit.groupMismatch,
       placeholderMismatch: catalog.audit.placeholderMismatch,
@@ -74,7 +82,8 @@ it('扩展词缀保留三服来源快照并标出同文冲突', async () => {
     }).toEqual(
       locale === 'zh-CN'
         ? {
-            joined: 4559,
+            joined: 4431,
+            ambiguousIds: 76,
             missingInTarget: 700,
             groupMismatch: 0,
             placeholderMismatch: [],
@@ -82,12 +91,13 @@ it('扩展词缀保留三服来源快照并标出同文冲突', async () => {
             unresolved: 4,
           }
         : {
-            joined: 4561,
+            joined: 4429,
+            ambiguousIds: 80,
             missingInTarget: 2409,
             groupMismatch: 0,
             placeholderMismatch: [],
             untranslated: 7,
-            unresolved: 8,
+            unresolved: 6,
           },
     )
   }
@@ -98,7 +108,7 @@ it('逐项核对简体原模板，歧义只保留候选，固定条件不能变�
     (term) => term.domain === 'stat' && !term.inputOnly && !term.displayOnly,
   )
   // 去掉三条占位。
-  expect(source).toHaveLength(4559 - 3)
+  expect(source).toHaveLength(4431 - 3)
   const ambiguous = new Set<string>()
   const missing: unknown[] = []
   const overmatched: string[] = []
@@ -129,7 +139,7 @@ it('逐项核对简体原模板，歧义只保留候选，固定条件不能变�
 
 it('所有简繁原模板的正确反向候选仍在，歧义不能静默变成错误的唯一译文', () => {
   const source = terms.filter((term) => term.domain === 'stat' && !term.displayOnly)
-  expect(source).toHaveLength(4559 + 4561 - 3 - 3)
+  expect(source).toHaveLength(4431 + 4429 - 3 - 3)
   const failures: unknown[] = []
   const values = [13, 29, 47, 61, 83, 97, 113, 131]
   for (const term of source) {

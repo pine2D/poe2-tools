@@ -72,6 +72,8 @@ export function buildStatCatalog(
       joined: audit.joined,
       missingInTarget: audit.missingInTarget,
       groupMismatch: audit.groupMismatch,
+      ambiguousIds: audit.ambiguousIds,
+      ambiguousTemplates: audit.ambiguousTemplates,
       placeholderMismatch: audit.placeholderMismatch,
       multiPlaceholder: audit.multiPlaceholderIds,
       untranslated: entries.filter((e) => e.en === e.text).map((e) => e.id),

@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "source": "https://pathofexile2.tw/game/passive-skill-tree",
+    "source": "https://pathofexile2.tw/internal-api/content/game-passive-skill-tree",
     "gameVersion": "1.0",
-    "fetchedAt": "2026-12-22T22:56:06+08:00",
+    "fetchedAt": "2026-12-23T01:23:38.453Z",
     "tier": "gray",
     "count": 5421
   },

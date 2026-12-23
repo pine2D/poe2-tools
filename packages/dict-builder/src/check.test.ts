@@ -79,6 +79,55 @@ describe('runCheck', () => {
     expect(result.details['zh-CN']?.coverage.synthetic?.rate).toBeCloseTo(2 / 21, 10)
   })
 
+  it('天赋条数不变也必须与核准快照逐项一致，缺表同样失败', async () => {
+    const { dictDir, local } = await buildOnce()
+    const file = join(dictDir, 'zh-CN', 'passives.json')
+    const data = JSON.parse(await readFile(file, 'utf8'))
+    const check = () =>
+      runCheck({ locales: ['zh-CN'], dictDir, fixtureDirs: { synthetic, local }, log: () => {} })
+    const key = Object.keys(data.entries)[0]
+    if (!key) throw Error('缺少天赋样本')
+    data.entries[key].text += '（测试）'
+    await writeFile(file, JSON.stringify(data))
+    expect((await check()).ok).toBe(false)
+    await rm(file)
+    expect((await check()).ok).toBe(false)
+  })
+
+  it('错服标题、主树基线缺行或导出标识失效时离线检查失败', async () => {
+    const { dictDir, local } = await buildOnce()
+    const sourcesDir = await tempDir('poe2-check-sources-')
+    const pin = 'passives.json'
+    const name = 'passives.zh-CN.json'
+    const readSource = (file: string) => JSON.parse(readFileSync(join(SOURCES_DIR, file), 'utf8'))
+    const manifest = readSource(pin)
+    const snapshot = readSource(name)
+    const write = async () => {
+      await writeFile(join(sourcesDir, pin), JSON.stringify(manifest))
+      await writeFile(join(sourcesDir, name), JSON.stringify(snapshot))
+      return (
+        await runCheck({
+          locales: ['zh-CN'],
+          dictDir,
+          sourcesDir,
+          fixtureDirs: { synthetic, local },
+          log: () => {},
+        })
+      ).ok
+    }
+    expect(await write()).toBe(true)
+    const hash = Object.keys(snapshot.entries)[0]
+    if (!hash) throw Error('缺少天赋样本')
+    const first = snapshot.entries[hash]
+    snapshot.entries[hash] = [first[0], first[1], '测试改动']
+    expect(await write()).toBe(false)
+    delete snapshot.entries[hash]
+    expect(await write()).toBe(false)
+    snapshot.entries[hash] = first
+    manifest.reference.blob = 'a'.repeat(40)
+    expect(await write()).toBe(false)
+  })
+
   it('词典被削弱后覆盖率低于基线 → 失败', async () => {
     const { dictDir, local } = await buildOnce()
     const path = join(dictDir, 'zh-CN', 'stats.json')

@@ -17,6 +17,7 @@
   "devDependencies": {
     "@poe2-tools/l10n-core": "workspace:*",
     "@types/node": "26.4.1",
+    "rolldown": "1.2.7",
     "tsx": "4.23.13"
   }
 }

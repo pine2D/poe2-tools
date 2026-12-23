@@ -1,155 +1,151 @@
-// RePoE 和树 JSON 核对节点身份，中文名称只取本服主树中对应节点的标题。
-// 词典范围只到"节点标题"（name），不含数值文案。
+// 正式构建只读已核准的完整主树快照。网络和脚本解析留在显式采集入口。
+
+import { join } from 'node:path'
 import type { Locale, NamedDict } from '@poe2-tools/build-core'
+import type { SourceRecord } from '../meta'
+import { readJson, sha256 } from '../util/json'
 
-export interface RepoePassive {
-  id: string
-  name: string
+export const WEB_TREE = {
+  en: 'https://pathofexile2.com/internal-api/content/game-passive-skill-tree',
+  'zh-TW': 'https://pathofexile2.tw/internal-api/content/game-passive-skill-tree',
 }
+export const WEGAME = 'https://www.wegame.com.cn/helper/poe2/'
+export const WEGAME_INDEX =
+  /^https:\/\/wegame\.gtimg\.com\/g\.[\w.-]+\/helper\/poe2\/assets\/index-[\w-]+\.js$/
 
-export interface RepoePassives {
-  passives: Record<string, RepoePassive>
+export type Source = Pick<SourceRecord, 'url' | 'sha256' | 'fetchedAt'>
+export type TitleRows = Record<string, [id: string, en: string, raw: string | null]>
+export interface Snapshot {
+  _meta: Source & { tier: 'gray'; gameVersion: string; locale: Locale; clientPatch: null }
+  entries: TitleRows
 }
-
-export interface Poe2dbNode {
-  id?: string
-  name?: string
+export interface PassiveManifest {
+  gameVersion: string
+  reference: Source & { tag: string; blob: string }
+  english: Source
+  identitySha256: string
+  snapshots: Record<Locale, string>
 }
-
-export interface Poe2dbTree {
-  nodes: Record<string, Poe2dbNode>
-}
-
 export interface PassivesAudit {
-  repoeNodes: number
+  nodes: number
   joined: number
-  missingInTree: number
-  idMismatch: number
-  emptyName: number
   untranslated: number
-  duplicateId: number
-  // repoe 或树节点的 name 以 "[DNT"（Do Not Translate）开头：占位/未使用节点，跳过并计数
-  dntSkipped: number
+  exact: number
+  formatted: number
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-export function parseRepoePassives(raw: unknown): RepoePassives {
-  if (!isRecord(raw) || !isRecord(raw.passives))
-    throw new Error('repoe 形态不对：缺少 passives 对象')
-  const passives: Record<string, RepoePassive> = {}
-  for (const [hash, node] of Object.entries(raw.passives)) {
-    if (!isRecord(node) || typeof node.id !== 'string')
-      throw new Error(`repoe 形态不对：passives.${hash}.id 不是字符串`)
-    if (typeof node.name !== 'string')
-      throw new Error(`repoe 形态不对：passives.${hash}.name 不是字符串`)
-    passives[hash] = { id: node.id, name: node.name }
-  }
-  return { passives }
-}
-
-export function parsePoe2dbTree(raw: unknown): Poe2dbTree {
-  if (!isRecord(raw) || !isRecord(raw.nodes)) throw new Error('poe2db 树形态不对：缺少 nodes 对象')
-  const nodes: Record<string, Poe2dbNode> = {}
-  for (const [hash, node] of Object.entries(raw.nodes)) {
-    if (!isRecord(node)) throw new Error(`poe2db 树形态不对：nodes.${hash} 不是对象`)
-    const parsed: Poe2dbNode = {}
-    if (typeof node.id === 'string') parsed.id = node.id
-    if (typeof node.name === 'string') parsed.name = node.name
-    nodes[hash] = parsed
-  }
-  return { nodes }
-}
-
-function isTitleRow(row: unknown): row is [string, string, string] {
-  return Array.isArray(row) && row.length === 3 && row.every((v) => typeof v === 'string')
-}
-
-export function parsePassiveTitles(raw: unknown, locale: Locale, gameVersion: string) {
-  if (!isRecord(raw) || !isRecord(raw._meta) || !isRecord(raw.entries))
-    throw Error('天赋标题缺少来源或条目')
-  const meta = raw._meta
-  if (meta.locale !== locale || meta.gameVersion !== gameVersion || meta.tier !== 'gray')
-    throw Error(`${locale} 天赋标题的语言、版本或来源等级不符`)
-  const { url, fetchedAt, sha256 } = meta
+export function referenceUrl(tag: string, blob: string, version: string) {
   if (
-    typeof url !== 'string' ||
-    !url.startsWith('https://') ||
-    typeof fetchedAt !== 'string' ||
-    !Number.isFinite(Date.parse(fetchedAt)) ||
-    typeof sha256 !== 'string' ||
-    !/^[a-f0-9]{64}$/.test(sha256)
+    !/^\d+\.\d+\.\d+$/.test(tag) ||
+    (tag !== version && tag.split('.').slice(0, 2).join('.') !== version) ||
+    !/^[0-9a-f]{40}$/.test(blob)
   )
-    throw Error(`${locale} 天赋标题缺少来源信息`)
-  const nodes = new Map<string, { id: string; en: string; text: string }>()
-  for (const [hash, row] of Object.entries(raw.entries)) {
-    if (!/^\d+$/.test(hash) || !isTitleRow(row)) throw Error(`${locale} 天赋标题格式错误：${hash}`)
-    const [id, en, name] = row
-    // 仅展开游戏链接的显示文字。占位或未能完整解析的标题留给英文索引。
-    const text = name.replace(/\[[^|\]]+\|([^\]]+)\]/g, '$1').trim()
-    if (!/\p{Script=Han}/u.test(text) || /占位|佔位|\[|\]/.test(text) || name.startsWith('[DNT'))
-      continue
-    nodes.set(hash, { id, en, text })
-  }
-  return {
-    source: { name: `passive-titles-${locale}`, url, sha256, fetchedAt, fromCache: true },
-    nodes,
-  }
+    throw Error('GGG 天赋标签、目标版本或 blob 不符')
+  return `https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/${tag}/data.json`
 }
 
-export function buildPassivesDict(
-  repoe: RepoePassives,
-  tree: Poe2dbTree,
-  meta: { source: string; gameVersion: string; fetchedAt: string },
-  titles?: ReturnType<typeof parsePassiveTitles>,
-): { dict: NamedDict; audit: PassivesAudit } {
+export function identityDigest(rows: TitleRows) {
+  return sha256(JSON.stringify(Object.entries(rows).map(([hash, [id, en]]) => [hash, id, en])))
+}
+export function snapshotDigest(
+  snapshot: Snapshot,
+  reference: PassiveManifest['reference'],
+  english: Source,
+) {
+  return sha256(JSON.stringify([reference, english, snapshot]))
+}
+
+export function displayTitle(raw: string | null) {
+  if (!raw || /^(?:\[?DNT|UNUSED|placeholder)/i.test(raw.trim())) return null
+  const text = raw.replace(/\[[^|\]]+\|([^\]]+)\]/g, '$1').trim()
+  if (!/\p{Script=Han}/u.test(text) || /占位|佔位|\[|\]/.test(text)) return null
+  return text
+}
+
+export function buildPassivesDict(snapshot: Snapshot) {
+  const { url: source, gameVersion, fetchedAt } = snapshot._meta
   const entries: NamedDict['entries'] = {}
   const originals: Record<string, string> = {}
-  const audit: PassivesAudit = {
-    repoeNodes: 0,
-    joined: 0,
-    untranslated: 0,
-    missingInTree: 0,
-    idMismatch: 0,
-    emptyName: 0,
-    duplicateId: 0,
-    dntSkipped: 0,
-  }
-  for (const [hash, passive] of Object.entries(repoe.passives)) {
-    audit.repoeNodes += 1
-    const node = tree.nodes[hash]
-    if (passive.name.startsWith('[DNT') || node?.name?.startsWith('[DNT') === true) {
-      audit.dntSkipped += 1
-      continue
-    }
-    if (node === undefined) {
-      audit.missingInTree += 1
-      continue
-    }
-    if (node.id !== passive.id) {
-      audit.idMismatch += 1
-      continue
-    }
-    const name = passive.name.trim()
-    if (!name || !node.name?.trim()) {
-      audit.emptyName += 1
-      continue
-    }
-    if (Object.hasOwn(originals, passive.id) || Object.hasOwn(entries, passive.id))
-      throw new Error(`重复天赋 ID ${passive.id}`)
-    const title = titles?.nodes.get(hash)
-    if (title?.id === passive.id && title.en === passive.name) {
-      entries[passive.id] = { en: passive.name, text: title.text }
-      audit.joined++
-    } else {
-      originals[passive.id] = passive.name
+  const audit: PassivesAudit = { nodes: 0, joined: 0, untranslated: 0, exact: 0, formatted: 0 }
+  for (const [hash, row] of Object.entries(snapshot.entries)) {
+    if (!/^\d+$/.test(hash) || !Array.isArray(row) || row.length !== 3)
+      throw Error(`天赋节点格式错误 ${hash}`)
+    const [id, en, raw] = row
+    if (
+      typeof id !== 'string' ||
+      !id.trim() ||
+      typeof en !== 'string' ||
+      !en.trim() ||
+      (raw !== null && typeof raw !== 'string') ||
+      id in entries ||
+      id in originals
+    )
+      throw Error(`天赋节点身份重复或字段错误 ${hash}`)
+    audit.nodes++
+    const text = displayTitle(raw)
+    if (text === null) {
+      originals[id] = en
       audit.untranslated++
+      continue
     }
+    entries[id] = { en, text }
+    audit.joined++
+    if (text === raw) audit.exact++
+    else audit.formatted++
   }
-  return {
-    dict: { _meta: { ...meta, tier: 'gray', count: audit.joined }, entries, originals },
-    audit,
+  if (!audit.joined) throw Error('天赋来源没有可核对的标题')
+  const dict: NamedDict = {
+    _meta: { source, gameVersion, fetchedAt, tier: 'gray', count: audit.joined },
+    entries,
+    originals,
   }
+  return { dict, audit }
+}
+
+function approved(name: string, source: Source, url: string): SourceRecord {
+  const { sha256, fetchedAt } = source
+  if (
+    source.url !== url ||
+    !/^[\da-f]{64}$/.test(sha256) ||
+    !Number.isFinite(Date.parse(fetchedAt))
+  )
+    throw Error(`天赋来源信息无效 ${name}`)
+  return { name, url, sha256, fetchedAt, fromCache: true }
+}
+
+export async function readPassives(dir: string, locale: Locale, gameVersion: string) {
+  const manifest = (await readJson(join(dir, 'passives.json'))) as PassiveManifest
+  const snapshot = (await readJson(join(dir, `passives.${locale}.json`))) as Snapshot
+  const { reference, english } = manifest
+  const meta = snapshot._meta
+  if (
+    manifest.gameVersion !== gameVersion ||
+    meta.locale !== locale ||
+    meta.tier !== 'gray' ||
+    meta.gameVersion !== gameVersion ||
+    meta.clientPatch !== null
+  )
+    throw Error(`${locale} 天赋来源或版本不符`)
+  if (
+    snapshotDigest(snapshot, reference, english) !== manifest.snapshots[locale] ||
+    identityDigest(snapshot.entries) !== manifest.identitySha256
+  )
+    throw Error(`${locale} 天赋标题或主树身份与核准清单不符`)
+  if (
+    locale === 'zh-CN' &&
+    !/^https:\/\/wegame\.gtimg\.com\/g\.[\w.-]+\/helper\/poe2\/assets\/tree-[\w-]+\.js$/.test(
+      meta.url,
+    )
+  )
+    throw Error('国服天赋资源地址异常')
+  const sources = [
+    approved(
+      'passive-reference',
+      reference,
+      referenceUrl(reference.tag, reference.blob, gameVersion),
+    ),
+    approved('passive-english', english, WEB_TREE.en),
+    approved(`passive-titles-${locale}`, meta, locale === 'zh-CN' ? meta.url : WEB_TREE['zh-TW']),
+  ]
+  return { ...buildPassivesDict(snapshot), sources }
 }

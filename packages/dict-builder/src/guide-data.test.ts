@@ -4,10 +4,13 @@ import {
   buildDictIndex,
   describeBuild,
   parseDictBundle,
+  type StatEntry,
+  templateKey,
   translateBuild,
 } from '@poe2-tools/build-core'
 import { expect, it } from 'vitest'
 import { REPO_ROOT } from './config'
+import { isStatPlaceholder } from './stat-signature.mjs'
 
 function table(file: string) {
   return JSON.parse(readFileSync(resolve(REPO_ROOT, 'data', file), 'utf8'))
@@ -42,23 +45,42 @@ it('人物候选快照的链接去重并排除占位', () => {
   }
 })
 
-it('发布词缀不含占位', () => {
-  for (const locale of ['zh-CN', 'zh-TW'])
-    expect(JSON.stringify(table(`dict/${locale}/stats.json`).entries)).not.toMatch(
-      /\bDNT\b|UNUSED Placeholder/,
+it('构筑和扩展的词缀来自同批响应，剔除占位后逐项一致，冲突模板不回流', () => {
+  for (const locale of ['zh-CN', 'zh-TW']) {
+    const meta = table(`dict/${locale}/meta.json`)
+    const stats = table(`dict/${locale}/stats.json`)
+    const catalog = table(`l10n/stats/${locale}.json`)
+    for (const { locale: realm, url, sha256, fetchedAt } of catalog._meta.sources)
+      expect(meta.sources).toContainEqual(
+        expect.objectContaining({ name: `trade2-${realm}-stats`, url, sha256, fetchedAt }),
+      )
+    expect(catalog.audit.ambiguousIds).toEqual(meta.audit.stats.ambiguousIds)
+    expect(catalog.audit.ambiguousTemplates).toEqual(meta.audit.stats.ambiguousTemplates)
+    const blocked = new Set(catalog.audit.ambiguousTemplates)
+    expect(catalog.entries.filter((e: StatEntry) => blocked.has(templateKey(e.en)))).toEqual([])
+    expect(stats.entries).toEqual(
+      catalog.entries.filter((e: StatEntry) => !isStatPlaceholder(e.en, e.text)),
     )
+    expect(JSON.stringify(stats.entries)).not.toMatch(/\bDNT\b|UNUSED Placeholder/)
+  }
 })
 it('两服天赋只收录本服主树标题，缺译保留英文，配置词缀只用于整句', () => {
   for (const locale of ['zh-CN', 'zh-TW']) {
     const data = table(`dict/${locale}/passives.json`)
     const meta = table(`dict/${locale}/meta.json`)
-    const total = locale === 'zh-CN' ? 5413 : 5421
+    const nodes = table(`dict/_sources/passives.${locale}.json`).entries
+    const ids = Object.values(nodes as Record<string, [string, string, string | null]>).map(
+      ([id]) => id,
+    )
+    const total = meta.audit.passives.exact + meta.audit.passives.formatted
     expect(Object.keys(data.entries)).toHaveLength(total)
-    expect(new Set([...Object.keys(data.entries), ...Object.keys(data.originals)]).size).toBe(5421)
-    expect(Object.keys(data.originals)).toHaveLength(5421 - total)
+    expect(new Set([...Object.keys(data.entries), ...Object.keys(data.originals)])).toEqual(
+      new Set(ids),
+    )
+    expect(Object.keys(data.originals)).toHaveLength(ids.length - total)
     expect(data._meta.count).toBe(total)
     expect(meta.counts.passives).toBe(total)
-    expect(meta.audit.passives).toMatchObject({ joined: total, untranslated: 5421 - total })
+    expect(meta.audit.passives).toMatchObject({ joined: total, untranslated: ids.length - total })
     expect(JSON.stringify(data.entries)).not.toMatch(/占位|佔位|\[DNT/)
     expect(meta.sources).toContainEqual(
       expect.objectContaining({ name: `passive-titles-${locale}` }),
@@ -110,4 +132,23 @@ it.each(['zh-CN', 'zh-TW'] as const)('%s 真实构筑预览和导出保留缺译
     expect(source.url).toMatch(/\/api\/trade2\/data\/items$/)
     expect(source.sha256).toMatch(/^[0-9a-f]{64}$/)
   }
+})
+
+it('同一台服 ID 有两种官方原句时，构筑备注保留英文', () => {
+  const raw = { stats: table('dict/zh-TW/stats.json') }
+  const parsed = parseDictBundle(raw, 'zh-TW')
+  if (!parsed.ok) throw Error(parsed.error)
+  const input = {
+    name: 'Example',
+    inventory_slots: [
+      {
+        inventory_id: 'Charm1',
+        additional_text:
+          '1. 10% increased Quantity of Items dropped by Map Bosses\n2. Map has 1 additional random Modifier\n3. 20% increased Gold found in this Area',
+      },
+    ],
+  }
+  const out = translateBuild(input, buildDictIndex(parsed.bundle))
+  expect(out.build).toEqual(input)
+  expect(out.report.modCandidates).toBe(3)
 })
