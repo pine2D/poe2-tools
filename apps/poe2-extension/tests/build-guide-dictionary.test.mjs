@@ -306,7 +306,7 @@ it.each(['zh-CN', 'zh-TW'])('正式 %s 攻略保留三类原名，关闭灰区�
     expect(dict.entries.some((t) => ['gem', 'base', 'unique'].includes(t.kind))).toBe(false)
     expect(dict.entries.some((t) => t.kind === 'passive')).toBe(allowGray)
     const matcher = createMatcher(dict)
-    const names = ['Fireball', 'Crystal Focus', 'Windripper', 'Elemental Surge']
+    const names = ['Fireball', 'Crystal Focus', 'Windripper', 'Elemental Surge', 'Leylines']
     for (const name of names) {
       expect(dict.originalNames).toContain(name)
       const text = 'Use ' + name + '.'

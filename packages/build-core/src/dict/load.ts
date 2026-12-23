@@ -132,7 +132,7 @@ function parseNamesTable(table: string, raw: unknown): NamesTable | string {
   return { _meta: meta, entries }
 }
 
-// raw 应为对象，可含键 stats/items/gems/passives/ascendancies/inventories/classes（均可缺省，缺省即不
+// raw 应为对象，可含键 stats/items/gems/passives/grantedGems/ascendancies/inventories/classes（均可缺省，缺省即不
 // 放进 bundle）；未知键忽略。逐表校验，失败时指出表名与第一处不合法的位置。
 export function parseDictBundle(raw: unknown, locale: Locale): ParseDictResult {
   if (!isRecord(raw)) return { ok: false, error: '词典数据不是对象' }
@@ -156,6 +156,23 @@ export function parseDictBundle(raw: unknown, locale: Locale): ParseDictResult {
     const passives = parseNamedDict('passives', raw.passives)
     if (typeof passives === 'string') return { ok: false, error: passives }
     bundle.passives = passives
+  }
+  if (raw.grantedGems !== undefined) {
+    const grants = parseNamedDict('grantedGems', raw.grantedGems)
+    if (typeof grants === 'string') return { ok: false, error: grants }
+    if (
+      locale !== 'zh-TW' ||
+      grants._meta.tier !== 'gray' ||
+      [bundle.gems, bundle.passives].some(
+        (table) => table && table._meta.gameVersion !== grants._meta.gameVersion,
+      )
+    )
+      return { ok: false, error: '天赋授予宝石的来源或版本不符' }
+    for (const [id, entry] of Object.entries(grants.entries)) {
+      if (!/^Metadata\/Items\/Gems?\/\w+$/.test(id) || !entry.en.trim() || !entry.text.trim())
+        return { ok: false, error: '天赋授予宝石的完整 ID 或名称无效' }
+    }
+    bundle.grantedGems = grants
   }
   if (raw.ascendancies !== undefined) {
     const ascendancies = parseNamesTable('ascendancies', raw.ascendancies)

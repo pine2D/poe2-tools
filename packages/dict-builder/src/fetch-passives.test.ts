@@ -3,20 +3,41 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { buildPassivesDict, referenceUrl, WEB_TREE, WEGAME } from './adapters/passives'
-import { collectPassives, compareTitles } from './fetch-passives'
+import {
+  buildPassivesDict,
+  readPassives,
+  referenceUrl,
+  WEB_TREE,
+  WEGAME,
+} from './adapters/passives'
+import { collectPassives, compactSnapshot, compareTitles } from './fetch-passives'
 
 it('从动态入口生成双服主树候选，离线重放核对响应和 GGG 文件身份', async () => {
   const cacheDir = await mkdtemp(join(tmpdir(), 'dict-tree-'))
   try {
+    const id = 'Metadata/Items/Gem/Example'
+    const awarded = (name: string) => {
+      const item = {
+        baseType: name,
+        typeLine: name,
+        realm: 'poe2',
+        frameTypeId: 'Gem',
+        support: false,
+        gemSkill: 'https://web.poecdn.com/gen/image/test.png',
+      }
+      return {
+        grantedSkill: item,
+        variantEffects: [{ effect: 9, grantedSkill: item }, { effect: 12 }],
+      }
+    }
     const nodes = {
-      1: { id: 'a', skill: 1, name: 'Shared' },
+      1: { id: 'a', skill: 1, name: 'Shared', ...awarded('Example') },
       2: { id: 'b', skill: 2, name: 'Shared' },
     }
     const ggg = JSON.stringify({
       tree: 'Default',
       nodes,
-      skillOverrides: { 3: { id: 'c', skill: 3, name: 'Excluded' } },
+      skillOverrides: { 3: { id: 'c', skill: 3, name: 'Excluded', ...awarded('Other') } },
     })
     const blob = createHash('sha1')
       .update(`blob ${Buffer.byteLength(ggg)}\0${ggg}`)
@@ -27,12 +48,18 @@ it('从动态入口生成双服主树候选，离线重放核对响应和 GGG �
     const resources = new Map([
       [referenceUrl('1.0.0', blob, '1.0'), ggg],
       [WEB_TREE.en, site(nodes)],
-      [WEB_TREE['zh-TW'], site({ 1: { ...nodes[1], name: '甲' }, 2: { ...nodes[2], name: '乙' } })],
+      [
+        WEB_TREE['zh-TW'],
+        site({ 1: { ...nodes[1], name: '甲', ...awarded('丙') }, 2: { ...nodes[2], name: '乙' } }),
+      ],
       [WEGAME, `<script type="module" src="${base}index-aaaa.js"></script>`],
       [`${base}index-aaaa.js`, 'import("./passive-tree-bbbb.js")'],
       [`${base}passive-tree-bbbb.js`, 'import "./index.vue_vue_type_style_index_0_lang-cccc.js"'],
       [`${base}index.vue_vue_type_style_index_0_lang-cccc.js`, 'import("./tree-dddd.js")'],
-      [`${base}tree-dddd.js`, 'const t={1:{id:"a",skill:1,name:"甲"}};export{t as nodes}'],
+      [
+        `${base}tree-dddd.js`,
+        'const t={1:{id:"a",skill:1,name:"甲",grantedSkill:"Metadata/Items/Gem/Example",variantEffects:[{effect:12},{effect:9,grantedSkill:"Metadata/Items/Gem/Example"}]}};export{t as nodes}',
+      ],
     ])
     const load = (offline: boolean, id = blob) =>
       collectPassives('1.0', '1.0.0', id, {
@@ -54,6 +81,24 @@ it('从动态入口生成双服主树候选，离线重放核对响应和 GGG �
     expect(buildPassivesDict(cn).dict.originals).toEqual({ b: 'Shared' })
     expect(compareTitles(cn, cn).incomplete).toEqual(['shared'])
     expect(compareTitles(tw, tw).ambiguous).toEqual(['shared'])
+    expect(cn.grants).toBeUndefined()
+    expect(tw.grants?.idSource.sha256).toBe(cn._meta.sha256)
+    const rows = [
+      ['1', null, id, 'Example', '丙'],
+      ['1', 9, id, 'Example', '丙'],
+    ]
+    expect(tw.grants?.rows).toEqual(rows)
+    expect(compareTitles(cn, tw).grantChanges).toEqual({ added: rows, removed: [] })
+    expect(compareTitles(tw, cn).grantChanges).toEqual({ added: [], removed: rows })
+    expect(compareTitles(tw, tw).grantChanges).toEqual({ added: [], removed: [] })
+    await writeFile(join(cacheDir, 'passives.json'), JSON.stringify(first.manifest))
+    const snapshot = join(cacheDir, 'passives.zh-TW.json')
+    await writeFile(snapshot, compactSnapshot(tw))
+    const approved = await readPassives(cacheDir, 'zh-TW', '1.0')
+    expect(approved.grants?.entries).toEqual({ [id]: { en: 'Example', text: '丙' } })
+    expect(approved.audit).toMatchObject({ grantRows: 2, grantedGems: 1 })
+    await writeFile(snapshot, compactSnapshot(tw).replace('"丙"', '"丁"'))
+    await expect(readPassives(cacheDir, 'zh-TW', '1.0')).rejects.toThrow('核准清单')
     await expect(load(true, '1'.repeat(40))).rejects.toThrow('blob')
     const file = join(cacheDir, 'zh-TW-2026-12-23.json')
     await writeFile(file, `${await readFile(file, 'utf8')} `)

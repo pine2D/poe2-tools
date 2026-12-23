@@ -170,6 +170,11 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     if (options.allowGray) {
       try {
         passives = await readPassives(options.sourcesDir, locale, gameVersion)
+        for (const [id, entry] of Object.entries(passives.grants?.entries ?? {})) {
+          if (gems.byId.get(id) !== entry.en)
+            throw Error(`授予宝石的完整 ID 或英文名与英文索引不符 ${id}`)
+        }
+        if (passives.grants) bundle.grantedGems = passives.grants
         bundle.passives = passives.dict
         sources.push(...passives.sources)
       } catch (error) {
@@ -199,6 +204,9 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     await writeJson(join(localeDir, 'inventories.json'), bundle.inventories)
     if (passives) await writeJson(join(localeDir, 'passives.json'), passives.dict)
     else await rm(join(localeDir, 'passives.json'), { force: true })
+    const grantFile = join(localeDir, 'grantedGems.json')
+    if (passives?.grants) await writeJson(grantFile, passives.grants)
+    else await rm(grantFile, { force: true })
     await writeJson(join(localeDir, 'gems.json'), gems.dict)
     await writeJson(join(localeDir, 'items.json'), items.dict)
     const { multiPlaceholderIds, literalNumberIds, ...statsAudit } = stats.audit
@@ -223,6 +231,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
       counts: {
         stats: stats.dict.entries.length,
         passives: passives?.dict._meta.count ?? 0,
+        ...(passives?.grants && { grantedGems: passives.grants._meta.count }),
         gems: gems.dict._meta.count,
         bases: Object.keys(items.dict.bases).length,
         uniques: Object.keys(items.dict.uniques).length,
@@ -242,7 +251,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     }
     await writeJson(join(localeDir, 'meta.json'), meta)
     options.log(
-      `${locale}：词缀 ${meta.counts.stats} 条，天赋 ${meta.counts.passives} 条，英文索引含 ${gems.audit.originals} 个宝石 ID、${items.audit.bases} 个基底名和 ${items.audit.uniques} 个传奇名，宝石、基底、传奇的译名分别为 ${meta.counts.gems}、${meta.counts.bases}、${meta.counts.uniques} 条，审计问题 ${problems.length}，覆盖率 synthetic ${percent(coverage.synthetic?.rate ?? null)} / local ${percent(coverage.local?.rate ?? null)}，名称行命中 ${(coverage.synthetic?.namesTranslated ?? 0) + (coverage.local?.namesTranslated ?? 0)}`,
+      `${locale}：词缀 ${meta.counts.stats} 条，天赋 ${meta.counts.passives} 条，英文索引含 ${gems.audit.originals} 个宝石 ID、${items.audit.bases} 个基底名和 ${items.audit.uniques} 个传奇名，天赋授予宝石另有 ${passives?.audit.grantedGems ?? 0} 个，通用宝石、基底、传奇的译名分别为 ${meta.counts.gems}、${meta.counts.bases}、${meta.counts.uniques} 条，审计问题 ${problems.length}，覆盖率 synthetic ${percent(coverage.synthetic?.rate ?? null)} / local ${percent(coverage.local?.rate ?? null)}，名称行命中 ${(coverage.synthetic?.namesTranslated ?? 0) + (coverage.local?.namesTranslated ?? 0)}`,
     )
   }
   return {

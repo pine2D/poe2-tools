@@ -61,7 +61,7 @@ function idOf(entry: unknown): string {
 }
 
 function gemName(id: string, index: DictIndex): PreviewName {
-  const hit = index.gems.get(gemKey(id))
+  const hit = index.grantedGems.get(id) ?? index.gems.get(gemKey(id))
   return { id, en: hit?.en ?? index.gemOriginals.get(gemKey(id)) ?? null, text: hit?.text ?? null }
 }
 

@@ -9,6 +9,7 @@ export interface DictIndex {
   gemOriginals: Map<string, string>
   passiveOriginals: Map<string, string>
   gems: Map<string, NamedEntry>
+  grantedGems: Map<string, NamedEntry>
   passives: Map<string, NamedEntry>
   ascendancies: Map<string, string>
   inventories: Map<string, string>
@@ -35,6 +36,7 @@ export function buildDictIndex(bundle: DictBundle): DictIndex {
     gemOriginals: toMap(bundle.gems?.originals),
     passiveOriginals: toMap(bundle.passives?.originals),
     gems: toMap(bundle.gems?.entries),
+    grantedGems: toMap(bundle.locale === 'zh-TW' ? bundle.grantedGems?.entries : undefined),
     passives: toMap(bundle.passives?.entries),
     ascendancies: toMap(bundle.ascendancies?.entries),
     inventories: toMap(bundle.inventories?.entries),

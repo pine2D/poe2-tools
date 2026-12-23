@@ -41,7 +41,13 @@ export function parseRepoeSkillGems(raw: unknown): { gems: RepoeGem[]; noBaseIte
   return { gems, noBaseItem }
 }
 
-export function buildGemsDict(input: GemsBuildInput): { dict: NamedDict; audit: GemsAudit } {
+export function buildGemsDict(input: GemsBuildInput): {
+  dict: NamedDict
+  audit: GemsAudit
+  byId: Map<string, string>
+} {
+  // 构建期用完整 ID 再核对主树的授予物。两种索引共用占位过滤，不向通用表写入译名。
+  const byId = new Map<string, string>()
   const originals: Record<string, string> = {}
   let skippedPlaceholder = 0
   for (const gem of input.gems) {
@@ -57,10 +63,12 @@ export function buildGemsDict(input: GemsBuildInput): { dict: NamedDict; audit: 
     const key = gemKey(gem.gameId)
     if (!key || Object.hasOwn(originals, key)) throw Error(`重复宝石 ID ${key}`)
     originals[key] = gem.name
+    byId.set(gem.gameId, gem.name)
   }
   const count = Object.keys(originals).length
   if (!count) throw Error('缺少宝石英文身份')
   return {
+    byId,
     dict: { _meta: { ...input.meta, tier: 'primary', count: 0 }, entries: {}, originals },
     audit: {
       repoeGems: input.gems.length,

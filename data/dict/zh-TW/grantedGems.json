@@ -1,0 +1,371 @@
+{
+  "_meta": {
+    "source": "https://pathofexile2.tw/internal-api/content/game-passive-skill-tree",
+    "gameVersion": "1.0",
+    "fetchedAt": "2026-12-23T01:23:38.453Z",
+    "tier": "gray",
+    "count": 90
+  },
+  "entries": {
+    "Metadata/Items/Gem/SkillGemAscendancyRedbladeForge": {
+      "en": "Forge of the Molten One",
+      "text": "熔主鍛爐"
+    },
+    "Metadata/Items/Gems/SkillGemTempestOfTheMutewind": {
+      "en": "Tempest of the Snowy Peaks",
+      "text": "雪峰狂嵐"
+    },
+    "Metadata/Items/Gems/SkillGemBrinerotConduit": {
+      "en": "Conduit of the Stormy Seas",
+      "text": "怒海導引"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancyScapegoat": {
+      "en": "Scapegoat",
+      "text": "替死鬼"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyHollowForm": {
+      "en": "Hollow Form",
+      "text": "空無型態"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancySupportingFire": {
+      "en": "Supporting Fire",
+      "text": "支援火力"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyTimeSnap": {
+      "en": "Time Snap",
+      "text": "時間短縮"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyMomentOfVulnerability": {
+      "en": "Moment of Vulnerability",
+      "text": "可趁之刻"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyMirageDeadeye": {
+      "en": "Mirage Deadeye",
+      "text": "幻影銳眼"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyEncasedInJade": {
+      "en": "Encase in Jade",
+      "text": "包覆於翠玉中"
+    },
+    "Metadata/Items/Gem/SkillGemMountedCharge": {
+      "en": "Liberator's Chariot",
+      "text": "解放者戰車"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyInfuseWeapon": {
+      "en": "Elemental Surge",
+      "text": "元素波動"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyLifeRemnants": {
+      "en": "Life Remnants",
+      "text": "生命痕跡"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCommandWaterDjinnGroundBurst": {
+      "en": "Navira's Fracturing",
+      "text": "納維拉的封凍"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancyIntoTheShadows": {
+      "en": "Into The Shadows",
+      "text": "步入陰影"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancyVirtuousBarrier": {
+      "en": "Virtuous Barrier",
+      "text": "高尚禦盾"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyMeditate": {
+      "en": "Meditate",
+      "text": "冥想"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyElementalStorm": {
+      "en": "Elemental Storm",
+      "text": "元素風暴"
+    },
+    "Metadata/Items/Gems/SkillGemDemonMagus": {
+      "en": "Demon Magus",
+      "text": "惡魔瑪格思"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancySummonSandDjinn": {
+      "en": "Kelari, the Tainted Sands",
+      "text": "黯染飛砂．克拉里"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCommandFireDjinnMassFusillade": {
+      "en": "Ruzhan's Fury",
+      "text": "魯兹安的怒火"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyLeylines": {
+      "en": "Leylines",
+      "text": "地脈"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyRemnantsOfKalguur": {
+      "en": "Remnants of Kalguur",
+      "text": "卡爾葛之痕"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancyConductiveRunes": {
+      "en": "Conductive Runes",
+      "text": "傳導符文"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancyFragmentsOfThePast": {
+      "en": "Fragments Of The Past",
+      "text": "往昔碎片"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyHollowResonance": {
+      "en": "Hollow Resonance",
+      "text": "空無共鳴"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancySummonInfernalHound": {
+      "en": "Summon Infernal Hound",
+      "text": "召喚獄炎獵犬"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCovenantOfBeidat": {
+      "en": "Covenant of Beidat",
+      "text": "貝達特盟約"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCovenantOfGhorr": {
+      "en": "Covenant of Ghorr",
+      "text": "戈沃盟約"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCovenantOfKtash": {
+      "en": "Covenant of K'Tash",
+      "text": "克塔什盟約"
+    },
+    "Metadata/Items/Gems/SkillGemChayulaClone": {
+      "en": "Keeper of the Flame",
+      "text": "黯焰看守者"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyHollowFocus": {
+      "en": "Hollow Focus",
+      "text": "空無專注"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancyBloodstalker": {
+      "en": "Bloodstalker",
+      "text": "嗜血潛獵"
+    },
+    "Metadata/Items/Gems/SkillGemAssassinsMark": {
+      "en": "Assassin's Mark",
+      "text": "刺客印記"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyFireSpellOnHit": {
+      "en": "Fire Spell on Hit",
+      "text": "擊中時火焰法術"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCommandSandExplodeTeleport": {
+      "en": "Kelari's Deception",
+      "text": "克拉里的欺瞞"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyDemonForm": {
+      "en": "Demon Form",
+      "text": "惡魔變身"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCommandSandDaggerSlam": {
+      "en": "Kelari's Judgement",
+      "text": "克拉里的審判"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCommandFireDjinnMeteor": {
+      "en": "Ruzhan's Reckoning",
+      "text": "魯兹安的清算"
+    },
+    "Metadata/Items/Gems/SkillGemExsanguinate": {
+      "en": "Exsanguinate",
+      "text": "抽血"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyTemporalRift": {
+      "en": "Temporal Rift",
+      "text": "時空裂隙"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancyApocalypse": {
+      "en": "Apocalypse",
+      "text": "壞滅災變"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyRitualSacrifice": {
+      "en": "Ritual Sacrifice",
+      "text": "儀式獻祭"
+    },
+    "Metadata/Items/Gems/SkillGemWeaponmasterTriggeredBladePillar": {
+      "en": "Blades of the Blackguard",
+      "text": "烏旗守衛之刃"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancyBloodOfTheArena": {
+      "en": "Blood of the Arena",
+      "text": "競技場之血"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancySandOfTheSlums": {
+      "en": "Sand of the Dunes",
+      "text": "沙丘之沙"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyVoidIllusion": {
+      "en": "Void Illusion",
+      "text": "虛空幻象"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancySummonWaterDjinn": {
+      "en": "Navira, the Last Mirage",
+      "text": "最終幻象．納維拉"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancySummonFireDjinn": {
+      "en": "Ruzhan, the Blazing Sword",
+      "text": "赤炎利劍．魯兹安"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyPyromanticPact": {
+      "en": "Pyromantic Pact",
+      "text": "火占誓約"
+    },
+    "Metadata/Items/Gems/SkillGemArchonOfChayula": {
+      "en": "Archon of Chayula",
+      "text": "夏烏拉統治者"
+    },
+    "Metadata/Items/Gem/SkillGemHeraldOfChayula": {
+      "en": "Herald of Chayula",
+      "text": "夏烏拉之捷"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCorpseBeetles": {
+      "en": "Kelari's Malediction",
+      "text": "克拉里的惡言"
+    },
+    "Metadata/Items/Gems/SkillGemCulturalBannerMaraketh": {
+      "en": "Maraketh Standard",
+      "text": "馬拉克斯之律"
+    },
+    "Metadata/Items/Gems/SkillGemCulturalBannerKarui": {
+      "en": "Karui Standard",
+      "text": "卡魯之律"
+    },
+    "Metadata/Items/Gems/SkillGemCulturalBannerVaal": {
+      "en": "Vaal Standard",
+      "text": "瓦爾之律"
+    },
+    "Metadata/Items/Gems/SkillGemCulturalBannerEzomyte": {
+      "en": "Ezomyte Standard",
+      "text": "艾茲麥之律"
+    },
+    "Metadata/Items/Gems/SkillGemCulturalBannerKalguur": {
+      "en": "Kalguuran Standard",
+      "text": "卡爾葛之律"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyBloodBoil": {
+      "en": "Blood Boil",
+      "text": "鮮血沸騰"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyAlignFate": {
+      "en": "Align Fate",
+      "text": "命運同調"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancyDartTraps": {
+      "en": "Dart Traps",
+      "text": "飛鏢陷阱"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancySorceryWard": {
+      "en": "Sorcery Ward",
+      "text": "巫術護盾"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyQueensProcession": {
+      "en": "Queen's Procession",
+      "text": "女王進軍"
+    },
+    "Metadata/Items/Gems/SkillGemHonourboundBlade": {
+      "en": "Honourbound Blade",
+      "text": "榮耀之劍"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyAncestralSpirits": {
+      "en": "Ancestral Spirits",
+      "text": "先祖之魂"
+    },
+    "Metadata/Items/Gems/SkillGemChayulaCloneBodySwap": {
+      "en": "Dreamer's Path",
+      "text": "幻夢者之徑"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyVividStampede": {
+      "en": "Vivid Stampede",
+      "text": "靈現奔竄"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyInevitableAgony": {
+      "en": "Inevitable Agony",
+      "text": "命定苦痛"
+    },
+    "Metadata/Items/Gems/SkillGemIzarosPrototype": {
+      "en": "Izaro's Prototype",
+      "text": "伊澤洛的原型"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCadigansMasterwork": {
+      "en": "Cadigan's Masterwork",
+      "text": "卡迪根的巨作"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCommandWaterDjinnESRecharge": {
+      "en": "Navira's Well",
+      "text": "納維拉的水井"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCommandWaterDjinnOasis": {
+      "en": "Navira's Oasis",
+      "text": "納維拉的綠洲"
+    },
+    "Metadata/Items/Gem/SkillGemPrimalBounty": {
+      "en": "Primal Bounty",
+      "text": "原始賞金"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyManifestWeapon": {
+      "en": "Manifest Weapon",
+      "text": "幻化武器"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyIntoTheBreach": {
+      "en": "Into the Breach",
+      "text": "遁入裂痕"
+    },
+    "Metadata/Items/Gems/SkillGemAscendancySquireCompanion": {
+      "en": "Summon Squire",
+      "text": "召喚侍從"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyElementalExpression": {
+      "en": "Elemental Expression",
+      "text": "元素表現"
+    },
+    "Metadata/Items/Gems/SkillGemLeechBearer": {
+      "en": "Blood Reservoir",
+      "text": "蓄血儲備"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyExplosiveConcoction": {
+      "en": "Explosive Concoction",
+      "text": "爆裂物"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyShatteringConcoction": {
+      "en": "Shattering Concoction",
+      "text": "粉碎混合物"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyFulminatingConcoction": {
+      "en": "Fulminating Concoction",
+      "text": "烈性混合物"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyPoisonousConcoction": {
+      "en": "Acidic Concoction",
+      "text": "酸性靈藥"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyBleedingConcoction": {
+      "en": "Bleeding Concoction",
+      "text": "流血混合物"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyTimeFreeze": {
+      "en": "Time Freeze",
+      "text": "時間凍結"
+    },
+    "Metadata/Items/Gem/SkillGemAscendanyMetaDeadeyeMarks": {
+      "en": "Called Shots",
+      "text": "預告射擊"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyTemperWeapon": {
+      "en": "Temper Weapon",
+      "text": "鍛鍊武器"
+    },
+    "Metadata/Items/Gem/SkillGemWildProtector": {
+      "en": "Wild Protector",
+      "text": "荒野守護"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyUnboundAvatar": {
+      "en": "Unbound Avatar",
+      "text": "無縛化身"
+    },
+    "Metadata/Items/Gem/SkillGemAscendancyCommandFireDjinnFlameRunes": {
+      "en": "Ruzhan's Gambit",
+      "text": "魯兹安的豪賭"
+    },
+    "Metadata/Items/Gems/SkillGemDominate": {
+      "en": "Dominate",
+      "text": "支配"
+    }
+  }
+}

@@ -1,8 +1,14 @@
 import { parseAst } from 'rolldown/parseAst'
 import type { ESTree } from 'rolldown/utils'
-import type { Snapshot, TitleRows } from './passives'
+import type { GrantRow, Snapshot, TitleRows } from './passives'
 
-type Node = { id?: string; name?: string; skill?: number }
+type Grant = { grantedSkill?: unknown }
+type Node = Grant & {
+  id?: string
+  name?: string
+  skill?: number
+  variantEffects?: (Grant & { effect: number })[]
+}
 type Nodes = Record<string, Node>
 
 export function resourceFile(
@@ -87,7 +93,27 @@ export function parseWeGame(body: string): Nodes {
     if (node.type !== 'ObjectExpression') throw Error(`WeGame 天赋节点格式错误 ${hash}`)
     const row: Node = {}
     for (const [key, val] of fields(node)) {
-      if (key !== 'id' && key !== 'skill' && key !== 'name') continue
+      if (key === 'variantEffects') {
+        if (val.type !== 'ArrayExpression') throw Error('天赋分支必须是静态数组')
+        row.variantEffects = []
+        for (const item of val.elements) {
+          if (item?.type !== 'ObjectExpression') throw Error('天赋分支格式错误')
+          const branch = fields(item)
+          const skill = branch.get('grantedSkill')
+          if (!skill) continue
+          const effect = branch.get('effect')
+          if (
+            effect?.type !== 'Literal' ||
+            typeof effect.value !== 'number' ||
+            skill.type !== 'Literal' ||
+            typeof skill.value !== 'string'
+          )
+            throw Error('天赋授予分支缺少编号或物品 ID')
+          row.variantEffects.push({ effect: effect.value, grantedSkill: skill.value })
+        }
+        continue
+      }
+      if (key !== 'id' && key !== 'skill' && key !== 'name' && key !== 'grantedSkill') continue
       if (val.type !== 'Literal') throw Error('天赋字段必须是字面量')
       if (key === 'skill' && typeof val.value === 'number') row.skill = val.value
       else if (key !== 'skill' && typeof val.value === 'string') row[key] = val.value
@@ -151,4 +177,64 @@ export function projectTitles(ref: TitleRows, local: Nodes, meta: Snapshot['_met
     ]
   }
   return { _meta: meta, entries }
+}
+
+function grants(node: Node | undefined) {
+  const result = new Map<number | null, unknown>()
+  if (node?.grantedSkill !== undefined) result.set(null, node.grantedSkill)
+  for (const { effect, grantedSkill } of node?.variantEffects ?? []) {
+    if (grantedSkill === undefined) continue
+    if (!Number.isSafeInteger(effect) || result.has(effect))
+      throw Error('天赋授予分支编号无效或重复')
+    result.set(effect, grantedSkill)
+  }
+  return result
+}
+
+function gem(raw: unknown) {
+  if (!raw || typeof raw !== 'object') throw Error('主树缺少授予宝石')
+  const { realm, frameTypeId, support, baseType, typeLine, gemSkill } = raw as Record<
+    string,
+    unknown
+  >
+  if (
+    realm !== 'poe2' ||
+    frameTypeId !== 'Gem' ||
+    support !== false ||
+    typeof baseType !== 'string' ||
+    typeLine !== baseType ||
+    typeof gemSkill !== 'string' ||
+    !/^https:\/\/web(?:tw)?\.poecdn\.com\/gen\/image\/.+/.test(gemSkill)
+  )
+    throw Error('主树授予宝石的名称或图标无法核对')
+  return { name: baseType, icon: new URL(gemSkill).pathname }
+}
+
+// 仅以固定导出的主树为范围。位置由节点和 effect 确认，不能用数组下标、标题或效果句配对。
+export function projectGrants(ref: TitleRows, ggg: Nodes, en: Nodes, ids: Nodes, tw: Nodes) {
+  const rows: GrantRow[] = []
+  for (const [hash, [id]] of Object.entries(ref)) {
+    const base = grants(ggg[hash])
+    if (!base.size) continue
+    if (![ggg, en, ids, tw].every((nodes) => matches(nodes[hash], hash, id)))
+      throw Error(`授予宝石的天赋身份不符 ${hash}`)
+    const english = grants(en[hash])
+    const objects = grants(ids[hash])
+    const local = grants(tw[hash])
+    for (const [effect, value] of base) {
+      const item = gem(value)
+      const web = gem(english.get(effect))
+      const target = gem(local.get(effect))
+      const gameId = objects.get(effect)
+      if (
+        typeof gameId !== 'string' ||
+        item.name !== web.name ||
+        item.icon !== web.icon ||
+        item.icon !== target.icon
+      )
+        throw Error(`主树授予宝石的身份不符 ${hash}`)
+      rows.push([hash, effect, gameId, item.name, target.name])
+    }
+  }
+  return rows
 }

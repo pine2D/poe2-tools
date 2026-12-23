@@ -80,6 +80,7 @@ export function auditDictBundle(bundle: DictBundle): DictProblem[] {
     auditTextRecord(problems, 'items.uniques', bundle.items.uniques)
   }
   auditNamedDict(problems, 'gems', bundle.gems)
+  auditNamedDict(problems, 'grantedGems', bundle.grantedGems)
   auditNamedDict(problems, 'passives', bundle.passives)
   auditTextRecord(problems, 'ascendancies', bundle.ascendancies?.entries)
   auditTextRecord(problems, 'inventories', bundle.inventories?.entries)

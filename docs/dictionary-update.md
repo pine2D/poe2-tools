@@ -25,6 +25,8 @@ pnpm dict:fetch-passives \
 
 查看 `data/cache/passives/candidate/` 下的清单、两份候选和 `report.<locale>.json`。按每服逐项检查新增与变化的原文、移除的编号、缺译原因、基线外节点数，以及同名异译和同名缺译分组。先看独立的官方响应，再比对候选。链接只展开显示文字，首尾空白可去除，其他措辞逐字保留。报告中 `exact`、`formatted`、`untranslated` 按节点计，同名组按规范化英文标题计。
 
+台服还需检查 `grantChanges.added` 和 `grantChanges.removed`，包括同一位置改名或变更物品 ID。逐条回看四份主树的相同节点，直接授予与分支分开，分支按 `effect` 核对，不按下标。核对 [授予宝石的原文及身份](data-sources.md#主树授予的宝石) 后，再用 RePoE 英文原始响应复查完整物品 ID 和全名。记录数 `grantRows` 包括重复授予，`grantedGems` 按通过核对的物品 ID 去重。占位、非完整原文或同 ID 冲突会排除整个 ID。
+
 核实数据与收录条件后，将刚核对过的完整摘要存入变量 `digest`，再离线确认。换版时仍要带上相同的 `--tag` 和 `--blob`。
 
 ```sh
@@ -35,6 +37,7 @@ pnpm dict:fetch-passives --offline --accept "$digest"
 
 - `passives.json` 保存 GGG 版本、文件标识、英文来源、主树身份摘要及两服快照摘要。各响应的 SHA-256 用于核对原始内容。快照摘要另行绑定参考来源与本服整理结果。
 - `passives.<locale>.json` 按数字编号保存 ID、英文全名、原始标题或空值。占位只作来源证据，不写入正式译文。缺译节点保留英文身份，以免误将其他同名节点当成唯一译名。网页未声明客户端补丁时保留 `clientPatch: null`。
+- 台服快照的 `grants.idSource` 记录提供物品 ID 的 WeGame 模块，`grants.rows` 依次为节点编号、分支编号（直接授予为 `null`）、完整物品 ID、英文名、台服原名。与标题一起绑定台服快照摘要，正式构建不读取国服标题补名。
 - 确认时清单最后替换。如写入中断，先检查三份文件，按同一批次重新核准。不要发布混合快照。候选及原始网页和脚本不入库。
 
 ## 4. 生成与回放
@@ -56,7 +59,7 @@ pnpm dict:fetch-passives --offline --accept "$digest"
 
 逐一对照宝石的记录键、`base_item.id` 和英文全名，以及国际服物品的基底与传奇英文集合。确认不因英文同名合并不同宝石 ID，不把传奇名用作基底。当前 `gems.entries`、`items.bases`、`items.uniques` 必须为空。英语索引分别在 `gems.originals` 和 `items.originals.{bases,uniques}`。检查会拒绝重新塞入的旧译名，更新摘要不能放行。独立静态名称仍通过 `dict:static` 更新。
 
-生成后运行 `pnpm dict:check`。该命令离线检查两服各七张表，以及扩展词缀和静态名称。天赋逐节点对照核准快照，升华、职业、槽位逐项对照英文身份表。网站词缀须与扩展使用同一批响应，剔除占位后逐项相等。交易站未提供版本的原始快照保留 `unknown`，与项目的目标版本分开记录。
+生成后运行 `pnpm dict:check`。该命令离线检查两服通用表、台服授予宝石专表，以及扩展词缀和静态名称。天赋逐节点、授予物逐个完整物品 ID 对照核准快照，升华、职业、槽位逐项对照英文身份表。网站词缀须与扩展使用同一批响应，剔除占位后逐项相等。交易站未提供版本的原始快照保留 `unknown`，与项目的目标版本分开记录。
 
 `data/dict/_sources/integrity.json` 记录每服目标版本和以下 SHA-256。计算时用 `JSON.stringify` 序列化解析后的数据，保留键和数组顺序，忽略缩进与换行。来源按 `meta.json` 的顺序取每条的 `[name, url, sha256, fetchedAt]`，不计本次是否命中缓存。即使原文相同，重新采集也会因时间变化而触发复核。
 
@@ -72,6 +75,6 @@ pnpm dict:fetch-passives --offline --accept "$digest"
 ## 5. 验收与交付
 
 1. 确认 `pnpm dict:check` 通过。摘要一致只能表明数据与复核记录相符，无法独立证明官方配对、客户端版本或分发许可。天赋原始响应可按第 2 步独立回放。
-2. 验证构筑按 ID 显示、备注导出、攻略按名称消歧、模型术语及缓存更新。保留可搜索的英文。对照上版说明撤回、原文更名、格式变化、未核实范围。覆盖率不能代替原文核验。
-3. 查验开关时用隔离目录。`DICT_ENABLE_GRAY=0` 关闭灰区采集、词典生成及打包中的灰区表。`pnpm dict:build --offline --no-gray` 只在本次生成中移除天赋和对应来源、计数、审计，保留宝石及物品英文索引。正式重建前恢复默认设置。单独关闭 `DICT_ENABLE_POE2DB=0` 只影响仍使用 PoE2DB 的入口。旧参数 `--no-poe2db` 仍可传给普通构建，该构建已无 PoE2DB 请求，天赋保留。另见[扩展下线说明](chrome-extension/development.md#下线-gray-来源)。
+2. 验证构筑按 ID 显示、备注导出、攻略按名称消歧、模型术语及缓存更新。台服预览按完整 ID 验证 `grantedGems.json`。同名普通宝石、短 ID、错误前缀和国服保留英文，导出保留全部原始 ID。若仅变动这张表，扩展包和两服攻略词典摘要应保持不变。对照上版说明撤回、原文更名、格式变化、未核实范围。覆盖率不能代替原文核验。
+3. 查验开关时用隔离目录。`DICT_ENABLE_GRAY=0` 关闭灰区采集、词典生成及打包中的灰区表。`pnpm dict:build --offline --no-gray` 只在本次生成中移除天赋、授予宝石和对应来源、计数、审计，保留宝石及物品英文索引。正式重建前恢复默认设置。单独关闭 `DICT_ENABLE_POE2DB=0` 只影响仍使用 PoE2DB 的入口。旧参数 `--no-poe2db` 仍可传给普通构建，该构建已无 PoE2DB 请求，天赋保留。另见[扩展下线说明](chrome-extension/development.md#下线-gray-来源)。
 4. 按 [AGENTS.md](../AGENTS.md#开发工作流) 核对字体、扩展版本和发布记录，运行 `pnpm verify`。推送、发布须另有明确授权。

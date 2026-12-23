@@ -3,6 +3,12 @@
 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 版本号对应仓库整体（根 `package.json`），`apps/site` 与之同步；`build-core` / `dict-builder` / `ui-theme` / `l10n-core` 是私有内部包，不单独计版本；扩展 `apps/poe2-extension` 独立计版本，更新日志见 `apps/poe2-extension/CHANGELOG.md`。
 
+## [0.15.6] - 2026-12-23
+
+### Added
+
+- 台服构筑预览可显示 90 个天赋授予宝石的官方中文名。文件中缺少完整物品 ID 时仍显示英文。同名的普通宝石和国服预览不受影响。
+
 ## [0.15.5] - 2026-12-23
 
 ### Fixed

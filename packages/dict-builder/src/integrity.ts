@@ -150,17 +150,25 @@ export async function checkIntegrity(
 
   const trees = sources.filter((s) => s.name.startsWith('passive-'))
   if (!passives) {
-    if (trees.length || counts.passives !== 0 || audit.passives !== null)
+    if (
+      trees.length ||
+      counts.passives !== 0 ||
+      audit.passives !== null ||
+      raw.grantedGems ||
+      counts.grantedGems !== undefined
+    )
       throw Error('天赋表缺失或仍有来源、计数或审计记录')
   } else {
     const expected = await readPassives(sourcesDir, locale, gameVersion)
     if (
       !isDeepStrictEqual(passives, expected.dict) ||
+      !isDeepStrictEqual(raw.grantedGems, expected.grants) ||
+      counts.grantedGems !== expected.grants?._meta.count ||
       !isDeepStrictEqual(audit.passives, expected.audit) ||
       counts.passives !== expected.audit.joined ||
       !isDeepStrictEqual(trees, expected.sources)
     )
-      throw Error('天赋标题、英文索引或来源与核准快照不符')
+      throw Error('天赋标题、授予宝石、英文索引或来源与核准快照不符')
   }
   if (changes.length)
     throw Error(

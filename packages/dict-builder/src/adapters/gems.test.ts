@@ -24,7 +24,11 @@ describe('parseRepoeSkillGems', () => {
 })
 
 it('同名 ID 分别保留原名，跳过占位符，拒绝键冲突', () => {
-  const { dict, audit } = buildGemsDict({ ...repoe, meta })
+  const { dict, audit, byId } = buildGemsDict({ ...repoe, meta })
+  expect(byId.size).toBe(8)
+  expect(byId.get('Metadata/Items/Gem/SkillGemAscendancyUnleash')).toBe('Unleash')
+  expect(byId.has('Metadata/Items/Gems/SkillGemAscendancyUnleash')).toBe(false)
+  expect(byId.has('Metadata/Items/Gem/SkillGemDntAxeChop')).toBe(false)
   expect(dict.entries).toEqual({})
   expect(dict.originals).toMatchObject({
     SkillGemAscendancyUnleash: 'Unleash',

@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 天赋 · `dict:fetch-passives`、`dict:build` | 下列 GGG 固定导出及本服主树 `name`，成表 gray | 构筑按 ID。攻略无 ID 时同名节点必须全部有唯一一致的译名 |
 | 词缀 · `dict:build`、`dict:stats` | [国际服](https://www.pathofexile.com/api/trade2/data/stats)、[国服](https://poe.game.qq.com/api/trade2/data/stats)、[台服](https://pathofexile.tw/api/trade2/data/stats) 的交易站原句，primary | 构筑、装备和攻略。组、类型与 ID 一致且两侧原句各自唯一才收录。重复变体不按顺序匹配 |
+| 天赋授予的宝石 · `dict:fetch-passives`、`dict:build` | 沿用下文四份主树快照和 gray 管理。GGG 与英文官网核对授予物，WeGame 只提供完整物品 ID，台服官网提供 `grantedSkill.baseType` | 仅用于台服构筑预览的完整 ID 匹配。无 ID 的正文、按名搜索和国服不使用台服原文 |
 | 已切割宝石 · `dict:build` | [RePoE 英文 skill_gems](https://github.com/repoe-fork/poe2/blob/master/data/skill_gems.json)，仅沿用[既有英文身份范围](data-sources-history.md#primary)，primary | 只取 ID 和英文全名，按 ID 预览、按名称保护原文。无中文配对 |
 | 装备基底、传奇 · `dict:build` | [国际服交易站物品](https://www.pathofexile.com/api/trade2/data/items) 的 `type` 和传奇 `name`，primary | 两类英文索引分开保存。仅基底可用于识别装备基底行。无中文配对 |
 | 通货、符文等 · `dict:static` | 三服交易站 `/api/trade2/data/static` 的 `group.id + entry.id` 和 `text`，primary | CoE 与攻略。图片冲突或缺项不补名 |
@@ -22,7 +23,7 @@
 词典更新只收录本服、同版、同一对象同一字段的原文。缺项、冲突、跨服和占位项保留英文，不能借同名节点或相反效果补译。历史示例和第三方快照只作查证线索。
 
 - 三服交易站公开静态清单 [国际服](https://www.pathofexile.com/api/trade2/data/items)、[国服](https://poe.game.qq.com/api/trade2/data/items)、[台服](https://pathofexile.tw/api/trade2/data/items) 均属 primary，沿用交易站静态端点的构建期缓存、来源哈希与游戏文本版权边界。三服清单缺少通用对象 ID，分组条数和顺序也不同。两侧各自存在同名原文、传奇基底相同、英文同名或 PoE2DB 列表链接一致，都无法证明同一对象的两种原文。正式构建已撤回这一批配对，停止读取 PoE2DB 列表和两服中文物品响应。旧表和旧样本不作为后续配对依据。
-- 1.0 双服各保留 1,350 个宝石 ID、1,772 个英文基底名和 524 个英文传奇名。RePoE 的 `base_item.id` 须与记录键一致，仅保留有效 `display_name`，不使用其他语言文件或客户端资源。英文物品清单只从装备分组取基底，传奇名只收 `flags.unique` 标记的对象。三类配对均为零。交易站静态表按独立 ID 匹配的 42 条分级未切割宝石名称不受影响。
+- 1.0 双服各保留 1,350 个宝石 ID、1,772 个英文基底名和 524 个英文传奇名。RePoE 的 `base_item.id` 须与记录键一致，仅保留有效 `display_name`，不使用其他语言文件或客户端资源。英文物品清单只从装备分组取基底，传奇名只收 `flags.unique` 标记的对象。三类通用配对均为零。天赋授予的宝石另按主树对象记录。交易站静态表按独立 ID 匹配的 42 条分级未切割宝石名称不受影响。
 - 天赋只依据下方登记的主树标题。交易站配置词缀只能证明整句，无法证明独立标题。
 - 未取得本服同字段原文的内容不进入正式输出和模型术语表。用户界面、攻略作者的正文和社区表达与游戏词条分开处理。
 - CoE 操作和说明仍用界面文案。装备导入只解析装备文本自身的字段，不能用界面词条反查类别或面板属性。旧版独有的材料名、跨字段抽取的菜单标签和词缀名、手写材料句和概率变体停止打包。攻略仅在两服分别核对正式名称，手工维护的别名和攻略行话不能作为游戏译名。升华、职业和槽位表只提供英文身份。配装盘的核心槽短标签用于网站操作。
@@ -31,7 +32,7 @@
 
 ## 1.0 来源与静态名称核对（2026-12-23）
 
-`data/dict/_sources/integrity.json` 分服记录构筑词缀、宝石、物品和扩展词缀、静态名称的核对摘要。首次记录前，从缓存重建两服正式表并核对来源、计数及审计，扩展词缀另行回放。摘要用于发现后续变化。宝石、基底和传奇现仅校验英文身份、来源、审计和译名表为空。后续如有可用证据，先按本服同版本、同对象、同字段逐项登记和核验收录条件，再调整准入检查。换版时须[逐项复核变动](dictionary-update.md#复核词典变动)。
+`data/dict/_sources/integrity.json` 分服记录构筑词缀、宝石、物品和扩展词缀、静态名称的核对摘要。首次记录前，从缓存重建两服正式表并核对来源、计数及审计，扩展词缀另行回放。摘要用于发现后续变化。通用宝石、基底和传奇只核对英文身份、来源、审计与译名表为空。天赋授予物另由主树清单核准。后续如有可用证据，先按本服同版本、同对象、同字段逐项登记和核验收录条件，再调整准入检查。换版时须[逐项复核变动](dictionary-update.md#复核词典变动)。
 
 重新采集交易站静态名称的[国际服](https://www.pathofexile.com/api/trade2/data/static)、[国服](https://poe.game.qq.com/api/trade2/data/static)和[台服](https://pathofexile.tw/api/trade2/data/static)响应。下列三项在 `Forgemarks` 组的 ID 与图片均能对应，按各服 `text` 原文收录。国服从 644 条增至 647 条，台服 647 条名称不变。
 
@@ -58,6 +59,16 @@
 - 国服取[腾讯 WeGame 游戏助手](https://www.wegame.com.cn/helper/poe2/#/rank)页面引用的 `wegame.gtimg.com/.../helper/poe2/assets/` 天赋模块，静态读取导出的 `nodes`。台服取[二代官网天赋树](https://pathofexile2.tw/game/passive-skill-tree)的[页面数据](https://pathofexile2.tw/internal-api/content/game-passive-skill-tree)。两服独立按编号及 ID 核对 `name`，仅展开链接显示文字及去掉首尾空白。未标明客户端补丁，未做游戏内验收。
 
 两服主树按 gray 管理，受 `DICT_ENABLE_GRAY=0` 控制。关闭 PoE2DB 不影响主树。[WeGame 协议第 8.2、9 条](https://www.wegame.com.cn/contract/) 和[台服条款第 7、8 条](https://pathofexile.tw/legal/terms-of-use-and-privacy-policy) 有复制、提取和分发限制。未确认再分发许可，收录不表示获得授权。游戏文本不适用本项目 MIT 许可。网页、脚本和原始下载包不入库。
+
+### 主树授予的宝石
+
+仅对照上述四份已登记的 Default 树。以主树数字编号、字符串 ID 和授予位置为准，直接授予与 `variantEffects[].effect` 按编号分开核对。GGG 导出与英文官网的宝石全名须相同，三处宝石对象的 `baseType` 与各自的 `typeLine` 一致，并核对 `gemSkill` 图片路径。腾讯同位置的 `grantedSkill` 只用于确认完整物品 ID。只收录台服对象上的宝石名，不使用天赋标题、效果句、替换天赋或普通同名宝石。国服字段没有宝石中文名称。英文身份与既有英文索引另行对照。
+
+2026-12-23 对照 1.0.0 导出和三份公开主树。72 个节点共 65 处直接授予、27 处分支授予。一个物品在三处出现，合计 90 个完整物品 ID，台服名称逐字一致 90 个，格式差异、异名、缺失、未核验各 0 个。国服这 90 个 ID 均缺少可核实的同字段中文名。4 个英文名还用于其他物品，未向同名对象扩展。节点 `7979` 的台服标题为「元素湧動」，授予物名为「元素波動」。节点 `15622` 的分支 `53147` 授予的 Leylines 与普通同名宝石是两个 ID。
+
+台服专表 `data/dict/zh-TW/grantedGems.json` 的来源、版本和数量见该表及同目录 `meta.json`。只在构筑预览按原样的完整物品 ID 匹配。单独存表避免更改攻略天赋文件的来源摘要和译文缓存。关闭灰区来源时和主树一起移除。
+
+沿用主树的采集、版本和再分发限制，仅保留原名和核对所需的身份，不收录描述、图片或原始资源。网页没有声明精确客户端补丁，未验证游戏内显示，也没有获得额外的再分发授权。
 
 正式快照位于 `data/dict/_sources/`。节点索引覆盖完整基线，含保留英文的节点。来源文件、原始响应和生成表分层核对。更新入口与核对范围见[换版手册](dictionary-update.md)。
 

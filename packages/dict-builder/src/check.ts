@@ -45,6 +45,7 @@ const TABLES = [
   'items',
   'gems',
   'passives',
+  'grantedGems',
   'ascendancies',
   'classes',
   'inventories',

@@ -2,7 +2,7 @@
   "locale": "zh-TW",
   "gameVersion": "1.0",
   "leagueName": "瓦爾克拉斯征服者",
-  "builtAt": "2026-12-23T05:07:20.141Z",
+  "builtAt": "2026-12-23T08:00:12.265Z",
   "sources": [
     {
       "name": "trade2-en-stats",
@@ -52,11 +52,19 @@
       "sha256": "6aa06874b14f737f7631457f6be87e49b88a6bee12fa9eb58cff4ed5df04d87f",
       "fetchedAt": "2026-12-23T01:23:38.453Z",
       "fromCache": true
+    },
+    {
+      "name": "passive-grant-ids",
+      "url": "https://wegame.gtimg.com/g.2002052-r.4de9d/helper/poe2/assets/tree-CxcDIDH-.js",
+      "sha256": "10a54c452d89147732f1d540af028e26c79ad9e09a90ad9908c735a28e26305f",
+      "fetchedAt": "2026-12-23T01:23:44.542Z",
+      "fromCache": true
     }
   ],
   "counts": {
     "stats": 4426,
     "passives": 5421,
+    "grantedGems": 90,
     "gems": 0,
     "bases": 0,
     "uniques": 0,
@@ -315,7 +323,9 @@
       "joined": 5421,
       "untranslated": 0,
       "exact": 5353,
-      "formatted": 68
+      "formatted": 68,
+      "grantRows": 92,
+      "grantedGems": 90
     },
     "gems": {
       "repoeGems": 1492,

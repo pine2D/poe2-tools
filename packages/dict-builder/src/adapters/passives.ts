@@ -15,9 +15,19 @@ export const WEGAME_INDEX =
 
 export type Source = Pick<SourceRecord, 'url' | 'sha256' | 'fetchedAt'>
 export type TitleRows = Record<string, [id: string, en: string, raw: string | null]>
+const WEGAME_TREE =
+  /^https:\/\/wegame\.gtimg\.com\/g\.[\w.-]+\/helper\/poe2\/assets\/tree-[\w-]+\.js$/
+export type GrantRow = [
+  hash: string,
+  effect: number | null,
+  gameId: string,
+  en: string,
+  raw: string,
+]
 export interface Snapshot {
   _meta: Source & { tier: 'gray'; gameVersion: string; locale: Locale; clientPatch: null }
   entries: TitleRows
+  grants?: { idSource: Source; rows: GrantRow[] }
 }
 export interface PassiveManifest {
   gameVersion: string
@@ -32,6 +42,8 @@ export interface PassivesAudit {
   untranslated: number
   exact: number
   formatted: number
+  grantRows?: number
+  grantedGems?: number
 }
 
 export function referenceUrl(tag: string, blob: string, version: string) {
@@ -60,6 +72,37 @@ export function displayTitle(raw: string | null) {
   const text = raw.replace(/\[[^|\]]+\|([^\]]+)\]/g, '$1').trim()
   if (!/\p{Script=Han}/u.test(text) || /占位|佔位|\[|\]/.test(text)) return null
   return text
+}
+
+function grantedGems(snapshot: Snapshot, rows: GrantRow[]) {
+  if (snapshot._meta.locale !== 'zh-TW' || !Array.isArray(rows)) throw Error('授予宝石来源不符')
+  const positions = new Set<string>()
+  const blocked = new Set<string>()
+  const entries: NamedDict['entries'] = {}
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 5) throw Error('授予宝石记录格式错误')
+    const [hash, effect, id, en, raw] = row
+    const position = JSON.stringify([hash, effect])
+    if (
+      typeof hash !== 'string' ||
+      !Object.hasOwn(snapshot.entries, hash) ||
+      (effect !== null && !Number.isSafeInteger(effect)) ||
+      positions.has(position) ||
+      typeof id !== 'string' ||
+      !/^Metadata\/Items\/Gems?\/\w+$/.test(id) ||
+      typeof en !== 'string' ||
+      !en.trim() ||
+      typeof raw !== 'string'
+    )
+      throw Error(`授予宝石的节点、分支或物品身份不符 ${position}`)
+    positions.add(position)
+    const old = entries[id]
+    // 多处授予同一物品，任一处有冲突或不是完整原文就撤下整个 ID。
+    if (displayTitle(raw) !== raw || (old && (old.en !== en || old.text !== raw))) blocked.add(id)
+    entries[id] = { en, text: raw }
+  }
+  for (const id of blocked) delete entries[id]
+  return entries
 }
 
 export function buildPassivesDict(snapshot: Snapshot) {
@@ -99,7 +142,14 @@ export function buildPassivesDict(snapshot: Snapshot) {
     entries,
     originals,
   }
-  return { dict, audit }
+  let grants: NamedDict | undefined
+  if (snapshot.grants) {
+    const names = grantedGems(snapshot, snapshot.grants.rows)
+    audit.grantRows = snapshot.grants.rows.length
+    audit.grantedGems = Object.keys(names).length
+    grants = { _meta: { ...dict._meta, count: audit.grantedGems }, entries: names }
+  }
+  return { dict, grants, audit }
 }
 
 function approved(name: string, source: Source, url: string): SourceRecord {
@@ -131,13 +181,7 @@ export async function readPassives(dir: string, locale: Locale, gameVersion: str
     identityDigest(snapshot.entries) !== manifest.identitySha256
   )
     throw Error(`${locale} 天赋标题或主树身份与核准清单不符`)
-  if (
-    locale === 'zh-CN' &&
-    !/^https:\/\/wegame\.gtimg\.com\/g\.[\w.-]+\/helper\/poe2\/assets\/tree-[\w-]+\.js$/.test(
-      meta.url,
-    )
-  )
-    throw Error('国服天赋资源地址异常')
+  if (locale === 'zh-CN' && !WEGAME_TREE.test(meta.url)) throw Error('国服天赋资源地址异常')
   const sources = [
     approved(
       'passive-reference',
@@ -147,5 +191,10 @@ export async function readPassives(dir: string, locale: Locale, gameVersion: str
     approved('passive-english', english, WEB_TREE.en),
     approved(`passive-titles-${locale}`, meta, locale === 'zh-CN' ? meta.url : WEB_TREE['zh-TW']),
   ]
+  if (snapshot.grants) {
+    const source = snapshot.grants.idSource
+    if (!WEGAME_TREE.test(source.url)) throw Error('天赋授予宝石的 ID 来源异常')
+    sources.push(approved('passive-grant-ids', source, source.url))
+  }
   return { ...buildPassivesDict(snapshot), sources }
 }

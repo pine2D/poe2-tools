@@ -101,6 +101,7 @@ it.each(['zh-CN', 'zh-TW'] as const)('%s 真实构筑预览和导出保留缺译
       table(`${dir + k}.json`),
     ]),
   )
+  if (locale === 'zh-TW') raw.grantedGems = table(`${dir}grantedGems.json`)
   const result = parseDictBundle(raw, locale)
   if (!result.ok) throw Error(result.error)
   const index = buildDictIndex(result.bundle)
@@ -139,6 +140,33 @@ it.each(['zh-CN', 'zh-TW'] as const)('%s 真实构筑预览和导出保留缺译
   expect(raw.items.bases).toEqual({})
   expect(raw.items.uniques).toEqual({})
   expect(raw.gems.entries).toEqual({})
+  // 对照台服主树 7979 的直接授予和 15622 的 effect 53147。普通同名宝石没有授权配对。
+  const grants = {
+    name: 'Grant',
+    description: 'Leylines',
+    passives: ['AscendancyHuntress1Notable6'],
+    skills: [
+      'Metadata/Items/Gem/SkillGemAscendancyInfuseWeapon',
+      { id: 'Metadata/Items/Gem/SkillGemAscendancyLeylines', additional_text: 'Elemental Surge' },
+      'Metadata/Items/Gems/SkillGemLeylines',
+      'SkillGemAscendancyLeylines',
+      'Metadata/Items/Gems/SkillGemAscendancyLeylines',
+    ],
+  }
+  const view = describeBuild(grants, index)
+  expect(view.skills.map((s) => s.en)).toEqual(['Elemental Surge', ...Array(4).fill('Leylines')])
+  expect(view.skills.map((s) => s.text)).toEqual(
+    locale === 'zh-TW' ? ['元素波動', '地脈', null, null, null] : Array(5).fill(null),
+  )
+  expect(translateBuild(grants, index).build).toEqual(grants)
+  if (locale === 'zh-TW') {
+    expect(view.passives[0]?.text).toBe('元素湧動')
+    expect(meta.audit.passives).toMatchObject({ grantRows: 92, grantedGems: 90 })
+    expect(Object.keys(raw.grantedGems.entries)).toHaveLength(90)
+    expect(parseDictBundle({ grantedGems: raw.grantedGems }, 'zh-CN').ok).toBe(false)
+    const off = buildDictIndex({ locale, gems: raw.gems })
+    expect(describeBuild(grants, off).skills.map((s) => s.text)).toEqual(Array(5).fill(null))
+  } else expect(index.grantedGems.size).toBe(0)
   const original = {
     name: 'Example',
     inventory_slots: [

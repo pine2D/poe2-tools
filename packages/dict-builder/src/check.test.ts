@@ -172,6 +172,27 @@ describe('runCheck', () => {
     }
   })
 
+  it('拒绝把同一天赋的标题写作宝石名或把配对移给同名普通宝石', async () => {
+    const { dir, check } = await copyBundle('zh-TW')
+    const file = join(dir, 'grantedGems.json')
+    const source = await readFile(file, 'utf8')
+    const data = JSON.parse(source)
+    data.entries['Metadata/Items/Gem/SkillGemAscendancyInfuseWeapon'].text = JSON.parse(
+      await readFile(join(dir, 'passives.json'), 'utf8'),
+    ).entries.AscendancyHuntress1Notable6.text
+    await writeFile(file, JSON.stringify(data))
+    expect((await check()).ok).toBe(false)
+    const other = JSON.parse(source)
+    const gems = other.entries
+    gems['Metadata/Items/Gems/SkillGemLeylines'] =
+      gems['Metadata/Items/Gem/SkillGemAscendancyLeylines']
+    delete gems['Metadata/Items/Gem/SkillGemAscendancyLeylines']
+    await writeFile(file, JSON.stringify(other))
+    expect((await check()).ok).toBe(false)
+    await rm(file)
+    expect((await check()).ok).toBe(false)
+  })
+
   it('天赋条数不变也必须与核准快照逐项一致，缺表同样失败', async () => {
     const { dir, check } = await copyBundle()
     const file = join(dir, 'passives.json')

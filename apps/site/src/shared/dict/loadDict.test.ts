@@ -25,6 +25,40 @@ describe('loadDict', () => {
     expect(result.dict.missing).toEqual([])
   })
 
+  it('只有台服构筑请求授予物，缺表保留英文，错误版本和短 ID 不进入索引', async () => {
+    const id = 'Metadata/Items/Gem/Test'
+    const entry = { en: 'Example', text: '甲' }
+    if (!miniBundle.gems) throw Error('小样本缺少宝石表')
+    const meta = { ...miniBundle.gems._meta, tier: 'gray' as const, count: 1 }
+    const bundle = { ...miniBundle, grantedGems: { _meta: meta, entries: { [id]: entry } } }
+    const calls: string[] = []
+    const read = fakeDictFetch(bundle)
+    const fetch = async (url: string) => {
+      calls.push(url)
+      return read(url)
+    }
+    await loadDict('zh-CN', '/', fetch)
+    await loadDict('zh-TW', '/', fetch, { tables: HOME_DICT_TABLES, skipIndex: true })
+    expect(calls.some((url) => url.includes('grantedGems'))).toBe(false)
+    const result = await loadDict('zh-TW', '/', fetch)
+    if (!result.ok) throw Error(result.error)
+    expect(result.dict.index.grantedGems.get(id)).toEqual(entry)
+    const missing = await loadDict('zh-TW', '/', fakeDictFetch(miniBundle))
+    if (!missing.ok) throw Error(missing.error)
+    expect(missing.dict.index.grantedGems.size).toBe(0)
+    for (const grants of [
+      { _meta: meta, entries: { Test: entry } },
+      { _meta: { ...meta, gameVersion: 'wrong' }, entries: { [id]: entry } },
+    ]) {
+      const invalid = await loadDict(
+        'zh-TW',
+        '/',
+        fakeDictFetch({ ...miniBundle, grantedGems: grants }),
+      )
+      expect(invalid.ok).toBe(false)
+    }
+  })
+
   it('可选名称表 404 只降级并记录', async () => {
     const result = await loadDict(
       'zh-CN',

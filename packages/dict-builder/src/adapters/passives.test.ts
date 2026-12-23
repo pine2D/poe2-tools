@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { officialNodes, parseWeGame, projectTitles, resourceFile } from './passiveSources'
+import {
+  officialNodes,
+  parseWeGame,
+  projectGrants,
+  projectTitles,
+  resourceFile,
+} from './passiveSources'
 import { buildPassivesDict, identityDigest, snapshotDigest } from './passives'
 
 const base = { 1: { id: 'a', skill: 1, name: 'One' }, 2: { id: 'b', skill: 2, name: 'One' } }
@@ -62,5 +68,56 @@ describe('主树来源', () => {
         snapshotDigest({ ...s, entries: { ...s.entries, 1: ['a', 'One', '其他'] } }, refFile, meta),
       ).not.toBe(snapshotDigest(s, refFile, meta))
     }
+  })
+})
+
+describe('天赋授予的宝石', () => {
+  const id = 'Metadata/Items/Gem/Test'
+  const gem = (baseType: string, icon = 'one') => ({
+    baseType,
+    typeLine: baseType,
+    frameTypeId: 'Gem',
+    realm: 'poe2',
+    support: false,
+    gemSkill: `https://web.poecdn.com/gen/image/${icon}.png`,
+  })
+  const node = { id: 'a', skill: 1, name: 'One' }
+  const ref = officialNodes({ tree: 'Default', nodes: base }, base)
+  const en = { 1: { ...node, variantEffects: [{ effect: 55, grantedSkill: gem('Name') }] } }
+  const ids = parseWeGame(
+    'const a={1:{id:"a",skill:1,variantEffects:[{effect:44},{effect:55,grantedSkill:"Metadata/Items/Gem/Test"}]}};export{a as nodes}',
+  )
+  const tw = { ...node, name: '甲', variantEffects: [{ effect: 55, grantedSkill: gem('乙') }] }
+  it('依据 effect 对齐乱序分支，不借同节点标题或其他分支', () => {
+    const collect = (n: typeof tw) => projectGrants(ref, en, en, ids, { 1: n })
+    expect(collect(tw)).toEqual([['1', 55, id, 'Name', '乙']])
+    for (const change of [
+      { id: 'x' },
+      { variantEffects: [] },
+      { variantEffects: [{ effect: 44, grantedSkill: gem('乙') }] },
+      { variantEffects: [{ effect: 55, grantedSkill: gem('乙', 'two') }] },
+      { variantEffects: [{ effect: 55, grantedSkill: { ...gem('乙'), typeLine: '丙' } }] },
+    ]) {
+      expect(() => collect({ ...tw, ...change })).toThrow()
+    }
+    expect(() =>
+      collect({ ...tw, variantEffects: [...tw.variantEffects, ...tw.variantEffects] }),
+    ).toThrow()
+  })
+  it('同 ID 冲突、占位或标记不完整时整个 ID 无译名，拒绝跨服或短 ID', () => {
+    const snapshot = projectTitles(ref, local, { ...meta, locale: 'zh-TW' })
+    for (const text of ['丙', '[DNT]乙', '[x|乙]', '占位', 'Name']) {
+      snapshot.grants = {
+        idSource: meta,
+        rows: [
+          ['1', null, id, 'Name', '乙'],
+          ['2', null, id, 'Name', text],
+        ],
+      }
+      expect(buildPassivesDict(snapshot).grants?.entries).toEqual({})
+    }
+    expect(() => buildPassivesDict({ ...snapshot, _meta: meta })).toThrow()
+    snapshot.grants = { idSource: meta, rows: [['1', null, 'Test', 'Name', '乙']] }
+    expect(() => buildPassivesDict(snapshot)).toThrow()
   })
 })

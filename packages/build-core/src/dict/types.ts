@@ -60,6 +60,8 @@ export interface DictBundle {
   items?: ItemsDict
   gems?: NamedDict
   passives?: NamedDict
+  // 授予物归属主树来源，只认完整物品 ID，不进入通用宝石名索引。
+  grantedGems?: NamedDict
   ascendancies?: NamesTable
   inventories?: NamesTable
   // 职业代号（升华代号去掉尾部序号，如 Sorceress）→ 职业名

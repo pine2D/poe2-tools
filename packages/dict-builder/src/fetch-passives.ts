@@ -8,6 +8,7 @@ import { parseVersions } from './adapters/manualTables'
 import {
   officialNodes,
   parseWeGame,
+  projectGrants,
   projectTitles,
   resourceFile,
   webNodes,
@@ -57,7 +58,9 @@ export async function collectPassives(
   if (actual !== blob) throw Error('GGG 文件不符合固定 blob，请核实导出版本')
   const reference = { ...ggg.source, tag, blob }
   const en = await get('en', WEB_TREE.en)
-  const ref = officialNodes(JSON.parse(ggg.body), webNodes(en.body))
+  const exported = JSON.parse(ggg.body)
+  const english = webNodes(en.body)
+  const ref = officialNodes(exported, english)
   const tw = await get('zh-TW', WEB_TREE['zh-TW'])
   const page = await get('wegame', WEGAME, 'html')
   const indexes = [...page.body.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)]
@@ -80,6 +83,10 @@ export async function collectPassives(
       clientPatch: null,
     })
   const snapshots = { 'zh-CN': make('zh-CN', module.source), 'zh-TW': make('zh-TW', tw.source) }
+  snapshots['zh-TW'].grants = {
+    idSource: module.source,
+    rows: projectGrants(ref, exported.nodes, english, localized['zh-CN'], localized['zh-TW']),
+  }
   const manifest: PassiveManifest = {
     gameVersion,
     reference,
@@ -121,14 +128,25 @@ export function compareTitles(previous: Snapshot, snapshot: Snapshot) {
   )
   const ambiguous = [...groups].filter(([, v]) => v.size > 1 && !v.has(null)).map(([en]) => en)
   const incomplete = [...groups].filter(([, v]) => v.has(null)).map(([en]) => en)
-  return { audit, changed, removed, originals, ambiguous, incomplete }
+  const before = previous.grants?.rows ?? []
+  const after = snapshot.grants?.rows ?? []
+  function difference(rows: typeof before, other: typeof before) {
+    const known = new Set(other.map((row) => JSON.stringify(row)))
+    return rows.filter((row) => !known.has(JSON.stringify(row)))
+  }
+  const grantChanges = { added: difference(after, before), removed: difference(before, after) }
+  return { audit, changed, removed, originals, ambiguous, incomplete, grantChanges }
 }
 
-function compactSnapshot(s: Snapshot) {
+export function compactSnapshot(s: Snapshot) {
   const lines = Object.entries(s.entries).map(([k, v]) => `    "${k}": ${JSON.stringify(v)}`)
+  const rows = s.grants?.rows.map((row) => `      ${JSON.stringify(row)}`)
+  const extra = s.grants
+    ? `,\n  "grants": {\n    "idSource": ${JSON.stringify(s.grants.idSource)},\n    "rows": [\n${rows?.join(',\n')}\n    ]\n  }`
+    : ''
   return (
     stableJson({ _meta: s._meta }).trimEnd().slice(0, -2) +
-    `,\n  "entries": {\n${lines.join(',\n')}\n  }\n}\n`
+    `,\n  "entries": {\n${lines.join(',\n')}\n  }${extra}\n}\n`
   )
 }
 

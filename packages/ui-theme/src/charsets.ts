@@ -103,17 +103,20 @@ function strings(values: readonly unknown[]): string[] {
   return values.filter((value): value is string => typeof value === 'string')
 }
 
-/** data/dict/<locale>/ 的名称：items.bases 与 items.uniques 的值、gems/passives 的 entries.*.text、ascendancies/classes/inventories 的 entries 值；只取字符串 */
+/** data/dict/<locale>/ 的名称：items.bases 与 items.uniques 的值、gems/passives 的名称及授予宝石、ascendancies/classes/inventories 的 entries 值；只取字符串 */
 export function zhNames(io: CharsetIO, locale: 'zh-CN' | 'zh-TW'): string[] {
   const out: string[] = []
-  for (const table of NAME_TABLES) {
+  const tables: string[] = [...NAME_TABLES]
+  const dir = `data/dict/${locale}`
+  if (io.listFiles(dir).includes(`${dir}/grantedGems.json`)) tables.push('grantedGems.json')
+  for (const table of tables) {
     const data = readTable(io, locale, table)
     if (table === 'items.json') {
       out.push(
         ...strings(Object.values(data.bases ?? {})),
         ...strings(Object.values(data.uniques ?? {})),
       )
-    } else if (table === 'gems.json' || table === 'passives.json') {
+    } else if (table === 'gems.json' || table === 'passives.json' || table === 'grantedGems.json') {
       out.push(...strings(Object.values(data.entries ?? {}).map((entry) => field(entry, 'text'))))
     } else {
       out.push(...strings(Object.values(data.entries ?? {})))

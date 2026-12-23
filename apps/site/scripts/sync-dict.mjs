@@ -12,6 +12,7 @@ const FILES = [
   'items.json',
   'gems.json',
   'passives.json',
+  'grantedGems.json',
   'ascendancies.json',
   'classes.json',
   'inventories.json',
@@ -26,7 +27,7 @@ for (const locale of LOCALES) {
   await mkdir(join(target, locale), { recursive: true })
   for (const file of FILES) {
     if (!present.has(file)) continue
-    if (skipGray && file === 'passives.json') {
+    if (skipGray && (file === 'passives.json' || file === 'grantedGems.json')) {
       console.log(`已跳过灰区表：${locale}/${file}`)
       continue
     }

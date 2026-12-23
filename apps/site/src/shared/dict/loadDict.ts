@@ -1,4 +1,4 @@
-// 词典加载：按 locale 从本站静态文件取七张表（可选名称表缺失只降级），经 build-core 校验并建索引；
+// 词典加载：按 locale 从本站静态文件取表（可选名称表缺失只降级），经 build-core 校验并建索引；
 // 每个 locale 只加载一次。浏览器里除本站静态文件外不请求任何地址。
 import {
   buildDictIndex,
@@ -14,6 +14,7 @@ export const DICT_TABLES = [
   'items',
   'gems',
   'passives',
+  'grantedGems',
   'ascendancies',
   'classes',
   'inventories',
@@ -21,7 +22,12 @@ export const DICT_TABLES = [
 export type DictTable = (typeof DICT_TABLES)[number]
 
 // 可选名称表：站点没带也能用（预览退化为显示 id / 英文）
-const OPTIONAL_TABLES: ReadonlySet<DictTable> = new Set<DictTable>(['items', 'gems', 'passives'])
+const OPTIONAL_TABLES: ReadonlySet<DictTable> = new Set<DictTable>([
+  'items',
+  'gems',
+  'passives',
+  'grantedGems',
+])
 
 export interface DictInfo {
   gameVersion: string | null
@@ -86,7 +92,7 @@ async function fetchTable(url: string, fetchImpl: FetchJson): Promise<TableFetch
 }
 
 export interface LoadDictOptions {
-  /** 仅加载指定表子集（默认全 7 表）；计划未请求的表不会记入 missing（严格区分于服务端 404）。 */
+  /** 仅加载指定表子集（默认加载本服全部表）；计划未请求的表不会记入 missing（严格区分于服务端 404）。 */
   tables?: readonly DictTable[] | undefined
   /** 跳过构建构筑翻译专用索引（首页仅消费 bundle 与 missing，不需 buildDictIndex）。 */
   skipIndex?: boolean | undefined
@@ -108,7 +114,9 @@ export async function loadDict(
   fetchImpl: FetchJson = defaultFetch,
   options?: LoadDictOptions,
 ): Promise<LoadDictResult> {
-  const tables = options?.tables ?? DICT_TABLES
+  const tables = (options?.tables ?? DICT_TABLES).filter(
+    (table) => table !== 'grantedGems' || locale === 'zh-TW',
+  )
   const raw: Record<string, unknown> = {}
   const missing: DictTable[] = []
   // 并发取目标表，取回后按固定顺序遍历套用判定，保证报错信息稳定指向顺序中第一张出问题的表

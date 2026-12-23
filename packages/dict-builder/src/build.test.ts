@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { runBuild } from './build'
 import type { FetchLike } from './cache'
-import { SOURCES_DIR, trade2Url } from './config'
+import { REPOE_SKILL_GEMS_URL, SOURCES_DIR, trade2Url } from './config'
 import { fixtureBodies } from './testing/fakeBodies'
 
 const fixtures = fileURLToPath(new URL('../fixtures/', import.meta.url))
@@ -31,6 +31,12 @@ function fakeFetch(
 ): { fetchImpl: FetchLike; calls: string[] } {
   const calls: string[] = []
   const bodies = fixtureBodies(read, zhStats)
+  // 除小样本外，模拟完整英文来源与主树记录一致。实际配对另由原始响应独立核验。
+  const gems = JSON.parse(read('repoe-skill-gems-mini.json'))
+  const source = JSON.parse(readFileSync(join(SOURCES_DIR, 'passives.zh-TW.json'), 'utf8'))
+  for (const [, , id, en] of source.grants.rows)
+    gems[id] ??= { base_item: { id, display_name: en } }
+  bodies.set(REPOE_SKILL_GEMS_URL, JSON.stringify(gems))
   for (const url of omit) bodies.delete(url)
   const fetchImpl: FetchLike = async (url) => {
     calls.push(url)
@@ -94,6 +100,23 @@ describe('runBuild', () => {
     expect(calls.filter((url) => url.endsWith('/items'))).toEqual([trade2Url('en', 'items')])
   })
 
+  it('英文索引只有同名同尾段、完整 ID 不同时不写入台服', async () => {
+    const { fetchImpl } = fakeFetch(read('trade2-stats-zh-CN.json'))
+    const opts = await options(async (url, init) => {
+      const res = await fetchImpl(url, init)
+      if (url !== REPOE_SKILL_GEMS_URL) return res
+      const body = (await res.text()).replaceAll(
+        'Metadata/Items/Gem/SkillGemAscendancyLeylines',
+        'Metadata/Items/Gems/SkillGemAscendancyLeylines',
+      )
+      return { ...res, text: async () => body }
+    }, '2026-09-07')
+    expect(await runBuild(opts)).toMatchObject({ ok: false, skipped: ['zh-TW'] })
+    await expect(readFile(join(opts.dictDir, 'zh-TW', 'passives.json'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    })
+  })
+
   it('生成两套词典与 meta', async () => {
     const { fetchImpl, calls } = fakeFetch(read('trade2-stats-zh-CN.json'))
     const opts = await options(fetchImpl, '2026-09-07')
@@ -131,6 +154,7 @@ describe('runBuild', () => {
       expect(meta.counts).toEqual({
         stats: 4,
         passives: Object.keys(passives.entries).length,
+        ...(locale === 'zh-TW' && { grantedGems: 90 }),
         gems: 0,
         bases: 0,
         uniques: 0,
@@ -164,7 +188,8 @@ describe('runBuild', () => {
       expect(meta.sources.map((s: { name: string }) => s.name)).toContain(`trade2-${locale}-stats`)
       // 当前三服均为 1.0，不应有跨版本 join 或其他告警。
       expect(meta.warnings).toEqual([])
-      expect(meta.audit.gems.originals).toBe(8)
+      // 小样本原有 8 个对象。新加的 90 个授予物中，1 个已在小样本里。
+      expect(meta.audit.gems.originals).toBe(8 + 90 - 1)
       expect(meta.audit.items).toEqual({ bases: 8, uniques: 4 })
       expect(meta.sources.map((s: { name: string }) => s.name)).toContain('trade2-en-items')
     }
@@ -233,11 +258,13 @@ describe('runBuild', () => {
     expect(rewritten.entries).toHaveLength(3)
   })
 
-  it('关闭灰区只移除天赋，继续生成两个英文索引', async () => {
+  it('关闭灰区移除天赋和授予宝石，继续生成两个英文索引', async () => {
     const { fetchImpl } = fakeFetch(read('trade2-stats-zh-CN.json'))
     const opts = await options(fetchImpl, '2026-09-07')
     await runBuild(opts)
     const dir = join(opts.dictDir, 'zh-CN')
+    const grants = join(opts.dictDir, 'zh-TW', 'grantedGems.json')
+    expect(JSON.parse(await readFile(grants, 'utf8'))._meta.count).toBe(90)
     const before = await readFile(join(dir, 'gems.json'), 'utf8')
     const second = fakeFetch(read('trade2-stats-zh-CN.json'))
     const result = await runBuild({
@@ -248,6 +275,7 @@ describe('runBuild', () => {
       sourcesDir: join(dir, 'missing'),
     })
     expect(result.ok).toBe(true)
+    await expect(readFile(grants)).rejects.toMatchObject({ code: 'ENOENT' })
     await expect(readFile(join(dir, 'passives.json'))).rejects.toMatchObject({ code: 'ENOENT' })
     expect(JSON.parse(await readFile(join(dir, 'gems.json'), 'utf8')).originals).toEqual(
       JSON.parse(before).originals,
