@@ -43,6 +43,9 @@ it('只允许撤回冲突模板，新增命中和冲突不能掩盖其他台服�
         url: trade2Url(locale, 'stats'),
         sha256: sha256(stableJson(data)),
         fetchedAt: date,
+        httpStatus: 200,
+        ua: 'test',
+        lastModified: null,
       })
       if (locale !== 'en')
         await writeJson(output(locale), locale === 'zh-CN' ? { entries: [] } : previous)

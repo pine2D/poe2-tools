@@ -10,7 +10,7 @@ import {
   REPO_ROOT,
   USER_AGENT,
 } from './config'
-import { readJson, sha256, writeJson } from './util/json'
+import { readJson, writeJson } from './util/json'
 
 if (!poe2dbEnabled()) throw Error('已关闭 PoE2DB，跳过名称采集')
 const versions = (await readJson(join(OVERRIDES_DIR, 'versions.json'))) as Record<string, string>
@@ -50,8 +50,7 @@ for (const group of ['quest', 'npc', 'keyword'] as const) {
         minIntervalMs: POE2DB_MIN_INTERVAL_MS,
       })
       const pageNames = parseNames(body, group, lang)
-      if (meta.url !== url || meta.sha256 !== sha256(body) || pageNames.size < 10)
-        throw Error(`名称列表异常 ${url}`)
+      if (pageNames.size < 10) throw Error(`名称列表异常 ${url}`)
       sources.push({ url, sha256: meta.sha256 })
       for (const [key, values] of pageNames) {
         const prior = names.get(key)

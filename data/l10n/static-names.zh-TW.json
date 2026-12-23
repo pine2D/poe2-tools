@@ -8,13 +8,13 @@
         "locale": "en",
         "url": "https://www.pathofexile.com/api/trade2/data/static",
         "sha256": "f6fa5eeb734e7f15c86289bb23a339f6efa51dc3f786d94e866c8e235da01f5f",
-        "fetchedAt": "2026-12-17T06:17:51.810Z"
+        "fetchedAt": "2026-12-23T02:44:13.824Z"
       },
       {
         "locale": "zh-TW",
         "url": "https://pathofexile.tw/api/trade2/data/static",
         "sha256": "d601dfae8d5937897dc1e38633de8b382b19189b405df9bce07c63e301d17738",
-        "fetchedAt": "2026-12-17T06:17:57.086Z"
+        "fetchedAt": "2026-12-23T02:44:17.322Z"
       }
     ],
     "count": 647

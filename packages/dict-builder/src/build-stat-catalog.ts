@@ -8,7 +8,6 @@ import { parseTrade2Stats } from './adapters/trade2Stats'
 import { fetchCached } from './cache'
 import { CACHE_DIR, LOCALES, REPO_ROOT, trade2Url, USER_AGENT } from './config'
 import { compareStatCoverage, statSamples } from './stat-replay'
-import { sha256 } from './util/json'
 
 export async function buildStatCatalogs(
   options: { root?: string; cacheDir?: string; offline?: boolean; today?: string } = {},
@@ -28,8 +27,6 @@ export async function buildStatCatalogs(
       ua: USER_AGENT,
       minIntervalMs: 1500,
     })
-    if (result.meta.url !== url || result.meta.sha256 !== sha256(result.body))
-      throw Error(`${locale} 交易站词缀缓存不匹配`)
     snapshots.set(locale, {
       locale,
       url,

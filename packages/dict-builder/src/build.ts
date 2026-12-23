@@ -214,7 +214,8 @@ async function buildGray(
     const conflicts = listConflicts(target.lists)
     if (conflicts.length > 0)
       warn(`poe2db ${POE2DB_LANG[locale]} 列表页同一 slug 出现不同文本：${conflicts.join('、')}`)
-    const fetchedAt = target.sources[0]?.fetchedAt ?? options.now
+    const fetchedAt = target.sources[0]?.fetchedAt
+    if (!fetchedAt) throw Error('缺少本服列表来源记录')
     // 冲突不依赖遇到的先后顺序。
     for (const tables of [gray.enLists, target.lists])
       for (const list of Object.values(tables) as ListParse[])

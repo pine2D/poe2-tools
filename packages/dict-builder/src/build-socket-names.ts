@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { buildCraftNames } from './adapters/craftNames'
 import { fetchCached } from './cache'
 import { CACHE_DIR, LOCALES, REPO_ROOT, type Trade2Realm, trade2Url, USER_AGENT } from './config'
-import { sha256, writeJson } from './util/json'
+import { writeJson } from './util/json'
 
 async function load(locale: Trade2Realm) {
   const url = trade2Url(locale, 'static')
@@ -13,7 +13,6 @@ async function load(locale: Trade2Realm) {
     ua: USER_AGENT,
     minIntervalMs: 1500,
   })
-  if (url !== meta.url || meta.sha256 !== sha256(body)) throw Error('交易站名称缓存不匹配')
   return {
     data: JSON.parse(body),
     source: { locale, url, sha256: meta.sha256, fetchedAt: meta.fetchedAt },

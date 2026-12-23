@@ -67,7 +67,14 @@ describe('fetchCached', () => {
     await writeFile(join(cacheDir, 'x-2026-09-05.json'), 'new', 'utf8')
     await writeFile(
       join(cacheDir, 'x-2026-09-05.meta.json'),
-      '{"url":"u","fetchedAt":"t","httpStatus":200,"sha256":"s","lastModified":null,"ua":"u"}',
+      JSON.stringify({
+        url: 'https://example.invalid/x',
+        fetchedAt: '2026-09-05T12:00:00Z',
+        httpStatus: 200,
+        sha256: sha256('new'),
+        lastModified: null,
+        ua: 'u',
+      }),
       'utf8',
     )
     const { fetchImpl, calls } = fakeFetch('never')
@@ -112,21 +119,51 @@ describe('fetchCached', () => {
     expect(await readdir(cacheDir)).toEqual([])
   })
 
-  it('只写正文不写侧车时，fetchedAt 取文件 mtime 而非空串', async () => {
+  it.each([false, true])('拒绝无效缓存，不联网补读或回退旧日（offline=%s）', async (offline) => {
     const cacheDir = await tempDir()
-    await writeFile(join(cacheDir, 'y-2026-09-07.json'), 'body-only', 'utf8')
-    const { fetchImpl, calls } = fakeFetch('never')
-    const result = await fetchCached('y', 'https://example.invalid/y', {
-      cacheDir,
-      today: '2026-09-07',
-      offline: false,
-      ua: 'test-ua',
-      fetchImpl,
-    })
-    expect(calls).toHaveLength(0)
-    expect(result.fromCache).toBe(true)
-    expect(result.meta.fetchedAt).not.toBe('')
-    expect(result.meta.sha256).toBe(sha256('body-only'))
+    const url = 'https://example.invalid/y'
+    const { fetchImpl, calls } = fakeFetch('body')
+    const opts = { cacheDir, today: '2026-09-07', offline: false, ua: 'u', fetchImpl }
+    await fetchCached('y', url, { ...opts, today: '2026-09-06' })
+    const { meta, path } = await fetchCached('y', url, opts)
+    const side = join(cacheDir, 'y-2026-09-07.meta.json')
+    const load = () => fetchCached('y', url, { ...opts, offline })
+    await rm(side)
+    await expect(load()).rejects.toThrow(/缓存.*y/)
+    for (const bad of [
+      '{',
+      'null',
+      ...[
+        { url: `${url}-other` },
+        { httpStatus: 206 },
+        { httpStatus: 403 },
+        { sha256: sha256('unrelated') },
+        { fetchedAt: 'invalid' },
+        { fetchedAt: null },
+      ].map((v) => JSON.stringify({ ...meta, ...v })),
+    ]) {
+      await writeFile(side, bad)
+      await expect(load()).rejects.toThrow(/缓存.*y/)
+    }
+    await writeFile(side, JSON.stringify(meta))
+    await writeFile(path, 'changed')
+    await expect(load()).rejects.toThrow(/缓存.*y/)
+    expect(calls).toHaveLength(2)
+  })
+
+  it('不把 HTTP 206 的部分响应存为完整来源', async () => {
+    const cacheDir = await tempDir()
+    const { fetchImpl } = fakeFetch('partial', 206)
+    await expect(
+      fetchCached('z', 'https://example.invalid/z', {
+        cacheDir,
+        today: '2026-09-07',
+        offline: false,
+        ua: 'test',
+        fetchImpl,
+      }),
+    ).rejects.toThrow('206')
+    expect(await readdir(cacheDir)).toEqual([])
   })
 
   it('ext 参数决定缓存文件扩展名', async () => {

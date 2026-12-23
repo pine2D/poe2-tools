@@ -96,7 +96,7 @@ poe2-tools 是《流放之路 2》（Path of Exile 2，PoE2）辅助工具集：
 - `untranslated`、`missing` 和跨服差值只用于定位缺口，禁止为清零而补译。报告官方一致性时，按同一版本和范围分别统计逐字一致、仅格式差异、异名、缺失和未核验，区分节点数与去重标题数。
 - 词典更新按[换版手册](docs/dictionary-update.md)和[来源登记表](docs/data-sources.md)执行。先核对各服实际版本与收录条件，再更新 `data/dict/_overrides/versions.json`。天赋换版必须固定 GGG 导出，运行 `pnpm dict:fetch-passives`，逐服复核原文、身份、缺项和差异报告，按摘要离线确认后才能生成正式词典。禁止手改快照或摘要放行。
 - 运行 `pnpm dict:build` 后检查本次各服是否确实更新。任一请求更新的服被跳过都算失败，不能沿用旧文件当作本次成功。词缀同步还须以同批响应生成扩展投影；同一 ID 有多种原句且无法消歧时，隔离整组及同英文模板，禁止按出现顺序配对。
-- 运行 `pnpm dict:check` 核对天赋完整主树、标题与英文索引，另查变更依据、审计计数与覆盖率。若 `packages/ui-theme` 的 coverage.test 因新名称字符失败，运行 `pnpm ui-theme:fonts`，先用独立提交
+- 运行 `pnpm dict:check` 核对各表版本、来源、实际内容和计数，含天赋完整主树、标题与英文索引。只在独立核实各服变动后按[换版手册](docs/dictionary-update.md#复核词典变动)更新 `integrity.json` 的对应项。禁止用构建结果自动更新基线，禁止给缺记录的缓存补造来源。另查审计与覆盖率。若 `packages/ui-theme` 的 coverage.test 因新名称字符失败，运行 `pnpm ui-theme:fonts`，先用独立提交
   `chore(ui-theme): 更新字体分片` 提交 `packages/ui-theme/fonts/`（覆盖只增不减，旧词典在这个提交下仍能通过测试），再用独立提交
   `chore(dict): 更新词典至 <游戏版本>` 提交词典；两个提交各自都要能通过 `pnpm verify`。覆盖率下降需先查原因，不要直接
   `--allow-regression`。`data/dict/zh-CN/items.json`、`stats.json`、`gems.json`、`passives.json`、`data/dict/_overrides/ascendancies.json`、`classes.json`、`data/l10n/`（含 `data/l10n/guide/`）或 `data/craft/catalog.json` 的变化会改变扩展 zip，`pnpm verify` 的
@@ -131,7 +131,8 @@ pnpm dev           # 本地启动静态站
 pnpm dict:fetch-passives # 采集天赋候选与差异报告，核对后按换版手册确认
 pnpm dict:build    # 读取正式天赋快照，抓取其他表。--offline 复用缓存
 pnpm dict:stats --offline # 同步扩展词缀，复用上述交易站响应
-pnpm dict:check    # 离线逐项核对天赋来源与产物、词典结构、审计与覆盖率
+pnpm dict:static   # 采集并核对三服交易站静态名称
+pnpm dict:check    # 离线核对各表版本、来源、实际内容、审计与覆盖率
 pnpm ui-theme:fonts # 手动运行：联网下载固定提交的字体源，重新生成 packages/ui-theme/fonts/（不进 verify）
 pnpm ui-theme:motif # 手动运行：由 motif.ts 重新生成母题 CSS 与 SVG（不联网，不进 verify）
 ```

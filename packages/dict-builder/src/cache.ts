@@ -53,14 +53,6 @@ function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-async function readMeta(metaPath: string): Promise<CacheMeta | null> {
-  try {
-    return JSON.parse(await readFile(metaPath, 'utf8')) as CacheMeta
-  } catch {
-    return null
-  }
-}
-
 // 找同名缓存中日期最新的一份（文件名 <name>-YYYY-MM-DD.<ext>）
 async function findLatest(cacheDir: string, name: string, ext: string): Promise<string | null> {
   const pattern = new RegExp(`^${escapeRegex(name)}-\\d{4}-\\d{2}-\\d{2}\\.${escapeRegex(ext)}$`)
@@ -71,24 +63,6 @@ async function findLatest(cacheDir: string, name: string, ext: string): Promise<
 
 function metaPathOf(bodyPath: string, ext: string): string {
   return `${bodyPath.slice(0, -(ext.length + 1))}.meta.json`
-}
-
-// 侧车缺失时的兜底溯源：fetchedAt 取正文文件的 mtime，不再留空串
-async function fallbackMeta(
-  url: string,
-  ua: string,
-  body: string,
-  bodyPath: string,
-): Promise<CacheMeta> {
-  const info = await stat(bodyPath)
-  return {
-    url,
-    fetchedAt: info.mtime.toISOString(),
-    httpStatus: 0,
-    sha256: sha256(body),
-    lastModified: null,
-    ua,
-  }
 }
 
 export async function fetchCached(
@@ -105,9 +79,21 @@ export async function fetchCached(
     : await existing(todayPath)
   if (cachedPath !== null) {
     const body = await readFile(cachedPath, 'utf8')
-    const meta =
-      (await readMeta(metaPathOf(cachedPath, ext))) ??
-      (await fallbackMeta(url, options.ua, body, cachedPath))
+    // 只接受当次请求对应的完整响应。缺失来源记录时不能用当前参数为旧正文补证。
+    let meta: CacheMeta
+    try {
+      meta = JSON.parse(await readFile(metaPathOf(cachedPath, ext), 'utf8'))
+    } catch (cause) {
+      throw new Error(`缓存来源记录缺失或无法读取 ${name}，请核对后重新采集`, { cause })
+    }
+    if (
+      meta?.url !== url ||
+      meta.httpStatus !== 200 ||
+      typeof meta.fetchedAt !== 'string' ||
+      !Number.isFinite(Date.parse(meta.fetchedAt)) ||
+      meta.sha256 !== sha256(body)
+    )
+      throw new Error(`缓存与来源不一致 ${name}，请核对后重新采集`)
     return { body, meta, fromCache: true, path: cachedPath }
   }
   if (options.offline) throw new Error(`离线模式下没有 ${name} 的缓存（${options.cacheDir}）`)
@@ -119,7 +105,8 @@ export async function fetchCached(
   const response = await fetchImpl(url, {
     headers: { 'User-Agent': options.ua, Accept: ext === 'json' ? 'application/json' : '*/*' },
   })
-  if (!response.ok) throw new Error(`请求失败 HTTP ${response.status}：${url}`)
+  if (!response.ok || response.status !== 200)
+    throw new Error(`请求失败 HTTP ${response.status}：${url}`)
   const body = await response.text()
   const meta: CacheMeta = {
     url,
@@ -138,7 +125,8 @@ async function existing(path: string): Promise<string | null> {
   try {
     await stat(path)
     return path
-  } catch {
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     return null
   }
 }

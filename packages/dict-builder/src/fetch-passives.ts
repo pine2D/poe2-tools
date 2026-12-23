@@ -46,13 +46,6 @@ export async function collectPassives(
 ) {
   async function get(key: string, url: string, ext = 'json') {
     const { body, meta } = await fetchCached(key, url, { ...options, ext })
-    if (
-      meta.url !== url ||
-      meta.httpStatus !== 200 ||
-      meta.sha256 !== sha256(body) ||
-      !Number.isFinite(Date.parse(meta.fetchedAt))
-    )
-      throw Error(`天赋缓存与来源不一致 ${key}`)
     const source: Source = { url, fetchedAt: meta.fetchedAt, sha256: meta.sha256 }
     return { body, source }
   }

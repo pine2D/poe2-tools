@@ -27,7 +27,6 @@ import { excludeDeclaration } from './adapters/craftSourceExclusions'
 import { parsePobBaseEntries, parsePobModFile } from './adapters/restrictedLua'
 import { fetchCached } from './cache'
 import { CACHE_DIR, REPO_ROOT, trade2Url, USER_AGENT } from './config'
-import { sha256 } from './util/json'
 
 // 固定源提交；升级要复核字段、计数与游戏版本，不跟随 dev 漂移。
 const COMMIT = 'ce566eac45ea8a86477f513c7ee65a1ebe60014e'
@@ -81,10 +80,7 @@ async function source(path: string, expectedHash?: string): Promise<string> {
     url,
     options,
   )
-  if (
-    expectedHash !== undefined &&
-    (sha256(fetched.body) !== expectedHash || fetched.meta.sha256 !== expectedHash)
-  )
+  if (expectedHash !== undefined && fetched.meta.sha256 !== expectedHash)
     throw new Error(`固定制作来源内容哈希不匹配：${path}`)
   sources.push({ path: `src/Data/${path}.lua`, url, sha256: fetched.meta.sha256 })
   fetchedTimes.push(fetched.meta.fetchedAt)
@@ -174,8 +170,6 @@ for (const locale of ['en', 'zh-CN', 'zh-TW'] as const) {
     ext: 'json',
     minIntervalMs: 1500,
   })
-  if (sha256(fetched.body) !== fetched.meta.sha256 || fetched.meta.url !== url)
-    throw new Error(`制作名称来源内容或元数据不匹配：${locale}`)
   staticTables[locale] = JSON.parse(fetched.body)
   nameSources.push({
     locale,

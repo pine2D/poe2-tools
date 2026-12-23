@@ -29,12 +29,11 @@ const options = {
 }
 for (const path of EQUIPMENT_FILES) {
   const url = `https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/${EQUIPMENT_COMMIT}/src/Data/${path}.lua`
-  const { body, meta } = await fetchCached(
+  const { body } = await fetchCached(
     `equipment-${EQUIPMENT_COMMIT.slice(0, 12)}-${path.replaceAll('/', '-')}`,
     url,
     options,
   )
-  if (meta.url !== url || meta.sha256 !== sha256(body)) throw new Error(`装备缓存不匹配 ${path}`)
   sources.set(path, body)
 }
 const sourceSha256 = sha256(
@@ -48,9 +47,7 @@ const items = await fetchCached('trade2-en-items', url, {
   ext: 'json',
   minIntervalMs: 1500,
 })
-const tradeItemsSha256 = sha256(items.body)
-if (items.meta.url !== url || items.meta.sha256 !== tradeItemsSha256)
-  throw new Error('交易站物品缓存不匹配')
+const tradeItemsSha256 = items.meta.sha256
 for (const locale of ['zh-CN', 'zh-TW']) {
   const meta = (await readJson(join(REPO_ROOT, 'data/dict', locale, 'meta.json'))) as {
     sources: { name: string; sha256: string }[]

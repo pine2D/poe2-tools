@@ -8,16 +8,16 @@
         "locale": "en",
         "url": "https://www.pathofexile.com/api/trade2/data/static",
         "sha256": "f6fa5eeb734e7f15c86289bb23a339f6efa51dc3f786d94e866c8e235da01f5f",
-        "fetchedAt": "2026-12-17T06:17:51.810Z"
+        "fetchedAt": "2026-12-23T02:44:13.824Z"
       },
       {
         "locale": "zh-CN",
         "url": "https://poe.game.qq.com/api/trade2/data/static",
-        "sha256": "39c763c625af662a1dc6602183fffedfdda301f03113d8bd53604abab7ce1ef6",
-        "fetchedAt": "2026-12-17T06:17:53.550Z"
+        "sha256": "fd850f798b94deec5cee1400d83496c037354dd9e7b805c9023e43d3b79e07e9",
+        "fetchedAt": "2026-12-23T02:44:14.660Z"
       }
     ],
-    "count": 644
+    "count": 647
   },
   "entries": [
     ["Adaptive Alloy", "适性合金"],
@@ -476,6 +476,9 @@
     ["Runic Alloy", "符文合金"],
     ["Runic Splinter", "符文碎片"],
     ["Sacred Bloom", "神圣之花"],
+    ["Sanguar Oil", "血兽油脂"],
+    ["Sanguar Resin", "血兽树脂"],
+    ["Sanguar Thread", "血兽丝线"],
     ["Sanguine Iron", "血色之铁"],
     ["Saqawal's Rune of Erosion", "萨奇沃的碎砾符文"],
     ["Saqawal's Rune of Memory", "萨奇沃的回忆符文"],
@@ -815,14 +818,9 @@
   ],
   "audit": {
     "candidates": 647,
-    "joined": 644,
+    "joined": 647,
     "missing": [],
     "extra": [],
-    "names": 644,
-    "imageConflicts": [
-      "[\"Forgemarks\",\"crimson-copper\"]",
-      "[\"Forgemarks\",\"crimson-leather\"]",
-      "[\"Forgemarks\",\"crimson-silver\"]"
-    ]
+    "names": 647
   }
 }

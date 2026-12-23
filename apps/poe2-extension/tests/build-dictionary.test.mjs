@@ -13,7 +13,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((p) => rm(p, { recursive: true, force: true })))
 })
 
-it('CoE 未核实的材料名不借用台服或历史译名', async () => {
+it('CoE 使用两服各自的静态材料名，旧英文名不再匹配', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'coe-static-'))
   roots.push(dir)
   const { terms } = await buildDictionary(
@@ -24,14 +24,15 @@ it('CoE 未核实的材料名不借用台服或历史译名', async () => {
   const cn = createLexicon(terms)
   expect(terms.filter((t) => t.domain === 'stat' && /\bDNT\b/.test(t.zh))).toEqual([])
   const tw = createLexicon(realmTerms(terms, 'zh-TW'))
-  for (const [old, next, traditional] of [
-    ['Crimson Copper', 'Sanguar Resin', '腥紅銅錠'],
-    ['Crimson Leather', 'Sanguar Thread', '腥紅皮革'],
-    ['Crimson Silver', 'Sanguar Oil', '腥紅銀錠'],
+  for (const [old, next, simplified, traditional] of [
+    ['Crimson Copper', 'Sanguar Resin', '血兽树脂', '腥紅銅錠'],
+    ['Crimson Leather', 'Sanguar Thread', '血兽丝线', '腥紅皮革'],
+    ['Crimson Silver', 'Sanguar Oil', '血兽油脂', '腥紅銀錠'],
   ]) {
     expect(cn.translate(old, 'item')).toBeNull()
     expect(tw.translate(old, 'item')).toBeNull()
-    expect(cn.translate(next, 'item')).toBeNull()
+    expect(cn.translate(next, 'item')).toBe(simplified)
+    expect(cn.search(simplified, 'item').map((x) => x.term.en)).toEqual([next])
     expect(tw.translate(next, 'item')).toBe(traditional)
     expect(tw.search(traditional, 'item').map((x) => x.term.en)).toEqual([next])
   }

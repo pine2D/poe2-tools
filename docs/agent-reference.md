@@ -47,7 +47,7 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
 - `packages/dict-builder/`：Node 脚本（tsx 运行）。`cache.ts` 是词典构建唯一发网络请求的模块（按日缓存到
   `data/cache/`，`--offline` 复用）；界面字体源由 `packages/ui-theme/scripts/build-fonts.mjs` 手动下载（唯一另一处联网脚本）。
   `adapters/` 是"已解析 JSON → 词典类型"的纯函数；`build.ts` 编排并写 `data/dict/<locale>/`，`check.ts` 做结构校验、
-  审计与覆盖率回归门禁。
+  审计与覆盖率回归检查，`integrity.ts` 核对各服版本、来源、实际条目与扩展词缀和静态名称。
 - `packages/ui-theme/`：设计语言共享包 `@poe2-tools/ui-theme`（私有，不单独计版本）。`src/tokens.css` 是唯一的令牌块（颜色、字体、尺寸阶梯 `--fs-*`／`--sp-*` 与动效，只有深色；CoE 注入样式不往原站文档写令牌，在 `l1.css` 的 `:host` 以 px 声明所用阶梯子集，与 tokens.css 的 rem 值按 16px 等值；`--fs-*` 为 rem，弹窗根字号固定 16px，网站与侧栏随浏览器字号缩放），`src/testing/` 是只供测试用的辅助（CSS 解析、对比度、尺寸门禁检查器 `size-gate.ts`），不进任何产物；
   `src/motif.ts`、`src/noise.ts` 是母题与颗粒的唯一源，`scripts/build-motif-css.mjs` 生成 `src/generated/`；`src/components/*.css`
   是 `pt-*` 组件样式（`switch.css` 用于扩展弹窗及侧栏方形复选框、`provenance.css` 只用于弹窗；`stagehead.css` 是阶段名衬线（阶段看板与首页对照带示例），由构筑页与首页入口引入）；`src/l1.css` 是 CoE 注入 UI 的 L1 样式，扩展内容脚本以 adoptedStyleSheets 挂进各 Shadow DOM；`fonts/popup.css` 是扩展弹窗的字体声明，只指向弹窗独立子集 `serif-sc-popup.woff2`（收字见 `scripts/popup-text.txt`，不进 `fonts.css`，网站不下载）；`fonts/guide.css` 为阅读侧栏、设置和站点管理声明独立 `serif-sc-guide.woff2`（收字 `scripts/guide-text.txt`，预算 98,304 字节，只用于固定标签，不进网站 fonts.css）；`fonts/serif-sc-l1.woff2` 是 CoE 注入界面的衬线子集（family “PoE2 Serif SC L1”，收 `data/l10n/coe-beta/ui.zh-CN.json` 全部译文与 `apps/poe2-extension/src/content/*.ts`、`src/provenance.ts` 的中文文案，不含 ASCII，预算 131,072 字节；不进 `fonts.css`，网站不下载）；`scripts/build-fonts.mjs` 生成 `fonts/` 下的字体分片、`fonts.css`、`coverage.json` 与 `LICENSES/`；
@@ -63,7 +63,7 @@ Path of Building（PoB）的 XML / 分享码不是首版输入；相关调研结
   `gems.json`、`items.json`、`ascendancies.json`、`classes.json`、`inventories.json`），来源等级记在每张表的
   `_meta.tier`，灰区表可整体删除而不影响 primary 表；`meta.json` 记录各服版本、来源哈希、审计计数与覆盖率
   基线；`_review/` 是待人工复核清单。
-- `data/dict/_sources/` 存放正式天赋清单与双服完整主树。采集候选、逐项对账及确认见[换版手册](dictionary-update.md)。`dict:build` 只读核准快照，不能替代采集。RePoE 与 PoE2DB 的宝石、物品链路不决定天赋收录范围。
+- `data/dict/_sources/` 存放正式天赋清单、双服完整主树和其他词典的独立摘要 `integrity.json`。采集候选、逐项对账及确认见[换版手册](dictionary-update.md)。`dict:build` 只读核准快照，不能替代采集。RePoE 与 PoE2DB 的宝石、物品链路不决定天赋收录范围。
 - `data/dict/_overrides/`：英文身份表（升华、职业、槽位）与配置（`versions.json` 各服版本、
   `stat-order.json` 占位符顺序）。仅按文字查找时有歧义便保留原文。占位顺序变更后按换版手册同步网站与扩展词缀。
 - `data/fixtures/synthetic/`：自造的最小 `.build` 样本，入库。`data/fixtures/local/`：第三方
