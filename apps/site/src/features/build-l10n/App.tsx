@@ -654,6 +654,10 @@ export function App({ fetchImpl }: AppProps) {
         : `打包下载 ${translated.length} 个文件（${zipName(locale)}）`
 
   const empty = sources.length === 0
+  const hasUniqueNames =
+    dictState.status === 'ready' &&
+    dictState.dict.locale === locale &&
+    dictState.dict.index.uniques.size > 0
   const failedCount = dictState.status === 'ready' ? sources.length - translated.length : 0
   const activeStageIds = useMemo(
     () => new Set(activeSeries?.stages.map((stage) => stage.file.id) ?? []),
@@ -1023,6 +1027,7 @@ export function App({ fetchImpl }: AppProps) {
             <DictBadge state={dictState} onRetry={retryDict} />
             {empty && (
               <OptionsBar
+                hasUniqueNames={hasUniqueNames}
                 locale={locale}
                 options={options}
                 onLocale={setLocale}
@@ -1242,7 +1247,11 @@ export function App({ fetchImpl }: AppProps) {
                     <span aria-hidden="true">·</span>
                     <span>
                       {options.bilingual ? '附英文原行' : '不附英文原行'} ·{' '}
-                      {options.annotateUniques ? '补充传奇中文名' : '不补传奇中文名'}
+                      {!hasUniqueNames
+                        ? '传奇名保留英文'
+                        : options.annotateUniques
+                          ? '补充传奇中文名'
+                          : '不补传奇中文名'}
                     </span>
                   </p>
                   <div className="build-bar__toggles">
@@ -1328,7 +1337,11 @@ export function App({ fetchImpl }: AppProps) {
                     id="build-panel-options"
                     className="pt-forge-well build-bar__subpanel vfx-drawer-enter"
                   >
-                    <ExportOptions options={options} onOptions={setOptions} />
+                    <ExportOptions
+                      hasUniqueNames={hasUniqueNames}
+                      options={options}
+                      onOptions={setOptions}
+                    />
                     <p className="app__export-note">预览中的“对照 / 译文”只改变阅读方式。</p>
                   </div>
                 )}

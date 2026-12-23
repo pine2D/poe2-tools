@@ -6,8 +6,8 @@ import { type PreparedImport, prepareImport } from '../src/adapters/coe-beta/imp
 const terms: Term[] = [
   {
     id: 'base',
-    en: 'Runed Focus',
-    zh: '符文法器',
+    en: 'Demo Focus',
+    zh: '样例法器',
     domain: 'base',
     source: 'test',
     version: 'test',
@@ -25,7 +25,7 @@ const terms: Term[] = [
 const text = `物品类别: 法器
 稀有度: 稀有
 测试 样本
-符文法器
+样例法器
 --------
 物品等级: 86
 --------
@@ -120,7 +120,7 @@ it('行数统计：同一行两条问题按行号去重，只减 1', () => {
   invariant(result)
 })
 it('行数统计：只有无行号问题时分数不变，但不能填入（显不显示分数由面板决定）', () => {
-  const result = prepareImport(text.replace('符文法器\n', '不存在的法器\n'), terms)
+  const result = prepareImport(text.replace('样例法器\n', '不存在的法器\n'), terms)
   expect(result.issues.length).toBeGreaterThan(0)
   expect(result.issues.every((issue) => issue.line === null)).toBe(true)
   expect(result.lines).toEqual({ total: 7, recognized: 7 })
@@ -171,6 +171,7 @@ it('CRLF 换行：行数与行号同 LF 版本', () => {
 // 既有实测装备是回归样本，不是导入资格名单。使用入库词典，避免依赖本地构建产物。
 const items = JSON.parse(readFileSync('data/dict/zh-CN/items.json', 'utf8')) as {
   bases: Record<string, string>
+  originals: { bases: string[]; uniques: string[] }
 }
 const stats = JSON.parse(readFileSync('data/dict/zh-CN/stats.json', 'utf8')) as {
   entries: { id: string; en: string; text: string; order?: number[] }[]
@@ -210,27 +211,32 @@ const folder = 'docs/chrome-extension/fixtures'
 const fixtures = readdirSync(folder).filter((name) => name.endsWith('-zh-CN.txt'))
 it.each(fixtures)('既有样本保留分组与数值：%s', (name) => {
   const original = readFileSync(`${folder}/${name}`, 'utf8')
-  const result = prepareImport(original, dictionary)
+  const result = prepareImport(original, dictionary, items.originals)
+  const base = original.split('--------')[0]?.trim().split('\n').at(-1) ?? ''
+  expect(base).toMatch(/\p{Script=Han}/u)
+  expect(result.english.split('\n')).toContain(base)
+  expect(result.ready).toBe(false)
+  const baseIssue = {
+    line: null,
+    kind: 'unsupported',
+    message: '未能确认基底，已保留原文。请核对后填入英文基底名。',
+  }
   if (name.startsWith('jade-amulet-')) {
-    // 这组自造样本的类别没有本服实物文本作证。其余行仍须全部识别。
     expect(result.issues).toEqual([
+      baseIssue,
       { line: null, kind: 'unsupported', message: '无法确认物品类别，请核对后填写英文类别名。' },
     ])
-    expect(result.ready).toBe(false)
     expect(result.english).toContain('Item Class: 项链')
     const confirmed = prepareImport(
       original.replace(/^物品类别: .+/u, '物品类别: Amulets'),
       dictionary,
+      items.originals,
     )
-    expect(confirmed.issues).toEqual([])
-    expect(confirmed.ready).toBe(true)
+    expect(confirmed.issues).toEqual([baseIssue])
     expect(confirmed.english).toBe(
       result.english.replace('Item Class: 项链', 'Item Class: Amulets'),
     )
-  } else {
-    expect(result.issues).toEqual([])
-    expect(result.ready).toBe(true)
-  }
+  } else expect(result.issues).toEqual([baseIssue])
   expect(result.original).toBe(original)
   // 0.4.0 核对清单：既有样本全部识别（已识别 Y / Y 行）
   expect(result.comparisonOnly).toBe(false)
@@ -239,6 +245,15 @@ it.each(fixtures)('既有样本保留分组与数值：%s', (name) => {
   if (name === 'rattling-sceptre-zh-CN.txt') expect(result.lines?.total).toBe(17)
   const englishFile = `${folder}/${name.replace('-zh-CN.txt', '-en.txt')}`
   if (existsSync(englishFile)) {
+    // 仅在另有英文输入的样本里，用该样本原有的英文基底验证转换通路。
+    const englishSample = readFileSync(englishFile, 'utf8')
+    const englishBase = englishSample.split('--------')[0]?.trim().split('\n').at(-1) ?? ''
+    const mixed = original
+      .replace(base, englishBase)
+      .replace(/^物品类别: 项链/mu, 'Item Class: Amulets')
+    const converted = prepareImport(mixed, dictionary, items.originals)
+    expect(converted.issues).toEqual([])
+    expect(converted.ready).toBe(true)
     // 原站对照样本使用英文自定义名/词缀名；逐行比较实际属性，分组数另行核对。
     const properties = (value: string) =>
       value
@@ -246,7 +261,8 @@ it.each(fixtures)('既有样本保留分组与数值：%s', (name) => {
         .trim()
         .split('\n')
         .filter((line) => !line.startsWith('{'))
-    expect(properties(result.english)).toEqual(properties(readFileSync(englishFile, 'utf8')))
+    expect(properties(result.english)).toEqual(properties(englishSample))
+    expect(properties(converted.english)).toEqual(properties(englishSample))
   }
   expect(result.english.match(/^\{/gm)?.length ?? 0).toBe(original.match(/^\{/gm)?.length ?? 0)
   expect(result.english.match(/\d+(?:\.\d+)?(?:\([^)]*\))?/g)).toEqual(

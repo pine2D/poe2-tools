@@ -31,7 +31,8 @@ export interface ItemsDict {
   _meta: DictMeta
   bases: Record<string, string>
   uniques: Record<string, string>
-  originals?: string[]
+  /** 未配对的英文名按种类分开，导入时仅用基底识别基底行。 */
+  originals?: { bases: string[]; uniques: string[] }
 }
 
 export interface NamedEntry {

@@ -2,9 +2,11 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { createMatcher, prepareBlock } from '@poe2-tools/guide-core'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { buildGuideDictionary } from '../scripts/build-guide-dictionary.mjs'
 import { validateGuideDictionary } from '../scripts/check.mjs'
+import { grayEnabled } from '../scripts/gray.mjs'
 import { guideStaticName, staticNames } from '../scripts/static-names.mjs'
 
 it.each(['zh-CN', 'zh-TW'])(
@@ -293,4 +295,35 @@ it('手工表不能覆盖官方用语或自行补名', async () => {
     })
     await expect(buildGuideDictionary(root, path.join(root, 'g.json'))).rejects.toThrow('官方')
   }
+})
+
+it.each(['zh-CN', 'zh-TW'])('正式 %s 攻略保留三类原名，关闭灰区仍能保护正文', async (locale) => {
+  const root = path.resolve(import.meta.dirname, '../../..')
+  const dir = await mkdtemp(path.join(tmpdir(), 'guide-originals-'))
+  onTestFinished(() => rm(dir, { recursive: true, force: true }))
+  for (const allowGray of [true, false]) {
+    const dict = await buildGuideDictionary(root, path.join(dir, 'out.json'), { locale, allowGray })
+    expect(dict.entries.some((t) => ['gem', 'base', 'unique'].includes(t.kind))).toBe(false)
+    expect(dict.entries.some((t) => t.kind === 'passive')).toBe(allowGray)
+    const matcher = createMatcher(dict)
+    const names = ['Fireball', 'Crystal Focus', 'Windripper', 'Elemental Surge']
+    for (const name of names) {
+      expect(dict.originalNames).toContain(name)
+      const text = 'Use ' + name + '.'
+      const prepared = prepareBlock(
+        { id: 'p', kind: 'paragraph', text, entities: [[4, text.length - 1]] },
+        matcher,
+      )
+      expect(prepared.tokens).toEqual([name])
+      expect(prepared.terms).toEqual([])
+      expect(prepared.protectedText).toBe('Use ⟦0⟧.')
+    }
+  }
+})
+
+it('完整构建和单独打包均按灰区总开关执行，关闭 PoE2DB 仍保留天赋', () => {
+  expect(grayEnabled([], { DICT_ENABLE_POE2DB: '0' })).toBe(true)
+  expect(grayEnabled([], { DICT_ENABLE_GRAY: '0' })).toBe(false)
+  expect(grayEnabled([], { DICT_ENABLE_GRAY: 'false' })).toBe(false)
+  expect(grayEnabled(['--no-gray'], {})).toBe(false)
 })

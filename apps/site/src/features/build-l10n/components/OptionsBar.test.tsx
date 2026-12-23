@@ -8,6 +8,7 @@ afterEach(() => {
 
 const base = {
   locale: 'zh-CN' as const,
+  hasUniqueNames: true,
   options: { bilingual: false, annotateUniques: true },
 }
 
@@ -57,6 +58,21 @@ describe('OptionsBar', () => {
     expect(tw.checked).toBe(false)
     fireEvent.click(tw)
     expect(onLocale).toHaveBeenCalledWith('zh-TW')
+  })
+
+  it('没有核准的传奇译名时关闭选项并保留用户偏好', () => {
+    const props = { ...base, onLocale: vi.fn(), onOptions: vi.fn() }
+    const { rerender } = render(<OptionsBar {...props} hasUniqueNames={false} />)
+    const input = screen.getByLabelText('补充传奇装备中文名') as HTMLInputElement
+    expect(input.disabled).toBe(true)
+    expect(input.checked).toBe(false)
+    expect(
+      document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent,
+    ).toContain('保留英文')
+    rerender(<OptionsBar {...props} />)
+    expect(input.checked).toBe(true)
+    expect(input.disabled).toBe(false)
+    expect(props.onOptions).not.toHaveBeenCalled()
   })
 
   it('两个开关的可访问名不含说明文字，说明通过 aria-describedby 关联', () => {

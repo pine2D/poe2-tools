@@ -11,14 +11,14 @@ export interface AltarPreset {
 export const ALTAR_PRESETS: readonly AltarPreset[] = [
   {
     id: 'bow',
-    label: '稀有双弦弓',
+    label: '稀有弓',
     tag: '破裂 + 双值火焰点伤',
     summary: '自造样本 · 展示总秒伤、符文孔、破裂锁定、双值均伤条与预兆规避',
     text: [
       '物品类别: 弓',
       '稀有度: 稀有',
       '烬羽之弦',
-      '双弦弓',
+      'Dualstring Bow',
       '--------',
       '品质: +20% (augmented)',
       '物理伤害: 118-216 (augmented)',
@@ -49,13 +49,13 @@ export const ALTAR_PRESETS: readonly AltarPreset[] = [
   },
   {
     id: 'focus',
-    label: '魔法水晶法器',
+    label: '魔法法器',
     tag: 'CoE 保真已验证',
     summary: '自造样本 · 23 种已验证普通法器，满足 CoE 保真直通条件',
     text: [
       '物品类别: 法器',
       '稀有度: 魔法',
-      '水晶法器',
+      'Crystal Focus',
       '--------',
       '能量护盾: 92 (augmented)',
       '--------',
@@ -76,7 +76,7 @@ export const ALTAR_PRESETS: readonly AltarPreset[] = [
       '物品类别: 戒指',
       '稀有度: 稀有',
       '灰烬指环',
-      '蓝玉戒指',
+      'Sapphire Ring',
       '--------',
       '物品等级: 80',
       '--------',

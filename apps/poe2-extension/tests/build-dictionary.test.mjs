@@ -216,3 +216,29 @@ it('扩展打包只接受带交易站来源的词缀，概率句不能反向合�
   for (const line of ['17% chance to Daze on Hit', '17% chance for Attack Hits to apply Incision'])
     expect(lex.resolveStat(line).text).toBeNull()
 })
+
+it('正式 CoE 包仅按英文识别基底，基底和传奇均不写入双语表', async () => {
+  const out = await fixture()
+  const { terms, originals } = await buildDictionary(
+    path.resolve(import.meta.dirname, '../../..'),
+    path.join(out, 'coe.json'),
+    { includeTaiwan: true, allowGray: false },
+  )
+  expect(terms.filter((t) => t.domain === 'base' || t.domain === 'unique')).toEqual([])
+  expect(originals.bases).toContain('Crystal Focus')
+  expect(originals.uniques).toContain('Windripper')
+  for (const locale of ['zh-CN', 'zh-TW']) {
+    const active = realmTerms(terms, locale)
+    const lex = createGameLexicon(active)
+    expect(lex.search('Crystal Focus', 'base')).toEqual([])
+    const test = (name) =>
+      prepareImport(
+        'Item Class: Foci\nRarity: Normal\n' + name + '\n--------\nItem Level: 78',
+        active,
+        originals,
+      )
+    expect(test('Crystal Focus').ready).toBe(true)
+    expect(test('Windripper').ready).toBe(false)
+    expect(test('试验基底').ready).toBe(false)
+  }
+})

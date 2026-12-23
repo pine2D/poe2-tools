@@ -290,10 +290,7 @@ export function itemDictionaryFromBundle(bundle: DictBundle | null): ItemDiction
     }
   }
   return {
-    items: {
-      bases: bundle.items?.bases ?? {},
-      uniques: bundle.items?.uniques ?? {},
-    },
+    items: bundle.items ?? { bases: {}, uniques: {} },
     inputNames: {
       bases: VERIFIED_FOCUS_INPUT_NAMES,
       uniques: {},
@@ -815,7 +812,7 @@ export function inspectAltarItem(
       message:
         inspection.base.candidates.length > 1
           ? '基底存在多个同名英文候选，请在装备卡顶部点选确认。'
-          : '词典未收录该基底译名，英文导出已保留原文。',
+          : '未能确认基底，已保留原文。请核对后填入英文基底名。',
     })
   }
   for (const mod of affixes) {

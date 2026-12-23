@@ -49,27 +49,32 @@ describe('runCheck', () => {
     expect(result.details[locale]?.coverage.synthetic?.modTranslated).toBeGreaterThan(0)
   })
 
-  describe.each(LOCALES)('%s 条数、审计和名称集合不变时仍拒绝错配', (locale) => {
+  describe.each(LOCALES)('%s 仅保留英文身份', (locale) => {
     it.each([
-      ['gems', 'entries', 'SkillGemFireball', 'SkillGemArc'],
-      ['items', 'bases', 'Phantom Kris', 'Spectral Kris'],
-      ['items', 'uniques', 'Andvarius', 'Perandus Seal'],
-    ] as const)('%s.%s 对调 %s 和 %s', async (table, field, a, b) => {
+      ['gems', 'entries', 'SkillGemFireball'],
+      ['items', 'bases', 'Phantom Kris'],
+      ['items', 'uniques', 'Andvarius'],
+    ] as const)('拒绝从 %s.%s 重新引入未核准译名', async (table, field, key) => {
       const { dir, check } = await copyBundle(locale)
-      const path = join(dir, `${table}.json`)
+      const path = join(dir, table + '.json')
       const data = JSON.parse(await readFile(path, 'utf8'))
-      const rows = data[field]
-      if (field === 'entries') {
-        ;[rows[a].text, rows[b].text] = [rows[b].text, rows[a].text]
-      } else {
-        expect(rows[a]).toBeTypeOf('string')
-        expect(rows[b]).toBeTypeOf('string')
-        ;[rows[a], rows[b]] = [rows[b], rows[a]]
-      }
+      data[field][key] =
+        field === 'entries' ? { en: data.originals[key], text: '测试文字' } : '测试文字'
       await writeFile(path, JSON.stringify(data))
       const result = await check()
       expect(result.ok).toBe(false)
       expect(result.details[locale]?.parseError).toContain(table)
+    })
+    it.each(['gems', 'items'])('英文索引条数不变也不得改动 %s', async (table) => {
+      const { dir, check } = await copyBundle(locale)
+      const path = join(dir, table + '.json')
+      const data = JSON.parse(await readFile(path, 'utf8'))
+      const rows = data.originals
+      if (table === 'gems')
+        [rows.SkillGemFireball, rows.SkillGemArc] = [rows.SkillGemArc, rows.SkillGemFireball]
+      else rows.bases[1] = rows.bases[0]
+      await writeFile(path, JSON.stringify(data))
+      expect((await check()).details[locale]?.parseError).toContain(table)
     })
   })
 
@@ -112,7 +117,7 @@ describe('runCheck', () => {
       { name: 'poe2db-list-tw-Gem' },
     ]) {
       const meta = JSON.parse(original)
-      const row = meta.sources.find((s: { name: string }) => s.name === 'poe2db-list-cn-Gem')
+      const row = meta.sources.find((s: { name: string }) => s.name === 'repoe-skill-gems')
       Object.assign(row, change)
       await writeFile(path, JSON.stringify(meta))
       expect((await check()).ok).toBe(false)
@@ -124,20 +129,20 @@ describe('runCheck', () => {
     expect((await check()).ok).toBe(false)
   })
 
-  it('仅全部关闭灰区且移除对应来源、审计和计数才允许缺三张表', async () => {
+  it('关闭灰区时核对天赋没有残留，英文索引仍须齐全', async () => {
     const { dir, check } = await copyBundle()
     const path = join(dir, 'meta.json')
     const meta = JSON.parse(await readFile(path, 'utf8'))
-    for (const table of ['passives', 'gems', 'items']) {
-      await rm(join(dir, `${table}.json`))
-      meta.audit[table] = null
-    }
-    for (const key of ['passives', 'gems', 'bases', 'uniques']) meta.counts[key] = 0
+    await rm(join(dir, 'passives.json'))
+    meta.audit.passives = null
+    meta.counts.passives = 0
     await writeFile(path, JSON.stringify(meta))
     expect((await check()).ok).toBe(false)
-    meta.sources = meta.sources.filter((s: { name: string }) => s.name.endsWith('-stats'))
+    meta.sources = meta.sources.filter((s: { name: string }) => !s.name.startsWith('passive-'))
     await writeFile(path, JSON.stringify(meta))
     expect((await check()).ok).toBe(true)
+    await rm(join(dir, 'items.json'))
+    expect((await check()).ok).toBe(false)
   })
 
   it('扩展词缀和静态表必须匹配本服来源和原有配对', async () => {

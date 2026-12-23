@@ -2119,8 +2119,8 @@ it('只复用当前版本的合格译文，缺失或无效时不回放旧版，�
     local: false,
     text,
   }))
-  const current = await Promise.all(items.map((t) => keys(t.text, 'guide-v17')))
-  const legacy = await Promise.all(items.map((t) => keys(t.text, 'guide-v14')))
+  const current = await Promise.all(items.map((t) => keys(t.text, 'guide-v18')))
+  const legacy = await Promise.all(items.map((t) => keys(t.text, 'guide-v17')))
   const rows = new Map([
     [current[0], '开门。'],
     [current[1], '⟦0⟧'],

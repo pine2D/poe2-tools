@@ -16,7 +16,7 @@ export function L1DemoCaption({ id, children }: { id: string; children: string }
   )
 }
 
-/** 搜索框上方的标签与自绘的 CoE 基底搜索框 */
+/** 搜索框上方的标签与自绘的 CoE 词缀搜索框 */
 export function L1DemoSearch(): ReactElement {
   return (
     <>

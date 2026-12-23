@@ -38,10 +38,12 @@ const dict = (
 ) => ({
   [`data/dict/${locale}/items.json`]: JSON.stringify({
     _meta: { source: '元' },
+    originals: { bases: ['Raw Base'], uniques: ['Raw Unique'] },
     bases: { 'Iron Ring': names.base },
     uniques: { 'Blackheart Ö': names.unique },
   }),
   [`data/dict/${locale}/gems.json`]: JSON.stringify({
+    originals: { b: 'Raw Gem' },
     entries: { a: { en: 'Fireball', text: names.gem } },
   }),
   [`data/dict/${locale}/passives.json`]: JSON.stringify({
@@ -116,7 +118,15 @@ describe('名称与站点文案', () => {
 
   it('zhNames 取六张表的名称字符串；enNames 取两个 locale 的英文名并去重', () => {
     expect(zhNames(io, 'zh-CN')).toEqual(['铁戒指', '黑心', '火球', '心', '锐眼', '游侠', '武器1'])
-    expect(enNames(io).sort()).toEqual(['Blackheart Ö', 'Fireball', 'Heart ó', 'Iron Ring'])
+    expect(enNames(io).sort()).toEqual([
+      'Blackheart Ö',
+      'Fireball',
+      'Heart ó',
+      'Iron Ring',
+      'Raw Base',
+      'Raw Gem',
+      'Raw Unique',
+    ])
   })
 })
 

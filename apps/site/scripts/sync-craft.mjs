@@ -4,7 +4,9 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const skipGray = process.env.DICT_ENABLE_POE2DB === '0'
+const skipGray = [process.env.DICT_ENABLE_GRAY, process.env.DICT_ENABLE_POE2DB].some((v) =>
+  /^(0|false)$/i.test(v ?? ''),
+)
 // 制作目录与许可通知随站发布，运行时不访问第三方数据源。
 const craftSource = resolve(appDir, '..', '..', 'data', 'craft')
 const craftTarget = resolve(appDir, 'public', 'craft-data')

@@ -118,8 +118,8 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
         : searchableCount === 0
           ? '当前词典无可搜词条，可点击重试加载'
           : hasSearchMissing
-            ? `已载入 ${searchableCount.toLocaleString('en-US')} 条站内国服简体词条（部分词典表缺失） · 支持方向键与 Enter 选中`
-            : `已接入 ${searchableCount.toLocaleString('en-US')} 条站内国服简体词条 · 支持方向键与 Enter 选中`
+            ? `已载入 ${searchableCount.toLocaleString('en-US')} 条中英文词条（部分词典表缺失） · 支持方向键与 Enter 选中`
+            : `已接入 ${searchableCount.toLocaleString('en-US')} 条中英文词条 · 支持方向键与 Enter 选中`
 
   return (
     <div className="pt-backdrop portal home-page">
@@ -175,7 +175,7 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
         <section className="home-demo" aria-labelledby="demo-coe-title">
           <header className="home-demo__head">
             <h2 id="demo-coe-title" className="pt-subhead pt-subhead--lg home-demo__title">
-              在 <span className="nw">Craft of Exile</span> 用中文搜装备与术语
+              在 <span className="nw">Craft of Exile</span> 用中文搜词缀
             </h2>
           </header>
           <div className="home-demo__split">
@@ -183,7 +183,7 @@ export function HomePage({ fetchImpl, onNavigateBuild }: HomePageProps = {}): Re
               <p className="home-demo__desc">
                 安装 Chrome 中文助手后，在 <code className="home-code">beta.craftofexile.com</code>{' '}
                 的 PoE2
-                英文界面原地显示国服简体术语。搜索框输入中文或简称，选定后自动回填英文模板，原站照常计算真实概率权重。
+                英文界面原地显示国服简体术语。用中文搜索词缀，选定后自动填入英文模板。基底、传奇和已切割宝石请用英文原名搜索。
               </p>
               <div className="home-demo__acts">
                 <a className="pt-btn pt-btn--gold" href="/extension/">

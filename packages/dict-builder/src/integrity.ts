@@ -115,52 +115,52 @@ export async function checkIntegrity(
     rows.map(({ name, url, sha256, fetchedAt }) => [name, url, sha256, fetchedAt])
   compare('stats', [stats, audit.stats, provenance(statSources)])
 
-  // 允许显式关闭全部灰区表。任何残留来源、计数或审计均表示快照不完整。
-  if (!gems && !items && !passives) {
-    if (
-      sources.length !== 2 ||
-      ['passives', 'gems', 'bases', 'uniques'].some((key) => counts[key] !== 0) ||
-      audit.gems !== null ||
-      audit.items !== null ||
-      audit.passives !== null
-    )
-      throw Error('灰区词典缺失或仍有来源、计数或审计记录')
+  // 这两张表只有英文身份。即使误更新了摘要，也不能将未经核准的译名带回产物。
+  const names = sources.filter((s) => !s.name.startsWith('passive-') && !s.name.endsWith('-stats'))
+  compare('nameSources', provenance(names))
+  if (
+    !gems ||
+    gems._meta.gameVersion !== gameVersion ||
+    gems._meta.tier !== 'primary' ||
+    gems._meta.count !== 0 ||
+    counts.gems !== 0 ||
+    Object.keys(gems.entries).length ||
+    !gems.originals ||
+    !audit.gems?.originals ||
+    Object.keys(gems.originals).length !== audit.gems.originals
+  )
+    throw Error('gems 必须保留完整英文索引，禁止写入未核准的译名')
+  if (
+    !items ||
+    items._meta.gameVersion !== gameVersion ||
+    items._meta.tier !== 'primary' ||
+    items._meta.count !== 0 ||
+    counts.bases !== 0 ||
+    counts.uniques !== 0 ||
+    Object.keys(items.bases).length ||
+    Object.keys(items.uniques).length ||
+    !audit.items?.bases ||
+    !audit.items.uniques ||
+    items.originals?.bases.length !== audit.items.bases ||
+    items.originals.uniques.length !== audit.items.uniques
+  )
+    throw Error('items 必须保留完整英文索引，禁止写入未核准的译名')
+  compare('gems', [gems, audit.gems])
+  compare('items', [items, audit.items])
+
+  const trees = sources.filter((s) => s.name.startsWith('passive-'))
+  if (!passives) {
+    if (trees.length || counts.passives !== 0 || audit.passives !== null)
+      throw Error('天赋表缺失或仍有来源、计数或审计记录')
   } else {
-    if (!gems || !items || !passives) throw Error('gems、items 和 passives 必须同时存在')
     const expected = await readPassives(sourcesDir, locale, gameVersion)
     if (
       !isDeepStrictEqual(passives, expected.dict) ||
       !isDeepStrictEqual(audit.passives, expected.audit) ||
       counts.passives !== expected.audit.joined ||
-      !isDeepStrictEqual(
-        sources.filter((s) => s.name.startsWith('passive-')),
-        expected.sources,
-      )
+      !isDeepStrictEqual(trees, expected.sources)
     )
       throw Error('天赋标题、英文索引或来源与核准快照不符')
-    const names = sources.filter(
-      (s) => !s.name.startsWith('passive-') && !s.name.endsWith('-stats'),
-    )
-    compare('nameSources', provenance(names))
-    const bases = Object.keys(items.bases).length
-    const uniques = Object.keys(items.uniques).length
-    if (
-      gems._meta.gameVersion !== gameVersion ||
-      gems._meta.tier !== 'gray' ||
-      gems._meta.count !== Object.keys(gems.entries).length ||
-      counts.gems !== gems._meta.count ||
-      items._meta.gameVersion !== gameVersion ||
-      items._meta.tier !== 'gray' ||
-      items._meta.count !== bases + uniques ||
-      counts.bases !== bases ||
-      counts.uniques !== uniques ||
-      audit.items?.bases.joined !== bases ||
-      audit.items.uniques.joined !== uniques ||
-      audit.gems?.joined !== counts.gems
-    )
-      throw Error('gems 或 items 版本、来源、审计或实际条数不符')
-    compare('gems', [gems, audit.gems])
-    compare('items', [items, audit.items])
   }
   if (changes.length)
     throw Error(

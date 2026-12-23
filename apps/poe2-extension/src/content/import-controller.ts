@@ -1,5 +1,5 @@
 import type { Term } from '@poe2-tools/l10n-core'
-import { type PreparedImport, prepareImport } from '../adapters/coe-beta/import'
+import { type ItemOriginals, type PreparedImport, prepareImport } from '../adapters/coe-beta/import'
 import { FULL_DISCLAIMER, SHORT_PROVENANCE } from '../provenance'
 import { adoptL1, createGem } from './l1'
 import { revealTextareaSelection } from './textarea-selection'
@@ -101,7 +101,7 @@ function checklist(issues: PreparedImport['issues']): { line: number | null; tex
   ]
 }
 
-export function attachImport(doc: Document, terms: readonly Term[]) {
+export function attachImport(doc: Document, terms: readonly Term[], originals?: ItemOriginals) {
   let target: HTMLTextAreaElement | null = null
   let host: HTMLElement | null = null
   let dialogStyle: HTMLStyleElement | null = null
@@ -247,7 +247,7 @@ export function attachImport(doc: Document, terms: readonly Term[]) {
         }
         return
       }
-      const converted = prepareImport(input.value, terms)
+      const converted = prepareImport(input.value, terms, originals)
       setStep(converted.ready ? 1 : 0)
       const { lines, warnings, comparisonOnly } = converted
       // 仅供对照：issues[0] 是对照原因，已作结论副句，不在待核对里重复

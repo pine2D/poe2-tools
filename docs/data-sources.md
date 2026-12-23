@@ -10,7 +10,8 @@
 | --- | --- | --- |
 | 天赋 · `dict:fetch-passives`、`dict:build` | 下列 GGG 固定导出及本服主树 `name`，成表 gray | 构筑按 ID。攻略无 ID 时同名节点必须全部有唯一一致的译名 |
 | 词缀 · `dict:build`、`dict:stats` | [国际服](https://www.pathofexile.com/api/trade2/data/stats)、[国服](https://poe.game.qq.com/api/trade2/data/stats)、[台服](https://pathofexile.tw/api/trade2/data/stats) 的交易站原句，primary | 构筑、装备和攻略。组、类型与 ID 一致且两侧原句各自唯一才收录。重复变体不按顺序匹配 |
-| 宝石、基底、传奇 · `dict:build` | 交易站物品清单、RePoE 英文宝石身份和 PoE2DB 双语列表，成表 gray | 见下文。第三方链接用于对象配对，官方同组存在性检查无法独立证明配对，未核实的新增候选留英文 |
+| 已切割宝石 · `dict:build` | [RePoE 英文 skill_gems](https://github.com/repoe-fork/poe2/blob/master/data/skill_gems.json)，仅沿用[既有英文身份范围](data-sources-history.md#primary)，primary | 只取 ID 和英文全名，按 ID 预览、按名称保护原文。无中文配对 |
+| 装备基底、传奇 · `dict:build` | [国际服交易站物品](https://www.pathofexile.com/api/trade2/data/items) 的 `type` 和传奇 `name`，primary | 两类英文索引分开保存。仅基底可用于识别装备基底行。无中文配对 |
 | 通货、符文等 · `dict:static` | 三服交易站 `/api/trade2/data/static` 的 `group.id + entry.id` 和 `text`，primary | CoE 与攻略。图片冲突或缺项不补名 |
 | 职业、升华、槽位、占位顺序 | `_overrides`，manual | 仅英文身份、关系和数值顺序。无游戏中文补表 |
 | 攻略术语、简称、CoE 操作 | `data/l10n`，manual | 游戏名称核对本服静态名称。社区解释与界面文案不能作为正式译名。`dict:guide` 采集的第三方任务、人物、关键词仅为历史候选 |
@@ -20,7 +21,8 @@
 
 词典更新只收录本服、同版、同一对象同一字段的原文。缺项、冲突、跨服和占位项保留英文，不能借同名节点或相反效果补译。历史示例和第三方快照只作查证线索。
 
-- 三服交易站公开静态清单 [国际服](https://www.pathofexile.com/api/trade2/data/items)、[国服](https://poe.game.qq.com/api/trade2/data/items)、[台服](https://pathofexile.tw/api/trade2/data/items) 均属 primary，沿用交易站静态端点的构建期缓存、来源哈希与游戏文本版权边界。三服清单没有可用的共同排序保证，不能按数组下标配对。物品与宝石用原有 PoE2DB（gray）相同链接标识对齐双语全名，再要求两侧交易站的相同分组和字段均有逐字原文。传奇名额外核对对应基底。不同来源冲突时放弃收录。出处等级不代表再分发许可。
+- 三服交易站公开静态清单 [国际服](https://www.pathofexile.com/api/trade2/data/items)、[国服](https://poe.game.qq.com/api/trade2/data/items)、[台服](https://pathofexile.tw/api/trade2/data/items) 均属 primary，沿用交易站静态端点的构建期缓存、来源哈希与游戏文本版权边界。三服清单缺少通用对象 ID，分组条数和顺序也不同。两侧各自存在同名原文、传奇基底相同、英文同名或 PoE2DB 列表链接一致，都无法证明同一对象的两种原文。正式构建已撤回这一批配对，停止读取 PoE2DB 列表和两服中文物品响应。旧表和旧样本不作为后续配对依据。
+- 1.0 双服各保留 1,350 个宝石 ID、1,772 个英文基底名和 524 个英文传奇名。RePoE 的 `base_item.id` 须与记录键一致，仅保留有效 `display_name`，不使用其他语言文件或客户端资源。英文物品清单只从装备分组取基底，传奇名只收 `flags.unique` 标记的对象。三类配对均为零。交易站静态表按独立 ID 匹配的 42 条分级未切割宝石名称不受影响。
 - 天赋只依据下方登记的主树标题。交易站配置词缀只能证明整句，无法证明独立标题。
 - 未取得本服同字段原文的内容不进入正式输出和模型术语表。用户界面、攻略作者的正文和社区表达与游戏词条分开处理。
 - CoE 操作和说明仍用界面文案。装备导入只解析装备文本自身的字段，不能用界面词条反查类别或面板属性。旧版独有的材料名、跨字段抽取的菜单标签和词缀名、手写材料句和概率变体停止打包。攻略仅在两服分别核对正式名称，手工维护的别名和攻略行话不能作为游戏译名。升华、职业和槽位表只提供英文身份。配装盘的核心槽短标签用于网站操作。
@@ -29,7 +31,7 @@
 
 ## 1.0 来源与静态名称核对（2026-12-23）
 
-`data/dict/_sources/integrity.json` 分服记录构筑词缀、宝石、物品和扩展词缀、静态名称的核对摘要。首次记录前，从缓存重建两服正式表并核对来源、计数及审计，扩展词缀另行回放。摘要用于发现后续变化，不能证明原有宝石、基底或传奇的每组中英文属于同一对象。交易站物品清单缺少跨服通用 ID，即使两侧名称都存在，对调同组译名仍可能通过名称集合检查。换版时须[逐项复核变动](dictionary-update.md#复核词典变动)。
+`data/dict/_sources/integrity.json` 分服记录构筑词缀、宝石、物品和扩展词缀、静态名称的核对摘要。首次记录前，从缓存重建两服正式表并核对来源、计数及审计，扩展词缀另行回放。摘要用于发现后续变化。宝石、基底和传奇现仅校验英文身份、来源、审计和译名表为空。后续如有可用证据，先按本服同版本、同对象、同字段逐项登记和核验收录条件，再调整准入检查。换版时须[逐项复核变动](dictionary-update.md#复核词典变动)。
 
 重新采集交易站静态名称的[国际服](https://www.pathofexile.com/api/trade2/data/static)、[国服](https://poe.game.qq.com/api/trade2/data/static)和[台服](https://pathofexile.tw/api/trade2/data/static)响应。下列三项在 `Forgemarks` 组的 ID 与图片均能对应，按各服 `text` 原文收录。国服从 644 条增至 647 条，台服 647 条名称不变。
 
@@ -55,7 +57,7 @@
 - 以 [GGG 技能树导出](https://github.com/grindinggear/poe2-skilltree-export/tree/1.0.0) 的固定标签和 Git blob 校验 `raw.githubusercontent.com/grindinggear/poe2-skilltree-export/<标签>/data.json`。只取 Default 主树有英文标题的节点，以数字编号、字符串 ID、英文全名核对[英文官网](https://pathofexile2.com/game/passive-skill-tree)的[页面数据](https://pathofexile2.com/internal-api/content/game-passive-skill-tree)。不合入主树外节点与替换天赋。
 - 国服取[腾讯 WeGame 游戏助手](https://www.wegame.com.cn/helper/poe2/#/rank)页面引用的 `wegame.gtimg.com/.../helper/poe2/assets/` 天赋模块，静态读取导出的 `nodes`。台服取[二代官网天赋树](https://pathofexile2.tw/game/passive-skill-tree)的[页面数据](https://pathofexile2.tw/internal-api/content/game-passive-skill-tree)。两服独立按编号及 ID 核对 `name`，仅展开链接显示文字及去掉首尾空白。未标明客户端补丁，未做游戏内验收。
 
-两服按 gray 管理，随现有灰区开关停用。[WeGame 协议第 8.2、9 条](https://www.wegame.com.cn/contract/) 和[台服条款第 7、8 条](https://pathofexile.tw/legal/terms-of-use-and-privacy-policy) 有复制、提取和分发限制。未确认再分发许可，收录不表示获得授权。游戏文本不适用本项目 MIT 许可。网页、脚本和原始下载包不入库。
+两服主树按 gray 管理，受 `DICT_ENABLE_GRAY=0` 控制。关闭 PoE2DB 不影响主树。[WeGame 协议第 8.2、9 条](https://www.wegame.com.cn/contract/) 和[台服条款第 7、8 条](https://pathofexile.tw/legal/terms-of-use-and-privacy-policy) 有复制、提取和分发限制。未确认再分发许可，收录不表示获得授权。游戏文本不适用本项目 MIT 许可。网页、脚本和原始下载包不入库。
 
 正式快照位于 `data/dict/_sources/`。节点索引覆盖完整基线，含保留英文的节点。来源文件、原始响应和生成表分层核对。更新入口与核对范围见[换版手册](dictionary-update.md)。
 

@@ -3,6 +3,13 @@
 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 版本号对应仓库整体（根 `package.json`），`apps/site` 与之同步；`build-core` / `dict-builder` / `ui-theme` / `l10n-core` 是私有内部包，不单独计版本；扩展 `apps/poe2-extension` 独立计版本，更新日志见 `apps/poe2-extension/CHANGELOG.md`。
 
+## [0.15.5] - 2026-12-23
+
+### Fixed
+
+- 构筑预览和导出保留已切割宝石、装备基底和传奇物品的英文名，避免把同名物品的译名用错。天赋和词缀仍按对应服务器的词典显示。
+- 首页可用英文搜索这些名称。检视装备时，请用英文基底名，词缀可保留中文。
+
 ## [0.15.4] - 2026-12-22
 
 ### Fixed

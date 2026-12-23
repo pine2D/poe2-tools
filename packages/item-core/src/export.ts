@@ -12,7 +12,11 @@ import { getStatResolver, type Resolution, resolveBase, type StatTemplate } from
 import type { ItemDocument, ItemMod, ItemStat, SourceLine } from './types'
 
 export interface ItemDictionary {
-  items?: { bases: Record<string, string>; uniques: Record<string, string> }
+  items?: {
+    bases: Record<string, string>
+    uniques: Record<string, string>
+    originals?: { bases: readonly string[]; uniques: readonly string[] }
+  }
   stats?: { entries: readonly StatTemplate[] }
   /** 独立语种的输入名称，不改变原词典的显示译名。 */
   inputNames?: {
@@ -197,6 +201,7 @@ export function inspectItem(
       item.rarity,
       dictionary.items?.bases ?? {},
       dictionary.inputNames?.bases,
+      dictionary.items?.originals?.bases,
     ),
     selections[item.nameLines.at(-1)?.line ?? -1],
   )
@@ -333,6 +338,7 @@ export function inspectItem(
           'normal',
           dictionary.items?.uniques ?? {},
           dictionary.inputNames?.uniques,
+          dictionary.items?.originals?.uniques,
         ).english
       : null
   const names = item.nameLines.map((line, index) => {

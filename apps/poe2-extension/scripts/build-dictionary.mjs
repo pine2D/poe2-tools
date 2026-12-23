@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { grayEnabled } from './gray.mjs'
 import { isStatPlaceholder, statTerm, validateStatSource } from './stat-source.mjs'
 import { staticNames } from './static-names.mjs'
 
@@ -11,6 +12,7 @@ export async function buildDictionary(
   { allowGray = true, includeTaiwan = false } = {},
 ) {
   const terms = []
+  let originals
   const sources = []
   async function read(relative) {
     const bytes = await readFile(path.join(root, relative))
@@ -47,6 +49,7 @@ export async function buildDictionary(
       ...(kind === 'stats' ? { snapshots: meta.sources } : {}),
     })
     if (kind === 'items') {
+      if (!inputOnly) originals = entry.data.originals
       for (const [field, domain] of [
         ['bases', 'base'],
         ['uniques', 'unique'],
@@ -126,7 +129,7 @@ export async function buildDictionary(
     }
     await addItems('zh-TW')
   }
-  const result = { schemaVersion: 1, locale: 'zh-CN', terms, sources, allowGray }
+  const result = { schemaVersion: 1, locale: 'zh-CN', terms, originals, sources, allowGray }
   await mkdir(path.dirname(output), { recursive: true })
   await writeFile(output, `${JSON.stringify(result)}\n`)
   return result
@@ -136,7 +139,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const result = await buildDictionary(
     root,
     path.join(root, 'apps/poe2-extension/dist/assets/dictionary.json'),
-    { allowGray: !process.argv.includes('--no-gray') },
+    { allowGray: grayEnabled() },
   )
   console.log(`扩展词典：${result.terms.length} 条，${result.sources.length} 项来源`)
 }

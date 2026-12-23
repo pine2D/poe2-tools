@@ -108,7 +108,7 @@ it.each(['zh-CN', 'zh-TW'] as const)('%s 真实构筑预览和导出保留缺译
     name: 'Example',
     ascendancy: 'Sorceress3',
     passives: ['strength16', 'area_of_effect1', 'AscendancyMonk1Small4', 'duelist22'],
-    skills: ['SkillGemAnchorDrop'],
+    skills: ['SkillGemAnchorDrop', 'SkillGemFireball'],
     inventory_slots: [{ inventory_id: 'Charm1', additional_text: '1. 20% increased Charges' }],
   }
   const model = describeBuild(example, index)
@@ -119,6 +119,7 @@ it.each(['zh-CN', 'zh-TW'] as const)('%s 真实构筑预览和导出保留缺译
   )
   expect(model.passives[3]?.en).toBe('Damage while Buried Blade in Presence')
   expect(model.skills[0]).toMatchObject({ en: 'Anchor Drop', text: null })
+  expect(model.skills[1]).toMatchObject({ en: 'Fireball', text: null })
   expect(model.slots[0]?.label).toBe('Charm')
   expect(model.ascendancy?.text).toBe('Disciple of Varashta')
   expect(translateBuild(example, index).build).toEqual(example)
@@ -127,11 +128,28 @@ it.each(['zh-CN', 'zh-TW'] as const)('%s 真实构筑预览和导出保留缺译
       Object.values(raw[name].entries).every((v) => typeof v === 'string' && !/[一-龥]/.test(v)),
     ).toBe(true)
   const meta = table(`${dir}meta.json`)
-  for (const lang of ['en', locale]) {
-    const source = meta.sources.find((s: { name: string }) => s.name === `trade2-${lang}-items`)
-    expect(source.url).toMatch(/\/api\/trade2\/data\/items$/)
-    expect(source.sha256).toMatch(/^[0-9a-f]{64}$/)
+  const itemSources = meta.sources.filter((s: { name: string }) => s.name.endsWith('-items'))
+  expect(itemSources).toMatchObject([
+    {
+      name: 'trade2-en-items',
+      url: expect.stringMatching(/\/api\/trade2\/data\/items$/),
+      sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+    },
+  ])
+  expect(raw.items.bases).toEqual({})
+  expect(raw.items.uniques).toEqual({})
+  expect(raw.gems.entries).toEqual({})
+  const original = {
+    name: 'Example',
+    inventory_slots: [
+      {
+        inventory_id: 'Ring1',
+        unique_name: 'Windripper',
+        additional_text: 'Sapphire Ring\nWindripper\nFireball',
+      },
+    ],
   }
+  expect(translateBuild(original, index).build).toEqual(original)
 })
 
 it('同一台服 ID 有两种官方原句时，构筑备注保留英文', () => {

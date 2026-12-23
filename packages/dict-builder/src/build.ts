@@ -1,16 +1,9 @@
-// dict:build 编排：抓取（经缓存）→ 各适配器 → 审计 → 覆盖率与回归门禁 → 写 data/dict/<locale>/。
-// 灰区链路（已核准主树、poe2db 列表、repoe 宝石表）任一环节失败：该 locale 本次整体不写入（primary 表也不写），
-// 不删除已入库产物；只有显式关闭 poe2db 才删除旧的三张灰区表。trade2 与手工表失败才中止整个构建。
+// 仅天赋读取已核准的灰区快照。英文索引独立生成，不从第三方列表配对译名。
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { auditDictBundle, type DictBundle, type Locale } from '@poe2-tools/build-core'
 import { buildGemsDict, parseRepoeSkillGems } from './adapters/gems'
-import {
-  buildItemsDict,
-  confirmedListings,
-  parseTrade2Items,
-  type Trade2ItemNames,
-} from './adapters/items'
+import { buildItemsDict, parseTrade2Items } from './adapters/items'
 import {
   parseOverrideTable,
   parseStatOrder,
@@ -18,22 +11,9 @@ import {
   toNamesTable,
 } from './adapters/manualTables'
 import { readPassives } from './adapters/passives'
-import { type ListKind, type ListParse, mergeLists, parseListPage } from './adapters/poe2dbList'
 import { buildStatsDict, parseTrade2Stats } from './adapters/trade2Stats'
-import { type Fetched, type FetchLike, type FetchOptions, fetchCached } from './cache'
-import {
-  POE2DB_BASE_LISTS,
-  POE2DB_EN_LANG,
-  POE2DB_GEM_LIST,
-  POE2DB_LANG,
-  POE2DB_UNIQUE_LIST,
-  type Poe2dbLang,
-  poe2dbListUrl,
-  REPOE_SKILL_GEMS_URL,
-  TRADE2_HOSTS,
-  trade2Url,
-  USER_AGENT,
-} from './config'
+import { type FetchLike, type FetchOptions, fetchCached } from './cache'
+import { REPOE_SKILL_GEMS_URL, TRADE2_HOSTS, trade2Url, USER_AGENT } from './config'
 import {
   type CoverageSets,
   type FixtureSet,
@@ -54,9 +34,7 @@ export interface BuildOptions {
   locales: readonly Locale[]
   offline: boolean
   allowRegression: boolean
-  poe2db: boolean
-  // poe2db 页面请求的最小间隔（毫秒）；测试注入 0
-  poe2dbIntervalMs: number
+  allowGray: boolean
   today: string
   now: string
   cacheDir: string
@@ -71,33 +49,8 @@ export interface BuildOptions {
 export interface BuildResult {
   ok: boolean
   regressions: Record<string, string[]>
-  // 灰区链路失败而整体未写入的 locale
+  // 天赋快照失败而整体未写入的 locale
   skipped: Locale[]
-}
-
-type Warn = (message: string) => void
-
-// 一种语言的三张列表页（与 adapters/items 的 NameLists 不是同一类型）
-interface LocaleLists {
-  gems: ListParse
-  uniques: ListParse
-  bases: ListParse
-}
-
-// 灰区链路的公共输入：repoe 宝石表、trade2 en 物品名、poe2db 英文列表页（us）
-interface GrayContext {
-  gems: ReturnType<typeof parseRepoeSkillGems>
-  tradeItems: unknown
-  itemNames: Trade2ItemNames
-  enLists: LocaleLists
-  sources: SourceRecord[]
-}
-
-interface GrayOutcome {
-  passives: Awaited<ReturnType<typeof readPassives>>
-  gems: ReturnType<typeof buildGemsDict>
-  items: ReturnType<typeof buildItemsDict>
-  sources: SourceRecord[]
 }
 
 function firstLeagueText(raw: unknown): string | null {
@@ -114,151 +67,6 @@ function percent(rate: number | null): string {
   return rate === null ? '—' : `${(rate * 100).toFixed(1)}%`
 }
 
-async function fetchList(
-  lang: Poe2dbLang,
-  slug: string,
-  kind: ListKind,
-  fetchOptions: FetchOptions,
-  intervalMs: number,
-): Promise<{ parse: ListParse; fetched: Fetched }> {
-  const fetched = await fetchCached(`poe2db-list-${lang}-${slug}`, poe2dbListUrl(lang, slug), {
-    ...fetchOptions,
-    ext: 'html',
-    minIntervalMs: intervalMs,
-  })
-  const parse = parseListPage(fetched.body, kind)
-  // 站点对不存在的页面也返回 200（软 404），只能以"没有任何条目"判定；缓存文件需手动删除后重抓
-  if (parse.names.size === 0)
-    throw new Error(`poe2db 列表页没有条目（可能是软 404）：${fetched.meta.url}`)
-  return { parse, fetched }
-}
-
-// 一种语言的全部列表页：Gem + Unique_item + 31 个分类页（分类页合并为一张表）
-async function fetchLists(
-  lang: Poe2dbLang,
-  fetchOptions: FetchOptions,
-  intervalMs: number,
-): Promise<{ lists: LocaleLists; sources: SourceRecord[] }> {
-  const sources: SourceRecord[] = []
-  const gems = await fetchList(lang, POE2DB_GEM_LIST, 'gem', fetchOptions, intervalMs)
-  sources.push(sourceRecord(`poe2db-list-${lang}-${POE2DB_GEM_LIST}`, gems.fetched))
-  const uniques = await fetchList(lang, POE2DB_UNIQUE_LIST, 'unique', fetchOptions, intervalMs)
-  sources.push(sourceRecord(`poe2db-list-${lang}-${POE2DB_UNIQUE_LIST}`, uniques.fetched))
-  const pages: ListParse[] = []
-  for (const slug of POE2DB_BASE_LISTS) {
-    const page = await fetchList(lang, slug, 'base', fetchOptions, intervalMs)
-    pages.push(page.parse)
-    sources.push(sourceRecord(`poe2db-list-${lang}-${slug}`, page.fetched))
-  }
-  return { lists: { gems: gems.parse, uniques: uniques.parse, bases: mergeLists(pages) }, sources }
-}
-
-function listConflicts(lists: LocaleLists): string[] {
-  return [...lists.gems.conflicts, ...lists.uniques.conflicts, ...lists.bases.conflicts]
-}
-
-// 灰区公共准备：任一环节失败 → 返回 null（所有 locale 本次都不写）
-async function prepareGray(
-  options: BuildOptions,
-  fetchOptions: FetchOptions,
-  warn: Warn,
-): Promise<GrayContext | null> {
-  try {
-    const gemsFetched = await fetchCached('repoe-skill-gems', REPOE_SKILL_GEMS_URL, fetchOptions)
-    // trade2 en items 是 items 词典的英文规范名来源（primary），但只服务灰区表：随 poe2db 开关一起抓
-    const itemsFetched = await fetchCached(
-      'trade2-en-items',
-      trade2Url('en', 'items'),
-      fetchOptions,
-    )
-    const tradeItems = JSON.parse(itemsFetched.body)
-    const en = await fetchLists(POE2DB_EN_LANG, fetchOptions, options.poe2dbIntervalMs)
-    const conflicts = listConflicts(en.lists)
-    if (conflicts.length > 0)
-      warn(`poe2db us 列表页同一 slug 出现不同文本：${conflicts.join('、')}`)
-    return {
-      gems: parseRepoeSkillGems(JSON.parse(gemsFetched.body)),
-      tradeItems,
-      itemNames: parseTrade2Items(tradeItems),
-      enLists: en.lists,
-      sources: [
-        sourceRecord('repoe-skill-gems', gemsFetched),
-        sourceRecord('trade2-en-items', itemsFetched),
-        ...en.sources,
-      ],
-    }
-  } catch (error) {
-    warn(`灰区链路准备失败（${errorMessage(error)}）`)
-    return null
-  }
-}
-
-// 主树只从正式快照生成，宝石和物品另读列表。任一失败都保留该服旧产物并令构建失败。
-async function buildGray(
-  locale: Locale,
-  gray: GrayContext,
-  gameVersion: string,
-  fetchOptions: FetchOptions,
-  options: BuildOptions,
-  warn: Warn,
-): Promise<GrayOutcome | null> {
-  try {
-    const passives = await readPassives(options.sourcesDir, locale, gameVersion)
-    const localized = await fetchCached(
-      `trade2-${locale}-items`,
-      trade2Url(locale, 'items'),
-      fetchOptions,
-    )
-    const confirmed = confirmedListings(gray.tradeItems, JSON.parse(localized.body))
-    const target = await fetchLists(POE2DB_LANG[locale], fetchOptions, options.poe2dbIntervalMs)
-    const conflicts = listConflicts(target.lists)
-    if (conflicts.length > 0)
-      warn(`poe2db ${POE2DB_LANG[locale]} 列表页同一 slug 出现不同文本：${conflicts.join('、')}`)
-    const fetchedAt = target.sources[0]?.fetchedAt
-    if (!fetchedAt) throw Error('缺少本服列表来源记录')
-    // 冲突不依赖遇到的先后顺序。
-    for (const tables of [gray.enLists, target.lists])
-      for (const list of Object.values(tables) as ListParse[])
-        for (const slug of list.conflicts) list.names.delete(slug)
-    const gems = buildGemsDict({
-      confirmed: confirmed.gem,
-      gems: gray.gems.gems,
-      noBaseItem: gray.gems.noBaseItem,
-      en: gray.enLists.gems.names,
-      target: target.lists.gems.names,
-      meta: {
-        source: `repoe-fork/poe2 + poe2db.tw + trade2 en /items + trade2 ${locale} /items`,
-        gameVersion,
-        fetchedAt,
-      },
-    })
-    const items = buildItemsDict({
-      confirmed,
-      names: gray.itemNames,
-      bases: { en: gray.enLists.bases.names, target: target.lists.bases.names },
-      uniques: { en: gray.enLists.uniques.names, target: target.lists.uniques.names },
-      meta: {
-        source: `trade2 ${TRADE2_HOSTS.en} + poe2db.tw + trade2 ${locale} /items`,
-        gameVersion,
-        fetchedAt,
-      },
-    })
-    return {
-      passives,
-      gems,
-      items,
-      sources: [
-        sourceRecord(`trade2-${locale}-items`, localized),
-        ...passives.sources,
-        ...target.sources,
-      ],
-    }
-  } catch (error) {
-    warn(`灰区链路失败（${errorMessage(error)}）`)
-    return null
-  }
-}
-
 export async function runBuild(options: BuildOptions): Promise<BuildResult> {
   const fetchOptions: FetchOptions = {
     cacheDir: options.cacheDir,
@@ -267,15 +75,11 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     ua: USER_AGENT,
     ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
   }
-  const globalWarnings: string[] = []
-  const warnGlobal: Warn = (message) => {
-    options.log(`警告：${message}`)
-    globalWarnings.push(message)
-  }
+  const warnings: string[] = []
   const versions = parseVersions(await readJson(join(options.overridesDir, 'versions.json')))
+  if (!versions.en) throw Error('缺少英文身份版本')
   for (const locale of options.locales)
-    if (!versions.en || versions.en !== versions[locale])
-      throw Error(`拒绝合并不同版本的词典 ${locale}`)
+    if (versions.en !== versions[locale]) throw Error(`拒绝合并不同版本的词典 ${locale}`)
 
   const orderOverrides = parseStatOrder(
     await readJson(join(options.overridesDir, 'stat-order.json')),
@@ -296,18 +100,27 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
   }
   const enFetched = await fetchCached('trade2-en-stats', trade2Url('en', 'stats'), fetchOptions)
   const enStats = parseTrade2Stats(JSON.parse(enFetched.body))
-  const gray = options.poe2db ? await prepareGray(options, fetchOptions, warnGlobal) : null
+  const gemsSource = await fetchCached('repoe-skill-gems', REPOE_SKILL_GEMS_URL, fetchOptions)
+  const itemsSource = await fetchCached('trade2-en-items', trade2Url('en', 'items'), fetchOptions)
+  const gems = buildGemsDict({
+    ...parseRepoeSkillGems(JSON.parse(gemsSource.body)),
+    meta: {
+      source: 'repoe-fork/poe2 skill_gems (en)',
+      gameVersion: versions.en,
+      fetchedAt: gemsSource.meta.fetchedAt,
+    },
+  })
+  const items = buildItemsDict(parseTrade2Items(JSON.parse(itemsSource.body)), {
+    source: 'trade2 en /items',
+    gameVersion: versions.en,
+    fetchedAt: itemsSource.meta.fetchedAt,
+  })
 
   const regressions: Record<string, string[]> = {}
   const skipped: Locale[] = []
   for (const locale of options.locales) {
     const gameVersion = versions[locale]
     if (gameVersion === undefined) throw new Error(`versions.json 缺少 ${locale}`)
-    const warnings = [...globalWarnings]
-    const warn: Warn = (message) => {
-      options.log(`警告：${locale} ${message}`)
-      warnings.push(message)
-    }
     const sources: SourceRecord[] = [sourceRecord('trade2-en-stats', enFetched)]
 
     const targetFetched = await fetchCached(
@@ -343,25 +156,29 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     const bundle: DictBundle = {
       locale,
       stats: stats.dict,
+      gems: gems.dict,
+      items: items.dict,
       ascendancies: toNamesTable(tables.ascendancies, '_overrides/ascendancies.json', gameVersion),
       classes: toNamesTable(tables.classes, '_overrides/classes.json', gameVersion),
       inventories: toNamesTable(tables.inventories, '_overrides/inventories.json', gameVersion),
     }
-    const grayOutcome =
-      gray === null ? null : await buildGray(locale, gray, gameVersion, fetchOptions, options, warn)
-    if (gray !== null && grayOutcome !== null) {
-      bundle.passives = grayOutcome.passives.dict
-      bundle.gems = grayOutcome.gems.dict
-      bundle.items = grayOutcome.items.dict
-      sources.push(...gray.sources, ...grayOutcome.sources)
-    }
-    // 灰区总开关开启但本次链路失败：不产出半成品，本次整体不更新该 locale 的词典（primary 表也不写）
-    if (options.poe2db && grayOutcome === null) {
-      warn('灰区链路失败，本次不更新该 locale 的词典（用 --no-poe2db 可只产出 primary 表）')
-      // 该 locale 写不了自己的 meta.json：把失败记进全局告警，让之后仍能写盘的 locale 带上
-      globalWarnings.push(`${locale} 灰区链路失败，本次未更新`)
-      skipped.push(locale)
-      continue
+    sources.push(
+      sourceRecord('repoe-skill-gems', gemsSource),
+      sourceRecord('trade2-en-items', itemsSource),
+    )
+    let passives: Awaited<ReturnType<typeof readPassives>> | undefined
+    if (options.allowGray) {
+      try {
+        passives = await readPassives(options.sourcesDir, locale, gameVersion)
+        bundle.passives = passives.dict
+        sources.push(...passives.sources)
+      } catch (error) {
+        const message = `${locale} 天赋快照无法核对，本次未更新（${errorMessage(error)}）`
+        options.log(message)
+        warnings.push(message)
+        skipped.push(locale)
+        continue
+      }
     }
 
     const problems = auditDictBundle(bundle)
@@ -380,14 +197,10 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     await writeJson(join(localeDir, 'ascendancies.json'), bundle.ascendancies)
     await writeJson(join(localeDir, 'classes.json'), bundle.classes)
     await writeJson(join(localeDir, 'inventories.json'), bundle.inventories)
-    if (grayOutcome === null) {
-      for (const table of ['passives', 'gems', 'items'])
-        await rm(join(localeDir, `${table}.json`), { force: true })
-    } else {
-      await writeJson(join(localeDir, 'passives.json'), grayOutcome.passives.dict)
-      await writeJson(join(localeDir, 'gems.json'), grayOutcome.gems.dict)
-      await writeJson(join(localeDir, 'items.json'), grayOutcome.items.dict)
-    }
+    if (passives) await writeJson(join(localeDir, 'passives.json'), passives.dict)
+    else await rm(join(localeDir, 'passives.json'), { force: true })
+    await writeJson(join(localeDir, 'gems.json'), gems.dict)
+    await writeJson(join(localeDir, 'items.json'), items.dict)
     const { multiPlaceholderIds, literalNumberIds, ...statsAudit } = stats.audit
     await writeJson(join(localeDir, '_review', 'multi-placeholder.json'), {
       locale,
@@ -409,19 +222,19 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
       sources,
       counts: {
         stats: stats.dict.entries.length,
-        passives: grayOutcome?.passives.dict._meta.count ?? 0,
-        gems: grayOutcome?.gems.dict._meta.count ?? 0,
-        bases: grayOutcome === null ? 0 : Object.keys(grayOutcome.items.dict.bases).length,
-        uniques: grayOutcome === null ? 0 : Object.keys(grayOutcome.items.dict.uniques).length,
+        passives: passives?.dict._meta.count ?? 0,
+        gems: gems.dict._meta.count,
+        bases: Object.keys(items.dict.bases).length,
+        uniques: Object.keys(items.dict.uniques).length,
         ascendancies: bundle.ascendancies?._meta.count ?? 0,
         classes: bundle.classes?._meta.count ?? 0,
         inventories: bundle.inventories?._meta.count ?? 0,
       },
       audit: {
         stats: statsAudit,
-        passives: grayOutcome?.passives.audit ?? null,
-        gems: grayOutcome?.gems.audit ?? null,
-        items: grayOutcome?.items.audit ?? null,
+        passives: passives?.audit ?? null,
+        gems: gems.audit,
+        items: items.audit,
         problems: summarizeProblems(problems),
       },
       coverage,
@@ -429,7 +242,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildResult> {
     }
     await writeJson(join(localeDir, 'meta.json'), meta)
     options.log(
-      `${locale}：词缀 ${meta.counts.stats} 条，天赋 ${meta.counts.passives} 条，宝石 ${meta.counts.gems} 条，基底 ${meta.counts.bases} / 传奇 ${meta.counts.uniques} 条，审计问题 ${problems.length}，覆盖率 synthetic ${percent(coverage.synthetic?.rate ?? null)} / local ${percent(coverage.local?.rate ?? null)}，名称行命中 ${(coverage.synthetic?.namesTranslated ?? 0) + (coverage.local?.namesTranslated ?? 0)}`,
+      `${locale}：词缀 ${meta.counts.stats} 条，天赋 ${meta.counts.passives} 条，英文索引含 ${gems.audit.originals} 个宝石 ID、${items.audit.bases} 个基底名和 ${items.audit.uniques} 个传奇名，宝石、基底、传奇的译名分别为 ${meta.counts.gems}、${meta.counts.bases}、${meta.counts.uniques} 条，审计问题 ${problems.length}，覆盖率 synthetic ${percent(coverage.synthetic?.rate ?? null)} / local ${percent(coverage.local?.rate ?? null)}，名称行命中 ${(coverage.synthetic?.namesTranslated ?? 0) + (coverage.local?.namesTranslated ?? 0)}`,
     )
   }
   return {

@@ -1,5 +1,6 @@
 import { createGameLexicon, type Term } from '@poe2-tools/l10n-core'
 import { pageStatus } from '../adapters/coe-beta/context'
+import type { ItemOriginals } from '../adapters/coe-beta/import'
 import { defaults, platform } from '../platform'
 import { type Display, PAGE_STATE_TYPE, type PageStateReply } from '../protocol'
 import { attachAttributeLayer } from './attribute-layer'
@@ -47,7 +48,12 @@ async function start() {
   step = 'dictionary'
   const response = await fetch(platform.resource('assets/dictionary.json'))
   if (!response.ok) throw new Error('无法加载扩展词典')
-  const data = (await response.json()) as { schemaVersion: number; locale: string; terms: Term[] }
+  const data = (await response.json()) as {
+    schemaVersion: number
+    locale: string
+    terms: Term[]
+    originals?: ItemOriginals
+  }
   if (data.schemaVersion !== 1 || data.locale !== 'zh-CN') throw new Error('扩展词典版本不兼容')
   step = 'other'
   let locale = await platform.locale()
@@ -100,7 +106,7 @@ async function start() {
         // 英文显示只卸载原站样式，装备转换面板仍使用自己的标题字体。
         tools.push(holdSerifFont(document))
         tools.push(attachSearch(document, lexicon))
-        tools.push(attachImport(document, terms))
+        tools.push(attachImport(document, terms, data.originals))
       }
     } catch (error) {
       detach()

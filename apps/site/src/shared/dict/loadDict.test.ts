@@ -25,7 +25,7 @@ describe('loadDict', () => {
     expect(result.dict.missing).toEqual([])
   })
 
-  it('灰区表 404 只降级并记录', async () => {
+  it('可选名称表 404 只降级并记录', async () => {
     const result = await loadDict(
       'zh-CN',
       '/',

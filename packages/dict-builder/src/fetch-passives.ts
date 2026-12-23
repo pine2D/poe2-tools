@@ -29,10 +29,10 @@ import {
 import { type FetchOptions, fetchCached } from './cache'
 import {
   CACHE_DIR,
+  grayEnabled,
   LOCALES,
   OVERRIDES_DIR,
   POE2DB_MIN_INTERVAL_MS,
-  poe2dbEnabled,
   SOURCES_DIR,
   USER_AGENT,
 } from './config'
@@ -141,7 +141,7 @@ async function main() {
       accept: { type: 'string' },
     },
   })
-  if (!poe2dbEnabled()) throw Error('灰区来源已关闭，未采集天赋')
+  if (!grayEnabled()) throw Error('灰区来源已关闭，未采集天赋')
   if (values.accept !== undefined && !values.offline)
     throw Error('确认天赋快照须用 --offline 重放已核对的响应')
   const versions = parseVersions(await readJson(join(OVERRIDES_DIR, 'versions.json')))

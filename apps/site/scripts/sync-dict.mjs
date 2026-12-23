@@ -16,9 +16,8 @@ const FILES = [
   'classes.json',
   'inventories.json',
 ]
-// 与 dict-builder 同名的灰区总开关：DICT_ENABLE_POE2DB=0 时三张灰区表不随站发布，站点自动降级
-const GRAY = new Set(['items.json', 'gems.json', 'passives.json'])
-const skipGray = process.env.DICT_ENABLE_POE2DB === '0'
+// 英文索引不依赖灰区来源；仅关闭 PoE2DB 不影响独立主树。
+const skipGray = /^(0|false)$/i.test(process.env.DICT_ENABLE_GRAY ?? '')
 
 await rm(target, { recursive: true, force: true })
 let copied = 0
@@ -27,7 +26,7 @@ for (const locale of LOCALES) {
   await mkdir(join(target, locale), { recursive: true })
   for (const file of FILES) {
     if (!present.has(file)) continue
-    if (skipGray && GRAY.has(file)) {
+    if (skipGray && file === 'passives.json') {
       console.log(`已跳过灰区表：${locale}/${file}`)
       continue
     }

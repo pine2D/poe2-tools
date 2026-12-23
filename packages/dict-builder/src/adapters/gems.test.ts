@@ -2,13 +2,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { buildGemsDict, parseRepoeSkillGems } from './gems'
-import { parseListPage } from './poe2dbList'
 
 const fixtures = fileURLToPath(new URL('../../fixtures/', import.meta.url))
 const read = (file: string): string => readFileSync(`${fixtures}${file}`, 'utf8')
 const repoe = parseRepoeSkillGems(JSON.parse(read('repoe-skill-gems-mini.json')))
-const en = parseListPage(read('poe2db-list-gem-us.html'), 'gem').names
-const cn = parseListPage(read('poe2db-list-gem-cn.html'), 'gem').names
 const meta = { source: 'test', gameVersion: '0.5', fetchedAt: '2026-09-07T00:00:00Z' }
 
 describe('parseRepoeSkillGems', () => {
@@ -26,58 +23,19 @@ describe('parseRepoeSkillGems', () => {
   })
 })
 
-describe('buildGemsDict', () => {
-  it('即使阶数吻合，没有对应服官方记录也只保留英文', () => {
-    const { dict, audit } = buildGemsDict({
-      ...repoe,
-      en,
-      target: cn,
-      meta,
-      confirmed: () => false,
-    })
-    expect(dict.entries).toEqual({})
-    expect(dict.originals?.SkillGemFlameblast).toBe('Flameblast')
-    expect(audit.joined).toBe(0)
+it('同名 ID 分别保留原名，跳过占位符，拒绝键冲突', () => {
+  const { dict, audit } = buildGemsDict({ ...repoe, meta })
+  expect(dict.entries).toEqual({})
+  expect(dict.originals).toMatchObject({
+    SkillGemAscendancyUnleash: 'Unleash',
+    SupportGemUnleash: 'Unleash',
   })
-
-  it('宝石两边阶数不同则显示原名，同阶无空格仍可用', () => {
-    const entry = (text: string) =>
-      buildGemsDict({
-        confirmed: () => true,
-        gems: [{ gameId: 'Metadata/Items/Gem/SupportGemPower', name: 'Power III' }],
-        noBaseItem: 0,
-        en: new Map([['Power_III', 'Power III']]),
-        target: new Map([['Power_III', text]]),
-        meta,
-      }).dict
-    expect(entry('力量 II').originals?.SupportGemPower).toBe('Power III')
-    expect(entry('力量III').entries.SupportGemPower?.text).toBe('力量III')
-  })
-
-  const { dict, audit } = buildGemsDict({ confirmed: () => true, ...repoe, en, target: cn, meta })
-
-  it('键为 gameId 末段；重名宝石共享译名；占位名跳过；us 页英文名不等或目标页缺失不输出', () => {
-    expect(dict.entries).toEqual({
-      SkillGemFlameblast: { en: 'Flameblast', text: '烈焰爆破' },
-      SupportGemConsideredCasting: { en: 'Considered Casting', text: '审慎施法' },
-      SupportGemMorrigansInsight: { en: "Mórrigan's Insight", text: '莫丽根的洞察' },
-      SupportGemUnleash: { en: 'Unleash', text: '释出' },
-      SkillGemAscendancyUnleash: { en: 'Unleash', text: '释出' },
-    })
-    expect(dict._meta).toEqual({ ...meta, tier: 'gray', count: 5 })
-  })
-
-  it('审计计数', () => {
-    expect(audit).toEqual({
-      candidates: 8,
-      joined: 5,
-      missingInEn: 1,
-      enMismatch: ['Renamed_Gem: Renamed Gem ≠ Renamed Gem Two'],
-      missingInTarget: 1,
-      sameAsEn: 0,
-      repoeGems: 11,
-      noBaseItem: 1,
-      skippedPlaceholder: 3,
-    })
-  })
+  expect(dict.originals).not.toHaveProperty('SkillGemDntAxeChop')
+  expect(audit).toEqual({ repoeGems: 11, noBaseItem: 1, skippedPlaceholder: 3, originals: 8 })
+  expect(() => buildGemsDict({ ...repoe, meta, gems: [...repoe.gems, ...repoe.gems] })).toThrow(
+    '重复宝石',
+  )
+  expect(() =>
+    parseRepoeSkillGems({ X: { base_item: { id: 'Y', display_name: 'Name' } } }),
+  ).toThrow('base_item.id')
 })

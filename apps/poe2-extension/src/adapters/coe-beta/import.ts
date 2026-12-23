@@ -30,7 +30,9 @@ export interface PreparedImport {
   comparisonOnly: boolean
 }
 
-export function itemDictionary(terms: readonly Term[]): ItemDictionary {
+export type ItemOriginals = NonNullable<ItemDictionary['items']>['originals']
+
+export function itemDictionary(terms: readonly Term[], originals?: ItemOriginals): ItemDictionary {
   // 原始 stat ID 可对应 Area/Map 等多个模板；语法身份唯一，选择结果保留来源 ID。
   const lexicon = createGameLexicon(
     terms
@@ -55,7 +57,7 @@ export function itemDictionary(terms: readonly Term[]): ItemDictionary {
     return result
   }
   return {
-    items: { bases: names('base'), uniques: names('unique') },
+    items: { bases: names('base'), uniques: names('unique'), ...(originals ? { originals } : {}) },
     inputNames: { bases: inputNames('base'), uniques: inputNames('unique') },
     mixedInput: true,
     resolveStat(text) {
@@ -108,7 +110,11 @@ function unparsedIssue(
   }
 }
 
-export function prepareImport(original: string, terms: readonly Term[]): PreparedImport {
+export function prepareImport(
+  original: string,
+  terms: readonly Term[],
+  originals?: ItemOriginals,
+): PreparedImport {
   const normalized = original.replace(/^(物品类别|稀有度)\s*：/gm, '$1:')
   const parsed = parseItem(normalized)
   if (!parsed.ok) {
@@ -126,7 +132,7 @@ export function prepareImport(original: string, terms: readonly Term[]): Prepare
     }
   }
   const item = parsed.item
-  const inspection = inspectItem(item, itemDictionary(terms))
+  const inspection = inspectItem(item, itemDictionary(terms, originals))
   const issues: PreparedImport['issues'] = []
   const seenIssues = new Set<string>()
   const add = (
@@ -154,7 +160,7 @@ export function prepareImport(original: string, terms: readonly Term[]): Prepare
     add(
       inspection.base.candidates.length
         ? '基底存在多个英文候选，暂不选择。'
-        : '词典暂未收录此基底译名，原文已保留。',
+        : '未能确认基底，已保留原文。请核对后填入英文基底名。',
       null,
       inspection.base.candidates.length ? 'ambiguous' : 'unsupported',
     )

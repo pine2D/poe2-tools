@@ -197,7 +197,7 @@ describe('首页粘贴严格分流（DESIGN §6.1）', () => {
 })
 
 describe('内置样本与真实词典、三态通货规则引擎', () => {
-  it('默认稀有双弦弓：真实词典全部命中、正确计算总秒伤/双值均伤条、预兆可规避想保词缀', () => {
+  it('默认稀有弓：真实词典全部命中、正确计算总秒伤/双值均伤条、预兆可规避想保词缀', () => {
     const bow = ALTAR_PRESETS.find((p) => p.id === 'bow')
     expect(bow).toBeDefined()
     const res = inspectAltarItem(bow?.text ?? '', realDict)
@@ -240,7 +240,7 @@ describe('内置样本与真实词典、三态通货规则引擎', () => {
     expect(fracture.ruleText).not.toMatch(/%/)
   })
 
-  it('魔法水晶法器样本通过 23 种普通法器 CoE 保真验收，直接解锁 verified-ready', () => {
+  it('魔法法器样本通过 23 种普通法器 CoE 保真验收，直接解锁 verified-ready', () => {
     const focus = ALTAR_PRESETS.find((p) => p.id === 'focus')
     const res = inspectAltarItem(focus?.text ?? '', realDict)
     expect(res.ok).toBe(true)
@@ -286,7 +286,7 @@ describe('内置样本与真实词典、三态通货规则引擎', () => {
       '物品类别: 戒指',
       '稀有度: 稀有',
       '镜影之环',
-      '蓝玉戒指',
+      'Sapphire Ring',
       '--------',
       '物品等级: 80',
       '--------',
@@ -306,7 +306,7 @@ describe('内置样本与真实词典、三态通货规则引擎', () => {
       '物品类别: 戒指',
       '稀有度: 稀有',
       '三词之环',
-      '蓝玉戒指',
+      'Sapphire Ring',
       '--------',
       '物品等级: 80',
       '--------',
@@ -410,7 +410,7 @@ describe('内置样本与真实词典、三态通货规则引擎', () => {
     const focusWithExtra = [
       '物品类别: 法器',
       '稀有度: 魔法',
-      '水晶法器',
+      'Crystal Focus',
       '--------',
       '物品等级: 78',
       '--------',
@@ -627,8 +627,8 @@ describe('内置样本与真实词典、三态通货规则引擎', () => {
     expect(ringRes.ok).toBe(true)
     if (ringRes.ok) {
       expect(ringRes.view.classDisplay).toBe('戒指')
-      expect(ringRes.view.baseZh).toBe('蓝玉戒指')
-      expect(ringRes.view.baseDisplay).toBe('蓝玉戒指')
+      expect(ringRes.view.baseZh).toBeNull()
+      expect(ringRes.view.baseDisplay).toBe('Sapphire Ring')
       expect(ringRes.view.prefixes[0]?.stats[0]?.chinese).toBe('+31(30-39) 生命上限')
     }
   })
@@ -1130,7 +1130,7 @@ describe('内置样本与真实词典、三态通货规则引擎', () => {
   })
 
   it('B3：一键预兆推荐严格校验目标侧存在未破裂词缀，对侧为空或全破裂时绝不错误推荐', () => {
-    // 1. 默认双弦弓锁住火焰点伤前缀：后缀有 2 条未破裂词缀，推荐右旋消抹预兆且切换后必为安全保底
+    // 1. 默认Dualstring Bow锁住火焰点伤前缀：后缀有 2 条未破裂词缀，推荐右旋消抹预兆且切换后必为安全保底
     const bowRes = inspectAltarItem(ALTAR_PRESETS[0]?.text ?? '', realDict)
     expect(bowRes.ok).toBe(true)
     if (bowRes.ok) {
@@ -1157,7 +1157,7 @@ describe('内置样本与真实词典、三态通货规则引擎', () => {
       '物品类别: 弓',
       '稀有度: 稀有',
       '烬羽之弦',
-      '双弦弓',
+      'Dualstring Bow',
       '--------',
       '物品等级: 82',
       '--------',

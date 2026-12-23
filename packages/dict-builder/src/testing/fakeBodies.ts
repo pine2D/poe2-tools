@@ -1,27 +1,11 @@
-// 测试用：按 URL 提供迷你响应体（build.test 与 check.test 共用）。zhStats 可替换以模拟数据变化。
-import {
-  POE2DB_BASE_LISTS,
-  POE2DB_GEM_LIST,
-  POE2DB_UNIQUE_LIST,
-  poe2dbListUrl,
-  REPOE_SKILL_GEMS_URL,
-  trade2Url,
-} from '../config'
+import { REPOE_SKILL_GEMS_URL, trade2Url } from '../config'
 
 export function fixtureBodies(
   read: (file: string) => string,
   zhStats: string,
 ): Map<string, string> {
-  const items = JSON.stringify({
-    result: [
-      { id: 'armour', entries: ['隐秘之冠', '军官手甲', '符文隐秘之冠'].map((type) => ({ type })) },
-      { id: 'gem', entries: [{ type: '烈焰爆破' }] },
-    ],
-  })
-  const bodies = new Map<string, string>([
+  return new Map<string, string>([
     [trade2Url('en', 'stats'), read('trade2-stats-en.json')],
-    [trade2Url('zh-CN', 'items'), items],
-    [trade2Url('zh-TW', 'items'), items],
     [trade2Url('en', 'items'), read('trade2-items-en-mini.json')],
     [trade2Url('zh-CN', 'stats'), zhStats],
     [trade2Url('zh-TW', 'stats'), zhStats],
@@ -29,13 +13,4 @@ export function fixtureBodies(
     [trade2Url('zh-TW', 'leagues'), '{"result":[]}'],
     [REPOE_SKILL_GEMS_URL, read('repoe-skill-gems-mini.json')],
   ])
-  // tw 复用 cn 迷你页，各分类共用同一份基底迷你页
-  for (const lang of ['us', 'cn', 'tw'] as const) {
-    const suffix = lang === 'us' ? 'us' : 'cn'
-    bodies.set(poe2dbListUrl(lang, POE2DB_GEM_LIST), read(`poe2db-list-gem-${suffix}.html`))
-    bodies.set(poe2dbListUrl(lang, POE2DB_UNIQUE_LIST), read(`poe2db-list-unique-${suffix}.html`))
-    for (const slug of POE2DB_BASE_LISTS)
-      bodies.set(poe2dbListUrl(lang, slug), read(`poe2db-list-base-${suffix}.html`))
-  }
-  return bodies
 }

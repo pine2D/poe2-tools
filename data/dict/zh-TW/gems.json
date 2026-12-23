@@ -1,4033 +1,21 @@
 {
   "_meta": {
-    "source": "repoe-fork/poe2 + poe2db.tw + trade2 en /items + trade2 zh-TW /items",
+    "source": "repoe-fork/poe2 skill_gems (en)",
     "gameVersion": "1.0",
-    "fetchedAt": "2026-12-21T14:10:58.944Z",
-    "tier": "gray",
-    "count": 1004
+    "fetchedAt": "2026-12-21T14:08:51.150Z",
+    "tier": "primary",
+    "count": 0
   },
-  "entries": {
-    "SkillGemAlchemistsBoon": {
-      "en": "Alchemist's Boon",
-      "text": "煉金師恩惠"
-    },
-    "SkillGemAncestralCry": {
-      "en": "Ancestral Cry",
-      "text": "先祖戰吼"
-    },
-    "SkillGemArcaneParry": {
-      "en": "Arcane Parry",
-      "text": "祕法招架"
-    },
-    "SkillGemArchmage": {
-      "en": "Archmage",
-      "text": "大法師"
-    },
-    "SkillGemArmourPiercingRounds": {
-      "en": "Armour Piercing Rounds",
-      "text": "穿甲彈藥"
-    },
-    "SkillGemAscendancyLeylines": {
-      "en": "Leylines",
-      "text": "地脈"
-    },
-    "SkillGemAscendancyRemnantsOfKalguur": {
-      "en": "Remnants of Kalguur",
-      "text": "卡爾葛之痕"
-    },
-    "SkillGemAscendancyUnleash": {
-      "en": "Unleash",
-      "text": "釋放"
-    },
-    "SkillGemAttrition": {
-      "en": "Attrition",
-      "text": "損耗"
-    },
-    "SkillGemBarkskin": {
-      "en": "Barkskin",
-      "text": "木質外膚"
-    },
-    "SkillGemBearFuryOfTheMountain": {
-      "en": "Fury of the Mountain",
-      "text": "山嶺之怒"
-    },
-    "SkillGemBerserk": {
-      "en": "Berserk",
-      "text": "狂戰"
-    },
-    "SkillGemBlink": {
-      "en": "Blink",
-      "text": "閃現"
-    },
-    "SkillGemBloodhoundsMark": {
-      "en": "Bloodhound's Mark",
-      "text": "鮮血獵犬印記"
-    },
-    "SkillGemBoneCage": {
-      "en": "Bone Cage",
-      "text": "骨牢"
-    },
-    "SkillGemBonestorm": {
-      "en": "Bonestorm",
-      "text": "骸骨風暴"
-    },
-    "SkillGemChargeInfusion": {
-      "en": "Charge Regulation",
-      "text": "充能調節"
-    },
-    "SkillGemClusterGrenade": {
-      "en": "Cluster Grenade",
-      "text": "集束擲彈"
-    },
-    "SkillGemColdSnap": {
-      "en": "Snap",
-      "text": "迸裂"
-    },
-    "SkillGemCombatFrenzy": {
-      "en": "Combat Frenzy",
-      "text": "戰鬥狂怒"
-    },
-    "SkillGemConvalescence": {
-      "en": "Convalescence",
-      "text": "恢復期"
-    },
-    "SkillGemCullTheWeak": {
-      "en": "Cull The Weak",
-      "text": "撲殺弱者"
-    },
-    "SkillGemCyclone": {
-      "en": "Cyclone",
-      "text": "旋風斬"
-    },
-    "SkillGemDarkEffigy": {
-      "en": "Dark Effigy",
-      "text": "黑暗雕像"
-    },
-    "SkillGemDefianceBanner": {
-      "en": "Defiance Banner",
-      "text": "反抗之旗"
-    },
-    "SkillGemDetonatingArrow": {
-      "en": "Detonating Arrow",
-      "text": "爆破箭矢"
-    },
-    "SkillGemDreadBanner": {
-      "en": "Dread Banner",
-      "text": "恐懼之旗"
-    },
-    "SkillGemElectrocutingArrow": {
-      "en": "Electrocuting Arrow",
-      "text": "電極箭矢"
-    },
-    "SkillGemElementalConflux": {
-      "en": "Elemental Conflux",
-      "text": "元素匯流"
-    },
-    "SkillGemElementalInvocation": {
-      "en": "Elemental Invocation",
-      "text": "元素祈願"
-    },
-    "SkillGemElementalSundering": {
-      "en": "Elemental Sundering",
-      "text": "元素崩裂"
-    },
-    "SkillGemElementalWeakness": {
-      "en": "Elemental Weakness",
-      "text": "元素要害"
-    },
-    "SkillGemEmergencyReload": {
-      "en": "Emergency Reload",
-      "text": "緊急裝填"
-    },
-    "SkillGemEntangle": {
-      "en": "Entangle",
-      "text": "纏繞"
-    },
-    "SkillGemExplosiveGrenade": {
-      "en": "Explosive Grenade",
-      "text": "爆炸擲彈"
-    },
-    "SkillGemExplosiveShot": {
-      "en": "Explosive Shot",
-      "text": "爆炸箭矢"
-    },
-    "SkillGemExplosiveSpear": {
-      "en": "Explosive Spear",
-      "text": "爆炸長矛"
-    },
-    "SkillGemFangsOfFrost": {
-      "en": "Fangs of Frost",
-      "text": "刺骨寒冰"
-    },
-    "SkillGemFeralInvocation": {
-      "en": "Feral Invocation",
-      "text": "野性祈求"
-    },
-    "SkillGemFireball": {
-      "en": "Fireball",
-      "text": "火球"
-    },
-    "SkillGemFlashGrenade": {
-      "en": "Flash Grenade",
-      "text": "閃光擲彈"
-    },
-    "SkillGemForgeHammer": {
-      "en": "Forge Hammer",
-      "text": "鍛造之錘"
-    },
-    "SkillGemFortifyingCry": {
-      "en": "Fortifying Cry",
-      "text": "堅韌之吼"
-    },
-    "SkillGemFragmentationRounds": {
-      "en": "Fragmentation Rounds",
-      "text": "分裂彈藥"
-    },
-    "SkillGemFreezingMark": {
-      "en": "Freezing Mark",
-      "text": "冰凍印記"
-    },
-    "SkillGemFreezingSalvo": {
-      "en": "Freezing Salvo",
-      "text": "凍結齊射"
-    },
-    "SkillGemFrostDarts": {
-      "en": "Frost Darts",
-      "text": "寒霜之鏢"
-    },
-    "SkillGemFrozenLocus": {
-      "en": "Frozen Locus",
-      "text": "寒冰軌跡"
-    },
-    "SkillGemGalvanicShards": {
-      "en": "Shockburst Shards",
-      "text": "震爆碎片"
-    },
-    "SkillGemGasArrow": {
-      "en": "Gas Arrow",
-      "text": "毒氣箭矢"
-    },
-    "SkillGemGasGrenade": {
-      "en": "Gas Grenade",
-      "text": "毒氣擲彈"
-    },
-    "SkillGemGatheringStorm": {
-      "en": "Gathering Storm",
-      "text": "風暴凝聚"
-    },
-    "SkillGemGlacialBolt": {
-      "en": "Glacial Bolt",
-      "text": "冰川弩箭"
-    },
-    "SkillGemGrimFeast": {
-      "en": "Grim Feast",
-      "text": "冷酷之宴"
-    },
-    "SkillGemHailstormRounds": {
-      "en": "Hailstorm Rounds",
-      "text": "冰雹彈藥"
-    },
-    "SkillGemHammerOfTheGods": {
-      "en": "Hammer of the Gods",
-      "text": "眾神之錘"
-    },
-    "SkillGemHandOfChayula": {
-      "en": "Hand of Chayula",
-      "text": "夏烏拉之手"
-    },
-    "SkillGemHeraldOfBlood": {
-      "en": "Herald of Blood",
-      "text": "鮮血之捷"
-    },
-    "SkillGemHeraldOfPlague": {
-      "en": "Herald of Plague",
-      "text": "瘟疫之捷"
-    },
-    "SkillGemHighVelocityRounds": {
-      "en": "High Velocity Rounds",
-      "text": "高速彈藥"
-    },
-    "SkillGemIceShards": {
-      "en": "Ice Shards",
-      "text": "寒冰碎片"
-    },
-    "SkillGemIceShot": {
-      "en": "Ice Shot",
-      "text": "冰霜射擊"
-    },
-    "SkillGemIceTippedArrows": {
-      "en": "Ice-Tipped Arrows",
-      "text": "冰鏃箭矢"
-    },
-    "SkillGemIncendiaryShot": {
-      "en": "Incendiary Shot",
-      "text": "烈焰射擊"
-    },
-    "SkillGemIronWard": {
-      "en": "Iron Ward",
-      "text": "鋼鐵守護"
-    },
-    "SkillGemLightningRod": {
-      "en": "Lightning Rod",
-      "text": "雷霆之杖"
-    },
-    "SkillGemLivingBombPlayer": {
-      "en": "Living Bomb",
-      "text": "活體炸彈"
-    },
-    "SkillGemLunarAssault": {
-      "en": "Lunar Assault",
-      "text": "月光突襲"
-    },
-    "SkillGemMagmaBarrier": {
-      "en": "Magma Barrier",
-      "text": "熔岩屏障"
-    },
-    "SkillGemMagneticSalvo": {
-      "en": "Magnetic Salvo",
-      "text": "電磁齊射"
-    },
-    "SkillGemManaRemnants": {
-      "en": "Mana Remnants",
-      "text": "魔力痕跡"
-    },
-    "SkillGemMantraOfDestruction": {
-      "en": "Mantra of Destruction",
-      "text": "毀滅神咒"
-    },
-    "SkillGemMirageArcher": {
-      "en": "Projected Mirage",
-      "text": "幻影投射"
-    },
-    "SkillGemMoltenBlast": {
-      "en": "Molten Blast",
-      "text": "熔火爆破"
-    },
-    "SkillGemMoltenForge": {
-      "en": "Molten Forge",
-      "text": "炎火熔爐"
-    },
-    "SkillGemMortarCannon": {
-      "en": "Mortar Cannon",
-      "text": "迫擊砲"
-    },
-    "SkillGemOilBarrage": {
-      "en": "Oil Barrage",
-      "text": "黏油轟擊"
-    },
-    "SkillGemOilGrenade": {
-      "en": "Oil Grenade",
-      "text": "燃油擲彈"
-    },
-    "SkillGemOverwhelmingPresence": {
-      "en": "Overwhelming Presence",
-      "text": "壓倒性的存在"
-    },
-    "SkillGemPerfectStrike": {
-      "en": "Perfect Strike",
-      "text": "完美打擊"
-    },
-    "SkillGemPermafrostBolts": {
-      "en": "Permafrost Bolts",
-      "text": "永凍弩箭"
-    },
-    "SkillGemPlasmaBlast": {
-      "en": "Plasma Blast",
-      "text": "電漿強擊矢"
-    },
-    "SkillGemPoisonBurstArrow": {
-      "en": "Poisonburst Arrow",
-      "text": "毒爆箭矢"
-    },
-    "SkillGemPrimalStrikes": {
-      "en": "Primal Strikes",
-      "text": "原始打擊"
-    },
-    "SkillGemProfaneRitual": {
-      "en": "Profane Ritual",
-      "text": "瀆神祭祀"
-    },
-    "SkillGemRagingSpirits": {
-      "en": "Raging Spirits",
-      "text": "憤怒狂靈"
-    },
-    "SkillGemRake": {
-      "en": "Rake",
-      "text": "陰爪"
-    },
-    "SkillGemRapidShot": {
-      "en": "Rapid Shot",
-      "text": "疾射"
-    },
-    "SkillGemRavenousSwarm": {
-      "en": "Ravenous Swarm",
-      "text": "貪婪蟲群"
-    },
-    "SkillGemReapersInvocation": {
-      "en": "Reaper's Invocation",
-      "text": "收割者的祈願"
-    },
-    "SkillGemResonatingShield": {
-      "en": "Resonating Shield",
-      "text": "共鳴之盾"
-    },
-    "SkillGemSacrifice": {
-      "en": "Sacrifice",
-      "text": "獻祭"
-    },
-    "SkillGemScavengedPlating": {
-      "en": "Scavenged Plating",
-      "text": "拾荒者護板"
-    },
-    "SkillGemScrapCollector": {
-      "en": "Scrap Collector",
-      "text": "碎屑回收"
-    },
-    "SkillGemShadowAssault": {
-      "en": "Shadow Assault",
-      "text": "潛影突襲"
-    },
-    "SkillGemShardScavenger": {
-      "en": "Shard Scavenger",
-      "text": "碎片清除者"
-    },
-    "SkillGemShieldWall": {
-      "en": "Shield Wall",
-      "text": "盾牆"
-    },
-    "SkillGemShockburstRounds": {
-      "en": "Galvanic Rounds",
-      "text": "電能彈藥"
-    },
-    "SkillGemShockchainArrow": {
-      "en": "Shockchain Arrow",
-      "text": "電鍊箭矢"
-    },
-    "SkillGemSiegeCascade": {
-      "en": "Siege Cascade",
-      "text": "圍城爆發"
-    },
-    "SkillGemSiphonElements": {
-      "en": "Siphon Elements",
-      "text": "虹吸元素"
-    },
-    "SkillGemSiphoningStrike": {
-      "en": "Siphoning Strike",
-      "text": "虹吸打擊"
-    },
-    "SkillGemSnipe": {
-      "en": "Snipe",
-      "text": "狙擊"
-    },
-    "SkillGemSolarOrb": {
-      "en": "Solar Orb",
-      "text": "日耀球"
-    },
-    "SkillGemSoulOffering": {
-      "en": "Soul Offering",
-      "text": "靈魂獻祭"
-    },
-    "SkillGemSpearOfSolaris": {
-      "en": "Spear of Solaris",
-      "text": "日耀長矛"
-    },
-    "SkillGemStampede": {
-      "en": "Stampede",
-      "text": "踐踏"
-    },
-    "SkillGemStormLance": {
-      "en": "Storm Lance",
-      "text": "風暴之槍"
-    },
-    "SkillGemStormWave": {
-      "en": "Storm Wave",
-      "text": "風暴浪湧"
-    },
-    "SkillGemStormblastBolts": {
-      "en": "Stormblast Bolts",
-      "text": "雷暴彈藥"
-    },
-    "SkillGemStormcallerArrow": {
-      "en": "Stormcaller Arrow",
-      "text": "風暴呼喚箭矢"
-    },
-    "SkillGemTameBeast": {
-      "en": "Tame Beast",
-      "text": "馴獸"
-    },
-    "SkillGemTempestBell": {
-      "en": "Tempest Bell",
-      "text": "風暴之鐘"
-    },
-    "SkillGemThrashingVines": {
-      "en": "Thrashing Vines",
-      "text": "藤蔓痛打"
-    },
-    "SkillGemThunderousLeap": {
-      "en": "Thunderous Leap",
-      "text": "雷霆跳躍"
-    },
-    "SkillGemTimeOfNeed": {
-      "en": "Time of Need",
-      "text": "緊急時刻"
-    },
-    "SkillGemTornadoShot": {
-      "en": "Tornado Shot",
-      "text": "龍捲射擊"
-    },
-    "SkillGemToxicDomain": {
-      "en": "Toxic Domain",
-      "text": "毒素領域"
-    },
-    "SkillGemToxicGrowth": {
-      "en": "Toxic Growth",
-      "text": "毒素植栽"
-    },
-    "SkillGemTrinity": {
-      "en": "Trinity",
-      "text": "三相"
-    },
-    "SkillGemTwister": {
-      "en": "Twister",
-      "text": "旋風"
-    },
-    "SkillGemUnearth": {
-      "en": "Unearth",
-      "text": "屍術矢"
-    },
-    "SkillGemUniqueDuskVigilTriggeredBlazingCluster": {
-      "en": "Ember Fusillade",
-      "text": "餘燼齊射"
-    },
-    "SkillGemUniqueEarthboundTriggeredSpark": {
-      "en": "Spark",
-      "text": "電球"
-    },
-    "SkillGemVaultingImpact": {
-      "en": "Vaulting Impact",
-      "text": "跳躍衝擊"
-    },
-    "SkillGemVineArrow": {
-      "en": "Vine Arrow",
-      "text": "藤蔓箭矢"
-    },
-    "SkillGemVoltaicMark": {
-      "en": "Voltaic Mark",
-      "text": "電流印記"
-    },
-    "SkillGemWarBanner": {
-      "en": "War Banner",
-      "text": "戰爭之旗"
-    },
-    "SkillGemWhirlwindLance": {
-      "en": "Whirlwind Lance",
-      "text": "旋風之槍"
-    },
-    "SkillGemWindDancer": {
-      "en": "Wind Dancer",
-      "text": "風魔舞者"
-    },
-    "SkillGemWindSerpentsFury": {
-      "en": "Wind Serpent's Fury",
-      "text": "勁風蝮蛇之怒"
-    },
-    "SkillGemWingBlast": {
-      "en": "Wing Blast",
-      "text": "翅翼猛襲"
-    },
-    "SkillGemWitheringPresence": {
-      "en": "Withering Presence",
-      "text": "凋零光環"
-    },
-    "SkillGemWolfArcticHowl": {
-      "en": "Arctic Howl",
-      "text": "極地狂嚎"
-    },
-    "SkillGemWolfCrossSlash": {
-      "en": "Cross Slash",
-      "text": "縱橫劈斬"
-    },
-    "SkillGemWolfLunarBlessing": {
-      "en": "Lunar Blessing",
-      "text": "月光賜福"
-    },
-    "SkillGemWyvernDevour": {
-      "en": "Devour",
-      "text": "吞噬"
-    },
-    "SkillGemWyvernFlameBreath": {
-      "en": "Flame Breath",
-      "text": "火焰吐息"
-    },
-    "SupportGemAbidingHex": {
-      "en": "Abiding Hex",
-      "text": "永久咒術"
-    },
-    "SupportGemAblation": {
-      "en": "Sacrificial Offering",
-      "text": "犧牲奉獻"
-    },
-    "SupportGemAcrimony": {
-      "en": "Acrimony",
-      "text": "毒辣"
-    },
-    "SupportGemAdhere": {
-      "en": "Adhesive Grenades I",
-      "text": "黏性擲彈 I"
-    },
-    "SupportGemAdhereTwo": {
-      "en": "Adhesive Grenades II",
-      "text": "黏性擲彈 II"
-    },
-    "SupportGemAdmixture": {
-      "en": "Admixture",
-      "text": "混合劑"
-    },
-    "SupportGemAdvancingStorm": {
-      "en": "Advancing Storm",
-      "text": "推進風暴"
-    },
-    "SupportGemAlignment": {
-      "en": "Alignment I",
-      "text": "聯合 I"
-    },
-    "SupportGemAlignmentThree": {
-      "en": "Alignment III",
-      "text": "聯合 III"
-    },
-    "SupportGemAlignmentTwo": {
-      "en": "Alignment II",
-      "text": "聯合 II"
-    },
-    "SupportGemAmanamusTithe": {
-      "en": "Amanamu's Tithe",
-      "text": "阿姆那姆的稅賦"
-    },
-    "SupportGemAmbrosia": {
-      "en": "Ambrosia I",
-      "text": "仙饌蜜酒 I"
-    },
-    "SupportGemAmbrosiaTwo": {
-      "en": "Ambrosia II",
-      "text": "仙饌蜜酒 II"
-    },
-    "SupportGemAmmoConservation": {
-      "en": "Ammo Conservation I",
-      "text": "彈藥保存 I"
-    },
-    "SupportGemAmmoConservationFour": {
-      "en": "Arjun's Medal",
-      "text": "亞瓊的獎章"
-    },
-    "SupportGemAmmoConservationThree": {
-      "en": "Measured Ammo Conservation",
-      "text": "記量彈藥保存"
-    },
-    "SupportGemAmmoConservationTwo": {
-      "en": "Ammo Conservation II",
-      "text": "彈藥保存 II"
-    },
-    "SupportGemAncestralAid": {
-      "en": "Ancestral Aid",
-      "text": "先祖援助"
-    },
-    "SupportGemAncestralCall": {
-      "en": "Ancestral Call I",
-      "text": "先祖怒嚎 I"
-    },
-    "SupportGemAncestralCallTwo": {
-      "en": "Ancestral Call II",
-      "text": "先祖怒嚎 II"
-    },
-    "SupportGemAncestralUrgency": {
-      "en": "Urgent Totems I",
-      "text": "應急圖騰 I"
-    },
-    "SupportGemAncestralUrgencyThree": {
-      "en": "Urgent Totems III",
-      "text": "應急圖騰 III"
-    },
-    "SupportGemAncestralUrgencyTwo": {
-      "en": "Urgent Totems II",
-      "text": "應急圖騰 II"
-    },
-    "SupportGemArakaalisLust": {
-      "en": "Arakaali's Lust",
-      "text": "艾爾卡莉之慾"
-    },
-    "SupportGemArbitersIgnition": {
-      "en": "Arbiter's Ignition",
-      "text": "仲裁者的燃灼"
-    },
-    "SupportGemArbitersReach": {
-      "en": "Arbiter's Reach",
-      "text": "仲裁者的延伸"
-    },
-    "SupportGemArmourExplosion": {
-      "en": "Armour Explosion",
-      "text": "護甲爆破"
-    },
-    "SupportGemArmourImplosion": {
-      "en": "Armour Implosion",
-      "text": "護甲內爆"
-    },
-    "SupportGemArmsLength": {
-      "en": "Arms Length",
-      "text": "伸手可及"
-    },
-    "SupportGemAstralProjection": {
-      "en": "Astral Projection",
-      "text": "星空投影"
-    },
-    "SupportGemAtzirisAllure": {
-      "en": "Atziri's Allure",
-      "text": "阿茲里的魅惑"
-    },
-    "SupportGemAtzirisCommunion": {
-      "en": "Atziri's Communion",
-      "text": "阿茲里的共融"
-    },
-    "SupportGemAtzirisImpatience": {
-      "en": "Atziri's Impatience",
-      "text": "阿茲里的不耐"
-    },
-    "SupportGemAutoReload": {
-      "en": "Auto Reload",
-      "text": "自動裝填"
-    },
-    "SupportGemBarbs": {
-      "en": "Barbs I",
-      "text": "倒刺 I"
-    },
-    "SupportGemBarbsThree": {
-      "en": "Barbs III",
-      "text": "倒刺 III"
-    },
-    "SupportGemBarbsTwo": {
-      "en": "Barbs II",
-      "text": "倒刺 II"
-    },
-    "SupportGemBattershout": {
-      "en": "Battershout",
-      "text": "猛擊吶喊"
-    },
-    "SupportGemBidding": {
-      "en": "Bidding I",
-      "text": "出價 I"
-    },
-    "SupportGemBiddingThree": {
-      "en": "Master's Will",
-      "text": "主人之令"
-    },
-    "SupportGemBiddingTwo": {
-      "en": "Bidding II",
-      "text": "出價 II"
-    },
-    "SupportGemBlindside": {
-      "en": "Blindside",
-      "text": "偷襲"
-    },
-    "SupportGemBloodintheEyes": {
-      "en": "Hobble",
-      "text": "跛行"
-    },
-    "SupportGemBrambleslam": {
-      "en": "Brambleslam",
-      "text": "荊棘猛擊"
-    },
-    "SupportGemBranchingFissures": {
-      "en": "Branching Fissures I",
-      "text": "分岔裂縫 I"
-    },
-    "SupportGemBranchingFissuresTwo": {
-      "en": "Branching Fissures II",
-      "text": "分岔裂縫 II"
-    },
-    "SupportGemBreachlordsAmalgam": {
-      "en": "Breachlord's Amalgam",
-      "text": "裂痕領主的融合"
-    },
-    "SupportGemBreachlordsRift": {
-      "en": "Breachlord's Rift",
-      "text": "裂痕領主的裂隙"
-    },
-    "SupportGemBreakEndurance": {
-      "en": "Break Endurance",
-      "text": "打破忍耐"
-    },
-    "SupportGemBrink": {
-      "en": "Brink I",
-      "text": "邊緣 I"
-    },
-    "SupportGemBrinkTwo": {
-      "en": "Brink II",
-      "text": "邊緣 II"
-    },
-    "SupportGemBurgeon": {
-      "en": "Burgeon I",
-      "text": "萌發 I"
-    },
-    "SupportGemBurgeonTwo": {
-      "en": "Burgeon II",
-      "text": "萌發 II"
-    },
-    "SupportGemCadence": {
-      "en": "Cadence",
-      "text": "終止"
-    },
-    "SupportGemCaltrops": {
-      "en": "Caltrops",
-      "text": "蒺藜"
-    },
-    "SupportGemCapacitor": {
-      "en": "Energy Capacitor",
-      "text": "儲能"
-    },
-    "SupportGemCatharsis": {
-      "en": "Catharsis",
-      "text": "宣洩"
-    },
-    "SupportGemCathasBrilliance": {
-      "en": "Catha's Brilliance",
-      "text": "凱莎的輝煌"
-    },
-    "SupportGemChaoticFreeze": {
-      "en": "Chaotic Freeze",
-      "text": "混沌冰凍"
-    },
-    "SupportGemChargedShots": {
-      "en": "Charged Shots I",
-      "text": "充能射擊 I"
-    },
-    "SupportGemChargedShotsTwo": {
-      "en": "Charged Shots II",
-      "text": "充能射擊 II"
-    },
-    "SupportGemCharmBounty": {
-      "en": "Charm Bounty",
-      "text": "護符恩惠"
-    },
-    "SupportGemClash": {
-      "en": "Clash",
-      "text": "交鋒"
-    },
-    "SupportGemCombatReload": {
-      "en": "Ratha's Assault",
-      "text": "菈妲的強襲"
-    },
-    "SupportGemCommandment": {
-      "en": "Commandment",
-      "text": "誡命"
-    },
-    "SupportGemCommiserate": {
-      "en": "Commiserate",
-      "text": "憐憫"
-    },
-    "SupportGemConceal": {
-      "en": "Conceal",
-      "text": "隱藏"
-    },
-    "SupportGemConcoct": {
-      "en": "Concoct I",
-      "text": "調製 I"
-    },
-    "SupportGemConcoctTwo": {
-      "en": "Concoct II",
-      "text": "調製 II"
-    },
-    "SupportGemConsideredCasting": {
-      "en": "Considered Casting",
-      "text": "細思施法"
-    },
-    "SupportGemCoolHeaded": {
-      "en": "Cool Headed",
-      "text": "冷靜"
-    },
-    "SupportGemCorpseConservation": {
-      "en": "Corpse Conservation",
-      "text": "屍體保存"
-    },
-    "SupportGemCracklingBarrier": {
-      "en": "Crackling Barrier",
-      "text": "電流屏障"
-    },
-    "SupportGemCrazedMinions": {
-      "en": "Crazed Minions",
-      "text": "發狂召喚物"
-    },
-    "SupportGemCrazedMinionsTwo": {
-      "en": "From the Icy Brink",
-      "text": "死凍邊緣"
-    },
-    "SupportGemCrystallineShards": {
-      "en": "Crystalline Shards",
-      "text": "結晶碎片"
-    },
-    "SupportGemCullingStrike": {
-      "en": "Culling Strike I",
-      "text": "撲殺 I"
-    },
-    "SupportGemCullingStrikeTwo": {
-      "en": "Culling Strike II",
-      "text": "撲殺 II"
-    },
-    "SupportGemCulmination": {
-      "en": "Culmination I",
-      "text": "頂點 I"
-    },
-    "SupportGemCulminationTwo": {
-      "en": "Culmination II",
-      "text": "頂點 II"
-    },
-    "SupportGemCursedGround": {
-      "en": "Cursed Ground",
-      "text": "詛咒地面"
-    },
-    "SupportGemDanseMacabre": {
-      "en": "Danse Macabre",
-      "text": "骷髏之舞"
-    },
-    "SupportGemDaressosPassion": {
-      "en": "Daresso's Passion",
-      "text": "德瑞索的熱情"
-    },
-    "SupportGemDarktonguesReproach": {
-      "en": "Darktongue's Reproach",
-      "text": "禁忌祭者的再現"
-    },
-    "SupportGemDauntless": {
-      "en": "Dauntless",
-      "text": "無畏"
-    },
-    "SupportGemDazingCry": {
-      "en": "Dazing Cry",
-      "text": "目眩戰吼"
-    },
-    "SupportGemDazzle": {
-      "en": "Dazzle",
-      "text": "目眩"
-    },
-    "SupportGemDeadlyResolve": {
-      "en": "Deadly Resolve",
-      "text": "致死決意"
-    },
-    "SupportGemDeatheater": {
-      "en": "Deatheater",
-      "text": "噬亡者"
-    },
-    "SupportGemDeathmarch": {
-      "en": "Deathmarch",
-      "text": "死亡行進"
-    },
-    "SupportGemDecayingHex": {
-      "en": "Decaying Hex",
-      "text": "腐朽咒術"
-    },
-    "SupportGemDefy": {
-      "en": "Defy I",
-      "text": "違抗 I"
-    },
-    "SupportGemDefyTwo": {
-      "en": "Defy II",
-      "text": "違抗 II"
-    },
-    "SupportGemDelayedGratification": {
-      "en": "Delayed Gratification",
-      "text": "延遲滿足感"
-    },
-    "SupportGemDelayedReaction": {
-      "en": "Delayed Reaction",
-      "text": "延遲反應"
-    },
-    "SupportGemDeliberation": {
-      "en": "Deliberation",
-      "text": "審慎"
-    },
-    "SupportGemDerange": {
-      "en": "Derange",
-      "text": "精神錯亂"
-    },
-    "SupportGemDesperation": {
-      "en": "Desperation",
-      "text": "絕望"
-    },
-    "SupportGemDiallasDesire": {
-      "en": "Dialla's Desire",
-      "text": "達拉的渴望"
-    },
-    "SupportGemDireStrike": {
-      "en": "Direstrike I",
-      "text": "極惡打擊 I"
-    },
-    "SupportGemDireStrikeTwo": {
-      "en": "Direstrike II",
-      "text": "極惡打擊 II"
-    },
-    "SupportGemDissipate": {
-      "en": "Harmonic Remnants I",
-      "text": "和諧痕跡 I"
-    },
-    "SupportGemDissipateTwo": {
-      "en": "Harmonic Remnants II",
-      "text": "和諧痕跡 II"
-    },
-    "SupportGemDoedresUndoing": {
-      "en": "Doedre's Undoing",
-      "text": "德瑞的毀滅"
-    },
-    "SupportGemDomain": {
-      "en": "Persistent Ground I",
-      "text": "持續地面 I"
-    },
-    "SupportGemDomainThree": {
-      "en": "Persistent Ground III",
-      "text": "持續地面 III"
-    },
-    "SupportGemDomainTwo": {
-      "en": "Persistent Ground II",
-      "text": "持續地面 II"
-    },
-    "SupportGemDoubleBarrel": {
-      "en": "Double Barrel I",
-      "text": "雙管 I"
-    },
-    "SupportGemDoubleBarrelThree": {
-      "en": "Double Barrel III",
-      "text": "雙管 III"
-    },
-    "SupportGemDoubleBarrelTwo": {
-      "en": "Double Barrel II",
-      "text": "雙管 II"
-    },
-    "SupportGemDurability": {
-      "en": "Durability I",
-      "text": "耐久 I"
-    },
-    "SupportGemEmbitter": {
-      "en": "Embitter",
-      "text": "激怒"
-    },
-    "SupportGemEnduringImpact": {
-      "en": "Enduring Impact I",
-      "text": "堅忍衝擊 I"
-    },
-    "SupportGemEnduringImpactTwo": {
-      "en": "Enduring Impact II",
-      "text": "堅忍衝擊 II"
-    },
-    "SupportGemEnergyRetention": {
-      "en": "Energy Retention",
-      "text": "能量保留"
-    },
-    "SupportGemEnormity": {
-      "en": "Hulking Minions",
-      "text": "巨大召喚物"
-    },
-    "SupportGemEshsProwess": {
-      "en": "Esh's Prowess",
-      "text": "艾許的威能"
-    },
-    "SupportGemEshsRadiance": {
-      "en": "Esh's Radiance",
-      "text": "艾許的光芒"
-    },
-    "SupportGemExcise": {
-      "en": "Excise",
-      "text": "切除"
-    },
-    "SupportGemExcoriate": {
-      "en": "Excoriate",
-      "text": "痛斥"
-    },
-    "SupportGemExecrate": {
-      "en": "Execrate",
-      "text": "咒怨"
-    },
-    "SupportGemExpanse": {
-      "en": "Expanse",
-      "text": "廣闊區域"
-    },
-    "SupportGemExpedite": {
-      "en": "Short Fuse I",
-      "text": "易怒 I"
-    },
-    "SupportGemExpediteTwo": {
-      "en": "Short Fuse II",
-      "text": "易怒 II"
-    },
-    "SupportGemExtraction": {
-      "en": "Extraction",
-      "text": "提取"
-    },
-    "SupportGemFerocity": {
-      "en": "Ferocity",
-      "text": "狂暴"
-    },
-    "SupportGemFigurehead": {
-      "en": "Selfless Remnants",
-      "text": "無私痕跡"
-    },
-    "SupportGemFirstBlood": {
-      "en": "First Blood",
-      "text": "浴血鬥士"
-    },
-    "SupportGemFlow": {
-      "en": "Flow",
-      "text": "流動"
-    },
-    "SupportGemFluke": {
-      "en": "Fluke",
-      "text": "僥倖"
-    },
-    "SupportGemFlukeTwo": {
-      "en": "Ixchel's Torment",
-      "text": "薩雷許的折磨"
-    },
-    "SupportGemFocusedCurse": {
-      "en": "Focused Curse",
-      "text": "專注詛咒"
-    },
-    "SupportGemFreezefork": {
-      "en": "Sin's Lament",
-      "text": "罪的哀嘆"
-    },
-    "SupportGemFreshClip": {
-      "en": "Fresh Clip",
-      "text": "全新彈匣"
-    },
-    "SupportGemFreshClipTwo": {
-      "en": "Rapid Clip",
-      "text": "迅敏彈匣"
-    },
-    "SupportGemFrozenSpite": {
-      "en": "Frozen Spite",
-      "text": "凍結怨恨"
-    },
-    "SupportGemGambleshot": {
-      "en": "Gambleshot",
-      "text": "博弈射擊"
-    },
-    "SupportGemGarukhansResolve": {
-      "en": "Garukhan's Resolve",
-      "text": "卡洛翰的決心"
-    },
-    "SupportGemGlacier": {
-      "en": "Glacier",
-      "text": "冰河"
-    },
-    "SupportGemGreatwood": {
-      "en": "Cirel's Cultivation",
-      "text": "西瑞爾的耕植"
-    },
-    "SupportGemGreatwoodTwo": {
-      "en": "Greatwood II",
-      "text": "大森林 II"
-    },
-    "SupportGemGuatelitzi": {
-      "en": "Guatelitzi's Ablation",
-      "text": "瓜特利斯的消融"
-    },
-    "SupportGemHaemocrystals": {
-      "en": "Haemocrystals",
-      "text": "血晶"
-    },
-    "SupportGemHardyTotems": {
-      "en": "Hardy Totems I",
-      "text": "堅韌圖騰 I"
-    },
-    "SupportGemHardyTotemsThree": {
-      "en": "Tawhoa's Tending",
-      "text": "塔赫亞的照顧"
-    },
-    "SupportGemHardyTotemsTwo": {
-      "en": "Hardy Totems II",
-      "text": "堅韌圖騰 II"
-    },
-    "SupportGemHayoxisFulmination": {
-      "en": "Hayoxi's Fulmination",
-      "text": "荷霖蔡的轟鳴"
-    },
-    "SupportGemHeft": {
-      "en": "Heft",
-      "text": "分量"
-    },
-    "SupportGemHelbrymsHide": {
-      "en": "Helbrym's Hide",
-      "text": "海爾賓姆的躲藏"
-    },
-    "SupportGemHerDeclaration": {
-      "en": "Her Declaration",
-      "text": "她的宣告"
-    },
-    "SupportGemHinder": {
-      "en": "Hinder",
-      "text": "阻礙"
-    },
-    "SupportGemHitAndRun": {
-      "en": "Hit and Run",
-      "text": "打帶跑"
-    },
-    "SupportGemHolyDescent": {
-      "en": "Holy Descent",
-      "text": "神聖降臨"
-    },
-    "SupportGemIcicle": {
-      "en": "Icicle",
-      "text": "冰柱"
-    },
-    "SupportGemImpale": {
-      "en": "Impale",
-      "text": "穿刺"
-    },
-    "SupportGemImpetus": {
-      "en": "Boundless Energy I",
-      "text": "無盡能量 I"
-    },
-    "SupportGemImpetusTwo": {
-      "en": "Boundless Energy II",
-      "text": "無盡能量 II"
-    },
-    "SupportGemIncision": {
-      "en": "Incision",
-      "text": "切割"
-    },
-    "SupportGemInhibitor": {
-      "en": "Charge Inhibitor",
-      "text": "能量抑制"
-    },
-    "SupportGemInnervate": {
-      "en": "Innervate",
-      "text": "亢奮"
-    },
-    "SupportGemIntenseAgony": {
-      "en": "Intense Agony",
-      "text": "劇烈苦痛"
-    },
-    "SupportGemInterlude": {
-      "en": "Remnant Potency",
-      "text": "痕跡強度"
-    },
-    "SupportGemInterludeTwo": {
-      "en": "Remnant Resonance",
-      "text": "痕跡迴響"
-    },
-    "SupportGemIronwood": {
-      "en": "Reinforced Totems I",
-      "text": "強化圖騰 I"
-    },
-    "SupportGemIronwoodTwo": {
-      "en": "Reinforced Totems II",
-      "text": "強化圖騰 II"
-    },
-    "SupportGemKalisasCrescendo": {
-      "en": "Kalisa's Crescendo",
-      "text": "卡莉莎的漸強"
-    },
-    "SupportGemKaomsMadness": {
-      "en": "Kaom's Madness",
-      "text": "岡姆的癲狂"
-    },
-    "SupportGemKhatalsRejuvenation": {
-      "en": "Khatal's Rejuvenation",
-      "text": "卡塔爾的恢復"
-    },
-    "SupportGemKulemaksDominion": {
-      "en": "Kulemak's Dominion",
-      "text": "骷髏馬克的支配"
-    },
-    "SupportGemKurgalsLeash": {
-      "en": "Kurgal's Leash",
-      "text": "柯戈的繩索"
-    },
-    "SupportGemLastGasp": {
-      "en": "Last Gasp",
-      "text": "臨終恐息"
-    },
-    "SupportGemLeverage": {
-      "en": "Leverage",
-      "text": "槓桿"
-    },
-    "SupportGemLivingLightning": {
-      "en": "Living Lightning I",
-      "text": "活體閃電 I"
-    },
-    "SupportGemLivingLightningTwo": {
-      "en": "Living Lightning II",
-      "text": "活體閃電 II"
-    },
-    "SupportGemLongFuse": {
-      "en": "Long Fuse I",
-      "text": "長引線 I"
-    },
-    "SupportGemLongFuseTwo": {
-      "en": "Long Fuse II",
-      "text": "長引線 II"
-    },
-    "SupportGemLoyalty": {
-      "en": "Loyalty",
-      "text": "忠誠"
-    },
-    "SupportGemLundarasGale": {
-      "en": "Lundara's Gale",
-      "text": "倫達之風"
-    },
-    "SupportGemMagnetism": {
-      "en": "Magnetic Remnants",
-      "text": "磁性痕跡"
-    },
-    "SupportGemMalady": {
-      "en": "Malady",
-      "text": "疾病"
-    },
-    "SupportGemMedvedsFelling": {
-      "en": "Medved's Felling",
-      "text": "梅德偉的殞落"
-    },
-    "SupportGemMeginordsPride": {
-      "en": "Meginord's Pride",
-      "text": "梅吉諾德的驕傲"
-    },
-    "SupportGemMinionInstability": {
-      "en": "Minion Instability",
-      "text": "復仇之靈"
-    },
-    "SupportGemMinionPact": {
-      "en": "Minion Pact I",
-      "text": "召喚物契約 I"
-    },
-    "SupportGemMinionPactTwo": {
-      "en": "Minion Pact II",
-      "text": "召喚物契約 II"
-    },
-    "SupportGemMorganasTempest": {
-      "en": "Morgana's Tempest",
-      "text": "魔甘娜的風暴"
-    },
-    "SupportGemMorrigansInsight": {
-      "en": "Mórrigan's Insight",
-      "text": "莫里根的洞察"
-    },
-    "SupportGemMuster": {
-      "en": "Muster",
-      "text": "召集"
-    },
-    "SupportGemMysticism": {
-      "en": "Mysticism I",
-      "text": "秘術 I"
-    },
-    "SupportGemMysticismTwo": {
-      "en": "Mysticism II",
-      "text": "秘術 II"
-    },
-    "SupportGemNimbleReload": {
-      "en": "Nimble Reload",
-      "text": "靈活裝填"
-    },
-    "SupportGemOutmaneuver": {
-      "en": "Outmaneuver",
-      "text": "出奇制勝"
-    },
-    "SupportGemOverextend": {
-      "en": "Overextend",
-      "text": "過分擴張"
-    },
-    "SupportGemPayload": {
-      "en": "Payload",
-      "text": "承載"
-    },
-    "SupportGemPerfectedEndurance": {
-      "en": "Perfected Endurance",
-      "text": "絕對堅毅"
-    },
-    "SupportGemPerfection": {
-      "en": "Perfection",
-      "text": "完美"
-    },
-    "SupportGemPietysMercy": {
-      "en": "Dominus' Grasp",
-      "text": "神主的掌握"
-    },
-    "SupportGemPoisonSpores": {
-      "en": "Poison Spores",
-      "text": "劇毒孢子"
-    },
-    "SupportGemPotential": {
-      "en": "Potential",
-      "text": "潛力"
-    },
-    "SupportGemPracticedCombo": {
-      "en": "Practiced Combo",
-      "text": "熟練連擊"
-    },
-    "SupportGemProfanity": {
-      "en": "Profanity",
-      "text": "瀆神"
-    },
-    "SupportGemProfanityTwo": {
-      "en": "Pervasive Profanity",
-      "text": "全境瀆神"
-    },
-    "SupportGemPrototypeSeventeen": {
-      "en": "Prototype Seventeen",
-      "text": "十七號原型機"
-    },
-    "SupportGemPunchThrough": {
-      "en": "Punch Through",
-      "text": "貫穿打擊"
-    },
-    "SupportGemPursuit": {
-      "en": "Pursuit I",
-      "text": "追擊 I"
-    },
-    "SupportGemPursuitThree": {
-      "en": "Pursuit III",
-      "text": "追擊 III"
-    },
-    "SupportGemPursuitTwo": {
-      "en": "Pursuit II",
-      "text": "追擊 II"
-    },
-    "SupportGemQuillBurst": {
-      "en": "Quill Burst",
-      "text": "驟羽爆發"
-    },
-    "SupportGemRageforged": {
-      "en": "Rageforged I",
-      "text": "盛怒鍛造 I"
-    },
-    "SupportGemRageforgedTwo": {
-      "en": "Rageforged II",
-      "text": "盛怒鍛造 II"
-    },
-    "SupportGemRagingCry": {
-      "en": "Raging Cry",
-      "text": "憤怒戰吼"
-    },
-    "SupportGemRakiatasFlow": {
-      "en": "Rakiata's Flow",
-      "text": "萊基亞塔的流動"
-    },
-    "SupportGemRally": {
-      "en": "Rally",
-      "text": "集結"
-    },
-    "SupportGemReach": {
-      "en": "Overreach",
-      "text": "無遠弗屆"
-    },
-    "SupportGemRearm": {
-      "en": "Rearm I",
-      "text": "重新佈署 I"
-    },
-    "SupportGemRearmTwo": {
-      "en": "Rearm II",
-      "text": "重新佈署 II"
-    },
-    "SupportGemRefraction": {
-      "en": "Refraction I",
-      "text": "折射 I"
-    },
-    "SupportGemRefractionThree": {
-      "en": "Subjugation",
-      "text": "征服"
-    },
-    "SupportGemRefractionTwo": {
-      "en": "Refraction II",
-      "text": "折射 II"
-    },
-    "SupportGemRetaliate": {
-      "en": "Retaliate I",
-      "text": "報復 I"
-    },
-    "SupportGemRetaliateTwo": {
-      "en": "Retaliate II",
-      "text": "報復 II"
-    },
-    "SupportGemRetort": {
-      "en": "Frenzied Riposte",
-      "text": "狂亂反擊"
-    },
-    "SupportGemRetreat": {
-      "en": "Retreat I",
-      "text": "撤退 I"
-    },
-    "SupportGemRetreatThree": {
-      "en": "Retreat III",
-      "text": "撤退 III"
-    },
-    "SupportGemRetreatTwo": {
-      "en": "Retreat II",
-      "text": "撤退 II"
-    },
-    "SupportGemReverberate": {
-      "en": "Reverberate",
-      "text": "回響"
-    },
-    "SupportGemRicochet": {
-      "en": "Ricochet I",
-      "text": "彈射 I"
-    },
-    "SupportGemRicochetThree": {
-      "en": "Ricochet III",
-      "text": "彈射 III"
-    },
-    "SupportGemRicochetTwo": {
-      "en": "Ricochet II",
-      "text": "彈射 II"
-    },
-    "SupportGemRigwaldsFerocity": {
-      "en": "Rigwald's Ferocity",
-      "text": "瑞佛的狂暴"
-    },
-    "SupportGemRime": {
-      "en": "Rime",
-      "text": "霧淞"
-    },
-    "SupportGemRip": {
-      "en": "Rip",
-      "text": "撕毀"
-    },
-    "SupportGemRitualisticCurse": {
-      "en": "Ritualistic Curse",
-      "text": "儀式詛咒"
-    },
-    "SupportGemRomirasRequital": {
-      "en": "Romira's Requital",
-      "text": "羅米拉的報復"
-    },
-    "SupportGemRupture": {
-      "en": "Compound Fracture",
-      "text": "破裂累積"
-    },
-    "SupportGemRustedSpikes": {
-      "en": "Rusted Spikes",
-      "text": "銹蝕尖刺"
-    },
-    "SupportGemSacrificialLamb": {
-      "en": "Sacrificial Lamb I",
-      "text": "獻祭羔羊 I"
-    },
-    "SupportGemSacrificialLambTwo": {
-      "en": "Sacrificial Lamb II",
-      "text": "獻祭羔羊 II"
-    },
-    "SupportGemSalvo": {
-      "en": "Salvo",
-      "text": "齊射"
-    },
-    "SupportGemSeeRed": {
-      "en": "See Red",
-      "text": "赤紅目光"
-    },
-    "SupportGemSeraphsHeart": {
-      "en": "Seraph's Heart",
-      "text": "神使之心"
-    },
-    "SupportGemShockingLeap": {
-      "en": "Shocking Leap",
-      "text": "震擊之躍"
-    },
-    "SupportGemShockingRift": {
-      "en": "Electromagnetism",
-      "text": "磁化電極"
-    },
-    "SupportGemSingleOut": {
-      "en": "Mark for Death I",
-      "text": "死亡標記 I"
-    },
-    "SupportGemSingleOutTwo": {
-      "en": "Mark for Death II",
-      "text": "死亡標記 II"
-    },
-    "SupportGemSkitteringStone": {
-      "en": "Skittering Stone I",
-      "text": "飛掠之石 I"
-    },
-    "SupportGemSkitteringStoneTwo": {
-      "en": "Skittering Stone II",
-      "text": "飛掠之石 II"
-    },
-    "SupportGemSpar": {
-      "en": "Spar",
-      "text": "打擊練習"
-    },
-    "SupportGemSpectralVolley": {
-      "en": "Spectral Volley",
-      "text": "靈體齊射"
-    },
-    "SupportGemSpellCascade": {
-      "en": "Spell Cascade",
-      "text": "秘能爆發"
-    },
-    "SupportGemSplinteringIce": {
-      "en": "Splintering Ice",
-      "text": "散碎冰晶"
-    },
-    "SupportGemSplinteringTotem": {
-      "en": "Splinter Totem I",
-      "text": "殘片圖騰 I"
-    },
-    "SupportGemSplinteringTotemTwo": {
-      "en": "Splinter Totem II",
-      "text": "殘片圖騰 II"
-    },
-    "SupportGemStaticShocks": {
-      "en": "Static Shocks",
-      "text": "靜電震盪"
-    },
-    "SupportGemSteadfast": {
-      "en": "Steadfast I",
-      "text": "穩若泰山 I"
-    },
-    "SupportGemSteadfastTwo": {
-      "en": "Steadfast II",
-      "text": "穩若泰山 II"
-    },
-    "SupportGemStoicism": {
-      "en": "Stoicism I",
-      "text": "堅忍 I"
-    },
-    "SupportGemStoicismTwo": {
-      "en": "Stoicism II",
-      "text": "堅忍 II"
-    },
-    "SupportGemStompingGround": {
-      "en": "Stomping Ground",
-      "text": "重踏地面"
-    },
-    "SupportGemStormchain": {
-      "en": "Stormchain",
-      "text": "風暴之鏈"
-    },
-    "SupportGemStreamlinedRounds": {
-      "en": "Streamlined Rounds",
-      "text": "子彈如流"
-    },
-    "SupportGemStripAway": {
-      "en": "Potent Exposure",
-      "text": "強力曝曬"
-    },
-    "SupportGemStrongHearted": {
-      "en": "Strong Hearted",
-      "text": "不屈之心"
-    },
-    "SupportGemStyrnsFerocity": {
-      "en": "Styrn's Ferocity",
-      "text": "斯塔恩的暴行"
-    },
-    "SupportGemStyrnsMountain": {
-      "en": "Styrn's Mountain",
-      "text": "斯塔恩的山巔"
-    },
-    "SupportGemSuffuse": {
-      "en": "Encroaching Ground",
-      "text": "進逼地面"
-    },
-    "SupportGemSwiftAffliction": {
-      "en": "Swift Affliction I",
-      "text": "極速苦痛 I"
-    },
-    "SupportGemSwiftAfflictionThree": {
-      "en": "Acute Affliction",
-      "text": "迅疾苦痛"
-    },
-    "SupportGemSwiftAfflictionTwo": {
-      "en": "Swift Affliction II",
-      "text": "極速苦痛 II"
-    },
-    "SupportGemSyzygy": {
-      "en": "Syzygy",
-      "text": "朔望"
-    },
-    "SupportGemTacatisIre": {
-      "en": "Tacati's Ire",
-      "text": "特卡蒂的憤怒"
-    },
-    "SupportGemTangmazusThurible": {
-      "en": "Tangmazu's Thurible",
-      "text": "湯馬祖的提爐"
-    },
-    "SupportGemTasaliosRhythm": {
-      "en": "Tasalio's Rhythm",
-      "text": "塔薩里奧的律動"
-    },
-    "SupportGemTear": {
-      "en": "Tear",
-      "text": "撕裂"
-    },
-    "SupportGemTecrodsRevenge": {
-      "en": "Tecrod's Revenge",
-      "text": "特克羅德的復仇"
-    },
-    "SupportGemThornskin": {
-      "en": "Thornskin I",
-      "text": "荊棘之皮 I"
-    },
-    "SupportGemThornskinTwo": {
-      "en": "Thornskin II",
-      "text": "荊棘之皮 II"
-    },
-    "SupportGemTireless": {
-      "en": "Tireless",
-      "text": "孜孜不倦"
-    },
-    "SupportGemTremors": {
-      "en": "Tremors",
-      "text": "威震"
-    },
-    "SupportGemTrickstersShard": {
-      "en": "Trickster's Shard",
-      "text": "欺詐者的碎片"
-    },
-    "SupportGemTulsAvalanche": {
-      "en": "Tul's Avalanche",
-      "text": "托沃的雪崩"
-    },
-    "SupportGemTulsStillness": {
-      "en": "Tul's Stillness",
-      "text": "托沃的寧靜"
-    },
-    "SupportGemTumult": {
-      "en": "Tumult",
-      "text": "紛亂"
-    },
-    "SupportGemTwofold": {
-      "en": "Heightened Charges",
-      "text": "能量球增強"
-    },
-    "SupportGemUhtredsAugury": {
-      "en": "Uhtred's Augury",
-      "text": "烏特雷的占卜術"
-    },
-    "SupportGemUhtredsConstellation": {
-      "en": "Uhtred's Constellation",
-      "text": "烏特雷的星座"
-    },
-    "SupportGemUhtredsExodus": {
-      "en": "Uhtred's Exodus",
-      "text": "烏特雷的出走"
-    },
-    "SupportGemUhtredsOmen": {
-      "en": "Uhtred's Omen",
-      "text": "烏特雷的徵兆"
-    },
-    "SupportGemUhtredsRite": {
-      "en": "Uhtred's Rite",
-      "text": "烏特雷的儀式"
-    },
-    "SupportGemUnabating": {
-      "en": "Unabating",
-      "text": "勢頭不減"
-    },
-    "SupportGemUnbending": {
-      "en": "Unbending",
-      "text": "永不屈服"
-    },
-    "SupportGemUnerringPower": {
-      "en": "Unerring Power",
-      "text": "精準力量"
-    },
-    "SupportGemUnsteadyTempo": {
-      "en": "Unsteady Tempo",
-      "text": "不穩節奏"
-    },
-    "SupportGemUntouchable": {
-      "en": "Untouchable",
-      "text": "無法觸碰"
-    },
-    "SupportGemUnyielding": {
-      "en": "Unyielding",
-      "text": "屹立不搖"
-    },
-    "SupportGemUpheaval": {
-      "en": "Upheaval",
-      "text": "動盪"
-    },
-    "SupportGemUpheavalTwo": {
-      "en": "Seismic Upheaval",
-      "text": "地層動盪"
-    },
-    "SupportGemUpwelling": {
-      "en": "Upwelling I",
-      "text": "湧升流 I"
-    },
-    "SupportGemUpwellingTwo": {
-      "en": "Upwelling II",
-      "text": "湧升流 II"
-    },
-    "SupportGemUulNetolsEmbrace": {
-      "en": "Uul-Netol's Embrace",
-      "text": "烏爾尼多的擁抱"
-    },
-    "SupportGemVanguard": {
-      "en": "Vanguard I",
-      "text": "無懼先鋒 I"
-    },
-    "SupportGemVanguardTwo": {
-      "en": "Vanguard II",
-      "text": "無懼先鋒 II"
-    },
-    "SupportGemVarashtasBlessing": {
-      "en": "Varashta's Blessing",
-      "text": "瓦拉什塔的祝福"
-    },
-    "SupportGemVerglas": {
-      "en": "Verglas",
-      "text": "冰淞"
-    },
-    "SupportGemVolatilePower": {
-      "en": "Volatile Power",
-      "text": "不穩定的力量"
-    },
-    "SupportGemVolatility": {
-      "en": "Volatility",
-      "text": "易爆"
-    },
-    "SupportGemVolcanicEruption": {
-      "en": "Volcanic Eruption",
-      "text": "火山迸發"
-    },
-    "SupportGemVolt": {
-      "en": "Volt",
-      "text": "電壓"
-    },
-    "SupportGemVoranasSiege": {
-      "en": "Vorana's Siege",
-      "text": "沃拉娜的圍攻"
-    },
-    "SupportGemVruunsAftermath": {
-      "en": "Vruun's Aftermath",
-      "text": "弗倫的餘波"
-    },
-    "SupportGemVruunsInevitability": {
-      "en": "Vruun's Inevitability",
-      "text": "弗倫的必然"
-    },
-    "SupportGemWarmBlooded": {
-      "en": "Warm Blooded",
-      "text": "滿腔熱血"
-    },
-    "SupportGemWastingHex": {
-      "en": "Wasting Hex",
-      "text": "敗亡咒術"
-    },
-    "SupportGemWildshards": {
-      "en": "Wildshards I",
-      "text": "野性碎片 I"
-    },
-    "SupportGemWildshardsThree": {
-      "en": "Sione's Temper",
-      "text": "西奧妮的鍛鍊"
-    },
-    "SupportGemWildshardsTwo": {
-      "en": "Wildshards II",
-      "text": "野性碎片 II"
-    },
-    "SupportGemXibaquasRending": {
-      "en": "Xibaqua's Rending",
-      "text": "賽巴昆的撕裂"
-    },
-    "SupportGemXophsPyre": {
-      "en": "Xoph's Pyre",
-      "text": "索伏的燃焰"
-    },
-    "SupportGemZarokhsRefrain": {
-      "en": "Zarokh's Refrain",
-      "text": "澤洛克的克制"
-    },
-    "SupportGemZenith": {
-      "en": "Zenith I",
-      "text": "極盛 I"
-    },
-    "SupportGemZenithTwo": {
-      "en": "Zenith II",
-      "text": "極盛 II"
-    },
-    "SupportGemZerphisLegacy": {
-      "en": "Zerphi's Infamy",
-      "text": "澤佛伊的惡名"
-    },
-    "SkillGemAncestralWarriorTotem": {
-      "en": "Ancestral Warrior Totem",
-      "text": "先祖戰士圖騰"
-    },
-    "SkillGemAnimusExchange": {
-      "en": "Animus Exchange",
-      "text": "意志轉換"
-    },
-    "SkillGemAnimusSplinters": {
-      "en": "Animus Splinters",
-      "text": "意志斷片"
-    },
-    "SkillGemArc": {
-      "en": "Arc",
-      "text": "電弧"
-    },
-    "SkillGemArcticArmour": {
-      "en": "Arctic Armour",
-      "text": "極地裝甲"
-    },
-    "SkillGemArmourBreaker": {
-      "en": "Armour Breaker",
-      "text": "護甲碎擊"
-    },
-    "SkillGemArtilleryBallista": {
-      "en": "Siege Ballista",
-      "text": "攻城炮台"
-    },
-    "SkillGemAscendancyConductiveRunes": {
-      "en": "Conductive Runes",
-      "text": "傳導符文"
-    },
-    "SkillGemAscendancyFragmentsOfThePast": {
-      "en": "Fragments Of The Past",
-      "text": "往昔碎片"
-    },
-    "SkillGemBallLightning": {
-      "en": "Ball Lightning",
-      "text": "天雷之珠"
-    },
-    "SkillGemBarrage": {
-      "en": "Barrage",
-      "text": "彈幕"
-    },
-    "SkillGemBarrierInvocation": {
-      "en": "Barrier Invocation",
-      "text": "屏障祈願"
-    },
-    "SkillGemBearRampage": {
-      "en": "Rampage",
-      "text": "暴怒"
-    },
-    "SkillGemBindSpectre": {
-      "en": "Bind Spectre",
-      "text": "束縛幽魂"
-    },
-    "SkillGemBitterDead": {
-      "en": "Bitter Dead",
-      "text": "苦澀衰亡"
-    },
-    "SkillGemBladeConduit": {
-      "en": "Blade Conduit",
-      "text": "雷刃聚導"
-    },
-    "SkillGemBladeOfNight": {
-      "en": "Blade of Night",
-      "text": "夜刃"
-    },
-    "SkillGemBladePlunge": {
-      "en": "Blade Plunge",
-      "text": "裂地刃落"
-    },
-    "SkillGemBladeVortex": {
-      "en": "Blade Vortex",
-      "text": "飛刃風暴"
-    },
-    "SkillGemBlasphemy": {
-      "en": "Blasphemy",
-      "text": "瀆神"
-    },
-    "SkillGemBloodHunt": {
-      "en": "Blood Hunt",
-      "text": "鮮血狩獵"
-    },
-    "SkillGemBloodRage": {
-      "en": "Blood Rage",
-      "text": "鮮血狂怒"
-    },
-    "SkillGemBloodiedBlade": {
-      "en": "Bloodied Blade",
-      "text": "浴血之刃"
-    },
-    "SkillGemBoneOffering": {
-      "en": "Bone Offering",
-      "text": "骸骨奉獻"
-    },
-    "SkillGemBoneshatter": {
-      "en": "Boneshatter",
-      "text": "碎骨"
-    },
-    "SkillGemBriarpatch": {
-      "en": "Briarpatch",
-      "text": "荊棘叢"
-    },
-    "SkillGemCastOnCritical": {
-      "en": "Cast on Critical",
-      "text": "暴擊時施放"
-    },
-    "SkillGemCastOnDodge": {
-      "en": "Cast on Dodge",
-      "text": "閃避時施放"
-    },
-    "SkillGemCastOnElementalAilment": {
-      "en": "Cast on Elemental Ailment",
-      "text": "元素異常狀態時施放"
-    },
-    "SkillGemCastOnFreeze": {
-      "en": "Cast on Freeze",
-      "text": "冰凍時施放"
-    },
-    "SkillGemCastOnIgnite": {
-      "en": "Cast on Ignite",
-      "text": "點燃時施放"
-    },
-    "SkillGemCastOnMinionDeath": {
-      "en": "Cast on Minion Death",
-      "text": "召喚物死亡時施放"
-    },
-    "SkillGemCastOnShock": {
-      "en": "Cast on Shock",
-      "text": "感電時施放"
-    },
-    "SkillGemChargedSlash": {
-      "en": "Charged Slash",
-      "text": "充能斬"
-    },
-    "SkillGemChargedStaff": {
-      "en": "Charged Staff",
-      "text": "充能長杖"
-    },
-    "SkillGemClusterTrap": {
-      "en": "Cluster Trap",
-      "text": "集束陷阱"
-    },
-    "SkillGemCobraLash": {
-      "en": "Cobra Lash",
-      "text": "毒蛇鞭笞"
-    },
-    "SkillGemComet": {
-      "en": "Comet",
-      "text": "彗星"
-    },
-    "SkillGemConcussiveTrap": {
-      "en": "Concussive Trap",
-      "text": "震盪陷阱"
-    },
-    "SkillGemConductiveRunes": {
-      "en": "Conductive Runes",
-      "text": "傳導符文"
-    },
-    "SkillGemConductivity": {
-      "en": "Conductivity",
-      "text": "導電"
-    },
-    "SkillGemContagion": {
-      "en": "Contagion",
-      "text": "瘟疫"
-    },
-    "SkillGemContingencyPlan": {
-      "en": "Contingency Plan",
-      "text": "應急計畫"
-    },
-    "SkillGemDespair": {
-      "en": "Despair",
-      "text": "絕望"
-    },
-    "SkillGemDetonate": {
-      "en": "Detonate",
-      "text": "引爆"
-    },
-    "SkillGemDetonateDead": {
-      "en": "Detonate Dead",
-      "text": "屍體爆破"
-    },
-    "SkillGemDetonateLiving": {
-      "en": "Detonate Living",
-      "text": "活體引爆"
-    },
-    "SkillGemDisengage": {
-      "en": "Disengage",
-      "text": "脫離戰鬥"
-    },
-    "SkillGemDuplicity": {
-      "en": "Duplicity",
-      "text": "複影瞬身"
-    },
-    "SkillGemEarthquake": {
-      "en": "Earthquake",
-      "text": "震地"
-    },
-    "SkillGemEarthrend": {
-      "en": "Earthrend",
-      "text": "裂地斬"
-    },
-    "SkillGemEarthshatter": {
-      "en": "Earthshatter",
-      "text": "碎地重擊"
-    },
-    "SkillGemEchoingStrikes": {
-      "en": "Echoing Strikes",
-      "text": "迴響打擊"
-    },
-    "SkillGemEclipse": {
-      "en": "Eclipse",
-      "text": "日蝕"
-    },
-    "SkillGemElectrocutionTrap": {
-      "en": "Electrocution Trap",
-      "text": "觸電陷阱"
-    },
-    "SkillGemEmberFusillade": {
-      "en": "Ember Fusillade",
-      "text": "餘燼齊射"
-    },
-    "SkillGemEnfeeble": {
-      "en": "Enfeeble",
-      "text": "衰弱"
-    },
-    "SkillGemEngage": {
-      "en": "Engage",
-      "text": "無畏突刺"
-    },
-    "SkillGemEscapeShot": {
-      "en": "Escape Shot",
-      "text": "逃脫之矢"
-    },
-    "SkillGemEssenceDrain": {
-      "en": "Essence Drain",
-      "text": "靈魂吸取"
-    },
-    "SkillGemEternalMarch": {
-      "en": "Eternal March",
-      "text": "永恆行軍"
-    },
-    "SkillGemEternalRage": {
-      "en": "Eternal Rage",
-      "text": "無盡怒火"
-    },
-    "SkillGemEtherealKnives": {
-      "en": "Ethereal Knives",
-      "text": "虛空匕首"
-    },
-    "SkillGemEviscerate": {
-      "en": "Eviscerate",
-      "text": "剔骨"
-    },
-    "SkillGemExplosiveTransmutation": {
-      "en": "Explosive Transmutation",
-      "text": "爆炸轉化"
-    },
-    "SkillGemEyeOfWinter": {
-      "en": "Eye of Winter",
-      "text": "凜冬之眼"
-    },
-    "SkillGemFallingThunder": {
-      "en": "Falling Thunder",
-      "text": "崩雷鳴"
-    },
-    "SkillGemFerociousRoar": {
-      "en": "Ferocious Roar",
-      "text": "兇猛怒吼"
-    },
-    "SkillGemFireTrap": {
-      "en": "Fire Trap",
-      "text": "火焰陷阱"
-    },
-    "SkillGemFirestorm": {
-      "en": "Firestorm",
-      "text": "烈炎風暴"
-    },
-    "SkillGemFlameWall": {
-      "en": "Flame Wall",
-      "text": "烈焰之牆"
-    },
-    "SkillGemFlameblast": {
-      "en": "Flameblast",
-      "text": "烈焰爆破"
-    },
-    "SkillGemFlammability": {
-      "en": "Flammability",
-      "text": "易燃"
-    },
-    "SkillGemFlickerStrike": {
-      "en": "Flicker Strike",
-      "text": "閃現打擊"
-    },
-    "SkillGemFragmentsOfThePast": {
-      "en": "Fragments Of The Past",
-      "text": "往昔碎片"
-    },
-    "SkillGemFreezingTrap": {
-      "en": "Freezing Trap",
-      "text": "急凍陷阱"
-    },
-    "SkillGemFrostBomb": {
-      "en": "Frost Bomb",
-      "text": "寒霜爆"
-    },
-    "SkillGemFrostWall": {
-      "en": "Frost Wall",
-      "text": "冰牆"
-    },
-    "SkillGemFrostbolt": {
-      "en": "Frostbolt",
-      "text": "寒冰彈"
-    },
-    "SkillGemFrostflameNova": {
-      "en": "Frostflame Nova",
-      "text": "霜火新星"
-    },
-    "SkillGemFuriousSlam": {
-      "en": "Furious Slam",
-      "text": "狂暴重擊"
-    },
-    "SkillGemGhostDance": {
-      "en": "Ghost Dance",
-      "text": "鬼魂之舞"
-    },
-    "SkillGemGlacialCascade": {
-      "en": "Glacial Cascade",
-      "text": "冰川之刺"
-    },
-    "SkillGemGlacialLance": {
-      "en": "Glacial Lance",
-      "text": "冰川之槍"
-    },
-    "SkillGemGladiatorsProwess": {
-      "en": "Gladiator's Prowess",
-      "text": "角鬥士之威"
-    },
-    "SkillGemGrimBargain": {
-      "en": "Grim Bargain",
-      "text": "幽冥血契"
-    },
-    "SkillGemGrimPillars": {
-      "en": "Grim Pillars",
-      "text": "恐怖之柱"
-    },
-    "SkillGemHaemorrhage": {
-      "en": "Haemorrhage",
-      "text": "弒血連斬"
-    },
-    "SkillGemHeraldOfAsh": {
-      "en": "Herald of Ash",
-      "text": "灰燼之捷"
-    },
-    "SkillGemHeraldOfIce": {
-      "en": "Herald of Ice",
-      "text": "冰霜之捷"
-    },
-    "SkillGemHeraldOfThunder": {
-      "en": "Herald of Thunder",
-      "text": "閃電之捷"
-    },
-    "SkillGemHexblast": {
-      "en": "Hexblast",
-      "text": "咒術枯萎"
-    },
-    "SkillGemHollowShell": {
-      "en": "Hollow Shell",
-      "text": "空無披甲"
-    },
-    "SkillGemHypothermia": {
-      "en": "Hypothermia",
-      "text": "急凍"
-    },
-    "SkillGemIceNova": {
-      "en": "Ice Nova",
-      "text": "冰霜新星"
-    },
-    "SkillGemIceStrike": {
-      "en": "Ice Strike",
-      "text": "霜星連擊"
-    },
-    "SkillGemIncinerate": {
-      "en": "Incinerate",
-      "text": "燒毀"
-    },
-    "SkillGemInfernalCry": {
-      "en": "Infernal Cry",
-      "text": "煉獄戰吼"
-    },
-    "SkillGemIntimidate": {
-      "en": "Intimidate",
-      "text": "威嚇"
-    },
-    "SkillGemJaggedEdge": {
-      "en": "Jagged Edge",
-      "text": "裂碎刺刃"
-    },
-    "SkillGemKillingPalm": {
-      "en": "Killing Palm",
-      "text": "摧命之掌"
-    },
-    "SkillGemLeapSlam": {
-      "en": "Leap Slam",
-      "text": "躍擊"
-    },
-    "SkillGemLeylines": {
-      "en": "Leylines",
-      "text": "地脈"
-    },
-    "SkillGemLightningArrow": {
-      "en": "Lightning Arrow",
-      "text": "閃電箭矢"
-    },
-    "SkillGemLightningConduit": {
-      "en": "Lightning Conduit",
-      "text": "導雷"
-    },
-    "SkillGemLightningSpear": {
-      "en": "Lightning Spear",
-      "text": "閃電長矛"
-    },
-    "SkillGemLightningWarp": {
-      "en": "Lightning Warp",
-      "text": "閃電傳送"
-    },
-    "SkillGemLingeringIllusion": {
-      "en": "Lingering Illusion",
-      "text": "殘留幻象"
-    },
-    "SkillGemManaTempest": {
-      "en": "Mana Tempest",
-      "text": "魔力暴風"
-    },
-    "SkillGemNightmare": {
-      "en": "Nightmare",
-      "text": "夢魘"
-    },
-    "SkillGemNullTrap": {
-      "en": "Null Trap",
-      "text": "空無陷阱"
-    },
-    "SkillGemOrbOfStorms": {
-      "en": "Orb of Storms",
-      "text": "風暴漩渦"
-    },
-    "SkillGemPainOffering": {
-      "en": "Pain Offering",
-      "text": "劇痛獻祭"
-    },
-    "SkillGemPerforate": {
-      "en": "Perforate",
-      "text": "裂地刺穿"
-    },
-    "SkillGemPestilentVolley": {
-      "en": "Pestilent Volley",
-      "text": "染疫齊射"
-    },
-    "SkillGemPlagueBearer": {
-      "en": "Plague Bearer",
-      "text": "病疫之難"
-    },
-    "SkillGemPoisonTrap": {
-      "en": "Poison Trap",
-      "text": "劇毒陷阱"
-    },
-    "SkillGemPoweredByVerisium": {
-      "en": "Powered by Verisium",
-      "text": "維里西姆強化"
-    },
-    "SkillGemRainOfArrows": {
-      "en": "Rain of Arrows",
-      "text": "箭雨"
-    },
-    "SkillGemRainOfBlades": {
-      "en": "Rain of Blades",
-      "text": "刀刃之雨"
-    },
-    "SkillGemRainOfSteel": {
-      "en": "Rain of Steel",
-      "text": "鋼鐵暴雨"
-    },
-    "SkillGemRaiseZombie": {
-      "en": "Raise Zombie",
-      "text": "殭屍復甦"
-    },
-    "SkillGemRapidAssault": {
-      "en": "Rapid Assault",
-      "text": "極速進攻"
-    },
-    "SkillGemRefutation": {
-      "en": "Refutation",
-      "text": "駁斥"
-    },
-    "SkillGemRemnantsOfKalguur": {
-      "en": "Remnants of Kalguur",
-      "text": "卡爾葛之痕"
-    },
-    "SkillGemRendingDash": {
-      "en": "Rending Dash",
-      "text": "風切突刺"
-    },
-    "SkillGemRepulsion": {
-      "en": "Repulsion",
-      "text": "排斥"
-    },
-    "SkillGemRhoaMount": {
-      "en": "Rhoa Mount",
-      "text": "恐喙鳥坐騎"
-    },
-    "SkillGemRipwireBallista": {
-      "en": "Artillery Ballista",
-      "text": "火砲砲塔"
-    },
-    "SkillGemRollingMagma": {
-      "en": "Rolling Magma",
-      "text": "熔岩翻騰"
-    },
-    "SkillGemRollingSlam": {
-      "en": "Rolling Slam",
-      "text": "翻騰重擊"
-    },
-    "SkillGemRunicReprieve": {
-      "en": "Runic Reprieve",
-      "text": "符文喘息"
-    },
-    "SkillGemSandScour": {
-      "en": "Sand Scour",
-      "text": "沙塵斬"
-    },
-    "SkillGemSandblast": {
-      "en": "Sandblast",
-      "text": "沙暴衝擊"
-    },
-    "SkillGemSavageFury": {
-      "en": "Savage Fury",
-      "text": "殘猛狂怒"
-    },
-    "SkillGemSeethingMetal": {
-      "en": "Seething Metal",
-      "text": "狂躁金屬"
-    },
-    "SkillGemSeismicCry": {
-      "en": "Seismic Cry",
-      "text": "裂地戰吼"
-    },
-    "SkillGemShadowExtraction": {
-      "en": "Shadow Extraction",
-      "text": "潛影撤離"
-    },
-    "SkillGemShatteringPalm": {
-      "en": "Shattering Palm",
-      "text": "粉碎之掌"
-    },
-    "SkillGemShieldCharge": {
-      "en": "Shield Charge",
-      "text": "重盾衝鋒"
-    },
-    "SkillGemShockAndAwe": {
-      "en": "Shock and Awe",
-      "text": "雷霆震懾"
-    },
-    "SkillGemShockwaveTotem": {
-      "en": "Shockwave Totem",
-      "text": "震波圖騰"
-    },
-    "SkillGemShroud": {
-      "en": "Shroud",
-      "text": "暗影斗篷"
-    },
-    "SkillGemSkeletalArsonist": {
-      "en": "Skeletal Arsonist",
-      "text": "骷髏縱火者"
-    },
-    "SkillGemSkeletalBrute": {
-      "en": "Skeletal Brute",
-      "text": "骷髏巨獸"
-    },
-    "SkillGemSkeletalCleric": {
-      "en": "Skeletal Cleric",
-      "text": "骷髏牧師"
-    },
-    "SkillGemSkeletalFrostMage": {
-      "en": "Skeletal Frost Mage",
-      "text": "骷髏霜寒法師"
-    },
-    "SkillGemSkeletalReaver": {
-      "en": "Skeletal Reaver",
-      "text": "骷髏掠奪者"
-    },
-    "SkillGemSkeletalSniper": {
-      "en": "Skeletal Sniper",
-      "text": "骷髏狙擊手"
-    },
-    "SkillGemSkeletalStormMage": {
-      "en": "Skeletal Storm Mage",
-      "text": "骷髏風暴法師"
-    },
-    "SkillGemSkeletalWarrior": {
-      "en": "Skeletal Sniper",
-      "text": "骷髏狙擊手"
-    },
-    "SkillGemSkewer": {
-      "en": "Skewer",
-      "text": "無情刺穿"
-    },
-    "SkillGemSkyfall": {
-      "en": "Skyfall",
-      "text": "天墜"
-    },
-    "SkillGemSlicingWinds": {
-      "en": "Slicing Winds",
-      "text": "風切居合"
-    },
-    "SkillGemSnipersMark": {
-      "en": "Sniper's Mark",
-      "text": "狙擊者印記"
-    },
-    "SkillGemSoulExtraction": {
-      "en": "Soul Extraction",
-      "text": "靈魂抽取"
-    },
-    "SkillGemSpark": {
-      "en": "Spark",
-      "text": "電球"
-    },
-    "SkillGemSpearfield": {
-      "en": "Spearfield",
-      "text": "長矛之錐"
-    },
-    "SkillGemSpellTotem": {
-      "en": "Spell Totem",
-      "text": "法術圖騰"
-    },
-    "SkillGemSpiralVolley": {
-      "en": "Spiral Volley",
-      "text": "螺旋之弦"
-    },
-    "SkillGemSpiritsOfSolerai": {
-      "en": "Spirits of Solerai",
-      "text": "索拉萊之魂"
-    },
-    "SkillGemStaggeringPalm": {
-      "en": "Staggering Palm",
-      "text": "撼敵之掌"
-    },
-    "SkillGemSunder": {
-      "en": "Sunder",
-      "text": "大地震擊"
-    },
-    "SkillGemSuperchargedSlam": {
-      "en": "Supercharged Slam",
-      "text": "超載重擊"
-    },
-    "SkillGemTempestFlurry": {
-      "en": "Tempest Flurry",
-      "text": "暴風亂舞"
-    },
-    "SkillGemTemporalChains": {
-      "en": "Temporal Chains",
-      "text": "時空鎖鏈"
-    },
-    "SkillGemThunderstorm": {
-      "en": "Thunderstorm",
-      "text": "閃電風暴"
-    },
-    "SkillGemTornado": {
-      "en": "Tornado",
-      "text": "龍捲風"
-    },
-    "SkillGemTrailOfCaltrops": {
-      "en": "Trail of Caltrops",
-      "text": "蒺藜之徑"
-    },
-    "SkillGemTriggeredAcceleratedGrowthOnDrench": {
-      "en": "Accelerated Growth",
-      "text": "飛速生長"
-    },
-    "SkillGemTriggeredElementalDischargeOnConsumeIgnite": {
-      "en": "Elemental Discharge",
-      "text": "元素解放"
-    },
-    "SkillGemTriskelionCascade": {
-      "en": "Triskelion Cascade",
-      "text": "三曲爆發"
-    },
-    "SkillGemVerisiumManifestation": {
-      "en": "Verisium Manifestations",
-      "text": "維里西姆顯化"
-    },
-    "SkillGemViperStrike": {
-      "en": "Viper Strike",
-      "text": "毒蛇打擊"
-    },
-    "SkillGemVipersBite": {
-      "en": "Viper's Bite",
-      "text": "毒蛇噬咬"
-    },
-    "SkillGemVolcanicFissure": {
-      "en": "Volcanic Fissure",
-      "text": "炎火脈動"
-    },
-    "SkillGemVolcano": {
-      "en": "Volcano",
-      "text": "火山"
-    },
-    "SkillGemVoltaicBarrier": {
-      "en": "Voltaic Barrier",
-      "text": "伏打電盾"
-    },
-    "SkillGemVoltaicGrenade": {
-      "en": "Voltaic Grenade",
-      "text": "電流擲彈"
-    },
-    "SkillGemVulnerability": {
-      "en": "Vulnerability",
-      "text": "脆弱"
-    },
-    "SkillGemWalkingCalamity": {
-      "en": "Walking Calamity",
-      "text": "行走災厄"
-    },
-    "SkillGemWardboundMinions": {
-      "en": "Wardbound Minions",
-      "text": "戰縛召喚物"
-    },
-    "SkillGemWaveOfFrost": {
-      "en": "Wave of Frost",
-      "text": "寒冰波"
-    },
-    "SkillGemWeaverTrap": {
-      "en": "Weaver's Trap",
-      "text": "編織者陷阱"
-    },
-    "SkillGemWhirlingAssault": {
-      "en": "Whirling Assault",
-      "text": "迴旋擊"
-    },
-    "SkillGemWhirlingBlades": {
-      "en": "Whirling Blades",
-      "text": "迴旋之刃"
-    },
-    "SkillGemWhirlingSlash": {
-      "en": "Whirling Slash",
-      "text": "迴旋斬"
-    },
-    "SkillGemWhispersOfTheDamned": {
-      "en": "Whispers of the Damned",
-      "text": "詛亡低語"
-    },
-    "SkillGemWindBlast": {
-      "en": "Wind Blast",
-      "text": "破風爆裂"
-    },
-    "SkillGemWolfPack": {
-      "en": "Wolf Pack",
-      "text": "召喚惡狼"
-    },
-    "SkillGemWolfPounce": {
-      "en": "Pounce",
-      "text": "猛撲"
-    },
-    "SkillGemWorldcutter": {
-      "en": "Worldcutter",
-      "text": "滅世天切"
-    },
-    "SupportGemAcceleration": {
-      "en": "Projectile Acceleration",
-      "text": "投射物加速"
-    },
-    "SupportGemAccelerationThree": {
-      "en": "Ballistics",
-      "text": "彈道學"
-    },
-    "SupportGemAccelerationTwo": {
-      "en": "Phasing",
-      "text": "相位"
-    },
-    "SupportGemAdditionalRemnant": {
-      "en": "Abundant Remnants I",
-      "text": "豐沛痕跡 I"
-    },
-    "SupportGemAdditionalRemnantTwo": {
-      "en": "Abundant Remnants II",
-      "text": "豐沛痕跡 II"
-    },
-    "SupportGemAftershock": {
-      "en": "Aftershock I",
-      "text": "餘震 I"
-    },
-    "SupportGemAftershockTwo": {
-      "en": "Aftershock II",
-      "text": "餘震 II"
-    },
-    "SupportGemAhnsCitadel": {
-      "en": "Ahn's Citadel",
-      "text": "漢恩的城塞"
-    },
-    "SupportGemAilithLineage": {
-      "en": "Ailith's Chimes",
-      "text": "艾里絲的管鐘"
-    },
-    "SupportGemAmbush": {
-      "en": "Find Weakness",
-      "text": "弱點感知"
-    },
-    "SupportGemAmplification": {
-      "en": "Amplification",
-      "text": "放大增幅"
-    },
-    "SupportGemAncestralAdvantage": {
-      "en": "Ancestral Advantage",
-      "text": "先祖優勢"
-    },
-    "SupportGemArcaneSurge": {
-      "en": "Arcane Surge",
-      "text": "秘能波動"
-    },
-    "SupportGemArcaneTempo": {
-      "en": "Rapid Casting I",
-      "text": "疾速施法 I"
-    },
-    "SupportGemArcaneTempoThree": {
-      "en": "Shifting Rapid Casting",
-      "text": "變形疾速施法"
-    },
-    "SupportGemArcaneTempoTwo": {
-      "en": "Rapid Casting II",
-      "text": "疾速施法 II"
-    },
-    "SupportGemAtaluiBloodletting": {
-      "en": "Atalui's Bloodletting",
-      "text": "阿特路伊的出血"
-    },
-    "SupportGemAtmosphericMana": {
-      "en": "Atmospheric Mana",
-      "text": "魔能氣場"
-    },
-    "SupportGemBeguilingShades": {
-      "en": "Beguiling Shades",
-      "text": "迷惑幽影"
-    },
-    "SupportGemBehead": {
-      "en": "Behead I",
-      "text": "斬首 I"
-    },
-    "SupportGemBeheadTwo": {
-      "en": "Behead II",
-      "text": "斬首 II"
-    },
-    "SupportGemBhatairsVengeance": {
-      "en": "Bhatair's Vengeance",
-      "text": "瓦特爾的復仇"
-    },
-    "SupportGemBitingFrost": {
-      "en": "Biting Frost I",
-      "text": "刺骨冰霜 I"
-    },
-    "SupportGemBitingFrostTwo": {
-      "en": "Biting Frost II",
-      "text": "刺骨冰霜 II"
-    },
-    "SupportGemBladeEruption": {
-      "en": "Blade Eruption",
-      "text": "破土刀刃"
-    },
-    "SupportGemBlazingCritical": {
-      "en": "Blazing Critical",
-      "text": "燃焰暴擊"
-    },
-    "SupportGemBlind": {
-      "en": "Surprise Attack",
-      "text": "奇襲"
-    },
-    "SupportGemBlindTwo": {
-      "en": "Blinding Potency",
-      "text": "致盲強度"
-    },
-    "SupportGemBloodRage": {
-      "en": "Bloodthirst",
-      "text": "渴血"
-    },
-    "SupportGemBloodlust": {
-      "en": "Bloodlust",
-      "text": "嗜血"
-    },
-    "SupportGemBludgeon": {
-      "en": "Knockback",
-      "text": "擊退"
-    },
-    "SupportGemBounty": {
-      "en": "Bounty",
-      "text": "懸賞"
-    },
-    "SupportGemBountyTwo": {
-      "en": "Bounty II",
-      "text": "懸賞 II"
-    },
-    "SupportGemBreakPosture": {
-      "en": "Break Posture",
-      "text": "破壞姿態"
-    },
-    "SupportGemBreakingPin": {
-      "en": "Breaking Pin",
-      "text": "碎釘破身"
-    },
-    "SupportGemBrittleArmour": {
-      "en": "Brittle Armour",
-      "text": "易碎鎧甲"
-    },
-    "SupportGemBrutality": {
-      "en": "Brutality I",
-      "text": "野性殘暴 I"
-    },
-    "SupportGemBrutalityThree": {
-      "en": "Pure Brutality",
-      "text": "純粹殘暴"
-    },
-    "SupportGemBrutalityTwo": {
-      "en": "Brutality II",
-      "text": "野性殘暴 II"
-    },
-    "SupportGemBrutusBrain": {
-      "en": "Brutus' Brain",
-      "text": "布魯特斯的腦"
-    },
-    "SupportGemBullseye": {
-      "en": "Heightened Accuracy I",
-      "text": "強化命中 I"
-    },
-    "SupportGemBullseyeTwo": {
-      "en": "Heightened Accuracy II",
-      "text": "強化命中 II"
-    },
-    "SupportGemBurningInscription": {
-      "en": "Burning Inscription",
-      "text": "爆燃銘文"
-    },
-    "SupportGemBurstingPlague": {
-      "en": "Bursting Plague",
-      "text": "爆裂瘟疫"
-    },
-    "SupportGemCalculatedTraps": {
-      "en": "Calculated Traps",
-      "text": "精心設陷"
-    },
-    "SupportGemCannibalism": {
-      "en": "Cannibalism I",
-      "text": "食人 I"
-    },
-    "SupportGemCannibalismTwo": {
-      "en": "Cannibalism II",
-      "text": "食人 II"
-    },
-    "SupportGemCatalysingElements": {
-      "en": "Catalysing Elements",
-      "text": "催化元素"
-    },
-    "SupportGemChain": {
-      "en": "Chain I",
-      "text": "連鎖 I"
-    },
-    "SupportGemChainReaction": {
-      "en": "Chain Reaction",
-      "text": "連鎖反應"
-    },
-    "SupportGemChainThree": {
-      "en": "Chain III",
-      "text": "連鎖 III"
-    },
-    "SupportGemChainTwo": {
-      "en": "Chain II",
-      "text": "連鎖 II"
-    },
-    "SupportGemChaosInfusion": {
-      "en": "Chaos Attunement",
-      "text": "混沌同調"
-    },
-    "SupportGemChaosMastery": {
-      "en": "Chaos Mastery",
-      "text": "混沌專精"
-    },
-    "SupportGemChargedMark": {
-      "en": "Charged Mark",
-      "text": "蓄電印記"
-    },
-    "SupportGemClarity": {
-      "en": "Clarity I",
-      "text": "清晰 I"
-    },
-    "SupportGemClarityTwo": {
-      "en": "Clarity II",
-      "text": "清晰 II"
-    },
-    "SupportGemCleavingStance": {
-      "en": "Cleaving Stance",
-      "text": "斬切姿態"
-    },
-    "SupportGemCloseCombat": {
-      "en": "Close Combat I",
-      "text": "近身戰 I"
-    },
-    "SupportGemCloseCombatTwo": {
-      "en": "Close Combat II",
-      "text": "近身戰 II"
-    },
-    "SupportGemCloudOfVipers": {
-      "en": "Cloud Of Vipers",
-      "text": "毒蛇之霧"
-    },
-    "SupportGemColdExposure": {
-      "en": "Cold Exposure",
-      "text": "冰冷曝曬"
-    },
-    "SupportGemColdInfusion": {
-      "en": "Cold Attunement",
-      "text": "冰冷同調"
-    },
-    "SupportGemColdMastery": {
-      "en": "Cold Mastery",
-      "text": "冰冷專精"
-    },
-    "SupportGemColdPenetration": {
-      "en": "Elemental Penetration",
-      "text": "元素穿透"
-    },
-    "SupportGemComboFinisher": {
-      "en": "Combo Finisher I",
-      "text": "連擊終結 I"
-    },
-    "SupportGemComboFinisherTwo": {
-      "en": "Combo Finisher II",
-      "text": "連擊終結 II"
-    },
-    "SupportGemCombustion": {
-      "en": "Combustion",
-      "text": "燃燒"
-    },
-    "SupportGemComorbidity": {
-      "en": "Escalating Poison",
-      "text": "遞增之毒"
-    },
-    "SupportGemConcentratedEffect": {
-      "en": "Concentrated Area",
-      "text": "集中範圍"
-    },
-    "SupportGemConcussiveRunes": {
-      "en": "Concussive Runes",
-      "text": "震盪符文"
-    },
-    "SupportGemConcussiveSpells": {
-      "en": "Concussive Spells",
-      "text": "震盪法術"
-    },
-    "SupportGemConduction": {
-      "en": "Shock",
-      "text": "感電"
-    },
-    "SupportGemControlledDestruction": {
-      "en": "Controlled Destruction",
-      "text": "精準破壞"
-    },
-    "SupportGemCorrosion": {
-      "en": "Corrosion",
-      "text": "衰敗"
-    },
-    "SupportGemCorruptingCry": {
-      "en": "Corrupting Cry I",
-      "text": "汙染戰吼 I"
-    },
-    "SupportGemCorruptingCryThree": {
-      "en": "Paquate's Pact",
-      "text": "帕科特的協議"
-    },
-    "SupportGemCorruptingCryTwo": {
-      "en": "Corrupting Cry II",
-      "text": "汙染戰吼 II"
-    },
-    "SupportGemCoursingCurrent": {
-      "en": "Shock Conduction I",
-      "text": "感電傳導 I"
-    },
-    "SupportGemCoursingCurrentTwo": {
-      "en": "Shock Conduction II",
-      "text": "感電傳導II"
-    },
-    "SupportGemCreepingChill": {
-      "en": "Creeping Chill",
-      "text": "寒冰蔓延"
-    },
-    "SupportGemCrescendo": {
-      "en": "Crescendo I",
-      "text": "逐漸增強 I"
-    },
-    "SupportGemCrescendoThree": {
-      "en": "Ancestral Crescendo",
-      "text": "先祖漸強"
-    },
-    "SupportGemCrescendoTwo": {
-      "en": "Crescendo II",
-      "text": "逐漸增強 II"
-    },
-    "SupportGemDarkTorture": {
-      "en": "Dark Torture",
-      "text": "咒言"
-    },
-    "SupportGemDeadlyCurrent": {
-      "en": "Coursing Current",
-      "text": "雷鳴湍流"
-    },
-    "SupportGemDeadlyHeralds": {
-      "en": "Deadly Herald",
-      "text": "致命先驅"
-    },
-    "SupportGemDeadlyPoison": {
-      "en": "Deadly Poison I",
-      "text": "致命毒藥 I"
-    },
-    "SupportGemDeadlyPoisonTwo": {
-      "en": "Deadly Poison II",
-      "text": "致命毒藥 II"
-    },
-    "SupportGemDecay": {
-      "en": "Decay",
-      "text": "衰敗"
-    },
-    "SupportGemDeceleration": {
-      "en": "Heavy Projectiles I",
-      "text": "沉重投射物 I"
-    },
-    "SupportGemDecelerationTwo": {
-      "en": "Heavy Projectiles II",
-      "text": "沉重投射物 II"
-    },
-    "SupportGemDeepCuts": {
-      "en": "Deep Cuts I",
-      "text": "深度切割 I"
-    },
-    "SupportGemDeepCutsTwo": {
-      "en": "Deep Cuts II",
-      "text": "深度切割 II"
-    },
-    "SupportGemDeepFreeze": {
-      "en": "Deep Freeze",
-      "text": "深度冰凍"
-    },
-    "SupportGemDefensiveStance": {
-      "en": "Defensive Stance",
-      "text": "防禦姿態"
-    },
-    "SupportGemDemolisher": {
-      "en": "Armour Demolisher I",
-      "text": "護甲破壞者 I"
-    },
-    "SupportGemDemolisherTwo": {
-      "en": "Armour Demolisher II",
-      "text": "護甲破壞者 II"
-    },
-    "SupportGemDespoiler": {
-      "en": "Lasting Ground",
-      "text": "持續性地面"
-    },
-    "SupportGemDevastate": {
-      "en": "Devastate",
-      "text": "蹂躪"
-    },
-    "SupportGemDiscombobulate": {
-      "en": "Daze",
-      "text": "目眩"
-    },
-    "SupportGemDismember": {
-      "en": "Dismember I",
-      "text": "肢解 I"
-    },
-    "SupportGemDismemberTwo": {
-      "en": "Dismember II",
-      "text": "肢解 II"
-    },
-    "SupportGemDrainAilments": {
-      "en": "Drain Ailments",
-      "text": "汲取異常狀態"
-    },
-    "SupportGemDurabilityTwo": {
-      "en": "Durability II",
-      "text": "耐久 II"
-    },
-    "SupportGemEchoingCry": {
-      "en": "Echoing Cry",
-      "text": "迴響戰吼"
-    },
-    "SupportGemEinharsBeastrite": {
-      "en": "Einhar's Beastrite",
-      "text": "埃哈的野獸儀式"
-    },
-    "SupportGemElectrocute": {
-      "en": "Electrocute",
-      "text": "電刑"
-    },
-    "SupportGemElementalArmy": {
-      "en": "Elemental Army",
-      "text": "元素軍隊"
-    },
-    "SupportGemElementalDischarge": {
-      "en": "Elemental Discharge",
-      "text": "元素解放"
-    },
-    "SupportGemElementalFocus": {
-      "en": "Elemental Focus",
-      "text": "元素專注"
-    },
-    "SupportGemElementalPenetration": {
-      "en": "Elemental Penetration",
-      "text": "元素穿透"
-    },
-    "SupportGemEmpoweredSparks": {
-      "en": "Charged Sparks",
-      "text": "蓄能電球"
-    },
-    "SupportGemEmpoweredSparksTwo": {
-      "en": "Polar Sparks",
-      "text": "極性電球"
-    },
-    "SupportGemEncumbrance": {
-      "en": "Slow Potency",
-      "text": "緩速強度"
-    },
-    "SupportGemEnergyBarrier": {
-      "en": "Energy Barrier",
-      "text": "能量屏障"
-    },
-    "SupportGemEnragedWarcry": {
-      "en": "Enraged Warcry I",
-      "text": "激怒戰吼 I"
-    },
-    "SupportGemEnragedWarcryTwo": {
-      "en": "Enraged Warcry II",
-      "text": "激怒戰吼 II"
-    },
-    "SupportGemEnvenom": {
-      "en": "Poison I",
-      "text": "中毒 I"
-    },
-    "SupportGemEnvenomThree": {
-      "en": "Poison III",
-      "text": "中毒 III"
-    },
-    "SupportGemEnvenomTwo": {
-      "en": "Poison II",
-      "text": "中毒 II"
-    },
-    "SupportGemEonyrsThunder": {
-      "en": "Eonyr's Thunder",
-      "text": "伊歐涅的雷霆"
-    },
-    "SupportGemErodingSands": {
-      "en": "Eroding Sands",
-      "text": "腐蝕沙塵"
-    },
-    "SupportGemEssenceHarvest": {
-      "en": "Essence Harvest",
-      "text": "精髓收割"
-    },
-    "SupportGemEternalFlame": {
-      "en": "Eternal Flame I",
-      "text": "永恆烈焰 I"
-    },
-    "SupportGemEternalFlameThree": {
-      "en": "Inferno",
-      "text": "煉獄"
-    },
-    "SupportGemEternalFlameTwo": {
-      "en": "Eternal Flame II",
-      "text": "永恆烈焰 II"
-    },
-    "SupportGemEternalMark": {
-      "en": "Eternal Mark",
-      "text": "永恆印記"
-    },
-    "SupportGemExcision": {
-      "en": "Excision",
-      "text": "割除"
-    },
-    "SupportGemExecute": {
-      "en": "Execute I",
-      "text": "處刑 I"
-    },
-    "SupportGemExecuteThree": {
-      "en": "Execute III",
-      "text": "處刑 III"
-    },
-    "SupportGemExecuteTwo": {
-      "en": "Execute II",
-      "text": "處刑 II"
-    },
-    "SupportGemExpand": {
-      "en": "Expand",
-      "text": "擴展"
-    },
-    "SupportGemExploitWeakness": {
-      "en": "Exploit Weakness",
-      "text": "攻其之弱"
-    },
-    "SupportGemExplosiveGrowth": {
-      "en": "Accelerated Growth",
-      "text": "飛速生長"
-    },
-    "SupportGemExplosiveGrowthTwo": {
-      "en": "Malignant Growth",
-      "text": "惡性生長"
-    },
-    "SupportGemExplosiveRetreat": {
-      "en": "Explosive Retreat",
-      "text": "炸裂撤離"
-    },
-    "SupportGemExposingCry": {
-      "en": "Exposing Cry",
-      "text": "暴露戰吼"
-    },
-    "SupportGemFanTheFlames": {
-      "en": "Fan The Flames I",
-      "text": "灼炎扇舞 I"
-    },
-    "SupportGemFanTheFlamesTwo": {
-      "en": "Fan The Flames II",
-      "text": "灼炎扇舞II"
-    },
-    "SupportGemFastForward": {
-      "en": "Compressed Duration I",
-      "text": "縮短持續時間 I"
-    },
-    "SupportGemFastForwardTwo": {
-      "en": "Compressed Duration II",
-      "text": "縮短持續時間 II"
-    },
-    "SupportGemFeedingFrenzy": {
-      "en": "Feeding Frenzy I",
-      "text": "豢養狂熱 I"
-    },
-    "SupportGemFeedingFrenzyTwo": {
-      "en": "Feeding Frenzy II",
-      "text": "豢養狂熱 II"
-    },
-    "SupportGemFieryDeath": {
-      "en": "Fiery Death",
-      "text": "火熱死寂"
-    },
-    "SupportGemFireAncestralBoost": {
-      "en": "Ancestral Inferno",
-      "text": "先祖煉獄"
-    },
-    "SupportGemFireExposure": {
-      "en": "Fire Exposure",
-      "text": "火焰曝曬"
-    },
-    "SupportGemFireInfusion": {
-      "en": "Fire Attunement",
-      "text": "火焰同調"
-    },
-    "SupportGemFireMastery": {
-      "en": "Fire Mastery",
-      "text": "火焰專精"
-    },
-    "SupportGemFirePenetration": {
-      "en": "Elemental Penetration",
-      "text": "元素穿透"
-    },
-    "SupportGemFirePenetrationTwo": {
-      "en": "Fire Penetration II",
-      "text": "火焰穿透 II"
-    },
-    "SupportGemFistOfKalguur": {
-      "en": "Fist Of Kalguur",
-      "text": "卡爾葛之拳"
-    },
-    "SupportGemFistOfWar": {
-      "en": "Fist of War I",
-      "text": "拳霸 I"
-    },
-    "SupportGemFistOfWarThree": {
-      "en": "Fist of War III",
-      "text": "拳霸 III"
-    },
-    "SupportGemFistOfWarTwo": {
-      "en": "Fist of War II",
-      "text": "拳霸 II"
-    },
-    "SupportGemFontofAnger": {
-      "en": "Font of Anger",
-      "text": "憤怒之泉"
-    },
-    "SupportGemFontofBlood": {
-      "en": "Font of Blood",
-      "text": "鮮血器皿"
-    },
-    "SupportGemFontofMana": {
-      "en": "Font of Mana",
-      "text": "魔力器皿"
-    },
-    "SupportGemFontofRage": {
-      "en": "Font of Rage",
-      "text": "盛怒器皿"
-    },
-    "SupportGemFork": {
-      "en": "Fork",
-      "text": "分裂"
-    },
-    "SupportGemFortress": {
-      "en": "Fortress I",
-      "text": "堡壘 I"
-    },
-    "SupportGemFortressTwo": {
-      "en": "Fortress II",
-      "text": "堡壘 II"
-    },
-    "SupportGemFrostNexus": {
-      "en": "Frost Nexus",
-      "text": "冰霜匯聚"
-    },
-    "SupportGemFrostfire": {
-      "en": "Frostfire",
-      "text": "霜火"
-    },
-    "SupportGemGalvanisingBlades": {
-      "en": "Galvanising Blades I",
-      "text": "雷導利刃 I"
-    },
-    "SupportGemGalvanisingBladesTwo": {
-      "en": "Galvanising Blades II",
-      "text": "雷導利刃 II"
-    },
-    "SupportGemGlaciation": {
-      "en": "Freeze",
-      "text": "冰凍"
-    },
-    "SupportGemGloriousCarnage": {
-      "en": "Glorious Carnage",
-      "text": "榮耀屠戮"
-    },
-    "SupportGemGorge": {
-      "en": "Gorge",
-      "text": "峽谷"
-    },
-    "SupportGemGouge": {
-      "en": "Gouge",
-      "text": "挖鑿"
-    },
-    "SupportGemGreatwolfsBane": {
-      "en": "Greatwolf's Bane",
-      "text": "巨狼之災"
-    },
-    "SupportGemHealingRunes": {
-      "en": "Healing Runes",
-      "text": "治癒符文"
-    },
-    "SupportGemHeavySwing": {
-      "en": "Heavy Swing",
-      "text": "沉重揮擊"
-    },
-    "SupportGemHeightenedCurse": {
-      "en": "Heightened Curse",
-      "text": "增強詛咒"
-    },
-    "SupportGemHerbalism": {
-      "en": "Herbalism I",
-      "text": "藥草學 I"
-    },
-    "SupportGemHerbalismTwo": {
-      "en": "Herbalism II",
-      "text": "藥草學 II"
-    },
-    "SupportGemHexBloom": {
-      "en": "Hex Bloom",
-      "text": "咒術綻放"
-    },
-    "SupportGemHourglass": {
-      "en": "Hourglass",
-      "text": "沙漏"
-    },
-    "SupportGemHyrrisDraw": {
-      "en": "Hyrri's Draw",
-      "text": "西里的牽引"
-    },
-    "SupportGemIceBite": {
-      "en": "Ice Bite I",
-      "text": "霜咬 I"
-    },
-    "SupportGemIceBiteTwo": {
-      "en": "Ice Bite II",
-      "text": "霜咬 II"
-    },
-    "SupportGemIgnition": {
-      "en": "Ignite I",
-      "text": "點燃 I"
-    },
-    "SupportGemIgnitionThree": {
-      "en": "Ignite III",
-      "text": "點燃 III"
-    },
-    "SupportGemIgnitionTwo": {
-      "en": "Ignite II",
-      "text": "點燃 II"
-    },
-    "SupportGemImmolate": {
-      "en": "Immolate",
-      "text": "犧牲"
-    },
-    "SupportGemImpactShockwave": {
-      "en": "Impact Shockwave",
-      "text": "衝擊震波"
-    },
-    "SupportGemImpalingBlade": {
-      "en": "Impaling Blade I",
-      "text": "穿刺利刃 I"
-    },
-    "SupportGemImpalingBladeThree": {
-      "en": "Impaling Blade III",
-      "text": "穿刺利刃 III"
-    },
-    "SupportGemImpalingBladeTwo": {
-      "en": "Impaling Blade II",
-      "text": "穿刺利刃 II"
-    },
-    "SupportGemImpendingDoom": {
-      "en": "Impending Doom",
-      "text": "末日厄運"
-    },
-    "SupportGemImpendingDoomTwo": {
-      "en": "Imminent Doom",
-      "text": "緊迫厄運"
-    },
-    "SupportGemInevitableCritical": {
-      "en": "Inexorable Critical",
-      "text": "無情暴擊"
-    },
-    "SupportGemInevitableCriticalTwo": {
-      "en": "Avowed Inexorable Critical",
-      "text": "宣誓無情暴擊"
-    },
-    "SupportGemInfernalEmpowerment": {
-      "en": "Infernal Empowerment",
-      "text": "煉獄強化"
-    },
-    "SupportGemInfernalLegion": {
-      "en": "Infernal Legion I",
-      "text": "煉獄軍團 I"
-    },
-    "SupportGemInfernalLegionThree": {
-      "en": "Infernal Legion III",
-      "text": "煉獄軍團 III"
-    },
-    "SupportGemInfernalLegionTwo": {
-      "en": "Infernal Legion II",
-      "text": "煉獄軍團 II"
-    },
-    "SupportGemIngenuity": {
-      "en": "Cooldown Recovery I",
-      "text": "冷卻時間恢復 I"
-    },
-    "SupportGemIngenuityTwo": {
-      "en": "Cooldown Recovery II",
-      "text": "冷卻時間恢復 II"
-    },
-    "SupportGemInnerRage": {
-      "en": "Inner Rage",
-      "text": "壓抑怒火"
-    },
-    "SupportGemInspiration": {
-      "en": "Efficiency I",
-      "text": "效率 I"
-    },
-    "SupportGemInspirationTwo": {
-      "en": "Efficiency II",
-      "text": "效率 II"
-    },
-    "SupportGemJaggedGround": {
-      "en": "Jagged Ground",
-      "text": "碎裂地面"
-    },
-    "SupportGemJaggedGroundTwo": {
-      "en": "Tectonic Ground",
-      "text": "震構地面"
-    },
-    "SupportGemLacerate": {
-      "en": "Bleed I",
-      "text": "流血 I"
-    },
-    "SupportGemLacerateFour": {
-      "en": "Bleed IV",
-      "text": "流血 IV"
-    },
-    "SupportGemLacerateThree": {
-      "en": "Bleed III",
-      "text": "流血 III"
-    },
-    "SupportGemLacerateTwo": {
-      "en": "Bleed II",
-      "text": "流血 II"
-    },
-    "SupportGemLastingShock": {
-      "en": "Lasting Shock",
-      "text": "持續感電"
-    },
-    "SupportGemLifeBounty": {
-      "en": "Life Bounty",
-      "text": "生命恩惠"
-    },
-    "SupportGemLifeDrain": {
-      "en": "Life Drain",
-      "text": "生命吸取"
-    },
-    "SupportGemLifeThief": {
-      "en": "Life Leech I",
-      "text": "生命偷取 I"
-    },
-    "SupportGemLifeThiefThree": {
-      "en": "Life Leech III",
-      "text": "生命偷取 III"
-    },
-    "SupportGemLifeThiefTwo": {
-      "en": "Life Leech II",
-      "text": "生命偷取 II"
-    },
-    "SupportGemLifetap": {
-      "en": "Lifetap",
-      "text": "活栓"
-    },
-    "SupportGemLightningExposure": {
-      "en": "Lightning Exposure",
-      "text": "閃電曝曬"
-    },
-    "SupportGemLightningInfusion": {
-      "en": "Lightning Attunement",
-      "text": "閃電同調"
-    },
-    "SupportGemLightningMastery": {
-      "en": "Lightning Mastery",
-      "text": "閃電專精"
-    },
-    "SupportGemLightningPenetration": {
-      "en": "Elemental Penetration",
-      "text": "元素穿透"
-    },
-    "SupportGemLineageViridisLead": {
-      "en": "Viridi's Lead",
-      "text": "維里迪的指引"
-    },
-    "SupportGemLockdown": {
-      "en": "Lockdown",
-      "text": "封鎖"
-    },
-    "SupportGemLongshot": {
-      "en": "Longshot I",
-      "text": "遠程射擊 I"
-    },
-    "SupportGemLongshotTwo": {
-      "en": "Longshot II",
-      "text": "遠程射擊 II"
-    },
-    "SupportGemLunarBombardment": {
-      "en": "Lunar Bombardment",
-      "text": "月影轟擊"
-    },
-    "SupportGemMagnifiedEffect": {
-      "en": "Magnified Area I",
-      "text": "增幅光環 I"
-    },
-    "SupportGemMagnifiedEffectTwo": {
-      "en": "Magnified Area II",
-      "text": "增幅光環 II"
-    },
-    "SupportGemMaim": {
-      "en": "Maim",
-      "text": "癱瘓"
-    },
-    "SupportGemManaBounty": {
-      "en": "Mana Bounty",
-      "text": "魔力恩惠"
-    },
-    "SupportGemManaFlare": {
-      "en": "Mana Flare",
-      "text": "魔力閃焰"
-    },
-    "SupportGemMarkOfSiphoning": {
-      "en": "Mark of Siphoning I",
-      "text": "汲取印記 I"
-    },
-    "SupportGemMarkOfSiphoningTwo": {
-      "en": "Mark of Siphoning II",
-      "text": "汲取印記 II"
-    },
-    "SupportGemMartialTempo": {
-      "en": "Rapid Attacks I",
-      "text": "疾速攻擊 I"
-    },
-    "SupportGemMartialTempoThree": {
-      "en": "Frantic Rapid Attacks",
-      "text": "驟雨狂襲"
-    },
-    "SupportGemMartialTempoTwo": {
-      "en": "Rapid Attacks II",
-      "text": "疾速攻擊 II"
-    },
-    "SupportGemMeatShield": {
-      "en": "Meat Shield I",
-      "text": "肉盾 I"
-    },
-    "SupportGemMeatShieldTwo": {
-      "en": "Meat Shield II",
-      "text": "肉盾 II"
-    },
-    "SupportGemMinionMastery": {
-      "en": "Minion Mastery",
-      "text": "召喚物專精"
-    },
-    "SupportGemMinionMeleeSplash": {
-      "en": "Minion Splash I",
-      "text": "召喚物擴散I"
-    },
-    "SupportGemMinionMeleeSplashTwo": {
-      "en": "Minion Splash II",
-      "text": "召喚物擴散II"
-    },
-    "SupportGemMobility": {
-      "en": "Mobility",
-      "text": "機動性"
-    },
-    "SupportGemMomentum": {
-      "en": "Momentum",
-      "text": "氣勢"
-    },
-    "SupportGemMultitrap": {
-      "en": "Multitrap",
-      "text": "多重陷阱"
-    },
-    "SupportGemMurderousIntent": {
-      "en": "Murderous Intent",
-      "text": "殺人意圖"
-    },
-    "SupportGemNeuralOverload": {
-      "en": "Neural Overload",
-      "text": "神經超載"
-    },
-    "SupportGemNgamahusFire": {
-      "en": "Ngamahu's Fire",
-      "text": "拿瑪乎之火"
-    },
-    "SupportGemNovaProjectiles": {
-      "en": "Nova Projectiles",
-      "text": "新星投射物"
-    },
-    "SupportGemNovaProjectilesTwo": {
-      "en": "Burst Nova",
-      "text": "新星迸裂"
-    },
-    "SupportGemOisinsOath": {
-      "en": "Oisín's Oath",
-      "text": "歐辛的誓言"
-    },
-    "SupportGemOlrothsHubris": {
-      "en": "Olroth's Hubris",
-      "text": "奧爾羅斯的傲慢"
-    },
-    "SupportGemOpenWound": {
-      "en": "Open Wound",
-      "text": "開放性傷口"
-    },
-    "SupportGemOpenWoundTwo": {
-      "en": "Open Wound II",
-      "text": "開放性傷口 II"
-    },
-    "SupportGemOpeningMove": {
-      "en": "Opening Move",
-      "text": "先聲奪人"
-    },
-    "SupportGemOverabundance": {
-      "en": "Overabundance I",
-      "text": "過剩 I"
-    },
-    "SupportGemOverabundanceTwo": {
-      "en": "Overabundance II",
-      "text": "過剩 II"
-    },
-    "SupportGemOverchannel": {
-      "en": "Overchannel",
-      "text": "過度引導"
-    },
-    "SupportGemOvercharge": {
-      "en": "Overamplification",
-      "text": "超載增幅"
-    },
-    "SupportGemOverpower": {
-      "en": "Stun I",
-      "text": "暈眩 I"
-    },
-    "SupportGemOverpowerThree": {
-      "en": "Relentless Stun",
-      "text": "無情暈眩"
-    },
-    "SupportGemOverpowerTwo": {
-      "en": "Stun II",
-      "text": "暈眩 II"
-    },
-    "SupportGemOverpoweringFury": {
-      "en": "Overpowering Fury",
-      "text": "壓倒性狂怒"
-    },
-    "SupportGemPerpetualCharge": {
-      "en": "Perpetual Charge",
-      "text": "永恆充能"
-    },
-    "SupportGemPersistence": {
-      "en": "Prolonged Duration I",
-      "text": "延長持續時間 I"
-    },
-    "SupportGemPersistenceTwo": {
-      "en": "Prolonged Duration II",
-      "text": "延長持續時間 II"
-    },
-    "SupportGemPhysicalMastery": {
-      "en": "Physical Mastery",
-      "text": "物理專精"
-    },
-    "SupportGemPierce": {
-      "en": "Pierce I",
-      "text": "穿透 I"
-    },
-    "SupportGemPierceThree": {
-      "en": "Pierce III",
-      "text": "穿透 III"
-    },
-    "SupportGemPierceTwo": {
-      "en": "Pierce II",
-      "text": "穿透 II"
-    },
-    "SupportGemPin": {
-      "en": "Pin",
-      "text": "釘身"
-    },
-    "SupportGemPinThree": {
-      "en": "Pin III",
-      "text": "釘身 III"
-    },
-    "SupportGemPinTwo": {
-      "en": "Pin II",
-      "text": "釘身 II"
-    },
-    "SupportGemPinned": {
-      "en": "Pinned",
-      "text": "釘身"
-    },
-    "SupportGemPinpointCritical": {
-      "en": "Pinpoint Critical",
-      "text": "精確暴擊"
-    },
-    "SupportGemPlannedFuse": {
-      "en": "Planned Fuse",
-      "text": "計妥引線"
-    },
-    "SupportGemPracticalMagic": {
-      "en": "Practical Magic",
-      "text": "實用魔法"
-    },
-    "SupportGemPracticalMagicTwo": {
-      "en": "Practical Magic II",
-      "text": "實用魔法 II"
-    },
-    "SupportGemPrecision": {
-      "en": "Precision I",
-      "text": "精準 I"
-    },
-    "SupportGemPrecisionTwo": {
-      "en": "Precision II",
-      "text": "精準 II"
-    },
-    "SupportGemPremeditation": {
-      "en": "Premeditation",
-      "text": "預謀"
-    },
-    "SupportGemPrimalArmament": {
-      "en": "Elemental Armament I",
-      "text": "元素武裝 I"
-    },
-    "SupportGemPrimalArmamentThree": {
-      "en": "Elemental Confluence",
-      "text": "元素匯流"
-    },
-    "SupportGemPrimalArmamentTwo": {
-      "en": "Elemental Armament II",
-      "text": "元素武裝 II"
-    },
-    "SupportGemProfusion": {
-      "en": "Charge Profusion I",
-      "text": "充能滿盈 I"
-    },
-    "SupportGemProfusionTwo": {
-      "en": "Charge Profusion II",
-      "text": "充能滿盈 II"
-    },
-    "SupportGemProlongedElectrocution": {
-      "en": "Prolonged Electrocution",
-      "text": "觸電延長"
-    },
-    "SupportGemPuppetMaster": {
-      "en": "Puppet Master I",
-      "text": "魁儡大師 I"
-    },
-    "SupportGemPuppetMasterTwo": {
-      "en": "Puppet Master II",
-      "text": "魁儡大師 II"
-    },
-    "SupportGemQuench": {
-      "en": "Quench",
-      "text": "淬火"
-    },
-    "SupportGemRage": {
-      "en": "Rage I",
-      "text": "盛怒 I"
-    },
-    "SupportGemRageThree": {
-      "en": "Rage III",
-      "text": "盛怒 III"
-    },
-    "SupportGemRageTwo": {
-      "en": "Rage II",
-      "text": "盛怒 II"
-    },
-    "SupportGemRendingApex": {
-      "en": "Rending Apex",
-      "text": "撕裂頂點"
-    },
-    "SupportGemReprieve": {
-      "en": "Reprieve",
-      "text": "緩行"
-    },
-    "SupportGemResilientShades": {
-      "en": "Resilient Shades I",
-      "text": "頑強幽影 I"
-    },
-    "SupportGemResilientShadesTwo": {
-      "en": "Resilient Shades II",
-      "text": "頑強幽影 II"
-    },
-    "SupportGemRisingTempest": {
-      "en": "Rising Tempest",
-      "text": "崛起風暴"
-    },
-    "SupportGemRuneforgedBlades": {
-      "en": "Runeforged Blades",
-      "text": "符煉刀刃"
-    },
-    "SupportGemRunicExtraction": {
-      "en": "Runic Extraction",
-      "text": "符文提取"
-    },
-    "SupportGemRunicInfusion": {
-      "en": "Runic Infusion",
-      "text": "符文灌注"
-    },
-    "SupportGemRuthless": {
-      "en": "Ruthless",
-      "text": "殘暴"
-    },
-    "SupportGemSandCoated": {
-      "en": "Sand and Death",
-      "text": "沙與死"
-    },
-    "SupportGemSandstorm": {
-      "en": "Sandstorm",
-      "text": "沙塵暴"
-    },
-    "SupportGemScattershot": {
-      "en": "Multishot I",
-      "text": "多重射擊 I"
-    },
-    "SupportGemScattershotTwo": {
-      "en": "Multishot II",
-      "text": "多重射擊 II"
-    },
-    "SupportGemScouringFlame": {
-      "en": "Scouring Flame",
-      "text": "淨化烈焰"
-    },
-    "SupportGemSearingFlame": {
-      "en": "Searing Flame I",
-      "text": "燒灼烈焰 I"
-    },
-    "SupportGemSearingFlameThree": {
-      "en": "Searing Flame III",
-      "text": "燒灼烈焰 III"
-    },
-    "SupportGemSearingFlameTwo": {
-      "en": "Searing Flame II",
-      "text": "燒灼烈焰 II"
-    },
-    "SupportGemSecondWind": {
-      "en": "Second Wind I",
-      "text": "恢復 I"
-    },
-    "SupportGemSecondWindThree": {
-      "en": "Second Wind III",
-      "text": "恢復 III"
-    },
-    "SupportGemSecondWindTwo": {
-      "en": "Second Wind II",
-      "text": "恢復 II"
-    },
-    "SupportGemSevirasMalice": {
-      "en": "Sevira's Malice",
-      "text": "瑟薇拉的怨恨"
-    },
-    "SupportGemSharpenedBlades": {
-      "en": "Sharpened Blades",
-      "text": "利刃打磨"
-    },
-    "SupportGemShatteringParry": {
-      "en": "Shattering Parry",
-      "text": "碎裂招架"
-    },
-    "SupportGemShockSiphon": {
-      "en": "Shock Siphon",
-      "text": "電擊虹吸"
-    },
-    "SupportGemSkitterbots": {
-      "en": "Skitterbots",
-      "text": "探測機獸"
-    },
-    "SupportGemSlamAftershocks": {
-      "en": "Tectonic Slams",
-      "text": "震波猛擊"
-    },
-    "SupportGemSoleraisSpite": {
-      "en": "Solerai's Spite",
-      "text": "索拉萊的憎恨"
-    },
-    "SupportGemSoulDrain": {
-      "en": "Soul Drain",
-      "text": "魂魄吸取"
-    },
-    "SupportGemSoulThief": {
-      "en": "Mana Leech",
-      "text": "魔力偷取"
-    },
-    "SupportGemSpectralStaggershot": {
-      "en": "Spectral Staggershot",
-      "text": "靈體錯射"
-    },
-    "SupportGemSpellEcho": {
-      "en": "Spell Echo",
-      "text": "法術迴響"
-    },
-    "SupportGemSplinter": {
-      "en": "Armour Break",
-      "text": "護甲破壞"
-    },
-    "SupportGemSplinterThree": {
-      "en": "Armour Break III",
-      "text": "護甲破壞 III"
-    },
-    "SupportGemSplinterTwo": {
-      "en": "Armour Break II",
-      "text": "護甲破壞 II"
-    },
-    "SupportGemStormfire": {
-      "en": "Stormfire",
-      "text": "烈風暴"
-    },
-    "SupportGemSupercritical": {
-      "en": "Supercritical",
-      "text": "超暴擊"
-    },
-    "SupportGemThrillOfTheKill": {
-      "en": "Thrill of the Kill I",
-      "text": "殺戮渴望 I"
-    },
-    "SupportGemThrillOfTheKillTwo": {
-      "en": "Thrill of the Kill II",
-      "text": "殺戮渴望II"
-    },
-    "SupportGemUnbreakable": {
-      "en": "Unbreakable",
-      "text": "堅不可破"
-    },
-    "SupportGemUnleash": {
-      "en": "Unleash",
-      "text": "釋放"
-    },
-    "SupportGemUnstableGround": {
-      "en": "Unstable Ground",
-      "text": "不穩定地面"
-    },
-    "SupportGemUruksSmelting": {
-      "en": "Uruk's Smelting",
-      "text": "厄羅克的鍛鍊"
-    },
-    "SupportGemVampirism": {
-      "en": "Vampirism",
-      "text": "吸血主義"
-    },
-    "SupportGemVilentasPropulsion": {
-      "en": "Vilenta's Propulsion",
-      "text": "范尼達的奮進"
-    },
-    "SupportGemVitality": {
-      "en": "Vitality I",
-      "text": "活力 I"
-    },
-    "SupportGemVitalityTwo": {
-      "en": "Vitality II",
-      "text": "活力 II"
-    },
-    "SupportGemVolatileShades": {
-      "en": "Volatile Shades",
-      "text": "幽影爆炸"
-    },
-    "SupportGemWildfire": {
-      "en": "Wildfire",
-      "text": "燐火"
-    },
-    "SupportGemWindBlades": {
-      "en": "Wind Blades",
-      "text": "疾風刀刃"
-    },
-    "SupportGemWindWave": {
-      "en": "Wind Wave",
-      "text": "疾風之波"
-    },
-    "SupportGemWindowOfOpportunity": {
-      "en": "Window of Opportunity I",
-      "text": "機會之窗 I"
-    },
-    "SupportGemWindowOfOpportunityTwo": {
-      "en": "Window of Opportunity II",
-      "text": "機會之窗 II"
-    },
-    "SupportGemWitheringTouch": {
-      "en": "Withering Touch",
-      "text": "凋零之觸"
-    },
-    "SupportGemZarokhsRevolt": {
-      "en": "Zarokh's Revolt",
-      "text": "澤洛克的反叛"
-    },
-    "SupportOlrothsConviction": {
-      "en": "Olroth's Conviction",
-      "text": "奧爾羅斯的信念"
-    },
-    "UniqueSkillGemHeraldOfAsh": {
-      "en": "Herald of Ash",
-      "text": "灰燼之捷"
-    },
-    "UniqueSkillGemHeraldOfIce": {
-      "en": "Herald of Ice",
-      "text": "冰霜之捷"
-    },
-    "UniqueSkillGemHeraldOfThunder": {
-      "en": "Herald of Thunder",
-      "text": "閃電之捷"
-    },
-    "UniqueSkillGemRendingDash": {
-      "en": "Rending Dash",
-      "text": "風切突刺"
-    },
-    "UniqueSkillGemWitheringPresence": {
-      "en": "Withering Presence",
-      "text": "凋零光環"
-    },
-    "UniqueSkillGemWitheringPresence2": {
-      "en": "Withering Presence",
-      "text": "凋零光環"
-    },
-    "SkillGemStaffUnleash": {
-      "en": "Unleash",
-      "text": "釋放"
-    }
-  },
+  "entries": {},
   "originals": {
     "SkillGemAbyssalLivingBomb": "Untether",
+    "SkillGemAlchemistsBoon": "Alchemist's Boon",
+    "SkillGemAncestralCry": "Ancestral Cry",
     "SkillGemAnchorDrop": "Anchor Drop",
+    "SkillGemArcaneParry": "Arcane Parry",
+    "SkillGemArchmage": "Archmage",
     "SkillGemArcticCyclone": "Arctic Cyclone",
+    "SkillGemArmourPiercingRounds": "Armour Piercing Rounds",
     "SkillGemAscendancyAlignFate": "Align Fate",
     "SkillGemAscendancyAncestralSpirits": "Ancestral Spirits",
     "SkillGemAscendancyBleedingConcoction": "Bleeding Concoction",
@@ -4061,6 +49,7 @@
     "SkillGemAscendancyInevitableAgony": "Inevitable Agony",
     "SkillGemAscendancyInfuseWeapon": "Elemental Surge",
     "SkillGemAscendancyIntoTheBreach": "Into the Breach",
+    "SkillGemAscendancyLeylines": "Leylines",
     "SkillGemAscendancyLifeRemnants": "Life Remnants",
     "SkillGemAscendancyManifestWeapon": "Manifest Weapon",
     "SkillGemAscendancyMeditate": "Meditate",
@@ -4070,6 +59,7 @@
     "SkillGemAscendancyPyromanticPact": "Pyromantic Pact",
     "SkillGemAscendancyQueensProcession": "Queen's Procession",
     "SkillGemAscendancyRedbladeForge": "Forge of the Molten One",
+    "SkillGemAscendancyRemnantsOfKalguur": "Remnants of Kalguur",
     "SkillGemAscendancyRitualSacrifice": "Ritual Sacrifice",
     "SkillGemAscendancyShatteringConcoction": "Shattering Concoction",
     "SkillGemAscendancySorceryWard": "Sorcery Ward",
@@ -4082,48 +72,123 @@
     "SkillGemAscendancyTimeFreeze": "Time Freeze",
     "SkillGemAscendancyTimeSnap": "Time Snap",
     "SkillGemAscendancyUnboundAvatar": "Unbound Avatar",
+    "SkillGemAscendancyUnleash": "Unleash",
     "SkillGemAscendancyVividStampede": "Vivid Stampede",
     "SkillGemAscendancyVoidIllusion": "Void Illusion",
     "SkillGemAscendanyMetaDeadeyeMarks": "Called Shots",
+    "SkillGemAttrition": "Attrition",
+    "SkillGemBarkskin": "Barkskin",
+    "SkillGemBearFuryOfTheMountain": "Fury of the Mountain",
     "SkillGemBeetleSwarm": "Beetle Swarm",
+    "SkillGemBerserk": "Berserk",
     "SkillGemBlackPowderBlitz": "Black Powder Blitz",
     "SkillGemBlazingVortex": "Blazing Vortex",
     "SkillGemBlessingOfLunaris": "Blessing of Lunaris",
+    "SkillGemBlink": "Blink",
     "SkillGemBlinkSandPlayer": "Sand Blink",
     "SkillGemBloodSacrifice": "Blood Sacrifice",
+    "SkillGemBloodhoundsMark": "Bloodhound's Mark",
     "SkillGemBoneBlast": "Bone Blast",
+    "SkillGemBoneCage": "Bone Cage",
+    "SkillGemBonestorm": "Bonestorm",
     "SkillGemChaoticInfusion": "Chaotic Surge",
+    "SkillGemChargeInfusion": "Charge Regulation",
+    "SkillGemClusterGrenade": "Cluster Grenade",
+    "SkillGemColdSnap": "Snap",
+    "SkillGemCombatFrenzy": "Combat Frenzy",
+    "SkillGemConvalescence": "Convalescence",
     "SkillGemCrossbowRequiem": "Requiem",
+    "SkillGemCullTheWeak": "Cull The Weak",
+    "SkillGemCyclone": "Cyclone",
     "SkillGemDancingMirages": "Dancing Mirages",
+    "SkillGemDarkEffigy": "Dark Effigy",
+    "SkillGemDefianceBanner": "Defiance Banner",
     "SkillGemDetonateMinion": "Detonate Minion",
+    "SkillGemDetonatingArrow": "Detonating Arrow",
+    "SkillGemDreadBanner": "Dread Banner",
+    "SkillGemElectrocutingArrow": "Electrocuting Arrow",
+    "SkillGemElementalConflux": "Elemental Conflux",
+    "SkillGemElementalInvocation": "Elemental Invocation",
     "SkillGemElementalSiphon": "Elemental Siphon",
+    "SkillGemElementalSundering": "Elemental Sundering",
+    "SkillGemElementalWeakness": "Elemental Weakness",
+    "SkillGemEmergencyReload": "Emergency Reload",
     "SkillGemEngulfInDarknessFromHitWithChaosSkills": "Engulf in Darkness",
+    "SkillGemEntangle": "Entangle",
     "SkillGemExplodingPoisonToad": "Bursting Fen Toad",
+    "SkillGemExplosiveGrenade": "Explosive Grenade",
+    "SkillGemExplosiveShot": "Explosive Shot",
+    "SkillGemExplosiveSpear": "Explosive Spear",
+    "SkillGemFangsOfFrost": "Fangs of Frost",
     "SkillGemFeastOfFlesh": "Feast of Flesh",
+    "SkillGemFeralInvocation": "Feral Invocation",
+    "SkillGemFireball": "Fireball",
     "SkillGemFlameEffigy": "Burning Effigy",
+    "SkillGemFlashGrenade": "Flash Grenade",
+    "SkillGemForgeHammer": "Forge Hammer",
+    "SkillGemFortifyingCry": "Fortifying Cry",
+    "SkillGemFragmentationRounds": "Fragmentation Rounds",
+    "SkillGemFreezingMark": "Freezing Mark",
+    "SkillGemFreezingSalvo": "Freezing Salvo",
+    "SkillGemFrostDarts": "Frost Darts",
+    "SkillGemFrozenLocus": "Frozen Locus",
     "SkillGemFulmination": "Fulmination",
+    "SkillGemGalvanicShards": "Shockburst Shards",
+    "SkillGemGasArrow": "Gas Arrow",
+    "SkillGemGasGrenade": "Gas Grenade",
+    "SkillGemGatheringStorm": "Gathering Storm",
     "SkillGemGeminiSurge": "Gemini Surge",
     "SkillGemGeyser": "Geyser",
+    "SkillGemGlacialBolt": "Glacial Bolt",
     "SkillGemGravenStakes": "Graven Stakes",
+    "SkillGemGrimFeast": "Grim Feast",
     "SkillGemGuillotineDrop": "Guillotine",
+    "SkillGemHailstormRounds": "Hailstorm Rounds",
+    "SkillGemHammerOfTheGods": "Hammer of the Gods",
+    "SkillGemHandOfChayula": "Hand of Chayula",
     "SkillGemHeartOfIce": "Heart of Ice",
+    "SkillGemHeraldOfBlood": "Herald of Blood",
     "SkillGemHeraldOfChayula": "Herald of Chayula",
+    "SkillGemHeraldOfPlague": "Herald of Plague",
+    "SkillGemHighVelocityRounds": "High Velocity Rounds",
     "SkillGemHolyflameLink": "Holyflame Link",
     "SkillGemHydra": "Hydra Familiar",
     "SkillGemIceFragments": "Ice Fragments",
+    "SkillGemIceShards": "Ice Shards",
+    "SkillGemIceShot": "Ice Shot",
+    "SkillGemIceTippedArrows": "Ice-Tipped Arrows",
     "SkillGemIcestorm": "Icestorm",
     "SkillGemIdleHands": "Idle Hands",
+    "SkillGemIncendiaryShot": "Incendiary Shot",
+    "SkillGemIronWard": "Iron Ward",
     "SkillGemLightlessStalker": "Lightless Stalker",
+    "SkillGemLightningRod": "Lightning Rod",
+    "SkillGemLivingBombPlayer": "Living Bomb",
+    "SkillGemLunarAssault": "Lunar Assault",
+    "SkillGemMagmaBarrier": "Magma Barrier",
+    "SkillGemMagneticSalvo": "Magnetic Salvo",
     "SkillGemMalice": "Malice",
     "SkillGemManaDrain": "Mana Drain",
+    "SkillGemManaRemnants": "Mana Remnants",
+    "SkillGemMantraOfDestruction": "Mantra of Destruction",
+    "SkillGemMirageArcher": "Projected Mirage",
+    "SkillGemMoltenBlast": "Molten Blast",
+    "SkillGemMoltenForge": "Molten Forge",
+    "SkillGemMortarCannon": "Mortar Cannon",
     "SkillGemMountedCharge": "Liberator's Chariot",
+    "SkillGemOilBarrage": "Oil Barrage",
+    "SkillGemOilGrenade": "Oil Grenade",
+    "SkillGemOverwhelmingPresence": "Overwhelming Presence",
     "SkillGemParry": "Parry",
     "SkillGemParryDagger": "Parry",
     "SkillGemParryQuarterstaff": "Parry",
     "SkillGemParrySword": "Parry",
     "SkillGemParrySwordTwoHand": "Parry",
+    "SkillGemPerfectStrike": "Perfect Strike",
+    "SkillGemPermafrostBolts": "Permafrost Bolts",
     "SkillGemPhantasmalArrow": "Phantasmal Arrow",
     "SkillGemPinnacleOfPower": "Pinnacle of Power",
+    "SkillGemPlasmaBlast": "Plasma Blast",
     "SkillGemPlayerDefault1HAxe": "Axe Slash",
     "SkillGemPlayerDefault1HMace": "Mace Strike",
     "SkillGemPlayerDefault1HSword": "Sword Slash",
@@ -4150,54 +215,441 @@
     "SkillGemPlaytestAttack": "Playtest Attack",
     "SkillGemPlaytestSlam": "Playtest Slam",
     "SkillGemPlaytestSpell": "Playtest Spell",
+    "SkillGemPoisonBurstArrow": "Poisonburst Arrow",
     "SkillGemPrimalAvatar": "Primal Avatar",
     "SkillGemPrimalBounty": "Primal Bounty",
+    "SkillGemPrimalStrikes": "Primal Strikes",
+    "SkillGemProfaneRitual": "Profane Ritual",
+    "SkillGemRagingSpirits": "Raging Spirits",
+    "SkillGemRake": "Rake",
+    "SkillGemRapidShot": "Rapid Shot",
+    "SkillGemRavenousSwarm": "Ravenous Swarm",
+    "SkillGemReapersInvocation": "Reaper's Invocation",
     "SkillGemRedirection": "Redirection",
     "SkillGemReleaseToxins": "Release Toxins",
+    "SkillGemResonatingShield": "Resonating Shield",
+    "SkillGemSacrifice": "Sacrifice",
     "SkillGemSanguineRevelry": "Sanguine Revelry",
+    "SkillGemScavengedPlating": "Scavenged Plating",
+    "SkillGemScrapCollector": "Scrap Collector",
+    "SkillGemShadowAssault": "Shadow Assault",
     "SkillGemShadowIllusion": "Shadow Illusion",
     "SkillGemShadowstep": "Shadowstep",
+    "SkillGemShardScavenger": "Shard Scavenger",
     "SkillGemShieldBlock": "Raise Shield",
+    "SkillGemShieldWall": "Shield Wall",
+    "SkillGemShockburstRounds": "Galvanic Rounds",
+    "SkillGemShockchainArrow": "Shockchain Arrow",
+    "SkillGemSiegeCascade": "Siege Cascade",
+    "SkillGemSiphonElements": "Siphon Elements",
+    "SkillGemSiphoningStrike": "Siphoning Strike",
+    "SkillGemSnipe": "Snipe",
+    "SkillGemSolarOrb": "Solar Orb",
+    "SkillGemSoulOffering": "Soul Offering",
+    "SkillGemSpearOfSolaris": "Spear of Solaris",
     "SkillGemSpellslinger": "Spellslinger",
+    "SkillGemStampede": "Stampede",
     "SkillGemStoneWard": "Stone Ward",
+    "SkillGemStormLance": "Storm Lance",
+    "SkillGemStormWave": "Storm Wave",
+    "SkillGemStormblastBolts": "Stormblast Bolts",
+    "SkillGemStormcallerArrow": "Stormcaller Arrow",
     "SkillGemStormhunt": "Stormhunt",
     "SkillGemSulphiteGrenade": "Sulphite Grenade",
+    "SkillGemTameBeast": "Tame Beast",
+    "SkillGemTempestBell": "Tempest Bell",
+    "SkillGemThrashingVines": "Thrashing Vines",
+    "SkillGemThunderousLeap": "Thunderous Leap",
+    "SkillGemTimeOfNeed": "Time of Need",
+    "SkillGemTornadoShot": "Tornado Shot",
+    "SkillGemToxicDomain": "Toxic Domain",
+    "SkillGemToxicGrowth": "Toxic Growth",
     "SkillGemTrapConduit": "Conduit",
     "SkillGemTriggeredAbyssalApparition": "Abyssal Apparition",
+    "SkillGemTrinity": "Trinity",
+    "SkillGemTwister": "Twister",
+    "SkillGemUnearth": "Unearth",
     "SkillGemUniqueBreachLightningBolt": "Lightning Bolt",
+    "SkillGemUniqueDuskVigilTriggeredBlazingCluster": "Ember Fusillade",
+    "SkillGemUniqueEarthboundTriggeredSpark": "Spark",
     "SkillGemUniqueSandsOfTimeSuspendInTime": "Suspend in Time",
     "SkillGemUnusable": "Removed Skill",
+    "SkillGemVaultingImpact": "Vaulting Impact",
+    "SkillGemVineArrow": "Vine Arrow",
+    "SkillGemVoltaicMark": "Voltaic Mark",
+    "SkillGemWarBanner": "War Banner",
+    "SkillGemWhirlwindLance": "Whirlwind Lance",
     "SkillGemWildProtector": "Wild Protector",
+    "SkillGemWindDancer": "Wind Dancer",
+    "SkillGemWindSerpentsFury": "Wind Serpent's Fury",
+    "SkillGemWingBlast": "Wing Blast",
+    "SkillGemWitheringPresence": "Withering Presence",
+    "SkillGemWolfArcticHowl": "Arctic Howl",
+    "SkillGemWolfCrossSlash": "Cross Slash",
+    "SkillGemWolfLunarBlessing": "Lunar Blessing",
     "SkillGemWolfShred": "Shred",
+    "SkillGemWyvernDevour": "Devour",
+    "SkillGemWyvernFlameBreath": "Flame Breath",
+    "SupportGemAbidingHex": "Abiding Hex",
+    "SupportGemAblation": "Sacrificial Offering",
+    "SupportGemAcrimony": "Acrimony",
+    "SupportGemAdhere": "Adhesive Grenades I",
     "SupportGemAdhereThree": "Adhesive Grenades III",
+    "SupportGemAdhereTwo": "Adhesive Grenades II",
+    "SupportGemAdmixture": "Admixture",
+    "SupportGemAdvancingStorm": "Advancing Storm",
     "SupportGemAhuanasAid": "Ahuana's Aid",
+    "SupportGemAlignment": "Alignment I",
+    "SupportGemAlignmentThree": "Alignment III",
+    "SupportGemAlignmentTwo": "Alignment II",
+    "SupportGemAmanamusTithe": "Amanamu's Tithe",
+    "SupportGemAmbrosia": "Ambrosia I",
+    "SupportGemAmbrosiaTwo": "Ambrosia II",
+    "SupportGemAmmoConservation": "Ammo Conservation I",
+    "SupportGemAmmoConservationFour": "Arjun's Medal",
+    "SupportGemAmmoConservationThree": "Measured Ammo Conservation",
+    "SupportGemAmmoConservationTwo": "Ammo Conservation II",
+    "SupportGemAncestralAid": "Ancestral Aid",
+    "SupportGemAncestralCall": "Ancestral Call I",
+    "SupportGemAncestralCallTwo": "Ancestral Call II",
+    "SupportGemAncestralUrgency": "Urgent Totems I",
+    "SupportGemAncestralUrgencyThree": "Urgent Totems III",
+    "SupportGemAncestralUrgencyTwo": "Urgent Totems II",
+    "SupportGemArakaalisLust": "Arakaali's Lust",
+    "SupportGemArbitersIgnition": "Arbiter's Ignition",
+    "SupportGemArbitersReach": "Arbiter's Reach",
+    "SupportGemArmourExplosion": "Armour Explosion",
+    "SupportGemArmourImplosion": "Armour Implosion",
+    "SupportGemArmsLength": "Arms Length",
+    "SupportGemAstralProjection": "Astral Projection",
+    "SupportGemAtzirisAllure": "Atziri's Allure",
     "SupportGemAtzirisCall": "Atziri's Call",
+    "SupportGemAtzirisCommunion": "Atziri's Communion",
+    "SupportGemAtzirisImpatience": "Atziri's Impatience",
+    "SupportGemAutoReload": "Auto Reload",
+    "SupportGemBarbs": "Barbs I",
+    "SupportGemBarbsThree": "Barbs III",
+    "SupportGemBarbsTwo": "Barbs II",
+    "SupportGemBattershout": "Battershout",
+    "SupportGemBidding": "Bidding I",
+    "SupportGemBiddingThree": "Master's Will",
+    "SupportGemBiddingTwo": "Bidding II",
+    "SupportGemBlindside": "Blindside",
+    "SupportGemBloodintheEyes": "Hobble",
     "SupportGemBoneShrapnel": "Bone Shrapnel",
+    "SupportGemBrambleslam": "Brambleslam",
+    "SupportGemBranchingFissures": "Branching Fissures I",
+    "SupportGemBranchingFissuresTwo": "Branching Fissures II",
+    "SupportGemBreachlordsAmalgam": "Breachlord's Amalgam",
+    "SupportGemBreachlordsRift": "Breachlord's Rift",
+    "SupportGemBreakEndurance": "Break Endurance",
+    "SupportGemBrink": "Brink I",
+    "SupportGemBrinkTwo": "Brink II",
+    "SupportGemBurgeon": "Burgeon I",
+    "SupportGemBurgeonTwo": "Burgeon II",
+    "SupportGemCadence": "Cadence",
+    "SupportGemCaltrops": "Caltrops",
+    "SupportGemCapacitor": "Energy Capacitor",
+    "SupportGemCatharsis": "Catharsis",
+    "SupportGemCathasBrilliance": "Catha's Brilliance",
+    "SupportGemChaoticFreeze": "Chaotic Freeze",
+    "SupportGemChargedShots": "Charged Shots I",
+    "SupportGemChargedShotsTwo": "Charged Shots II",
+    "SupportGemCharmBounty": "Charm Bounty",
+    "SupportGemClash": "Clash",
     "SupportGemColdInhibitor": "Cold Inhibitor",
+    "SupportGemCombatReload": "Ratha's Assault",
+    "SupportGemCommandment": "Commandment",
+    "SupportGemCommiserate": "Commiserate",
+    "SupportGemConceal": "Conceal",
+    "SupportGemConcoct": "Concoct I",
+    "SupportGemConcoctTwo": "Concoct II",
+    "SupportGemConsideredCasting": "Considered Casting",
+    "SupportGemCoolHeaded": "Cool Headed",
+    "SupportGemCorpseConservation": "Corpse Conservation",
+    "SupportGemCracklingBarrier": "Crackling Barrier",
     "SupportGemCrater": "Crater",
+    "SupportGemCrazedMinions": "Crazed Minions",
+    "SupportGemCrazedMinionsTwo": "From the Icy Brink",
+    "SupportGemCrystallineShards": "Crystalline Shards",
+    "SupportGemCullingStrike": "Culling Strike I",
+    "SupportGemCullingStrikeTwo": "Culling Strike II",
+    "SupportGemCulmination": "Culmination I",
+    "SupportGemCulminationTwo": "Culmination II",
+    "SupportGemCursedGround": "Cursed Ground",
+    "SupportGemDanseMacabre": "Danse Macabre",
+    "SupportGemDaressosPassion": "Daresso's Passion",
+    "SupportGemDarktonguesReproach": "Darktongue's Reproach",
+    "SupportGemDauntless": "Dauntless",
+    "SupportGemDazingCry": "Dazing Cry",
+    "SupportGemDazzle": "Dazzle",
+    "SupportGemDeadlyResolve": "Deadly Resolve",
+    "SupportGemDeatheater": "Deatheater",
+    "SupportGemDeathmarch": "Deathmarch",
+    "SupportGemDecayingHex": "Decaying Hex",
+    "SupportGemDefy": "Defy I",
+    "SupportGemDefyTwo": "Defy II",
+    "SupportGemDelayedGratification": "Delayed Gratification",
+    "SupportGemDelayedReaction": "Delayed Reaction",
+    "SupportGemDeliberation": "Deliberation",
+    "SupportGemDerange": "Derange",
+    "SupportGemDesperation": "Desperation",
+    "SupportGemDiallasDesire": "Dialla's Desire",
+    "SupportGemDireStrike": "Direstrike I",
+    "SupportGemDireStrikeTwo": "Direstrike II",
+    "SupportGemDissipate": "Harmonic Remnants I",
+    "SupportGemDissipateTwo": "Harmonic Remnants II",
+    "SupportGemDoedresUndoing": "Doedre's Undoing",
+    "SupportGemDomain": "Persistent Ground I",
+    "SupportGemDomainThree": "Persistent Ground III",
+    "SupportGemDomainTwo": "Persistent Ground II",
+    "SupportGemDoubleBarrel": "Double Barrel I",
+    "SupportGemDoubleBarrelThree": "Double Barrel III",
+    "SupportGemDoubleBarrelTwo": "Double Barrel II",
     "SupportGemDreamersKnell": "Dreamer's Knell",
+    "SupportGemDurability": "Durability I",
+    "SupportGemEmbitter": "Embitter",
+    "SupportGemEnduringImpact": "Enduring Impact I",
+    "SupportGemEnduringImpactTwo": "Enduring Impact II",
+    "SupportGemEnergyRetention": "Energy Retention",
+    "SupportGemEnormity": "Hulking Minions",
+    "SupportGemEshsProwess": "Esh's Prowess",
+    "SupportGemEshsRadiance": "Esh's Radiance",
+    "SupportGemExcise": "Excise",
+    "SupportGemExcoriate": "Excoriate",
+    "SupportGemExecrate": "Execrate",
+    "SupportGemExpanse": "Expanse",
+    "SupportGemExpedite": "Short Fuse I",
+    "SupportGemExpediteTwo": "Short Fuse II",
+    "SupportGemExtraction": "Extraction",
+    "SupportGemFerocity": "Ferocity",
+    "SupportGemFigurehead": "Selfless Remnants",
     "SupportGemFireInhibitor": "Fire Inhibitor",
+    "SupportGemFirstBlood": "First Blood",
     "SupportGemFlamePillar": "Flame Pillar",
     "SupportGemFlamepierce": "Innocence's Ambition",
+    "SupportGemFlow": "Flow",
+    "SupportGemFluke": "Fluke",
+    "SupportGemFlukeTwo": "Ixchel's Torment",
+    "SupportGemFocusedCurse": "Focused Curse",
+    "SupportGemFreezefork": "Sin's Lament",
+    "SupportGemFreshClip": "Fresh Clip",
+    "SupportGemFreshClipTwo": "Rapid Clip",
+    "SupportGemFrozenSpite": "Frozen Spite",
+    "SupportGemGambleshot": "Gambleshot",
+    "SupportGemGarukhansResolve": "Garukhan's Resolve",
+    "SupportGemGlacier": "Glacier",
+    "SupportGemGreatwood": "Cirel's Cultivation",
+    "SupportGemGreatwoodTwo": "Greatwood II",
     "SupportGemGroundingRod": "Grounding Rod",
     "SupportGemGrudge": "Relentless Rage",
+    "SupportGemGuatelitzi": "Guatelitzi's Ablation",
+    "SupportGemHaemocrystals": "Haemocrystals",
+    "SupportGemHardyTotems": "Hardy Totems I",
+    "SupportGemHardyTotemsThree": "Tawhoa's Tending",
+    "SupportGemHardyTotemsTwo": "Hardy Totems II",
+    "SupportGemHayoxisFulmination": "Hayoxi's Fulmination",
+    "SupportGemHeft": "Heft",
+    "SupportGemHelbrymsHide": "Helbrym's Hide",
+    "SupportGemHerDeclaration": "Her Declaration",
+    "SupportGemHinder": "Hinder",
+    "SupportGemHitAndRun": "Hit and Run",
     "SupportGemHoarfrost": "Hoarfrost",
+    "SupportGemHolyDescent": "Holy Descent",
+    "SupportGemIcicle": "Icicle",
+    "SupportGemImpale": "Impale",
+    "SupportGemImpetus": "Boundless Energy I",
+    "SupportGemImpetusTwo": "Boundless Energy II",
+    "SupportGemIncision": "Incision",
     "SupportGemInfusionInhibitor": "Infusion Inhibitor",
+    "SupportGemInhibitor": "Charge Inhibitor",
+    "SupportGemInnervate": "Innervate",
+    "SupportGemIntenseAgony": "Intense Agony",
+    "SupportGemInterlude": "Remnant Potency",
     "SupportGemInterludeThree": "Remnant Potency III",
+    "SupportGemInterludeTwo": "Remnant Resonance",
+    "SupportGemIronwood": "Reinforced Totems I",
+    "SupportGemIronwoodTwo": "Reinforced Totems II",
+    "SupportGemKalisasCrescendo": "Kalisa's Crescendo",
+    "SupportGemKaomsMadness": "Kaom's Madness",
+    "SupportGemKhatalsRejuvenation": "Khatal's Rejuvenation",
     "SupportGemKnightsAnthem": "Styrn's Anthem",
+    "SupportGemKulemaksDominion": "Kulemak's Dominion",
+    "SupportGemKurgalsLeash": "Kurgal's Leash",
+    "SupportGemLastGasp": "Last Gasp",
+    "SupportGemLeverage": "Leverage",
     "SupportGemLightningInhibitor": "Lightning Inhibitor",
+    "SupportGemLivingLightning": "Living Lightning I",
+    "SupportGemLivingLightningTwo": "Living Lightning II",
+    "SupportGemLongFuse": "Long Fuse I",
+    "SupportGemLongFuseTwo": "Long Fuse II",
+    "SupportGemLoyalty": "Loyalty",
+    "SupportGemLundarasGale": "Lundara's Gale",
+    "SupportGemMagnetism": "Magnetic Remnants",
+    "SupportGemMalady": "Malady",
+    "SupportGemMedvedsFelling": "Medved's Felling",
+    "SupportGemMeginordsPride": "Meginord's Pride",
+    "SupportGemMinionInstability": "Minion Instability",
+    "SupportGemMinionPact": "Minion Pact I",
+    "SupportGemMinionPactTwo": "Minion Pact II",
+    "SupportGemMorganasTempest": "Morgana's Tempest",
+    "SupportGemMorrigansInsight": "Mórrigan's Insight",
+    "SupportGemMuster": "Muster",
+    "SupportGemMysticism": "Mysticism I",
+    "SupportGemMysticismTwo": "Mysticism II",
     "SupportGemNadir": "Nadir",
+    "SupportGemNimbleReload": "Nimble Reload",
+    "SupportGemOutmaneuver": "Outmaneuver",
+    "SupportGemOverextend": "Overextend",
+    "SupportGemPayload": "Payload",
+    "SupportGemPerfectedEndurance": "Perfected Endurance",
+    "SupportGemPerfection": "Perfection",
+    "SupportGemPietysMercy": "Dominus' Grasp",
+    "SupportGemPoisonSpores": "Poison Spores",
+    "SupportGemPotential": "Potential",
+    "SupportGemPracticedCombo": "Practiced Combo",
+    "SupportGemProfanity": "Profanity",
+    "SupportGemProfanityTwo": "Pervasive Profanity",
+    "SupportGemPrototypeSeventeen": "Prototype Seventeen",
+    "SupportGemPunchThrough": "Punch Through",
+    "SupportGemPursuit": "Pursuit I",
+    "SupportGemPursuitThree": "Pursuit III",
+    "SupportGemPursuitTwo": "Pursuit II",
+    "SupportGemQuillBurst": "Quill Burst",
+    "SupportGemRageforged": "Rageforged I",
+    "SupportGemRageforgedTwo": "Rageforged II",
+    "SupportGemRagingCry": "Raging Cry",
+    "SupportGemRakiatasFlow": "Rakiata's Flow",
+    "SupportGemRally": "Rally",
+    "SupportGemReach": "Overreach",
+    "SupportGemRearm": "Rearm I",
+    "SupportGemRearmTwo": "Rearm II",
+    "SupportGemRefraction": "Refraction I",
+    "SupportGemRefractionThree": "Subjugation",
+    "SupportGemRefractionTwo": "Refraction II",
+    "SupportGemRetaliate": "Retaliate I",
+    "SupportGemRetaliateTwo": "Retaliate II",
+    "SupportGemRetort": "Frenzied Riposte",
+    "SupportGemRetreat": "Retreat I",
+    "SupportGemRetreatThree": "Retreat III",
+    "SupportGemRetreatTwo": "Retreat II",
+    "SupportGemReverberate": "Reverberate",
+    "SupportGemRicochet": "Ricochet I",
+    "SupportGemRicochetThree": "Ricochet III",
+    "SupportGemRicochetTwo": "Ricochet II",
+    "SupportGemRigwaldsFerocity": "Rigwald's Ferocity",
+    "SupportGemRime": "Rime",
+    "SupportGemRip": "Rip",
+    "SupportGemRitualisticCurse": "Ritualistic Curse",
+    "SupportGemRomirasRequital": "Romira's Requital",
+    "SupportGemRupture": "Compound Fracture",
+    "SupportGemRustedSpikes": "Rusted Spikes",
+    "SupportGemSacrificialLamb": "Sacrificial Lamb I",
+    "SupportGemSacrificialLambTwo": "Sacrificial Lamb II",
+    "SupportGemSalvo": "Salvo",
+    "SupportGemSeeRed": "See Red",
+    "SupportGemSeraphsHeart": "Seraph's Heart",
+    "SupportGemShockingLeap": "Shocking Leap",
+    "SupportGemShockingRift": "Electromagnetism",
+    "SupportGemSingleOut": "Mark for Death I",
+    "SupportGemSingleOutTwo": "Mark for Death II",
+    "SupportGemSkitteringStone": "Skittering Stone I",
+    "SupportGemSkitteringStoneTwo": "Skittering Stone II",
     "SupportGemSoulbreaker": "Soulbreaker",
+    "SupportGemSpar": "Spar",
+    "SupportGemSpectralVolley": "Spectral Volley",
+    "SupportGemSpellCascade": "Spell Cascade",
+    "SupportGemSplinteringIce": "Splintering Ice",
+    "SupportGemSplinteringTotem": "Splinter Totem I",
+    "SupportGemSplinteringTotemTwo": "Splinter Totem II",
+    "SupportGemStaticShocks": "Static Shocks",
+    "SupportGemSteadfast": "Steadfast I",
+    "SupportGemSteadfastTwo": "Steadfast II",
+    "SupportGemStoicism": "Stoicism I",
+    "SupportGemStoicismTwo": "Stoicism II",
+    "SupportGemStompingGround": "Stomping Ground",
+    "SupportGemStormchain": "Stormchain",
+    "SupportGemStreamlinedRounds": "Streamlined Rounds",
+    "SupportGemStripAway": "Potent Exposure",
+    "SupportGemStrongHearted": "Strong Hearted",
+    "SupportGemStyrnsFerocity": "Styrn's Ferocity",
+    "SupportGemStyrnsMountain": "Styrn's Mountain",
+    "SupportGemSuffuse": "Encroaching Ground",
+    "SupportGemSwiftAffliction": "Swift Affliction I",
+    "SupportGemSwiftAfflictionThree": "Acute Affliction",
+    "SupportGemSwiftAfflictionTwo": "Swift Affliction II",
+    "SupportGemSyzygy": "Syzygy",
+    "SupportGemTacatisIre": "Tacati's Ire",
+    "SupportGemTangmazusThurible": "Tangmazu's Thurible",
+    "SupportGemTasaliosRhythm": "Tasalio's Rhythm",
+    "SupportGemTear": "Tear",
+    "SupportGemTecrodsRevenge": "Tecrod's Revenge",
+    "SupportGemThornskin": "Thornskin I",
+    "SupportGemThornskinTwo": "Thornskin II",
+    "SupportGemTireless": "Tireless",
+    "SupportGemTremors": "Tremors",
+    "SupportGemTrickstersShard": "Trickster's Shard",
+    "SupportGemTulsAvalanche": "Tul's Avalanche",
+    "SupportGemTulsStillness": "Tul's Stillness",
+    "SupportGemTumult": "Tumult",
+    "SupportGemTwofold": "Heightened Charges",
+    "SupportGemUhtredsAugury": "Uhtred's Augury",
+    "SupportGemUhtredsConstellation": "Uhtred's Constellation",
+    "SupportGemUhtredsExodus": "Uhtred's Exodus",
+    "SupportGemUhtredsOmen": "Uhtred's Omen",
+    "SupportGemUhtredsRite": "Uhtred's Rite",
+    "SupportGemUnabating": "Unabating",
+    "SupportGemUnbending": "Unbending",
     "SupportGemUndermine": "Undermine",
+    "SupportGemUnerringPower": "Unerring Power",
+    "SupportGemUnsteadyTempo": "Unsteady Tempo",
+    "SupportGemUntouchable": "Untouchable",
+    "SupportGemUnyielding": "Unyielding",
+    "SupportGemUpheaval": "Upheaval",
+    "SupportGemUpheavalTwo": "Seismic Upheaval",
+    "SupportGemUpwelling": "Upwelling I",
+    "SupportGemUpwellingTwo": "Upwelling II",
+    "SupportGemUulNetolsEmbrace": "Uul-Netol's Embrace",
+    "SupportGemVanguard": "Vanguard I",
+    "SupportGemVanguardTwo": "Vanguard II",
+    "SupportGemVarashtasBlessing": "Varashta's Blessing",
+    "SupportGemVerglas": "Verglas",
+    "SupportGemVolatilePower": "Volatile Power",
+    "SupportGemVolatility": "Volatility",
+    "SupportGemVolcanicEruption": "Volcanic Eruption",
+    "SupportGemVolt": "Volt",
+    "SupportGemVoranasSiege": "Vorana's Siege",
+    "SupportGemVruunsAftermath": "Vruun's Aftermath",
+    "SupportGemVruunsInevitability": "Vruun's Inevitability",
+    "SupportGemWarmBlooded": "Warm Blooded",
+    "SupportGemWastingHex": "Wasting Hex",
+    "SupportGemWildshards": "Wildshards I",
+    "SupportGemWildshardsThree": "Sione's Temper",
+    "SupportGemWildshardsTwo": "Wildshards II",
+    "SupportGemXibaquasRending": "Xibaqua's Rending",
+    "SupportGemXophsPyre": "Xoph's Pyre",
+    "SupportGemZarokhsRefrain": "Zarokh's Refrain",
+    "SupportGemZenith": "Zenith I",
+    "SupportGemZenithTwo": "Zenith II",
+    "SupportGemZerphisLegacy": "Zerphi's Infamy",
     "SkillGemAbyssalPact": "Abyssal Pact",
+    "SkillGemAncestralWarriorTotem": "Ancestral Warrior Totem",
     "SkillGemAncientGifts": "Wildwood's Gifts",
+    "SkillGemAnimusExchange": "Animus Exchange",
+    "SkillGemAnimusSplinters": "Animus Splinters",
+    "SkillGemArc": "Arc",
     "SkillGemArchonOfChayula": "Archon of Chayula",
+    "SkillGemArcticArmour": "Arctic Armour",
     "SkillGemArcticTombPlayer": "Arctic Tomb",
+    "SkillGemArmourBreaker": "Armour Breaker",
     "SkillGemArohonguiBloodMoon": "Arohongui's Bloodmoon",
+    "SkillGemArtilleryBallista": "Siege Ballista",
     "SkillGemAscendancyApocalypse": "Apocalypse",
     "SkillGemAscendancyBloodOfTheArena": "Blood of the Arena",
     "SkillGemAscendancyBloodstalker": "Bloodstalker",
+    "SkillGemAscendancyConductiveRunes": "Conductive Runes",
     "SkillGemAscendancyDartTraps": "Dart Traps",
+    "SkillGemAscendancyFragmentsOfThePast": "Fragments Of The Past",
     "SkillGemAscendancyIntoTheShadows": "Into The Shadows",
     "SkillGemAscendancySandOfTheSlums": "Sand of the Dunes",
     "SkillGemAscendancyScapegoat": "Scapegoat",
@@ -4207,14 +659,31 @@
     "SkillGemAssassinsMark": "Assassin's Mark",
     "SkillGemAzmerianSwarm": "Azmerian Swarms",
     "SkillGemAzmerianWolf": "Azmerian Wolf",
+    "SkillGemBallLightning": "Ball Lightning",
+    "SkillGemBarrage": "Barrage",
+    "SkillGemBarrierInvocation": "Barrier Invocation",
     "SkillGemBastionOfLight": "Bastion of Light",
     "SkillGemBatwingBrume": "Batwing Brume",
     "SkillGemBearMaul": "Maul",
+    "SkillGemBearRampage": "Rampage",
+    "SkillGemBindSpectre": "Bind Spectre",
+    "SkillGemBitterDead": "Bitter Dead",
+    "SkillGemBladeConduit": "Blade Conduit",
+    "SkillGemBladeOfNight": "Blade of Night",
+    "SkillGemBladePlunge": "Blade Plunge",
+    "SkillGemBladeVortex": "Blade Vortex",
+    "SkillGemBlasphemy": "Blasphemy",
     "SkillGemBlazingGlare": "Blazing Glare",
     "SkillGemBloodHarvestReservation": "Feasting Blade",
+    "SkillGemBloodHunt": "Blood Hunt",
+    "SkillGemBloodRage": "Blood Rage",
+    "SkillGemBloodiedBlade": "Bloodied Blade",
     "SkillGemBlueflameBracersChargedflame": "Chargedflame",
     "SkillGemBlueflameBracersFrostflame": "Frostflame",
+    "SkillGemBoneOffering": "Bone Offering",
+    "SkillGemBoneshatter": "Boneshatter",
     "SkillGemBonespearField": "Bonespear Field",
+    "SkillGemBriarpatch": "Briarpatch",
     "SkillGemBrinerotConduit": "Conduit of the Stormy Seas",
     "SkillGemBunkerbuster": "Bunkerbuster",
     "SkillGemByrnabasTornadoCold": "Storm Caster",
@@ -4223,18 +692,35 @@
     "SkillGemCastCurseOnBlock": "Curse on Block",
     "SkillGemCastOnBlock": "Cast on Block",
     "SkillGemCastOnCharmUse": "Cast on Charm Use",
+    "SkillGemCastOnCritical": "Cast on Critical",
     "SkillGemCastOnDeath": "Cast on Death",
+    "SkillGemCastOnDodge": "Cast on Dodge",
+    "SkillGemCastOnElementalAilment": "Cast on Elemental Ailment",
+    "SkillGemCastOnFreeze": "Cast on Freeze",
+    "SkillGemCastOnIgnite": "Cast on Ignite",
     "SkillGemCastOnMeleeKill": "Cast on Melee Kill",
     "SkillGemCastOnMeleeStun": "Cast on Melee Stun",
+    "SkillGemCastOnMinionDeath": "Cast on Minion Death",
+    "SkillGemCastOnShock": "Cast on Shock",
     "SkillGemCastWhenDamageTaken": "Cast when Damage Taken",
     "SkillGemCastWhenStunned": "Cast when Stunned",
     "SkillGemCastWhileChannelling": "Cast while Channelling",
     "SkillGemChaosbolt": "Chaos Bolt",
+    "SkillGemChargedSlash": "Charged Slash",
+    "SkillGemChargedStaff": "Charged Staff",
     "SkillGemChayulaClone": "Keeper of the Flame",
     "SkillGemChayulaCloneBodySwap": "Dreamer's Path",
     "SkillGemChayulasGrasp": "Chayula's Grasp",
     "SkillGemCloakOfDarkness": "Cloak of Darkness",
+    "SkillGemClusterTrap": "Cluster Trap",
+    "SkillGemCobraLash": "Cobra Lash",
     "SkillGemCoilingBolts": "Coiling Bolts",
+    "SkillGemComet": "Comet",
+    "SkillGemConcussiveTrap": "Concussive Trap",
+    "SkillGemConductiveRunes": "Conductive Runes",
+    "SkillGemConductivity": "Conductivity",
+    "SkillGemContagion": "Contagion",
+    "SkillGemContingencyPlan": "Contingency Plan",
     "SkillGemCorpseCloud": "Decompose",
     "SkillGemCorpsewadeCorpseCloud": "Decompose",
     "SkillGemCracklingPalm": "Crackling Palm",
@@ -4250,89 +736,217 @@
     "SkillGemDarkTempest": "His Dark Horizon",
     "SkillGemDeadRinger": "Dead Ringer",
     "SkillGemDemonMagus": "Demon Magus",
+    "SkillGemDespair": "Despair",
+    "SkillGemDetonate": "Detonate",
+    "SkillGemDetonateDead": "Detonate Dead",
+    "SkillGemDetonateLiving": "Detonate Living",
     "SkillGemDiscipline": "Discipline",
+    "SkillGemDisengage": "Disengage",
     "SkillGemDominate": "Dominate",
+    "SkillGemDuplicity": "Duplicity",
+    "SkillGemEarthquake": "Earthquake",
+    "SkillGemEarthrend": "Earthrend",
+    "SkillGemEarthshatter": "Earthshatter",
+    "SkillGemEchoingStrikes": "Echoing Strikes",
+    "SkillGemEclipse": "Eclipse",
+    "SkillGemElectrocutionTrap": "Electrocution Trap",
+    "SkillGemEmberFusillade": "Ember Fusillade",
     "SkillGemEmpoweredMedallion": "Empower Medallion",
     "SkillGemEnduringLegacyReservation": "Enduring Legacy",
     "SkillGemEnervatingNova": "Enervating Nova",
+    "SkillGemEnfeeble": "Enfeeble",
+    "SkillGemEngage": "Engage",
+    "SkillGemEscapeShot": "Escape Shot",
+    "SkillGemEssenceDrain": "Essence Drain",
     "SkillGemEternalManaTempest": "Mana Battery",
+    "SkillGemEternalMarch": "Eternal March",
+    "SkillGemEternalRage": "Eternal Rage",
     "SkillGemEternalScreams": "Eternal Screams",
+    "SkillGemEtherealKnives": "Ethereal Knives",
+    "SkillGemEviscerate": "Eviscerate",
+    "SkillGemExplosiveTransmutation": "Explosive Transmutation",
     "SkillGemExsanguinate": "Exsanguinate",
+    "SkillGemEyeOfWinter": "Eye of Winter",
+    "SkillGemFallingThunder": "Falling Thunder",
     "SkillGemFangsOfAgnar": "Fangs of Agnar",
+    "SkillGemFerociousRoar": "Ferocious Roar",
+    "SkillGemFireTrap": "Fire Trap",
     "SkillGemFirebolt": "Firebolt",
+    "SkillGemFirestorm": "Firestorm",
+    "SkillGemFlameWall": "Flame Wall",
+    "SkillGemFlameblast": "Flameblast",
     "SkillGemFlamewalker": "Flamewalker",
+    "SkillGemFlammability": "Flammability",
+    "SkillGemFlickerStrike": "Flicker Strike",
+    "SkillGemFragmentsOfThePast": "Fragments Of The Past",
     "SkillGemFreezingShards": "Freezing Shards",
+    "SkillGemFreezingTrap": "Freezing Trap",
+    "SkillGemFrostBomb": "Frost Bomb",
+    "SkillGemFrostWall": "Frost Wall",
+    "SkillGemFrostbolt": "Frostbolt",
+    "SkillGemFrostflameNova": "Frostflame Nova",
     "SkillGemFungalTerrain": "Fungal Terrain",
+    "SkillGemFuriousSlam": "Furious Slam",
     "SkillGemFuturePast": "Future-Past",
     "SkillGemGalvanicField": "Galvanic Field",
     "SkillGemGelidPalm": "Gelid Palm",
+    "SkillGemGhostDance": "Ghost Dance",
+    "SkillGemGlacialCascade": "Glacial Cascade",
     "SkillGemGlacialClash": "Soaring Midnight",
+    "SkillGemGlacialLance": "Glacial Lance",
+    "SkillGemGladiatorsProwess": "Gladiator's Prowess",
     "SkillGemGraveCommand": "His Grave Command",
+    "SkillGemGrimBargain": "Grim Bargain",
+    "SkillGemGrimPillars": "Grim Pillars",
+    "SkillGemHaemorrhage": "Haemorrhage",
     "SkillGemHarbingerOfMadness": "Harbinger of Madness",
+    "SkillGemHeraldOfAsh": "Herald of Ash",
+    "SkillGemHeraldOfIce": "Herald of Ice",
+    "SkillGemHeraldOfThunder": "Herald of Thunder",
+    "SkillGemHexblast": "Hexblast",
     "SkillGemHisFoulEmergence": "His Foul Emergence",
     "SkillGemHisWinnowingFlame": "His Winnowing Flame",
+    "SkillGemHollowShell": "Hollow Shell",
     "SkillGemHonourboundBlade": "Honourbound Blade",
     "SkillGemHyenaCackle": "Cackling Companions",
+    "SkillGemHypothermia": "Hypothermia",
+    "SkillGemIceNova": "Ice Nova",
+    "SkillGemIceStrike": "Ice Strike",
     "SkillGemImpurity": "Impurity",
+    "SkillGemIncinerate": "Incinerate",
+    "SkillGemInfernalCry": "Infernal Cry",
     "SkillGemInfernalStep": "Infernal Step",
+    "SkillGemIntimidate": "Intimidate",
     "SkillGemIzarosPrototype": "Izaro's Prototype",
+    "SkillGemJaggedEdge": "Jagged Edge",
+    "SkillGemKillingPalm": "Killing Palm",
     "SkillGemKineticOverload": "Kinetic Overload",
+    "SkillGemLeapSlam": "Leap Slam",
     "SkillGemLeechBearer": "Blood Reservoir",
+    "SkillGemLeylines": "Leylines",
+    "SkillGemLightningArrow": "Lightning Arrow",
     "SkillGemLightningBolt": "Lightning Bolt",
+    "SkillGemLightningConduit": "Lightning Conduit",
+    "SkillGemLightningSpear": "Lightning Spear",
     "SkillGemLightningSpellOnHit": "Thundergod's Wrath",
+    "SkillGemLightningWarp": "Lightning Warp",
     "SkillGemLiguriumSelfSacrificePlayer": "Self Sacrifice",
+    "SkillGemLingeringIllusion": "Lingering Illusion",
     "SkillGemMaligarosPerfection": "Maligaro's Extraction",
+    "SkillGemManaTempest": "Mana Tempest",
     "SkillGemMidnightStar": "Midnight Zenith",
     "SkillGemMirrorOfRefraction": "Mirror of Refraction",
     "SkillGemMistRaven": "Mist Raven",
     "SkillGemMoltenCrash": "Molten Crash",
     "SkillGemMoltenShower": "Molten Shower",
     "SkillGemMountainsWake": "Mountain's Wake",
+    "SkillGemNightmare": "Nightmare",
+    "SkillGemNullTrap": "Null Trap",
     "SkillGemOakswornFlame": "Oaksworn Flame",
+    "SkillGemOrbOfStorms": "Orb of Storms",
+    "SkillGemPainOffering": "Pain Offering",
     "SkillGemPerfectDraw": "Perfect Draw",
     "SkillGemPerfectSquall": "Perfect Squall",
+    "SkillGemPerforate": "Perforate",
+    "SkillGemPestilentVolley": "Pestilent Volley",
+    "SkillGemPlagueBearer": "Plague Bearer",
+    "SkillGemPoisonTrap": "Poison Trap",
     "SkillGemPowerLeylines": "Power Leylines",
     "SkillGemPowerSiphon": "Power Siphon",
+    "SkillGemPoweredByVerisium": "Powered by Verisium",
     "SkillGemPurityOfFire": "Purity of Fire",
     "SkillGemPurityOfIce": "Purity of Ice",
     "SkillGemPurityOfLightning": "Purity of Lightning",
     "SkillGemRadiance": "Radiance",
+    "SkillGemRainOfArrows": "Rain of Arrows",
+    "SkillGemRainOfBlades": "Rain of Blades",
+    "SkillGemRainOfSteel": "Rain of Steel",
     "SkillGemRaiseHusk": "Raise Husk",
+    "SkillGemRaiseZombie": "Raise Zombie",
+    "SkillGemRapidAssault": "Rapid Assault",
     "SkillGemReap": "Reap",
     "SkillGemReflection": "Reflection",
+    "SkillGemRefutation": "Refutation",
+    "SkillGemRemnantsOfKalguur": "Remnants of Kalguur",
     "SkillGemRend": "Rend",
+    "SkillGemRendingDash": "Rending Dash",
+    "SkillGemRepulsion": "Repulsion",
+    "SkillGemRhoaMount": "Rhoa Mount",
     "SkillGemRighteousDescent": "Righteous Descent",
+    "SkillGemRipwireBallista": "Artillery Ballista",
+    "SkillGemRollingMagma": "Rolling Magma",
+    "SkillGemRollingSlam": "Rolling Slam",
+    "SkillGemRunicReprieve": "Runic Reprieve",
     "SkillGemRunicTempering": "Runic Tempering",
+    "SkillGemSandScour": "Sand Scour",
+    "SkillGemSandblast": "Sandblast",
+    "SkillGemSavageFury": "Savage Fury",
     "SkillGemScatteringCalamity": "His Scattering Calamity",
+    "SkillGemSeethingMetal": "Seething Metal",
+    "SkillGemSeismicCry": "Seismic Cry",
     "SkillGemSerpentBearer": "Serpent Bearer",
+    "SkillGemShadowExtraction": "Shadow Extraction",
     "SkillGemShardOfWinter": "Shard of Winter",
+    "SkillGemShatteringPalm": "Shattering Palm",
     "SkillGemShatteringSpite": "Shattering Spite",
+    "SkillGemShieldCharge": "Shield Charge",
     "SkillGemShieldThrowParryDash": "Shield Throw",
+    "SkillGemShockAndAwe": "Shock and Awe",
+    "SkillGemShockwaveTotem": "Shockwave Totem",
     "SkillGemShrapnelTrap": "Shrapnel Trap",
+    "SkillGemShroud": "Shroud",
     "SkillGemSiegeOfSands": "Siege of Sands",
     "SkillGemSiegeOfTime": "Siege of Time",
     "SkillGemSigilOfLife": "Rite of Restoration",
     "SkillGemSigilOfPower": "Sigil of Power",
     "SkillGemSirensScales": "Siren's Scales",
+    "SkillGemSkeletalArsonist": "Skeletal Arsonist",
+    "SkillGemSkeletalBrute": "Skeletal Brute",
+    "SkillGemSkeletalCleric": "Skeletal Cleric",
+    "SkillGemSkeletalFrostMage": "Skeletal Frost Mage",
+    "SkillGemSkeletalReaver": "Skeletal Reaver",
+    "SkillGemSkeletalSniper": "Skeletal Sniper",
+    "SkillGemSkeletalStormMage": "Skeletal Storm Mage",
+    "SkillGemSkeletalWarrior": "Skeletal Sniper",
     "SkillGemSkeletalWarriorWeaponSkill": "Skeletal Warrior",
+    "SkillGemSkewer": "Skewer",
+    "SkillGemSkyfall": "Skyfall",
+    "SkillGemSlicingWinds": "Slicing Winds",
     "SkillGemSmashToSmithereens": "Smash to Smithereens",
+    "SkillGemSnipersMark": "Sniper's Mark",
+    "SkillGemSoulExtraction": "Soul Extraction",
     "SkillGemSoulrend": "Soulrend",
+    "SkillGemSpark": "Spark",
+    "SkillGemSpearfield": "Spearfield",
+    "SkillGemSpellTotem": "Spell Totem",
     "SkillGemSpinningInferno": "Spinning Inferno",
+    "SkillGemSpiralVolley": "Spiral Volley",
     "SkillGemSpiralingConspiracy": "Spiralling Conspiracy",
     "SkillGemSpiritVessel": "Spirit Vessel",
+    "SkillGemSpiritsOfSolerai": "Spirits of Solerai",
+    "SkillGemStaggeringPalm": "Staggering Palm",
     "SkillGemStarbornOnslaught": "Starborn Onslaught",
     "SkillGemSummonMercenaryCompanion": "Summon Companion",
     "SkillGemSummonSpiritOfNgamahu": "Spirit of Ngamahu",
+    "SkillGemSunder": "Sunder",
+    "SkillGemSuperchargedSlam": "Supercharged Slam",
     "SkillGemTasaliosCharge": "Tasalio's Charge",
     "SkillGemTearThroughReality": "Tear Through Reality",
+    "SkillGemTempestFlurry": "Tempest Flurry",
     "SkillGemTempestOfTheMutewind": "Tempest of the Snowy Peaks",
+    "SkillGemTemporalChains": "Temporal Chains",
     "SkillGemTheStarsAnswer": "The Stars Answer",
+    "SkillGemThunderstorm": "Thunderstorm",
+    "SkillGemTornado": "Tornado",
+    "SkillGemTrailOfCaltrops": "Trail of Caltrops",
     "SkillGemTransience": "Transience",
+    "SkillGemTriggeredAcceleratedGrowthOnDrench": "Accelerated Growth",
     "SkillGemTriggeredBloodMoonCrystal": "Bloodmoon Crystals",
     "SkillGemTriggeredBloodNovaFromLifeFlask": "Blood Nova",
     "SkillGemTriggeredBoneShrapnelOnPin": "Bone Shrapnel",
     "SkillGemTriggeredBuriedBladeFromFrenzyCharge": "Buried Blade",
     "SkillGemTriggeredCraterFromEnduranceCharge": "Crater",
+    "SkillGemTriggeredElementalDischargeOnConsumeIgnite": "Elemental Discharge",
     "SkillGemTriggeredFleshChunksOnKill": "Flesh Chunks",
     "SkillGemTriggeredIceFragmentsOnHit": "Ice Fragments",
     "SkillGemTriggeredImpalingBladeOnStun": "Impaling Blade",
@@ -4341,35 +955,408 @@
     "SkillGemTriggeredSkitteringStoneOnSlam": "Skittering Stone",
     "SkillGemTriggeredThunderousImpact": "Thunderous Impact",
     "SkillGemTriggeredToxicPustuleOnPoison": "Toxic Pustules",
+    "SkillGemTriskelionCascade": "Triskelion Cascade",
     "SkillGemUniqueAtziriHerald": "Herald of the Royal Queen",
     "SkillGemValakosCharge": "Valako's Charge",
+    "SkillGemVerisiumManifestation": "Verisium Manifestations",
     "SkillGemVileDisruption": "His Vile Intrusion",
+    "SkillGemViperStrike": "Viper Strike",
+    "SkillGemVipersBite": "Viper's Bite",
     "SkillGemVolatileDead": "Volatile Dead",
+    "SkillGemVolcanicFissure": "Volcanic Fissure",
+    "SkillGemVolcano": "Volcano",
+    "SkillGemVoltaicBarrier": "Voltaic Barrier",
+    "SkillGemVoltaicGrenade": "Voltaic Grenade",
+    "SkillGemVulnerability": "Vulnerability",
+    "SkillGemWalkingCalamity": "Walking Calamity",
+    "SkillGemWardboundMinions": "Wardbound Minions",
     "SkillGemWarmth": "Warmth",
+    "SkillGemWaveOfFrost": "Wave of Frost",
     "SkillGemWeaponmasterTriggeredBladePillar": "Blades of the Blackguard",
+    "SkillGemWeaverTrap": "Weaver's Trap",
     "SkillGemWerewolfPack": "Werewolf Pack",
+    "SkillGemWhirlingAssault": "Whirling Assault",
+    "SkillGemWhirlingBlades": "Whirling Blades",
+    "SkillGemWhirlingSlash": "Whirling Slash",
+    "SkillGemWhispersOfTheDamned": "Whispers of the Damned",
+    "SkillGemWindBlast": "Wind Blast",
     "SkillGemWither": "Wither",
+    "SkillGemWolfPack": "Wolf Pack",
+    "SkillGemWolfPounce": "Pounce",
+    "SkillGemWorldcutter": "Worldcutter",
     "SupportEnervation": "Enervation",
+    "SupportGemAcceleration": "Projectile Acceleration",
+    "SupportGemAccelerationThree": "Ballistics",
+    "SupportGemAccelerationTwo": "Phasing",
+    "SupportGemAdditionalRemnant": "Abundant Remnants I",
+    "SupportGemAdditionalRemnantTwo": "Abundant Remnants II",
+    "SupportGemAftershock": "Aftershock I",
     "SupportGemAftershockThree": "Aftershock III",
+    "SupportGemAftershockTwo": "Aftershock II",
+    "SupportGemAhnsCitadel": "Ahn's Citadel",
+    "SupportGemAilithLineage": "Ailith's Chimes",
+    "SupportGemAmbush": "Find Weakness",
+    "SupportGemAmplification": "Amplification",
+    "SupportGemAncestralAdvantage": "Ancestral Advantage",
+    "SupportGemArcaneSurge": "Arcane Surge",
+    "SupportGemArcaneTempo": "Rapid Casting I",
+    "SupportGemArcaneTempoThree": "Shifting Rapid Casting",
+    "SupportGemArcaneTempoTwo": "Rapid Casting II",
+    "SupportGemAtaluiBloodletting": "Atalui's Bloodletting",
+    "SupportGemAtmosphericMana": "Atmospheric Mana",
+    "SupportGemBeguilingShades": "Beguiling Shades",
+    "SupportGemBehead": "Behead I",
+    "SupportGemBeheadTwo": "Behead II",
+    "SupportGemBhatairsVengeance": "Bhatair's Vengeance",
+    "SupportGemBitingFrost": "Biting Frost I",
+    "SupportGemBitingFrostTwo": "Biting Frost II",
+    "SupportGemBladeEruption": "Blade Eruption",
+    "SupportGemBlazingCritical": "Blazing Critical",
+    "SupportGemBlind": "Surprise Attack",
+    "SupportGemBlindTwo": "Blinding Potency",
+    "SupportGemBloodRage": "Bloodthirst",
     "SupportGemBloodReave": "Blood Reave",
+    "SupportGemBloodlust": "Bloodlust",
+    "SupportGemBludgeon": "Knockback",
+    "SupportGemBounty": "Bounty",
+    "SupportGemBountyTwo": "Bounty II",
+    "SupportGemBreakPosture": "Break Posture",
+    "SupportGemBreakingPin": "Breaking Pin",
+    "SupportGemBrittleArmour": "Brittle Armour",
+    "SupportGemBrutality": "Brutality I",
+    "SupportGemBrutalityThree": "Pure Brutality",
+    "SupportGemBrutalityTwo": "Brutality II",
+    "SupportGemBrutusBrain": "Brutus' Brain",
+    "SupportGemBullseye": "Heightened Accuracy I",
+    "SupportGemBullseyeTwo": "Heightened Accuracy II",
+    "SupportGemBurningInscription": "Burning Inscription",
+    "SupportGemBurstingPlague": "Bursting Plague",
+    "SupportGemCalculatedTraps": "Calculated Traps",
+    "SupportGemCannibalism": "Cannibalism I",
+    "SupportGemCannibalismTwo": "Cannibalism II",
+    "SupportGemCatalysingElements": "Catalysing Elements",
+    "SupportGemChain": "Chain I",
+    "SupportGemChainReaction": "Chain Reaction",
+    "SupportGemChainThree": "Chain III",
+    "SupportGemChainTwo": "Chain II",
     "SupportGemChanceToFreeze": "Chance to Freeze",
+    "SupportGemChaosInfusion": "Chaos Attunement",
+    "SupportGemChaosMastery": "Chaos Mastery",
+    "SupportGemChargedMark": "Charged Mark",
+    "SupportGemClarity": "Clarity I",
+    "SupportGemClarityTwo": "Clarity II",
+    "SupportGemCleavingStance": "Cleaving Stance",
+    "SupportGemCloseCombat": "Close Combat I",
+    "SupportGemCloseCombatTwo": "Close Combat II",
+    "SupportGemCloudOfVipers": "Cloud Of Vipers",
+    "SupportGemColdExposure": "Cold Exposure",
+    "SupportGemColdInfusion": "Cold Attunement",
+    "SupportGemColdMastery": "Cold Mastery",
+    "SupportGemColdPenetration": "Elemental Penetration",
+    "SupportGemComboFinisher": "Combo Finisher I",
+    "SupportGemComboFinisherTwo": "Combo Finisher II",
+    "SupportGemCombustion": "Combustion",
+    "SupportGemComorbidity": "Escalating Poison",
+    "SupportGemConcentratedEffect": "Concentrated Area",
+    "SupportGemConcussiveRunes": "Concussive Runes",
+    "SupportGemConcussiveSpells": "Concussive Spells",
+    "SupportGemConduction": "Shock",
+    "SupportGemControlledDestruction": "Controlled Destruction",
     "SupportGemControlledHazard": "Controlled Hazard",
+    "SupportGemCorrosion": "Corrosion",
+    "SupportGemCorruptingCry": "Corrupting Cry I",
+    "SupportGemCorruptingCryThree": "Paquate's Pact",
+    "SupportGemCorruptingCryTwo": "Corrupting Cry II",
+    "SupportGemCoursingCurrent": "Shock Conduction I",
+    "SupportGemCoursingCurrentTwo": "Shock Conduction II",
+    "SupportGemCreepingChill": "Creeping Chill",
+    "SupportGemCrescendo": "Crescendo I",
+    "SupportGemCrescendoThree": "Ancestral Crescendo",
+    "SupportGemCrescendoTwo": "Crescendo II",
+    "SupportGemDarkTorture": "Dark Torture",
+    "SupportGemDeadlyCurrent": "Coursing Current",
+    "SupportGemDeadlyHeralds": "Deadly Herald",
+    "SupportGemDeadlyPoison": "Deadly Poison I",
+    "SupportGemDeadlyPoisonTwo": "Deadly Poison II",
+    "SupportGemDecay": "Decay",
+    "SupportGemDeceleration": "Heavy Projectiles I",
+    "SupportGemDecelerationTwo": "Heavy Projectiles II",
+    "SupportGemDeepCuts": "Deep Cuts I",
+    "SupportGemDeepCutsTwo": "Deep Cuts II",
+    "SupportGemDeepFreeze": "Deep Freeze",
+    "SupportGemDefensiveStance": "Defensive Stance",
+    "SupportGemDemolisher": "Armour Demolisher I",
+    "SupportGemDemolisherTwo": "Armour Demolisher II",
+    "SupportGemDespoiler": "Lasting Ground",
+    "SupportGemDevastate": "Devastate",
+    "SupportGemDiscombobulate": "Daze",
+    "SupportGemDismember": "Dismember I",
+    "SupportGemDismemberTwo": "Dismember II",
+    "SupportGemDrainAilments": "Drain Ailments",
+    "SupportGemDurabilityTwo": "Durability II",
+    "SupportGemEchoingCry": "Echoing Cry",
+    "SupportGemEinharsBeastrite": "Einhar's Beastrite",
+    "SupportGemElectrocute": "Electrocute",
+    "SupportGemElementalArmy": "Elemental Army",
+    "SupportGemElementalDischarge": "Elemental Discharge",
+    "SupportGemElementalFocus": "Elemental Focus",
+    "SupportGemElementalPenetration": "Elemental Penetration",
+    "SupportGemEmpoweredSparks": "Charged Sparks",
+    "SupportGemEmpoweredSparksTwo": "Polar Sparks",
+    "SupportGemEncumbrance": "Slow Potency",
+    "SupportGemEnergyBarrier": "Energy Barrier",
+    "SupportGemEnragedWarcry": "Enraged Warcry I",
+    "SupportGemEnragedWarcryTwo": "Enraged Warcry II",
+    "SupportGemEnvenom": "Poison I",
+    "SupportGemEnvenomThree": "Poison III",
+    "SupportGemEnvenomTwo": "Poison II",
+    "SupportGemEonyrsThunder": "Eonyr's Thunder",
+    "SupportGemErodingSands": "Eroding Sands",
     "SupportGemEscalatingTotems": "Escalating Totems",
+    "SupportGemEssenceHarvest": "Essence Harvest",
+    "SupportGemEternalFlame": "Eternal Flame I",
+    "SupportGemEternalFlameThree": "Inferno",
+    "SupportGemEternalFlameTwo": "Eternal Flame II",
+    "SupportGemEternalMark": "Eternal Mark",
+    "SupportGemExcision": "Excision",
+    "SupportGemExecute": "Execute I",
+    "SupportGemExecuteThree": "Execute III",
+    "SupportGemExecuteTwo": "Execute II",
+    "SupportGemExpand": "Expand",
+    "SupportGemExploitWeakness": "Exploit Weakness",
+    "SupportGemExplosiveGrowth": "Accelerated Growth",
+    "SupportGemExplosiveGrowthTwo": "Malignant Growth",
+    "SupportGemExplosiveRetreat": "Explosive Retreat",
+    "SupportGemExposingCry": "Exposing Cry",
+    "SupportGemFanTheFlames": "Fan The Flames I",
+    "SupportGemFanTheFlamesTwo": "Fan The Flames II",
+    "SupportGemFastForward": "Compressed Duration I",
+    "SupportGemFastForwardTwo": "Compressed Duration II",
+    "SupportGemFeedingFrenzy": "Feeding Frenzy I",
+    "SupportGemFeedingFrenzyTwo": "Feeding Frenzy II",
+    "SupportGemFieryDeath": "Fiery Death",
+    "SupportGemFireAncestralBoost": "Ancestral Inferno",
+    "SupportGemFireExposure": "Fire Exposure",
+    "SupportGemFireInfusion": "Fire Attunement",
+    "SupportGemFireMastery": "Fire Mastery",
+    "SupportGemFirePenetration": "Elemental Penetration",
+    "SupportGemFirePenetrationTwo": "Fire Penetration II",
+    "SupportGemFistOfKalguur": "Fist Of Kalguur",
+    "SupportGemFistOfWar": "Fist of War I",
+    "SupportGemFistOfWarThree": "Fist of War III",
+    "SupportGemFistOfWarTwo": "Fist of War II",
+    "SupportGemFontofAnger": "Font of Anger",
+    "SupportGemFontofBlood": "Font of Blood",
+    "SupportGemFontofMana": "Font of Mana",
+    "SupportGemFontofRage": "Font of Rage",
+    "SupportGemFork": "Fork",
+    "SupportGemFortress": "Fortress I",
+    "SupportGemFortressTwo": "Fortress II",
     "SupportGemFrenzyOnDismember": "Frenzied Slicing",
+    "SupportGemFrostNexus": "Frost Nexus",
+    "SupportGemFrostfire": "Frostfire",
     "SupportGemFrozenVortex": "Frozen Vortex",
     "SupportGemFusillade": "Fusillade",
+    "SupportGemGalvanisingBlades": "Galvanising Blades I",
+    "SupportGemGalvanisingBladesTwo": "Galvanising Blades II",
+    "SupportGemGlaciation": "Freeze",
+    "SupportGemGloriousCarnage": "Glorious Carnage",
+    "SupportGemGorge": "Gorge",
+    "SupportGemGouge": "Gouge",
+    "SupportGemGreatwolfsBane": "Greatwolf's Bane",
     "SupportGemGrowingStorms": "Growing Storm",
+    "SupportGemHealingRunes": "Healing Runes",
+    "SupportGemHeavySwing": "Heavy Swing",
+    "SupportGemHeightenedCurse": "Heightened Curse",
+    "SupportGemHerbalism": "Herbalism I",
+    "SupportGemHerbalismTwo": "Herbalism II",
+    "SupportGemHexBloom": "Hex Bloom",
+    "SupportGemHourglass": "Hourglass",
+    "SupportGemHyrrisDraw": "Hyrri's Draw",
+    "SupportGemIceBite": "Ice Bite I",
+    "SupportGemIceBiteTwo": "Ice Bite II",
+    "SupportGemIgnition": "Ignite I",
+    "SupportGemIgnitionThree": "Ignite III",
+    "SupportGemIgnitionTwo": "Ignite II",
+    "SupportGemImmolate": "Immolate",
+    "SupportGemImpactShockwave": "Impact Shockwave",
+    "SupportGemImpalingBlade": "Impaling Blade I",
+    "SupportGemImpalingBladeThree": "Impaling Blade III",
+    "SupportGemImpalingBladeTwo": "Impaling Blade II",
+    "SupportGemImpendingDoom": "Impending Doom",
+    "SupportGemImpendingDoomTwo": "Imminent Doom",
+    "SupportGemInevitableCritical": "Inexorable Critical",
+    "SupportGemInevitableCriticalTwo": "Avowed Inexorable Critical",
+    "SupportGemInfernalEmpowerment": "Infernal Empowerment",
+    "SupportGemInfernalLegion": "Infernal Legion I",
+    "SupportGemInfernalLegionThree": "Infernal Legion III",
+    "SupportGemInfernalLegionTwo": "Infernal Legion II",
     "SupportGemInfusion": "Infusion",
+    "SupportGemIngenuity": "Cooldown Recovery I",
+    "SupportGemIngenuityTwo": "Cooldown Recovery II",
+    "SupportGemInnerRage": "Inner Rage",
+    "SupportGemInspiration": "Efficiency I",
+    "SupportGemInspirationTwo": "Efficiency II",
     "SupportGemInvocation": "Invocation",
+    "SupportGemJaggedGround": "Jagged Ground",
+    "SupportGemJaggedGroundTwo": "Tectonic Ground",
+    "SupportGemLacerate": "Bleed I",
+    "SupportGemLacerateFour": "Bleed IV",
+    "SupportGemLacerateThree": "Bleed III",
+    "SupportGemLacerateTwo": "Bleed II",
+    "SupportGemLastingShock": "Lasting Shock",
+    "SupportGemLifeBounty": "Life Bounty",
+    "SupportGemLifeDrain": "Life Drain",
+    "SupportGemLifeThief": "Life Leech I",
+    "SupportGemLifeThiefThree": "Life Leech III",
+    "SupportGemLifeThiefTwo": "Life Leech II",
+    "SupportGemLifetap": "Lifetap",
+    "SupportGemLightningExposure": "Lightning Exposure",
+    "SupportGemLightningInfusion": "Lightning Attunement",
+    "SupportGemLightningMastery": "Lightning Mastery",
+    "SupportGemLightningPenetration": "Elemental Penetration",
+    "SupportGemLineageViridisLead": "Viridi's Lead",
+    "SupportGemLockdown": "Lockdown",
+    "SupportGemLongshot": "Longshot I",
+    "SupportGemLongshotTwo": "Longshot II",
+    "SupportGemLunarBombardment": "Lunar Bombardment",
+    "SupportGemMagnifiedEffect": "Magnified Area I",
+    "SupportGemMagnifiedEffectTwo": "Magnified Area II",
+    "SupportGemMaim": "Maim",
+    "SupportGemManaBounty": "Mana Bounty",
+    "SupportGemManaFlare": "Mana Flare",
     "SupportGemManaFlareTwo": "Mana Burst",
+    "SupportGemMarkOfSiphoning": "Mark of Siphoning I",
+    "SupportGemMarkOfSiphoningTwo": "Mark of Siphoning II",
+    "SupportGemMartialTempo": "Rapid Attacks I",
+    "SupportGemMartialTempoThree": "Frantic Rapid Attacks",
+    "SupportGemMartialTempoTwo": "Rapid Attacks II",
+    "SupportGemMeatShield": "Meat Shield I",
+    "SupportGemMeatShieldTwo": "Meat Shield II",
+    "SupportGemMinionMastery": "Minion Mastery",
+    "SupportGemMinionMeleeSplash": "Minion Splash I",
+    "SupportGemMinionMeleeSplashTwo": "Minion Splash II",
+    "SupportGemMobility": "Mobility",
+    "SupportGemMomentum": "Momentum",
+    "SupportGemMultitrap": "Multitrap",
+    "SupportGemMurderousIntent": "Murderous Intent",
+    "SupportGemNeuralOverload": "Neural Overload",
+    "SupportGemNgamahusFire": "Ngamahu's Fire",
+    "SupportGemNovaProjectiles": "Nova Projectiles",
+    "SupportGemNovaProjectilesTwo": "Burst Nova",
+    "SupportGemOisinsOath": "Oisín's Oath",
+    "SupportGemOlrothsHubris": "Olroth's Hubris",
+    "SupportGemOpenWound": "Open Wound",
+    "SupportGemOpenWoundTwo": "Open Wound II",
+    "SupportGemOpeningMove": "Opening Move",
+    "SupportGemOverabundance": "Overabundance I",
     "SupportGemOverabundanceThree": "Overabundance III",
+    "SupportGemOverabundanceTwo": "Overabundance II",
+    "SupportGemOverchannel": "Overchannel",
+    "SupportGemOvercharge": "Overamplification",
+    "SupportGemOverpower": "Stun I",
+    "SupportGemOverpowerThree": "Relentless Stun",
+    "SupportGemOverpowerTwo": "Stun II",
+    "SupportGemOverpoweringFury": "Overpowering Fury",
+    "SupportGemPerpetualCharge": "Perpetual Charge",
+    "SupportGemPersistence": "Prolonged Duration I",
     "SupportGemPersistenceThree": "Prolonged Duration III",
+    "SupportGemPersistenceTwo": "Prolonged Duration II",
+    "SupportGemPhysicalMastery": "Physical Mastery",
+    "SupportGemPierce": "Pierce I",
+    "SupportGemPierceThree": "Pierce III",
+    "SupportGemPierceTwo": "Pierce II",
+    "SupportGemPin": "Pin",
+    "SupportGemPinThree": "Pin III",
+    "SupportGemPinTwo": "Pin II",
+    "SupportGemPinned": "Pinned",
+    "SupportGemPinpointCritical": "Pinpoint Critical",
+    "SupportGemPlannedFuse": "Planned Fuse",
+    "SupportGemPracticalMagic": "Practical Magic",
+    "SupportGemPracticalMagicTwo": "Practical Magic II",
+    "SupportGemPrecision": "Precision I",
+    "SupportGemPrecisionTwo": "Precision II",
+    "SupportGemPremeditation": "Premeditation",
+    "SupportGemPrimalArmament": "Elemental Armament I",
+    "SupportGemPrimalArmamentThree": "Elemental Confluence",
+    "SupportGemPrimalArmamentTwo": "Elemental Armament II",
+    "SupportGemProfusion": "Charge Profusion I",
+    "SupportGemProfusionTwo": "Charge Profusion II",
+    "SupportGemProlongedElectrocution": "Prolonged Electrocution",
+    "SupportGemPuppetMaster": "Puppet Master I",
+    "SupportGemPuppetMasterTwo": "Puppet Master II",
+    "SupportGemQuench": "Quench",
+    "SupportGemRage": "Rage I",
+    "SupportGemRageThree": "Rage III",
+    "SupportGemRageTwo": "Rage II",
+    "SupportGemRendingApex": "Rending Apex",
+    "SupportGemReprieve": "Reprieve",
+    "SupportGemResilientShades": "Resilient Shades I",
+    "SupportGemResilientShadesTwo": "Resilient Shades II",
+    "SupportGemRisingTempest": "Rising Tempest",
+    "SupportGemRuneforgedBlades": "Runeforged Blades",
+    "SupportGemRunicExtraction": "Runic Extraction",
+    "SupportGemRunicInfusion": "Runic Infusion",
+    "SupportGemRuthless": "Ruthless",
+    "SupportGemSandCoated": "Sand and Death",
+    "SupportGemSandstorm": "Sandstorm",
+    "SupportGemScattershot": "Multishot I",
+    "SupportGemScattershotTwo": "Multishot II",
+    "SupportGemScouringFlame": "Scouring Flame",
+    "SupportGemSearingFlame": "Searing Flame I",
+    "SupportGemSearingFlameThree": "Searing Flame III",
+    "SupportGemSearingFlameTwo": "Searing Flame II",
+    "SupportGemSecondWind": "Second Wind I",
+    "SupportGemSecondWindThree": "Second Wind III",
+    "SupportGemSecondWindTwo": "Second Wind II",
     "SupportGemSevirasDevotion": "Sevira's Devotion",
+    "SupportGemSevirasMalice": "Sevira's Malice",
+    "SupportGemSharpenedBlades": "Sharpened Blades",
+    "SupportGemShatteringParry": "Shattering Parry",
+    "SupportGemShockSiphon": "Shock Siphon",
     "SupportGemSilasHunger": "Silas' Hunger",
     "SupportGemSittingDuck": "Sitting Duck",
+    "SupportGemSkitterbots": "Skitterbots",
+    "SupportGemSlamAftershocks": "Tectonic Slams",
+    "SupportGemSoleraisSpite": "Solerai's Spite",
+    "SupportGemSoulDrain": "Soul Drain",
+    "SupportGemSoulThief": "Mana Leech",
+    "SupportGemSpectralStaggershot": "Spectral Staggershot",
     "SupportGemSpectralTwinshot": "Spectral Twinshot",
+    "SupportGemSpellEcho": "Spell Echo",
+    "SupportGemSplinter": "Armour Break",
+    "SupportGemSplinterThree": "Armour Break III",
+    "SupportGemSplinterTwo": "Armour Break II",
     "SupportGemSpreadingFrost": "Spreading Frost",
+    "SupportGemStormfire": "Stormfire",
     "SupportGemStunforged": "Stunforged",
-    "SkillGemStaffConsecrate": "Consecrate"
+    "SupportGemSupercritical": "Supercritical",
+    "SupportGemThrillOfTheKill": "Thrill of the Kill I",
+    "SupportGemThrillOfTheKillTwo": "Thrill of the Kill II",
+    "SupportGemUnbreakable": "Unbreakable",
+    "SupportGemUnleash": "Unleash",
+    "SupportGemUnstableGround": "Unstable Ground",
+    "SupportGemUruksSmelting": "Uruk's Smelting",
+    "SupportGemVampirism": "Vampirism",
+    "SupportGemVilentasPropulsion": "Vilenta's Propulsion",
+    "SupportGemVitality": "Vitality I",
+    "SupportGemVitalityTwo": "Vitality II",
+    "SupportGemVolatileShades": "Volatile Shades",
+    "SupportGemWildfire": "Wildfire",
+    "SupportGemWindBlades": "Wind Blades",
+    "SupportGemWindWave": "Wind Wave",
+    "SupportGemWindowOfOpportunity": "Window of Opportunity I",
+    "SupportGemWindowOfOpportunityTwo": "Window of Opportunity II",
+    "SupportGemWitheringTouch": "Withering Touch",
+    "SupportGemZarokhsRevolt": "Zarokh's Revolt",
+    "SupportOlrothsConviction": "Olroth's Conviction",
+    "UniqueSkillGemHeraldOfAsh": "Herald of Ash",
+    "UniqueSkillGemHeraldOfIce": "Herald of Ice",
+    "UniqueSkillGemHeraldOfThunder": "Herald of Thunder",
+    "UniqueSkillGemRendingDash": "Rending Dash",
+    "UniqueSkillGemWitheringPresence": "Withering Presence",
+    "UniqueSkillGemWitheringPresence2": "Withering Presence",
+    "SkillGemStaffConsecrate": "Consecrate",
+    "SkillGemStaffUnleash": "Unleash"
   }
 }

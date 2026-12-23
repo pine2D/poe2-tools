@@ -1,4 +1,4 @@
-// 词典加载：按 locale 从本站静态文件取七张表（灰区表缺失只降级），经 build-core 校验并建索引；
+// 词典加载：按 locale 从本站静态文件取七张表（可选名称表缺失只降级），经 build-core 校验并建索引；
 // 每个 locale 只加载一次。浏览器里除本站静态文件外不请求任何地址。
 import {
   buildDictIndex,
@@ -20,7 +20,7 @@ export const DICT_TABLES = [
 ] as const
 export type DictTable = (typeof DICT_TABLES)[number]
 
-// 灰区表：站点没带也能用（预览退化为显示 id / 英文）
+// 可选名称表：站点没带也能用（预览退化为显示 id / 英文）
 const OPTIONAL_TABLES: ReadonlySet<DictTable> = new Set<DictTable>(['items', 'gems', 'passives'])
 
 export interface DictInfo {

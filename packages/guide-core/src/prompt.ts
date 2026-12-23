@@ -4,7 +4,7 @@ import type { ModifierSpan } from './types'
 
 export const PROMPT_VERSION = 'guide-v17' as const
 // 旧版本可能已在正文写入未核实的游戏名，保留磁盘记录但不再回放。
-export const TRANSLATION_CACHE_VERSION = 'guide-v17' as const
+export const TRANSLATION_CACHE_VERSION = 'guide-v18' as const
 
 export interface ChatMessage {
   role: 'system' | 'user'

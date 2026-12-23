@@ -43,16 +43,18 @@ pnpm dict:fetch-passives --offline --accept "$digest"
 
 | 变更范围 | 入口与顺序 |
 | --- | --- |
-| 构筑词典、双服天赋、宝石、物品 | `pnpm dict:build`。重放经核验的完整缓存时加 `--offline`。天赋只读正式快照，其他表仍需相应的交易站、RePoE 和 PoE2DB 响应 |
+| 构筑词典、双服天赋、宝石、物品 | `pnpm dict:build`。重放经核验的完整缓存时加 `--offline`。天赋只读已核准的本服快照。英文索引只读 RePoE 英文宝石和国际服交易站物品，不再请求 PoE2DB 列表或两服中文物品清单 |
 | 词缀 | 先运行 `pnpm dict:build`，再运行 `pnpm dict:stats --offline`，对照两侧 URL 和原始响应摘要，确保网站、扩展使用同一批响应 |
 | 交易站静态名称 | `pnpm dict:static`，检查缺项和图片冲突 |
-| 装备身份 | 更新两服物品后用 `pnpm dict:equipment` 核对关联来源 |
+| 装备身份 | 更新国际服英文物品清单后用 `pnpm dict:equipment` 核对关联来源 |
 
 对改动的扩展投影运行 `pnpm dict:format`，检查实际差异。词缀审计中的 `ambiguousIds` 记录重复且原句不唯一的 ID，`ambiguousTemplates` 记录不应自动翻译的英文模板。另一 ID 具有相同英文时同样隔离。回放只允许已隔离模板产生预期的命中下降。其余丢失需查证，不能靠恢复旧译文补齐。
 
 若构建报告某服未更新，命令返回失败并保留该服旧文件。其他服可能已经写入，请先复核完整差异。覆盖率回归必须定位到具体样本并独立查证，只有确认属于预期回退时才可使用 `--allow-regression`。它不能放行来源失败。
 
 ### 复核词典变动
+
+逐一对照宝石的记录键、`base_item.id` 和英文全名，以及国际服物品的基底与传奇英文集合。确认不因英文同名合并不同宝石 ID，不把传奇名用作基底。当前 `gems.entries`、`items.bases`、`items.uniques` 必须为空。英语索引分别在 `gems.originals` 和 `items.originals.{bases,uniques}`。检查会拒绝重新塞入的旧译名，更新摘要不能放行。独立静态名称仍通过 `dict:static` 更新。
 
 生成后运行 `pnpm dict:check`。该命令离线检查两服各七张表，以及扩展词缀和静态名称。天赋逐节点对照核准快照，升华、职业、槽位逐项对照英文身份表。网站词缀须与扩展使用同一批响应，剔除占位后逐项相等。交易站未提供版本的原始快照保留 `unknown`，与项目的目标版本分开记录。
 
@@ -63,7 +65,7 @@ pnpm dict:fetch-passives --offline --accept "$digest"
 | `stats` | 构筑词缀整表、词缀审计、英文及本服词缀来源组成的数组 |
 | `statCatalog`、`staticNames` | 扩展词缀及静态名称各自的完整文件，含来源和审计 |
 | `nameSources` | 宝石和物品使用的全部来源记录，排除词缀和天赋 |
-| `gems`、`items` | 各自的整表与对应审计组成的数组，含英文索引 |
+| `gems`、`items` | 各自的整表与对应审计组成的数组。宝石按 ID 核对英文，物品按基底和传奇分开核对 |
 
 发现变化时，检查失败并列出变动项的候选摘要。构建和检查都不会改写这份记录。先对照原始响应和版本差异，逐项核实新增、撤回、改名及其对象身份。即使条数和名称集合不变，也要检查配对。只有完成独立核实后，才在同一变更中更新对应服的目标版本或相关摘要，并重跑检查。仅采集时间变化时也要确认原始摘要和实际条目未变。缺少依据就保留英文，禁止批量照抄候选摘要放行。
 
@@ -71,5 +73,5 @@ pnpm dict:fetch-passives --offline --accept "$digest"
 
 1. 确认 `pnpm dict:check` 通过。摘要一致只能表明数据与复核记录相符，无法独立证明官方配对、客户端版本或分发许可。天赋原始响应可按第 2 步独立回放。
 2. 验证构筑按 ID 显示、备注导出、攻略按名称消歧、模型术语及缓存更新。保留可搜索的英文。对照上版说明撤回、原文更名、格式变化、未核实范围。覆盖率不能代替原文核验。
-3. 查验灰区开关时用隔离的构建目录。正式生成的 `--no-poe2db` 或 `DICT_ENABLE_POE2DB=0` 会移除三张灰区表。扩展另有 `--no-gray`，见[下线说明](chrome-extension/development.md#下线-gray-来源)。
+3. 查验开关时用隔离目录。`DICT_ENABLE_GRAY=0` 关闭灰区采集、词典生成及打包中的灰区表。`pnpm dict:build --offline --no-gray` 只在本次生成中移除天赋和对应来源、计数、审计，保留宝石及物品英文索引。正式重建前恢复默认设置。单独关闭 `DICT_ENABLE_POE2DB=0` 只影响仍使用 PoE2DB 的入口。旧参数 `--no-poe2db` 仍可传给普通构建，该构建已无 PoE2DB 请求，天赋保留。另见[扩展下线说明](chrome-extension/development.md#下线-gray-来源)。
 4. 按 [AGENTS.md](../AGENTS.md#开发工作流) 核对字体、扩展版本和发布记录，运行 `pnpm verify`。推送、发布须另有明确授权。

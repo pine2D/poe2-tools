@@ -43,7 +43,7 @@ pnpm extension:package
 
 ### 下线 gray 来源
 
-`apps/poe2-extension/scripts/build.mjs` 的 `--no-gray` 会去掉所有 gray 来源的词条（poe2db 派生的物品名与石板名，以及攻略词典中的宝石与天赋名（`gems.json`、`passives.json`）），primary 与 manual 来源不受影响。根脚本与 `extension:*` 都不传这个参数，而 `pnpm verify` 与 CI 每次都按扩展 `package.json` 的 `build` 脚本重建，所以一次性带参数构建过不了发布闸门。长期下线：
+扩展构建使用 `--no-gray` 或 `DICT_ENABLE_GRAY=0` 停用灰区表。当前攻略词典将跳过两服主树天赋，保留英文宝石、基底和传奇索引，词缀和静态名称不受影响。单独关闭 PoE2DB 不再停用天赋。根脚本与 `extension:*` 都不传这个参数，而 `pnpm verify` 与 CI 每次都按扩展 `package.json` 的 `build` 脚本重建，所以一次性带参数构建过不了发布闸门。长期下线：
 
 1. 把 `apps/poe2-extension/package.json` 的 `build` 脚本改为 `node scripts/build.mjs --no-gray`。
 2. 按上面的步骤升补丁版本、在 CHANGELOG 写明去掉了哪些来源、运行 `pnpm extension:release`、`pnpm verify` 后一起提交。
@@ -59,9 +59,9 @@ node apps/poe2-extension/scripts/build.mjs --no-gray
 pnpm extension:check
 ```
 
-然后加载 `apps/poe2-extension/dist/`。关闭后基底／传奇名覆盖会减少，依赖其识别的装备导入也不可用。不要接着运行 `package.mjs`：它会用另一份内容覆盖 `artifacts/` 里同版本的 zip，网站构建与 `pnpm extension:release-check` 随之失败；误跑后运行 `pnpm extension:package` 恢复。长期下线按 [下线 gray 来源](#下线-gray-来源) 的步骤发版。
+然后加载 `apps/poe2-extension/dist/`，核对攻略不再注入天赋译名，并确认英文基底仍可识别。不要接着运行 `package.mjs`：它会用另一份内容覆盖 `artifacts/` 里同版本的 zip，网站构建与 `pnpm extension:release-check` 随之失败；误跑后运行 `pnpm extension:package` 恢复。长期下线按 [下线 gray 来源](#下线-gray-来源) 的步骤发版。
 
-此开关按词典表的来源等级移除数据，不是“仅使用官方译文”模式。自写界面标签、完整用途说明和手工别名仍保留，其中部分术语曾参考社区资料，来源见 `docs/data-sources.md`。0.1.70 实测从6916条降为4928条，移除1988条gray词条；这些数字仅对应当时快照。关闭后输入缺失的中文基底名会显示未找到术语提示，不自动猜译。
+灰区开关只处理来源等级。默认构建和关闭灰区的构建都只允许已核验的游戏原文。基底搜索和装备导入使用英文基底名，中文基底无法确认时保留原文并阻止填入。
 
 ### 打包前的词典校验
 

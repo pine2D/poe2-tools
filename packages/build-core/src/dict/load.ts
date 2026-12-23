@@ -80,12 +80,18 @@ function parseItems(raw: unknown): ItemsDict | string {
   const uniques = parseStringRecord('items.uniques', raw.uniques)
   if (typeof uniques === 'string') return uniques
   if (raw.originals === undefined) return { _meta: meta, bases, uniques }
-  if (
-    !Array.isArray(raw.originals) ||
-    raw.originals.some((name) => typeof name !== 'string' || !name.trim())
-  )
-    return 'items.originals 不是英文名称数组'
-  return { _meta: meta, bases, uniques, originals: raw.originals }
+  const originalNames = raw.originals
+  const valid = (value: unknown): value is string[] =>
+    Array.isArray(value) &&
+    value.every((name) => typeof name === 'string' && name.trim() && !/\p{Script=Han}/u.test(name))
+  if (!isRecord(originalNames) || !valid(originalNames.bases) || !valid(originalNames.uniques))
+    return 'items.originals 缺少分类英文名称数组'
+  return {
+    _meta: meta,
+    bases,
+    uniques,
+    originals: { bases: originalNames.bases, uniques: originalNames.uniques },
+  }
 }
 
 function parseNamedEntry(table: string, key: string, raw: unknown): NamedEntry | string {

@@ -7,6 +7,7 @@ import type { TranslateOptions } from '../translate/runTranslation'
 
 export interface OptionsBarProps {
   locale: Locale
+  hasUniqueNames: boolean
   options: TranslateOptions
   onLocale(locale: Locale): void
   onOptions(options: TranslateOptions): void
@@ -22,6 +23,7 @@ function Toggle(props: {
   id: string
   label: string
   hint: string
+  disabled?: boolean
   checked: boolean
   onChange(checked: boolean): void
 }) {
@@ -31,6 +33,7 @@ function Toggle(props: {
       <input
         id={id}
         type="checkbox"
+        disabled={props.disabled}
         checked={checked}
         aria-describedby={`${id}-hint`}
         onChange={(event) => onChange(event.target.checked)}
@@ -70,8 +73,9 @@ export function LocalePicker({
 
 export function ExportOptions({
   options,
+  hasUniqueNames,
   onOptions,
-}: Pick<OptionsBarProps, 'options' | 'onOptions'>) {
+}: Pick<OptionsBarProps, 'options' | 'onOptions' | 'hasUniqueNames'>) {
   return (
     <>
       <Toggle
@@ -84,15 +88,26 @@ export function ExportOptions({
       <Toggle
         id="opt-uniques"
         label="补充传奇装备中文名"
-        hint="在传奇装备备注首行附中文名，保留原英文装备名。"
-        checked={options.annotateUniques}
+        hint={
+          hasUniqueNames
+            ? '在传奇装备备注首行附中文名，保留原英文装备名。'
+            : '当前词典没有可用的传奇译名，导出时保留英文。'
+        }
+        disabled={!hasUniqueNames}
+        checked={hasUniqueNames && options.annotateUniques}
         onChange={(checked) => onOptions({ ...options, annotateUniques: checked })}
       />
     </>
   )
 }
 
-export function OptionsBar({ locale, options, onLocale, onOptions }: OptionsBarProps) {
+export function OptionsBar({
+  locale,
+  options,
+  hasUniqueNames,
+  onLocale,
+  onOptions,
+}: OptionsBarProps) {
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLElement>(null)
@@ -159,7 +174,7 @@ export function OptionsBar({ locale, options, onLocale, onOptions }: OptionsBarP
           data-motion={motion}
         >
           <h2>导出设置</h2>
-          <ExportOptions options={options} onOptions={onOptions} />
+          <ExportOptions hasUniqueNames={hasUniqueNames} options={options} onOptions={onOptions} />
           <p>预览中的“对照 / 译文”只改变阅读方式。</p>
         </section>
       </div>

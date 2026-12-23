@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gemRankMismatch } from '../../../packages/dict-builder/src/gem-rank.mjs'
+import { grayEnabled } from './gray.mjs'
 import { guideStaticNames, staticNames } from './static-names.mjs'
 
 // 攻略翻译用的正文术语词典。与 CoE 用的 assets/dictionary.json 分开打包，攻略页启动时可预读。
@@ -61,7 +62,7 @@ export async function buildGuideDictionary(
 
   // 各来源身份均保留；相同表面词的语义由正文匹配器按上下文处理。
   const gems = await gray(`data/dict/${locale}/gems.json`)
-  const passives = await gray(`data/dict/${locale}/passives.json`)
+  const passives = !allowGray ? null : await gray(`data/dict/${locale}/passives.json`)
   // 站点标题只有英文，没有游戏 ID。缺译节点也参与消歧，禁止删除后意外消除歧义。
   const originals = new Set()
   for (const name of ['classes', 'ascendancies']) {
@@ -91,7 +92,8 @@ export async function buildGuideDictionary(
   }
   const items = await gray(`data/dict/${locale}/items.json`)
   if (items) {
-    for (const name of items.data.originals ?? []) originals.add(name)
+    for (const names of Object.values(items.data.originals ?? {}))
+      for (const name of names) originals.add(name)
     for (const [en, zh] of Object.entries(items.data.bases ?? {}))
       push(`base:${en}`, en, zh, 'base', items.tier)
     for (const [en, zh] of Object.entries(items.data.uniques ?? {}))
@@ -200,7 +202,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const repoRoot = path.join(appRoot, '../..')
   const output = path.join(appRoot, 'dist/assets/guide-dictionary.json')
   const result = await buildGuideDictionary(repoRoot, output, {
-    allowGray: !process.argv.includes('--no-gray'),
+    allowGray: grayEnabled(),
   })
   console.log(
     `攻略词典：${result.entries.length} 条（手工 ${result.entries.filter((e) => e.tier === 'manual').length}），${result.abbreviations.length} 条简称，hash ${result.hash}`,

@@ -38,3 +38,12 @@ it('章节页使用游戏区域表，忽略后附社区百科的异译，表内�
   expect(alignNames(en, cn)).toEqual([['Harbour', '港口']])
   expect(alignNames(en, parseNames(link('港口') + link('港湾')))).toEqual([])
 })
+
+it('候选名称按页面原文解码，保留未知实体', () => {
+  const names = parseNames(
+    '<a class="NPCs" href="/us/Una">A&amp;B&#246;&#xe9;&quot;&unknown;</a>',
+    'npc',
+    'us',
+  )
+  expect([...names.values()].map((v) => [...v])).toEqual([['A&Böé"&unknown;']])
+})

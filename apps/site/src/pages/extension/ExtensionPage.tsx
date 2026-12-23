@@ -69,7 +69,7 @@ export function ExtensionPage(): ReactElement {
               </h1>
               <p className="ext-gate__lead">
                 PoE2 中文助手在 <span className="nw">Craft of Exile</span>
-                {' 的英文界面上显示国服或台服术语，支持中文搜索基底和词缀。'}
+                {' 的英文界面上显示国服或台服术语，支持中文搜索词缀。'}
                 <span className="nw">部分装备的中文文本</span>
                 <span className="nw">可转成英文导入。</span>
               </p>
@@ -237,8 +237,10 @@ export function ExtensionPage(): ReactElement {
                 <li>
                   <Icon name="check" />
                   <span>
-                    首页的基底搜索框输入“水晶”，出现中英对照的候选
-                    <small>选“水晶法器”后搜索框填入 Crystal Focus，原站照常用英文搜索。</small>
+                    在词缀搜索框输入“抗性”，出现中英对照的候选
+                    <small>
+                      选“冰霜抗性 #%”后搜索框填入 #% to Cold Resistance，原站照常用英文搜索。
+                    </small>
                   </span>
                 </li>
               </ul>
@@ -330,7 +332,7 @@ export function ExtensionPage(): ReactElement {
                 <ol className="ext-convert">
                   <li>
                     在 CoE Beta 点原站的“<strong>导入装备</strong>”，粘贴在游戏里按{' '}
-                    <kbd>Ctrl+Alt+C</kbd> 复制的中文装备文本。
+                    <kbd>Ctrl+Alt+C</kbd> 复制的中文装备文本。请把基底名换成英文原名。
                   </li>
                   <li>
                     点“<strong>预览中文转换</strong>”，对照原文与英文两栏核对。

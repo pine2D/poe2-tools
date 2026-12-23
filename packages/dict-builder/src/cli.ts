@@ -7,18 +7,17 @@ import {
   CACHE_DIR,
   DICT_DIR,
   FIXTURE_DIRS,
+  grayEnabled,
   LOCALES,
   OVERRIDES_DIR,
-  POE2DB_MIN_INTERVAL_MS,
-  poe2dbEnabled,
   SOURCES_DIR,
 } from './config'
 
 const USAGE = [
   '用法：',
-  '  dict-builder build [--offline] [--locales zh-CN,zh-TW] [--allow-regression] [--no-poe2db]',
+  '  dict-builder build [--offline] [--locales zh-CN,zh-TW] [--allow-regression] [--no-gray]',
   '  dict-builder check [--locales zh-CN,zh-TW]',
-  '环境变量：DICT_ENABLE_POE2DB=0 关闭 poe2db 灰区源',
+  '环境变量：DICT_ENABLE_GRAY=0 关闭灰区来源，英文索引仍可用',
 ].join('\n')
 
 function isLocale(value: string): value is Locale {
@@ -41,7 +40,7 @@ function parseCommandLine(argv: readonly string[]): {
   locales: Locale[]
   offline: boolean
   allowRegression: boolean
-  noPoe2db: boolean
+  noGray: boolean
 } {
   const { positionals, values } = parseArgs({
     args: [...argv],
@@ -50,6 +49,8 @@ function parseCommandLine(argv: readonly string[]): {
       offline: { type: 'boolean', default: false },
       locales: { type: 'string', default: LOCALES.join(',') },
       'allow-regression': { type: 'boolean', default: false },
+      // 旧选项仍可传入。正式构建已不读取 PoE2DB。
+      'no-gray': { type: 'boolean', default: false },
       'no-poe2db': { type: 'boolean', default: false },
     },
   })
@@ -58,7 +59,7 @@ function parseCommandLine(argv: readonly string[]): {
     locales: parseLocales(values.locales ?? LOCALES.join(',')),
     offline: values.offline ?? false,
     allowRegression: values['allow-regression'] ?? false,
-    noPoe2db: values['no-poe2db'] ?? false,
+    noGray: values['no-gray'] ?? false,
   }
 }
 
@@ -81,8 +82,7 @@ async function main(argv: readonly string[]): Promise<number> {
       locales,
       offline: parsed.offline,
       allowRegression: parsed.allowRegression,
-      poe2db: poe2dbEnabled() && !parsed.noPoe2db,
-      poe2dbIntervalMs: POE2DB_MIN_INTERVAL_MS,
+      allowGray: grayEnabled() && !parsed.noGray,
       today: now.slice(0, 10),
       now,
       cacheDir: CACHE_DIR,

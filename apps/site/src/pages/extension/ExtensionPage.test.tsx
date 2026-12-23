@@ -126,7 +126,7 @@ describe('下载区：标准主操作与真实下载信息', () => {
     const { container } = setup()
     const lead = container.querySelector('.ext-gate__lead') as HTMLElement
     expect(lead.textContent).toBe(
-      'PoE2 中文助手在 Craft of Exile 的英文界面上显示国服或台服术语，支持中文搜索基底和词缀。部分装备的中文文本可转成英文导入。',
+      'PoE2 中文助手在 Craft of Exile 的英文界面上显示国服或台服术语，支持中文搜索词缀。部分装备的中文文本可转成英文导入。',
     )
     expect(texts(lead.querySelectorAll('.nw'))).toEqual([
       'Craft of Exile',
@@ -268,8 +268,8 @@ describe('安装与确认生效（L0）', () => {
         '未收录的词条保留英文。选“中英对照”可同时查看原文。',
       ],
       [
-        '首页的基底搜索框输入“水晶”，出现中英对照的候选',
-        '选“水晶法器”后搜索框填入 Crystal Focus，原站照常用英文搜索。',
+        '在词缀搜索框输入“抗性”，出现中英对照的候选',
+        '选“冰霜抗性 #%”后搜索框填入 #% to Cold Resistance，原站照常用英文搜索。',
       ],
     ])
     const demo = verify.querySelector('figure') as HTMLElement
@@ -287,12 +287,12 @@ describe('安装与确认生效（L0）', () => {
     expect(demo.querySelectorAll('.l1demo__field > svg.icon')).toHaveLength(1)
     // 扩展不渲染“中文输入”之类的徽记：示意只画扩展真实输出的部分
     expect(demo.querySelector('.l1demo__ime')).toBeNull()
-    expect(demo.querySelector('.l1demo__field')?.textContent).toBe('水晶')
+    expect(demo.querySelector('.l1demo__field')?.textContent).toBe('抗性')
     expect([...demo.querySelectorAll('.l1demo__box')].map((box) => box.className)).toEqual([
       'l1demo__box',
     ])
     expect(demo.querySelector('.l1demo__help')?.textContent).toBe(
-      '“水晶”：选择英文查询（方向键移动，Enter 选择，Escape 取消）',
+      '“抗性”：选择英文查询（方向键移动，Enter 选择，Escape 取消）',
     )
     const options = [...demo.querySelectorAll('.l1demo__opt')]
     const pairs = options.map((option) => [
@@ -300,9 +300,9 @@ describe('安装与确认生效（L0）', () => {
       option.querySelector('[lang="en"]')?.textContent ?? '',
     ])
     expect(pairs).toEqual([
-      ['水晶法器', 'Crystal Focus'],
-      ['符文水晶法器', 'Runeforged Crystal Focus'],
-      ['符文师匠水晶法器', 'Runemastered Crystal Focus'],
+      ['冰霜抗性 #%', '#% to Cold Resistance'],
+      ['火焰抗性 #%', '#% to Fire Resistance'],
+      ['闪电抗性 #%', '#% to Lightning Resistance'],
     ])
     // 选中只靠类名表示外观（与首页同一写法），不写 ARIA 状态或 data 属性
     expect(options.map((option) => option.className)).toEqual([
@@ -321,8 +321,11 @@ describe('安装与确认生效（L0）', () => {
     expect(demo.querySelectorAll(FOCUSABLE)).toHaveLength(0)
     // 示意不能和扩展实际行为脱节：候选名在正式词典里，搜索框标签是扩展对原站标签的译名，
     // 说明句与扩展搜索框一致，弹窗开关名与弹窗一致
-    const items = readFileSync(resolve(here, '../../../../../data/dict/zh-CN/items.json'), 'utf8')
-    for (const [zh, en] of pairs) expect(items, en).toContain(`"${en}": "${zh}"`)
+    const stats = JSON.parse(
+      readFileSync(resolve(here, '../../../../../data/l10n/stats/zh-CN.json'), 'utf8'),
+    )
+    for (const [zh, en] of pairs)
+      expect(stats.entries).toContainEqual(expect.objectContaining({ en, text: zh }))
     const search = readFileSync(
       resolve(here, '../../../../poe2-extension/src/content/search-controller.ts'),
       'utf8',
@@ -331,7 +334,7 @@ describe('安装与确认生效（L0）', () => {
     const ui = JSON.parse(
       readFileSync(resolve(here, '../../../../../data/l10n/coe-beta/ui.zh-CN.json'), 'utf8'),
     ) as { entries: Record<string, string> }
-    expect(ui.entries['Search for a craftable item']).toBe(L1_DEMO_LABEL)
+    expect(ui.entries['Search modifiers for this base']).toBe(L1_DEMO_LABEL)
     const popup = readFileSync(resolve(here, '../../../../poe2-extension/popup.html'), 'utf8')
     for (const label of ['启用 Craft of Exile 助手', '中英对照']) expect(popup).toContain(label)
     expect(readFileSync(resolve(here, '../../../../poe2-extension/sites.html'), 'utf8')).toContain(
@@ -499,7 +502,7 @@ describe('参考信息与删除项', () => {
     expect(verify.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
     const steps = texts(section.querySelectorAll('ol > li'))
     expect(steps).toEqual([
-      '在 CoE Beta 点原站的“导入装备”，粘贴在游戏里按 Ctrl+Alt+C 复制的中文装备文本。',
+      '在 CoE Beta 点原站的“导入装备”，粘贴在游戏里按 Ctrl+Alt+C 复制的中文装备文本。请把基底名换成英文原名。',
       '点“预览中文转换”，对照原文与英文两栏核对。',
       '显示“可以填入”时，点“填入英文到原站导入框”；显示“需先核对 N 行”时，点“第 N 行”定位核对后再预览。',
       '在原站点“继续”（Proceed）完成导入，结果以原站为准。',

@@ -1,6 +1,6 @@
 {
   "locale": "zh-CN",
-  "generatedAt": "2026-12-23T01:27:08.173Z",
+  "generatedAt": "2026-12-23T05:07:20.141Z",
   "note": "含多个 # 的原始词缀：逐条核对中英语序，语序不同的把 key 与顺序写进 _overrides/stat-order.json",
   "entries": [
     {

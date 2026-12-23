@@ -34,59 +34,12 @@ export function trade2Url(realm: Trade2Realm, endpoint: Trade2Endpoint): string 
 export const REPOE_SKILL_GEMS_URL =
   'https://raw.githubusercontent.com/repoe-fork/poe2/master/data/skill_gems.json'
 
-export type Poe2dbLang = 'us' | 'cn' | 'tw'
-export const POE2DB_EN_LANG: Poe2dbLang = 'us'
-export const POE2DB_LANG: Record<Locale, Poe2dbLang> = { 'zh-CN': 'cn', 'zh-TW': 'tw' }
-
-// poe2db 列表页：只抓这些页面，不抓详情页。相邻真实请求至少间隔 POE2DB_MIN_INTERVAL_MS
 export const POE2DB_MIN_INTERVAL_MS = 1500
-export const POE2DB_GEM_LIST = 'Gem'
-export const POE2DB_UNIQUE_LIST = 'Unique_item'
-// 按 trade2 en /items 五类装备的缺名检查分类页。1.0 新增圆盾与陷阱。
-export const POE2DB_BASE_LISTS: readonly string[] = [
-  'Amulets',
-  'Belts',
-  'Body_Armours',
-  'Boots',
-  'Bows',
-  'Bucklers',
-  'Charms',
-  'Crossbows',
-  'Daggers',
-  'Flails',
-  'Foci',
-  'Gloves',
-  'Helmets',
-  'Jewels',
-  'Life_Flasks',
-  'Mana_Flasks',
-  'One_Hand_Axes',
-  'One_Hand_Maces',
-  'One_Hand_Swords',
-  'Quarterstaves',
-  'Quivers',
-  'Rings',
-  'Sceptres',
-  'Crest_Shields',
-  'Tower_Shields',
-  'Spears',
-  'Staves',
-  'Talismans',
-  'Targes',
-  'Traps',
-  'Two_Hand_Axes',
-  'Two_Hand_Maces',
-  'Two_Hand_Swords',
-  'Wands',
-]
 
-export function poe2dbListUrl(lang: Poe2dbLang, slug: string): string {
-  return `https://poe2db.tw/${lang}/${slug}`
+export function grayEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return !/^(0|false)$/i.test(env.DICT_ENABLE_GRAY ?? '')
 }
 
-// 灰区源总开关：未设置或非 0/false 即开启
 export function poe2dbEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  const value = env.DICT_ENABLE_POE2DB
-  if (value === undefined) return true
-  return value !== '0' && value.toLowerCase() !== 'false'
+  return grayEnabled(env) && !/^(0|false)$/i.test(env.DICT_ENABLE_POE2DB ?? '')
 }

@@ -21,7 +21,6 @@ function loadIndex(locale: Locale) {
 
 const expected = {
   'zh-CN': {
-    base: '亚麻腰带',
     title: '词缀优先级',
     charm: '咒符栏 (1-3)',
     single: '咒符栏 1',
@@ -31,7 +30,6 @@ const expected = {
     reordered: '每 10 点精魂使法术伤害提高 -(02.50-04.00)%',
   },
   'zh-TW': {
-    base: '麻布腰帶',
     title: '詞綴優先順序',
     charm: '(1-3)護符欄位',
     single: '1護符欄位',
@@ -58,7 +56,7 @@ describe.each(['zh-CN', 'zh-TW'] as const)('公开导出格式的自造 .build�
     const { build, report } = translateBuild(gear(note), index)
     expect(build).toEqual(
       gear(
-        `<silver>{${zh.base}}\n\n<grey>{${zh.title}\n${divider}\n1. Has (1-3) Charm Slots\n2. ${zh.charm}\n3. ${zh.life}}`,
+        `<silver>{Linen Belt}\n\n<grey>{${zh.title}\n${divider}\n1. Has (1-3) Charm Slots\n2. ${zh.charm}\n3. ${zh.life}}`,
       ),
     )
     expect(
@@ -70,7 +68,7 @@ describe.each(['zh-CN', 'zh-TW'] as const)('公开导出格式的自造 .build�
 
   it('导出的编号行以一个占位符回填整个范围，原标记、查找键和未知字段随文件保留', () => {
     const note = `<silver>{Linen Belt}\n<gold>{<b>{${charm}}}\n  ${life}  `
-    const result = `<silver>{${zh.base}}\n<gold>{<b>{1. ${zh.charm}}}\n  2. ${zh.life}  `
+    const result = `<silver>{Linen Belt}\n<gold>{<b>{1. ${zh.charm}}}\n  2. ${zh.life}  `
     const slot = {
       inventory_id: 'Belt1',
       unique_name: 'Example for range checks',

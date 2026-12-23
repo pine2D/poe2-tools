@@ -9,7 +9,7 @@
 | 需求 | 使用哪个工具 |
 | --- | --- |
 | 粘贴游戏内装备文本核对词缀区间、通货／预兆规则或一键带进 CoE | [网站首页黑曜检视台](https://poe2-tools.pine2d.com/)，全页任意处直接 `Ctrl+V` |
-| 在 Craft of Exile 看中文词缀、用中文搜索、导入中文装备文本 | [Chrome 中文助手](docs/chrome-extension/README.md) |
+| 在 Craft of Exile 用中文查看、搜索和转换词缀 | [Chrome 中文助手](docs/chrome-extension/README.md) |
 | 阅读英文 PoE2 攻略，查看离线术语对照、整段译文或划词翻译 | [Chrome 中文助手](docs/chrome-extension/README.md)（整段翻译需自备 API Key） |
 | 汉化攻略作者提供的 `.build` 构筑文件并按角色配装盘对比各阶段 | [构筑汉化网页](https://poe2-tools.pine2d.com/build/)，直接在浏览器使用 |
 
@@ -21,7 +21,7 @@
 2. 打开 Chrome 的 `chrome://extensions/`，开启“开发者模式”。
 3. 点击“加载已解压的扩展程序”，选择解压后包含 `manifest.json` 的文件夹。
 
-安装后，打开 [CoE Beta](https://beta.craftofexile.com/?game=poe2&language=us)，选择 **PoE2、English**，即可使用已支持的中文显示、搜索和装备文本转换。这些功能不需要翻译服务 Key。
+安装后，打开 [CoE Beta](https://beta.craftofexile.com/?game=poe2&language=us)，选择 **PoE2、English**，即可使用已支持的中文显示、搜索和装备文本转换。搜索基底或导入装备时，请使用英文基底名。这些功能不需要翻译服务 Key。
 
 在扩展设置的“翻译服务”中配置自己的 API Key。打开支持的攻略，点扩展图标，再点“翻译当前攻略”。原页星标可查看进度、停止翻译或切回英文。只想查词时，可在当前页临时启用划词。
 
@@ -39,7 +39,7 @@
 
 ## 使用前需要知道
 
-- **部分游戏名称会保留英文。** 天赋、职业、升华和缺少对应服原文的宝石、物品、词缀，可直接按英文核对。
+- **部分游戏名称会保留英文。** 已切割宝石、装备基底和传奇物品仅显示英文。天赋和词缀按当前服词典显示，缺译时保留原文。
 - **攻略长句译文仍可能出错。** 动作、条件和数值关系请结合原文核对；术语命中不代表整句准确。
 - **CoE 适配限新版 Beta 的 PoE2 英文界面。** 不覆盖旧版 CoE、PoE1 或全部装备格式；转换后的装备能否导入由原站判断，导入后请核对数值。详见[兼容性记录](docs/chrome-extension/compatibility.md)。
 - **整段翻译使用你自己的服务。** 可以选择 DeepSeek、Google Gemini 或自定义兼容接口。手动开始或启用本站自动翻译后，正文与必要语境会发送到所选服务商，可能产生费用。Key 保存在本机，未加密。详见[隐私与权限](docs/chrome-extension/privacy.md)。

@@ -28,7 +28,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const COE_DEMO_SCENE = '在 Craft of Exile 用中文搜装备与术语'
+const COE_DEMO_SCENE = '在 Craft of Exile 用中文搜词缀'
 
 describe('《锻铁展台》首页（DESIGN §6.1）', () => {
   it('静态首页移除装备工坊主入口并保留少查译名与精简导航', () => {
@@ -59,7 +59,7 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     const demoRegion = screen.getByRole('region', { name: COE_DEMO_SCENE })
     expect(demoRegion.textContent).not.toContain('构筑文件尚未在游戏内实测加载')
     expect(demoRegion.textContent).not.toContain('12,681')
-    expect(demoRegion.textContent).toMatch(/已接入 [\d,]+ 条站内国服简体词条/)
+    expect(demoRegion.textContent).toMatch(/已接入 [\d,]+ 条中英文词条/)
   })
 
   it('默认想保风险预警具备红框红底样式；空搜索不挂悬空 aria-controls；缺表/重试失败保活/空池/离线重试状态诚实无残留', async () => {
@@ -95,15 +95,20 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     await screen.findByText(/词典加载失败，当前仅作基础结构解析/)
     expect(screen.queryByText(/未在国服简体词典中匹配到/)).toBeNull()
     expect(screen.getByText(/国服简体词典加载失败，以下先展示离线示意词条/)).toBeDefined()
-    fireEvent.click(screen.getAllByRole('option')[0] as HTMLElement)
-    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe('Crystal Focus')
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '' } })
+    fireEvent.click(screen.getAllByRole('option')[1] as HTMLElement)
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe(
+      '#% to Fire Resistance',
+    )
 
     shouldFail = false
     fireEvent.click(screen.getAllByRole('button', { name: '重试加载词典' })[0] as HTMLElement)
     await screen.findByText('真实国服简体词典')
-    expect(document.querySelector('.coe-live__preview-en')?.textContent).not.toBe('Crystal Focus')
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).not.toBe(
+      '#% to Fire Resistance',
+    )
 
-    // 3) 仅 gems.json 404（部分缺表）→ 重试时 gems.json 返回 503：必须保留已载入的 5,685 词条与双弦弓 CoE 链接
+    // 3) 仅 gems.json 404（部分缺表）→ 重试时 gems.json 返回 503：必须保留已载入的 词条与弓的 CoE 链接
     cleanup()
     let gemsStatus: 404 | 503 | 200 = 404
     const partialRetryFetch = vi.fn(async (url: string) => {
@@ -119,20 +124,24 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     expect(within(altarRegion).getByRole('link', { name: /CoE/ })).toBeDefined()
 
     const partialInput = screen.getByRole('combobox') as HTMLInputElement
-    fireEvent.change(partialInput, { target: { value: '双弦弓' } })
-    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe('Dualstring Bow')
+    fireEvent.change(partialInput, { target: { value: '火焰抗性 #%' } })
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe(
+      '#% to Fire Resistance',
+    )
 
     gemsStatus = 503
     fireEvent.click(screen.getByRole('button', { name: '重试加载词典' }))
     await screen.findByText(/重试加载失败，当前保留已载入词条（缺少宝石）/)
-    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe('Dualstring Bow')
+    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe(
+      '#% to Fire Resistance',
+    )
     expect(within(altarRegion).getByRole('link', { name: /CoE/ })).toBeDefined()
 
     gemsStatus = 200
     fireEvent.click(screen.getByRole('button', { name: '重试加载词典' }))
     await screen.findByText('真实国服简体词典')
 
-    // 4) 空词池（items/gems 404 且 stats.entries 为空）：零结果不回退离线示例，Enter 不回填 Crystal Focus
+    // 4) 空词池（items/gems 404 且 stats.entries 为空）：零结果不回退离线示例，Enter 不回填示例
     cleanup()
     const baseStats = realBundle.stats
     if (!baseStats) throw new Error('测试词典缺少 stats')
@@ -159,7 +168,7 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     expect(document.querySelector('.coe-live__preview-en')).toBeNull()
   })
 
-  it('黑曜展台默认展示双弦弓鉴装、秒伤、符文孔、破裂锁定与预兆开关，并可切换法器与腐化样本', async () => {
+  it('黑曜展台默认展示Dualstring Bow鉴装、秒伤、符文孔、破裂锁定与预兆开关，并可切换法器与腐化样本', async () => {
     render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
     await screen.findByText('真实国服简体词典')
 
@@ -175,8 +184,8 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     fireEvent.click(within(altar).getByRole('radio', { name: '仅移除后缀' }))
     expect(altar.textContent).toContain('安全保底')
 
-    // 切换至「魔法水晶法器」：通过 CoE 23 种法器保真验收
-    fireEvent.click(within(altar).getByRole('button', { name: '魔法水晶法器' }))
+    // 切换至「魔法法器」：通过 CoE 23 种法器保真验收
+    fireEvent.click(within(altar).getByRole('button', { name: '魔法法器' }))
     const coeLink = within(altar).getByRole('link', { name: '一键带进 CoE 测算权重' })
     expect(coeLink.getAttribute('href')).toContain(
       'https://beta.craftofexile.com/?game=poe2&eimport=',
@@ -256,9 +265,9 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     expect(duringCompEnter.defaultPrevented).toBe(false)
     fireEvent.compositionEnd(input)
 
-    fireEvent.change(input, { target: { value: '双弦弓' } })
+    fireEvent.change(input, { target: { value: '火焰抗性 #%' } })
     const options = screen.getAllByRole('option')
-    expect(options.some((opt) => opt.textContent?.includes('Dualstring Bow'))).toBe(true)
+    expect(options.some((opt) => opt.textContent?.includes('#% to Fire Resistance'))).toBe(true)
     fireEvent.keyDown(input, { key: 'ArrowDown' })
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(document.querySelector('.coe-live__preview-en')?.textContent).toBeTruthy()
@@ -285,21 +294,21 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     await waitFor(() => expect(copyBtn.textContent).toBe('已复制英文'))
   })
 
-  it('CoE 实时搜索：宝石展示真实英文名，精确同名不被早期模糊匹配挤掉（B9）', async () => {
+  it('CoE 实时搜索：宝石展示真实英文名，无配对的名称不提供中文候选（B9）', async () => {
     render(<HomePage fetchImpl={fakeDictFetch(realBundle)} />)
     await screen.findByText('真实国服简体词典')
 
     const input = screen.getByRole('combobox') as HTMLInputElement
-    fireEvent.change(input, { target: { value: '水晶碎片' } })
-    fireEvent.keyDown(input, { key: 'Enter' })
-    expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe('Crystalline Shards')
-
-    fireEvent.change(input, { target: { value: 'Crystalline Shards' } })
-    expect(screen.getAllByRole('option')[0]?.textContent).toContain('水晶碎片')
-
-    fireEvent.change(input, { target: { value: '感电' } })
-    const firstOpt = screen.getAllByRole('option')[0]
-    expect(firstOpt?.querySelector('.coe-live__zh')?.textContent).toBe('感电')
+    for (const name of ['Crystalline Shards', 'Dualstring Bow', 'Windripper']) {
+      fireEvent.change(input, { target: { value: name } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      expect(document.querySelector('.coe-live__preview-en')?.textContent).toBe(name)
+      expect(screen.getAllByRole('option')[0]?.querySelector('.coe-live__zh')).toBeNull()
+    }
+    fireEvent.change(input, { target: { value: '火焰抗性 #%' } })
+    expect(screen.getAllByRole('option')[0]?.querySelector('.coe-live__zh')?.textContent).toBe(
+      '火焰抗性 #%',
+    )
   })
 
   it('旧剪贴板请求延迟完成后不会给切换后的装备误报已复制（B11）', async () => {
@@ -318,7 +327,7 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     await screen.findByText('真实国服简体词典')
 
     fireEvent.click(screen.getByRole('button', { name: '复制英文文本' }))
-    fireEvent.click(screen.getByRole('button', { name: '魔法水晶法器' }))
+    fireEvent.click(screen.getByRole('button', { name: '魔法法器' }))
     holder.resolve?.()
     await new Promise((resolve) => setTimeout(resolve, 10))
     expect(screen.getByRole('button', { name: '复制英文文本' }).textContent).toBe('复制英文文本')
@@ -409,7 +418,7 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     )
   })
 
-  it('粘贴真实台服繁體装备时按需加载 zh-TW 词典并准确解析基底与词缀英文', async () => {
+  it('台服装备按需加载 zh-TW 词典，保留基底原文并解析词缀', async () => {
     const twDir = resolve(here, '../../../../../data/dict/zh-TW')
     const twBundle: DictBundle = {
       locale: 'zh-TW',
@@ -455,7 +464,8 @@ describe('《锻铁展台》首页（DESIGN §6.1）', () => {
     await waitFor(() => {
       expect(multiFetch.mock.calls.some(([u]) => String(u).includes('/zh-TW/'))).toBe(true)
       expect(altar.textContent).toContain('台服繁體')
-      expect(altar.textContent).toContain('Dualstring Bow')
+      expect(altar.textContent).toContain('雙弦弓')
+      expect(altar.textContent).not.toContain('Dualstring Bow')
       expect(altar.textContent).toContain('140(135-154)% increased Physical Damage')
       expect(altar.textContent).toContain('18(17-19)% increased Attack Speed')
     })

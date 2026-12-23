@@ -413,7 +413,7 @@ export function about(footer: HTMLElement) {
         make(
           'p',
           {},
-          '在 Craft of Exile 的 PoE2 英文页面，可用中文搜索基底和词缀，导入装备时可将中文文本转换成英文。选择英文显示仍可使用这些工具。',
+          '在 Craft of Exile 的 PoE2 英文页面，可用中文搜索词缀。搜索基底或导入装备时，请使用英文基底名。选择英文显示仍可使用这些工具。',
         ),
       ),
     ),

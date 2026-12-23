@@ -28,7 +28,7 @@ const FALLBACK_CANDIDATES: readonly SearchCandidate[] = L1_DEMO_CANDIDATES.map((
   id: `demo:${i}:${en}`,
   zh,
   en,
-  kind: '基底',
+  kind: '词缀',
 }))
 
 const SEARCH_MISSING_LABELS: Partial<Record<DictTable, string>> = {
@@ -56,19 +56,19 @@ function buildRealSearchPool(bundle: DictBundle | null): readonly SearchCandidat
       pool.push({ id: `gem:${gameId}`, zh: entry.text, en: entry.en, kind: '宝石' })
     }
   }
+  // 英文索引独立可搜，不把同名的多个宝石 ID 算成多个候选。
+  for (const en of bundle.items?.originals?.bases ?? [])
+    pool.push({ id: 'base:' + en, zh: '', en, kind: '基底' })
+  for (const en of bundle.items?.originals?.uniques ?? [])
+    pool.push({ id: 'unique:' + en, zh: '', en, kind: '传奇' })
+  for (const en of new Set(Object.values(bundle.gems?.originals ?? {})))
+    pool.push({ id: 'gem-name:' + en, zh: '', en, kind: '宝石' })
   return pool
 }
 
 /** 计算当前真实已载入词典的可搜条目总数（不含离线回退示意）。 */
 export function countSearchPool(bundle: DictBundle | null): number {
-  if (bundle === null) return 0
-  let count = 0
-  for (const zh of Object.values(bundle.items?.bases ?? {})) if (zh) count += 1
-  for (const zh of Object.values(bundle.items?.uniques ?? {})) if (zh) count += 1
-  for (const entry of bundle.stats?.entries ?? []) if (entry.text && entry.en) count += 1
-  for (const entry of Object.values(bundle.gems?.entries ?? {}))
-    if (entry.text && entry.en) count += 1
-  return count
+  return buildRealSearchPool(bundle).length
 }
 
 function rankCandidates(
@@ -252,7 +252,7 @@ export function CoeSearchBand({
           aria-expanded={matches.length > 0}
           aria-controls={matches.length > 0 ? listId : undefined}
           aria-activedescendant={activeItem ? `${listId}-opt-${safeIndex}` : undefined}
-          placeholder="试着输入：闪电抗性、双弦弓、水晶、生命上限…"
+          placeholder="试搜闪电抗性、生命上限或英文基底名"
           onCompositionStart={() => {
             composingRef.current = true
           }}
@@ -317,7 +317,7 @@ export function CoeSearchBand({
                 }}
               >
                 <span className="coe-live__opt-main">
-                  <strong className="coe-live__zh">{item.zh}</strong>
+                  {item.zh && <strong className="coe-live__zh">{item.zh}</strong>}
                   <span className="coe-live__en" lang="en">
                     {item.en}
                   </span>

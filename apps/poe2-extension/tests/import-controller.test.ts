@@ -31,7 +31,7 @@ it('同名 textarea 不在 dialog 时不挂载', () => {
 
 const source = `物品类别: 法器
 稀有度: 魔法
-测试的 符文法器
+测试的 样例法器
 --------
 物品等级: 86
 --------
@@ -44,8 +44,8 @@ function readyPreview() {
   stop = attachImport(document, [
     {
       id: 'base',
-      en: 'Runed Focus',
-      zh: '符文法器',
+      en: 'Demo Focus',
+      zh: '样例法器',
       domain: 'base',
       source: 'test',
       version: 'test',
@@ -111,7 +111,7 @@ it('重复预览使旧填入按钮失效，当前预览仍可填入', () => {
   expect(input.value).toBe(source)
   const current = ui().querySelector('.body > div > button') as HTMLButtonElement
   current.click()
-  expect(input.value).toContain('Runed Focus')
+  expect(input.value).toContain('Demo Focus')
 })
 it('停用扩展后旧预览按钮和填入按钮不能修改原站', () => {
   const { input, preview, fill } = readyPreview()
@@ -330,7 +330,7 @@ it('回填触发原站转移焦点时不抢回', () => {
   input.addEventListener('input', () => other.focus())
   fill.focus()
   fill.click()
-  expect(input.value).toContain('Runed Focus')
+  expect(input.value).toContain('Demo Focus')
   expect(document.activeElement).toBe(other)
 })
 
@@ -427,8 +427,8 @@ it('英文预览框带 data-preview，填入按钮为主操作、恢复为第三
 // ---- 0.4.0 核对清单（裁定 21–25；样稿 phase3/import 版 B） ----
 const BASE: Term = {
   id: 'base',
-  en: 'Runed Focus',
-  zh: '符文法器',
+  en: 'Demo Focus',
+  zh: '样例法器',
   domain: 'base',
   source: 'test',
   version: 'test',
@@ -526,7 +526,7 @@ it('只有无行号问题：不显示分数、不出定位按钮，下一步核�
   expect(verdict()?.querySelector('span')?.textContent).toBe('需先核对 1 处')
   expect(groups()).toEqual({
     已完成: ['已生成英文预览（1 条问题涉及整件装备，无法定位到行）'],
-    待核对: ['词典暂未收录此基底译名，原文已保留。'],
+    待核对: ['未能确认基底，已保留原文。请核对后填入英文基底名。'],
     下一步: ['你按提示核对来源文本。未识别不代表原文有错，请保留完整原文，不要删行绕过。'],
   })
   expect(ui().querySelector('.check')?.textContent).not.toMatch(/\d+ \/ \d+/)
@@ -537,7 +537,7 @@ it('有行号与无行号问题并存：无行号的排前，处数为合并后�
   previewWith(source.replace('40(36-41)', '42(36-41)'), [STAT])
   expect(verdict()?.querySelector('span')?.textContent).toBe('需先核对 2 处')
   expect(groups().待核对).toEqual([
-    '词典暂未收录此基底译名，原文已保留。',
+    '未能确认基底，已保留原文。请核对后填入英文基底名。',
     '第 8 行数值无效或不在原文范围内。',
   ])
   expect(groups().已完成).toEqual(['已生成英文预览（1 条问题涉及整件装备，无法定位到行）'])
@@ -582,10 +582,10 @@ it('②b 只有对照原因时：待核对写“没有其他待核对项”，�
 })
 
 it('②b 对照原因之外的整件问题照常列出，“已完成”只计这些问题', () => {
-  previewWith(source.replace('稀有度: 魔法\n测试的 符文法器', '稀有度: 传奇\n自造传奇\n符文法器'), [
+  previewWith(source.replace('稀有度: 魔法\n测试的 样例法器', '稀有度: 传奇\n自造传奇\n样例法器'), [
     STAT,
   ])
-  expect(groups().待核对).toEqual(['词典暂未收录此基底译名，原文已保留。'])
+  expect(groups().待核对).toEqual(['未能确认基底，已保留原文。请核对后填入英文基底名。'])
   expect(groups().已完成).toEqual(['已生成英文预览（1 条问题涉及整件装备，无法定位到行）'])
 })
 

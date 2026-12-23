@@ -83,6 +83,7 @@ export function siteFixedChars(io: CharsetIO): Set<string> {
 }
 
 interface NameTable {
+  originals?: Record<string, unknown>
   bases?: Record<string, unknown>
   uniques?: Record<string, unknown>
   entries?: Record<string, unknown>
@@ -121,15 +122,20 @@ export function zhNames(io: CharsetIO, locale: 'zh-CN' | 'zh-TW'): string[] {
   return out
 }
 
-/** 两个 locale 的 items.bases 与 items.uniques 的键、gems/passives 的 entries.*.en；去重 */
+/** 已收录的中英配对和原文索引均会在预览中显示英文名。 */
 export function enNames(io: CharsetIO): string[] {
   const out = new Set<string>()
   for (const locale of ['zh-CN', 'zh-TW'] as const) {
     const items = readTable(io, locale, 'items.json')
     for (const key of Object.keys(items.bases ?? {})) out.add(key)
     for (const key of Object.keys(items.uniques ?? {})) out.add(key)
+    for (const names of Object.values(items.originals ?? {})) {
+      if (Array.isArray(names)) for (const name of strings(names)) out.add(name)
+    }
     for (const table of ['gems.json', 'passives.json']) {
-      const entries = Object.values(readTable(io, locale, table).entries ?? {})
+      const data = readTable(io, locale, table)
+      for (const name of strings(Object.values(data.originals ?? {}))) out.add(name)
+      const entries = Object.values(data.entries ?? {})
       for (const name of strings(entries.map((entry) => field(entry, 'en')))) out.add(name)
     }
   }

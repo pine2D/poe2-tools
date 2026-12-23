@@ -1,5 +1,3 @@
-import { unescapeHtml } from './poe2dbList'
-
 type Names = Map<string, Set<string>>
 function add(map: Names, key: string, value: string) {
   const values = map.get(key) ?? new Set<string>()
@@ -58,4 +56,27 @@ export function alignNames(en: Names, local: Names) {
       pairs.push([name, text])
   }
   return pairs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+}
+
+const NAMED_ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&#039;': "'",
+  '&apos;': "'",
+}
+
+function unescapeHtml(text: string): string {
+  return text
+    .replace(/&(?:amp|lt|gt|quot|#39|#039|apos);/g, (entity) => NAMED_ENTITIES[entity] ?? entity)
+    .replace(/&#(\d+);/g, (entity, code: string) => {
+      const point = Number(code)
+      return point <= 0x10ffff ? String.fromCodePoint(point) : entity
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (entity, code: string) => {
+      const point = Number.parseInt(code, 16)
+      return point <= 0x10ffff ? String.fromCodePoint(point) : entity
+    })
 }

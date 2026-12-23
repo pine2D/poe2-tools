@@ -36,12 +36,12 @@ export interface DictMetaFile {
   audit: {
     stats: StatsAuditSummary
     passives: PassivesAudit | null
-    gems: GemsAudit | null
-    items: ItemsAudit | null
+    gems: GemsAudit
+    items: ItemsAudit
     problems: ProblemSummary
   }
   coverage: CoverageSets
-  // 本次构建的降级与告警（灰区链路失败、列表页冲突等）；全局的每个 locale 都带
+  // 此前其他服未更新的原因
   warnings: string[]
 }
 

@@ -6,6 +6,7 @@ import { build } from 'vite'
 import { buildDictionary } from './build-dictionary.mjs'
 import { buildGuideDictionary } from './build-guide-dictionary.mjs'
 import { buildGuideStats } from './build-guide-stats.mjs'
+import { grayEnabled } from './gray.mjs'
 import { noticeText } from './notice.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -90,19 +91,20 @@ const manifest = JSON.parse(await readFile(path.join(root, 'manifest.json'), 'ut
 const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
 if (manifest.version !== pkg.version) throw new Error('扩展版本不一致')
 await writeFile(path.join(root, 'dist/manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+const allowGray = grayEnabled()
 const repoRoot = path.resolve(root, '../..')
 await buildDictionary(repoRoot, path.join(root, 'dist/assets/dictionary.json'), {
   includeTaiwan: true,
-  allowGray: !process.argv.includes('--no-gray'),
+  allowGray,
 })
 await buildGuideDictionary(repoRoot, path.join(root, 'dist/assets/guide-dictionary.json'), {
-  allowGray: !process.argv.includes('--no-gray'),
+  allowGray,
 })
 
 await buildGuideStats(repoRoot, path.join(root, 'dist/assets/guide-stats.json'))
 await buildGuideDictionary(repoRoot, path.join(root, 'dist/assets/guide-dictionary-tw.json'), {
   locale: 'zh-TW',
-  allowGray: !process.argv.includes('--no-gray'),
+  allowGray,
 })
 await buildGuideStats(repoRoot, path.join(root, 'dist/assets/guide-stats-tw.json'), 'zh-TW')
 
